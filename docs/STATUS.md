@@ -51,6 +51,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - The prompt is easy to make worse. After changing it, send the hard messages several times each: a change that reads well can still do harm.
 - The spec is at `../class-projects-june-26/SupportOrbit/`. It belongs to a separate git repo and must stay untouched and uncommitted.
 - Chosen model: `claude-haiku-5-5` for the agent, `claude-sonnet-5-6` for eval grading only. Both were reachable with our key on 2026-12-30.
+- Synthetic data: change `scripts/make_synthetic_data.py`, never the JSON files. A conversation without a result (Tom's email of today) is a question for the agent, not history. When replaying an old conversation, load only what happened before it.
 - The pretend company is **Tallybrindle**. The earlier name, TidyLedger, belongs to a real business: do not use it.
 - Newest package versions on 2026-12-30: anthropic 2.25, mcp 2.4, gradio 6.34, chromadb 1.5, fastembed 0.10, playwright 1.66, pytest 9.2.
 - Commit email is the GitHub no-reply address, set for this repo only.

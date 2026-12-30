@@ -26,8 +26,8 @@
     "customer": "C-105",
     "priority": "high",
     "status": "closed",
-    "opened_day": -74,
-    "closed_day": -73,
+    "opened_day": -72,
+    "closed_day": -71,
     "summary": "Sees two payments of $24 for the Plus plan this month and asks why.",
     "outcome": "Billing confirmed that order 48240 was a duplicate of 46702, cancelled it and refunded $24.",
     "conversation": "V-01"
@@ -61,8 +61,8 @@
     "status": "closed",
     "opened_day": -27,
     "closed_day": -26,
-    "summary": "Formal complaint: the email about new prices came two days after the new price was charged.",
-    "outcome": "The support lead wrote to the customer. Price emails now go out 30 days ahead.",
+    "summary": "Formal complaint: the app was down for a morning, and the customer only heard about it hours later.",
+    "outcome": "The support lead wrote to the customer. News about an outage now goes out within 30 minutes.",
     "conversation": "V-03"
   },
   {
@@ -107,6 +107,6 @@
     "closed_day": null,
     "summary": "The CSV export of last year's invoices holds only the header row. Clearing the filters did not help.",
     "outcome": null,
-    "conversation": "V-09"
+    "conversation": "V-10"
   }
 ]

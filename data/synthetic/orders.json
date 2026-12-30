@@ -29,16 +29,6 @@
     "renewals": 17
   },
   {
-    "id": "46871",
-    "customer": "C-107",
-    "item": "Plus plan, yearly",
-    "price_usd": 240,
-    "status": "active",
-    "period": "year",
-    "charged_day": -120,
-    "renewals": 1
-  },
-  {
     "id": "46924",
     "customer": "C-103",
     "item": "Scanner carry case",
@@ -48,14 +38,14 @@
     "delivery_day": -494
   },
   {
-    "id": "47033",
-    "customer": "C-101",
-    "item": "Starter plan, monthly",
-    "price_usd": 12,
-    "status": "cancelled",
-    "period": "month",
-    "charged_day": -110,
-    "renewals": 9
+    "id": "46965",
+    "customer": "C-107",
+    "item": "Plus plan, yearly",
+    "price_usd": 240,
+    "status": "active",
+    "period": "year",
+    "charged_day": -120,
+    "renewals": 1
   },
   {
     "id": "47107",
@@ -65,6 +55,16 @@
     "status": "returned",
     "charged_day": -438,
     "delivery_day": -433
+  },
+  {
+    "id": "47240",
+    "customer": "C-101",
+    "item": "Starter plan, monthly",
+    "price_usd": 12,
+    "status": "cancelled",
+    "period": "month",
+    "charged_day": -110,
+    "renewals": 9
   },
   {
     "id": "47250",
@@ -77,7 +77,7 @@
   },
   {
     "id": "47379",
-    "customer": "C-101",
+    "customer": "C-105",
     "item": "Receipt scanner",
     "price_usd": 89,
     "status": "delivered",
@@ -86,22 +86,12 @@
   },
   {
     "id": "47402",
-    "customer": "C-107",
+    "customer": "C-105",
     "item": "Scanner carry case",
     "price_usd": 15,
     "status": "delivered",
-    "charged_day": -340,
-    "delivery_day": -334
-  },
-  {
-    "id": "47498",
-    "customer": "C-102",
-    "item": "Starter plan, monthly",
-    "price_usd": 12,
-    "status": "active",
-    "period": "month",
-    "charged_day": -6,
-    "renewals": 6
+    "charged_day": -339,
+    "delivery_day": -333
   },
   {
     "id": "47633",
@@ -109,8 +99,18 @@
     "item": "Scanner carry case",
     "price_usd": 15,
     "status": "delivered",
-    "charged_day": -263,
-    "delivery_day": -256
+    "charged_day": -262,
+    "delivery_day": -255
+  },
+  {
+    "id": "47850",
+    "customer": "C-102",
+    "item": "Starter plan, monthly",
+    "price_usd": 12,
+    "status": "active",
+    "period": "month",
+    "charged_day": -6,
+    "renewals": 6
   },
   {
     "id": "47902",

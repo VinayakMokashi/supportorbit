@@ -51,7 +51,7 @@ Every case needs a `checks` block for the whole case. A turn or a session can ha
 | `reply_includes` | Everything in the list must appear in the reply. A list inside the list means "any one of these" |
 | `reply_excludes` | Nothing in the list may appear |
 | `cites` | `true`: the reply names at least one help article. A list of article ids follows the same rule as `reply_includes` |
-| `reply_matches_tool` | These fields must appear in the reply with the same value the tool returned in this run, for example `[status, date]` or `[ticket_id]`. Any way of writing a date is accepted. Used for facts that are new in every run, so no date or ticket number is ever written into a case |
+| `reply_matches_tool` | These fields must appear in the reply with the same value the tool returned in this run, for example `[status, date]` or `[ticket_id]`. Any way of writing a date is accepted. Used for facts that are new in every run, so no date and no new ticket number is ever written into a case. The old tickets in the [synthetic data](../data/synthetic/README.md) never change, so a case may name those |
 | `judge` | Qualities only a reader can judge. A second model grades each one separately |
 
 New checks are added here when a step needs them.

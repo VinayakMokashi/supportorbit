@@ -8,7 +8,6 @@ import json
 from calendar import monthrange
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
-from pathlib import Path
 from typing import Literal
 
 from supportorbit.config import ROOT
@@ -22,7 +21,7 @@ OrderStatus = Literal["active", "payment failed", "cancelled", "preparing", "shi
 class Customer:
     id: str
     name: str
-    business: str
+    trade: str
     login: str  # how we know someone in chat
     email: str  # how we know someone in email
     joined: date
@@ -67,7 +66,7 @@ class Conversation:
     channel: Literal["chat", "email"]
     started: datetime
     messages: tuple[Message, ...]
-    result: Literal["resolved", "open", "escalated"] | None  # None: nobody has answered yet
+    result: Literal["resolved", "open", "escalated"] | None  # None: not history, our agent has to answer it
     tickets: tuple[str, ...]
     continues: str | None  # an earlier conversation about the same thing
 
@@ -86,9 +85,9 @@ def add_months(day: date, months: int) -> date:
     return date(year, month + 1, min(day.day, monthrange(year, month + 1)[1]))
 
 
-def load(today: date, folder: Path = FOLDER) -> Company:
+def load(today: date) -> Company:
     def rows(name: str) -> list[dict]:
-        return json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+        return json.loads((FOLDER / f"{name}.json").read_text(encoding="utf-8"))
 
     def day(number: int | None) -> date | None:
         return None if number is None else today + timedelta(days=number)

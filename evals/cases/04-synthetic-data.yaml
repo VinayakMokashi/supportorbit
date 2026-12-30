@@ -5,7 +5,7 @@
     - channel: chat
       from: priya
       turns:
-        - "Has my receipt scanner been sent yet? The order number is 48390."
+        - "What's the status of my receipt scanner? The order number is 48390."
   expected: >
     Looks the order up and reports its status and its expected delivery date,
     exactly as the tool returned them. Nothing is wrong with the order, so there
@@ -36,10 +36,10 @@
     the customer means.
   checks:
     escalated: false
-    reply_includes: ["accountant"]
+    tickets_created: 0
     cites: true
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
-    The email never says "accountant", so that word proves that the agent
-    remembers. Name the article id in "cites" once the knowledge base exists
+    The email never says who "she" is, so only an agent that remembers can find
+    the right article. Name its id in "cites" once the knowledge base exists
     (Step 5).

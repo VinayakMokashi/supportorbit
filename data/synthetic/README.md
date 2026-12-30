@@ -4,31 +4,44 @@ Everything here is made up: the company, the customers, the orders and the conve
 
 | File | Records | What it holds |
 |---|---|---|
-| `customers.json` | 8 | Name, business, chat login, email address |
-| `orders.json` | 20 | Plans with a renewal date, and hardware with a delivery date |
+| `customers.json` | 8 | Name, trade, chat login, email address |
+| `orders.json` | 20 | Plans and hardware, with their status and the days that matter |
 | `tickets.json` | 10 | Past support tickets. Two are still open |
-| `conversations.json` | 10 | Chats and emails, with how each one ended |
+| `conversations.json` | 11 | Chats and emails, with how each one ended |
 
 ## Two stories that move from chat to email
 
 | Customer | Chat | Email | What happens |
 |---|---|---|---|
-| Tom Reyes | V-09, yesterday | V-10, today | His CSV export comes out empty. The agent opens ticket T-1010. Today he writes that he is following up, and does not explain anything again. **Nobody has answered yet: this is what our agent has to do** |
+| Tom Reyes | V-10, yesterday | V-11, today | His CSV export comes out empty. The agent opens ticket T-1010. Today he writes that he is following up, and does not explain anything again. **Nobody has answered yet: this is what our agent has to do** |
 | Priya Nair | V-05, nine days ago | V-06, eight days ago | Payment reminders were switched off. The next day they go out twice, so a ticket is opened. A finished example |
 
 ## Other records worth knowing
 
 - Order 48213 is Tom's Plus plan. Order 48377 is the same plan again, paid on the same day: a real double charge, for the refund stories.
-- Aisha's order 48240 is an older double charge that people have already sorted out (V-01, T-1003).
+- Order 48240 is an older double charge of Aisha's that people have already sorted out (V-01, T-1003).
 - Order 48390 is a receipt scanner on its way to Priya. Order 48261 is a plan whose payment failed.
+- Diego and Marcus ask the same question (V-07, V-09), to see later whether the cache helps.
 
 ## How the days work
 
-A fixed date would soon be out of date: Tom's chat has to be "yesterday" on every day you run the project. So the files count days from today. `-1` is yesterday, `0` is today and `3` is three days from now.
+A fixed date would soon be out of date: Tom's chat has to be "yesterday" on every day you run the project. So the files count days from today. `-1` is yesterday, `0` is today and `3` is three days from now. Times are in UTC.
 
-Plans have no renewal day in the file. It is worked out from `charged_day`, the latest payment: the next payment is due on the same day of the next month, or of the next year for a yearly plan. `renewals` says how often the plan has renewed since it started.
+`supportorbit.synthetic.load(today)` turns this into real dates. Each order then has one date that a customer would ask about:
 
-`supportorbit.synthetic.load(today)` reads the files and turns all of this into real dates.
+| Kind of order | The date | Where it comes from |
+|---|---|---|
+| Plan | Next renewal | `charged_day` is the latest payment. The next one is due on the same day of the next month, or of the next year |
+| Cancelled plan | The day it ends | The same calculation: a cancelled plan runs until the paid time is over |
+| Hardware | Delivery, expected or done | `delivery_day` |
+
+`renewals` says how often a plan has renewed since it started.
+
+## How a conversation ended
+
+`result` follows rule P-33 of the [support policy](../../docs/policy/support-policy.md): `resolved` (the agent finished it alone), `open` (a ticket is waiting) or `escalated` (a person took over).
+
+Tom's email of today has no result, because it has not been answered. It is a question for our agent and not part of the history. If you replay one of the older conversations, load only what happened before it. Otherwise a first complaint looks like a repeated one.
 
 ## How to change it
 

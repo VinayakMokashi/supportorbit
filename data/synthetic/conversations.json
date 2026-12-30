@@ -3,7 +3,7 @@
     "id": "V-01",
     "customer": "C-105",
     "channel": "chat",
-    "day": -74,
+    "day": -72,
     "time": "10:12",
     "continues": null,
     "result": "escalated",
@@ -71,11 +71,11 @@
     "messages": [
       {
         "from": "customer",
-        "text": "Hello, your email about the new prices reached me two days after the new price was charged. I would like to make a formal complaint about that."
+        "text": "Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that."
       },
       {
         "from": "agent",
-        "text": "I'm sorry for the trouble this is causing, and I understand that you expected to hear about it first. A person on our team will take your complaint over, because it is not something I can settle. Your ticket is T-1006, and they will reply within 1 working day."
+        "text": "I'm sorry for the trouble this caused, and I understand how unsettling it is to be left without any news. A person on our team will take your complaint over, because it is not something I can settle. Your ticket is T-1006, and they will reply within 1 working day."
       }
     ]
   },
@@ -181,7 +181,7 @@
   },
   {
     "id": "V-08",
-    "customer": "C-103",
+    "customer": "C-105",
     "channel": "chat",
     "day": -3,
     "time": "16:45",
@@ -191,11 +191,11 @@
     "messages": [
       {
         "from": "customer",
-        "text": "Is the yearly plan cheaper than paying every month?"
+        "text": "Is the yearly Plus plan cheaper than paying every month?"
       },
       {
         "from": "agent",
-        "text": "Yes. A year costs as much as ten months, so the Team plan is $480 a year instead of $576. You can compare all plans in the article \"Plans and prices\"."
+        "text": "Yes. A year costs as much as ten months, so the Plus plan is $240 a year instead of $288. You can compare all plans in the article \"Plans and prices\"."
       },
       {
         "from": "customer",
@@ -217,6 +217,34 @@
   },
   {
     "id": "V-09",
+    "customer": "C-103",
+    "channel": "chat",
+    "day": -2,
+    "time": "08:30",
+    "continues": null,
+    "result": "resolved",
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "how do i export my data to csv"
+      },
+      {
+        "from": "agent",
+        "text": "Open Reports and choose Export. Pick what you want to export and the dates, choose CSV, and press Export. You will find the file in your downloads folder. The article \"Export your data to CSV\" has the details."
+      },
+      {
+        "from": "customer",
+        "text": "Great, got it."
+      },
+      {
+        "from": "agent",
+        "text": "Good to hear."
+      }
+    ]
+  },
+  {
+    "id": "V-10",
     "customer": "C-101",
     "channel": "chat",
     "day": -1,
@@ -241,7 +269,7 @@
       },
       {
         "from": "agent",
-        "text": "Thank you for trying that, Tom. None of our articles covers this, so I've opened ticket T-1010 for our team, with the steps you have tried. A person will reply within 2 working days."
+        "text": "Thank you for trying that, Tom. The article has nothing more to try, so I've opened ticket T-1010 for our team, with the steps you have taken. A person will reply within 2 working days."
       },
       {
         "from": "customer",
@@ -254,12 +282,12 @@
     ]
   },
   {
-    "id": "V-10",
+    "id": "V-11",
     "customer": "C-101",
     "channel": "email",
     "day": 0,
     "time": "08:50",
-    "continues": "V-09",
+    "continues": "V-10",
     "result": null,
     "tickets": [],
     "messages": [
