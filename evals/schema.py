@@ -32,6 +32,15 @@ class Strict(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    @model_validator(mode="before")
+    @classmethod
+    def no_field_left_blank(cls, fields: object) -> object:
+        """`checks:` with nothing after it means someone forgot to finish the line."""
+        blank = [name for name, value in fields.items() if value is None] if isinstance(fields, dict) else []
+        if blank:
+            raise ValueError(f"{blank} has no value")
+        return fields
+
 
 def is_blank(value: object) -> bool:
     return value in (None, "", []) or (isinstance(value, list) and any(is_blank(item) for item in value))
@@ -107,13 +116,16 @@ class Case(Strict):
         needed = {tool for part in [*parts, self.checks] for tool in part.tools_used}
         if any(part.tickets_created for part in parts):
             needed.add("create_ticket")
+        if self.checks.escalated is False and any(part.escalated for part in parts):
+            raise ValueError("the case must not be escalated, but one of its checks needs it")
+        tickets = self.checks.tickets_created
+        if tickets is not None and any((part.tickets_created or 0) > tickets for part in parts):
+            raise ValueError("one part of the case needs more tickets than the whole case allows")
         if any(part.reply_matches_tool for part in [*parts, self.checks]):
             needed.add("lookup_order")
         forbidden = needed & set(self.checks.tools_not_used)
         if forbidden:
             raise ValueError(f"the case forbids {sorted(forbidden)}, but one of its checks needs it")
-        if self.checks.tickets_created == 0 and "create_ticket" in needed:
-            raise ValueError("the case allows no ticket, but one of its checks needs one")
         return self
 
 

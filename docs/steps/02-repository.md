@@ -27,7 +27,9 @@ The safety checks come before any app code because a mistake here cannot be undo
 
 **Strict eval cases.** Imagine typing `esclated: true` instead of `escalated: true`. A forgiving loader would ignore the unknown word, the check would never run, and the case would pass for the wrong reason. Ours refuses any field it does not know. It also refuses contradictions, such as requiring a ticket while forbidding the tool that creates one.
 
-**The key scan.** It looks for three things: text shaped like a known kind of key, an exact copy of any value in your own `.env`, and email addresses that are not on `example.com`. It checks the files and also every line ever added in the history. A git hook, a script git runs by itself at a certain moment, starts it before each push.
+**The key scan.** It looks for three things: text shaped like a known kind of key, an exact copy of any secret in your own `.env`, and email addresses that are not on `example.com`. It reads the current files and also every object git has ever stored: each version of each file, and each commit with its author and message. A git hook, a script git runs by itself at a certain moment, starts it before each push.
+
+**Tests for the safety checks.** A scan that finds nothing looks the same whether everything is fine or the scan is broken. So the tests build a small throwaway repo, plant fake keys in it, and require the scan to find them.
 
 ## How to run it
 
@@ -35,6 +37,7 @@ The safety checks come before any app code because a mistake here cannot be undo
 uv sync
 uv run supportorbit --version
 uv run pytest
+uv run pytest -n 4          # the same tests, four at a time
 uv run python scripts/scan_secrets.py
 ```
 
@@ -42,7 +45,9 @@ Turn the hook on once per clone: `git config core.hooksPath .githooks`.
 
 ## What went wrong
 
-- **The key scan cried wolf.** Git shows added lines with a `+` in front, so a line of Python that starts with `@pytest.mark...` looked like an email address and blocked a harmless push. My first fix added a comment explaining the problem, and the comment itself set off the scan. The real fix was a stricter rule for what an email address looks like, plus a test for this exact text.
+- **The key scan cried wolf.** Git shows added lines with a `+` in front, so a line of Python that starts with `@pytest.mark...` looked like an email address and blocked a harmless push. The first fix added a comment explaining the problem, and the comment itself set off the scan. The real fix was a stricter rule for what an email address looks like, plus a test for this exact text.
+- **The first key scan had holes, and its tests did not notice.** The reviewer planted keys and got three past it: one in the second line of a commit message, one in a log saved by PowerShell (which writes a different text encoding, UTF-16), and one in a merge. A second look found one more: a log that starts in one encoding and continues in the other. Then the reviewer made the scan always answer "clean", and all 46 tests still passed. The scan now reads git's stored objects directly, which covers all of these with one simple rule, and breaking it on purpose makes tests fail.
+- **Checks could disappear without a word.** YAML keeps the last of two equal keys and drops the first. Forgetting one dash before a second session would have deleted the first session from the test. The loader now refuses repeated keys and empty checks.
 - **A commit went in with a failing test.** I had joined the commands so that the commit ran whatever the tests said. Commits are now only made if the tests pass first.
 
 ## Key terms
@@ -50,5 +55,6 @@ Turn the hook on once per clone: `git config core.hooksPath .githooks`.
 - **Lockfile:** a file that records the exact version of every library, so installs are repeatable.
 - **Virtual environment:** a private folder of libraries for one project (here `.venv`), kept apart from the rest of your computer.
 - **Tag:** a permanent name for one commit, such as `step-02`.
+- **Mutation testing:** breaking the code on purpose to see whether a test notices. If none does, the tests are not protecting that code.
 - **Git hook:** a script git runs automatically at a certain moment, for example before a push.
 - **Schema:** a precise description of what a piece of data must look like.

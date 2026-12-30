@@ -39,7 +39,7 @@ This prints the version, which shows the install worked. More commands appear he
 uv run pytest
 ```
 
-These tests are free: they need no API key and no internet connection.
+These tests are free: they need no API key and no internet connection. `uv run pytest -n 4` runs them four at a time.
 
 ## Find your way around
 

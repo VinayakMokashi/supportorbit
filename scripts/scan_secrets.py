@@ -50,22 +50,29 @@ def values_in_env(path: Path) -> list[str]:
 
 
 def decode(data: bytes) -> tuple[str, bool]:
-    """Turn bytes into text, and say whether they are really a picture or other binary file."""
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):  # UTF-16, which PowerShell's ">" can write
-        return data.decode("utf-16", errors="ignore"), False
-    return data.decode("utf-8", errors="ignore"), b"\0" in data
+    """Turn bytes into text, and say whether they are really a picture or other binary file.
+
+    PowerShell can write logs as UTF-16, or add UTF-16 lines to a UTF-8 file. UTF-16 puts a
+    zero byte next to each plain letter, so dropping the zero bytes makes both readable.
+    """
+    data = data.replace(b"\xff\xfe", b"").replace(b"\0", b"")
+    try:
+        return data.decode("utf-8"), False
+    except UnicodeDecodeError:
+        return data.decode("utf-8", errors="ignore"), True
 
 
 def problems_in(data: bytes, known_secrets: list[str]) -> list[str]:
-    """Name each kind of problem in a file or commit, without repeating the secret."""
+    """Name each kind of problem in a file or commit and its line, without repeating the secret."""
     text, binary = decode(data)
-    found = [name for name, pattern in KEYS.items() if pattern.search(text)]
-    if any(secret in text for secret in known_secrets):
-        found.append("a value from .env")
+    found = [(match.start(), name) for name, pattern in KEYS.items() for match in pattern.finditer(text)]
+    found += [(text.index(secret), "a value from .env") for secret in known_secrets if secret in text]
     # Random bytes in a picture often look like an address, so skip that rule there.
-    if not binary and any(not ALLOWED_EMAIL.search(email) for email in EMAIL.findall(text)):
-        found.append("an email address that is not on example.com")
-    return found
+    for match in () if binary else EMAIL.finditer(text):
+        if not ALLOWED_EMAIL.search(match.group()):
+            found.append((match.start(), "an email address that is not on example.com"))
+    lines = {(text.count("\n", 0, position) + 1, name) for position, name in found}
+    return [f"line {line}: {name}" for line, name in sorted(lines)]
 
 
 def git(root: Path, *args: str, send: bytes = b"") -> bytes:

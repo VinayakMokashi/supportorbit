@@ -72,6 +72,7 @@ def test_a_good_case_is_read_correctly(tmp_path):
         pytest.param("escalated: false", "tickets_created: 1, tools_not_used: [create_ticket]", id="impossible ticket"),
         pytest.param("escalated: false", "escalated:", id="blank answer"),
         pytest.param("[lookup_order]", "[]", id="empty list"),
+        pytest.param("checks: {tools_used: [lookup_order]}", "checks: ", id="unfinished checks on a turn"),
         pytest.param("escalated: false", 'reply_includes: [""]', id="empty text"),
         pytest.param("  checks: {escalated: false}", "  checks: {escalated: false}\n  checks: {tickets_created: 0}", id="checks twice"),
         pytest.param("  expected:", "      channel: email\n  expected:", id="forgotten dash before a second visit"),
@@ -118,7 +119,7 @@ def test_a_later_visit_may_use_what_an_earlier_one_looked_up(tmp_path):
     ("old", "new", "reason"),
     [
         ("from: tom\n", "from: tom\n      days_ago: 5\n", "oldest to newest"),
-        ("tools_used: [lookup_order]", "tickets_created: 1", "allows no ticket"),
+        ("tools_used: [lookup_order]", "tickets_created: 1", "more tickets"),
         ("tickets_created: 0", "tools_not_used: [lookup_order]", "forbids"),
     ],
 )
@@ -126,3 +127,14 @@ def test_parts_of_a_case_must_agree(tmp_path, old, new, reason):
     assert old in TWO_VISITS
     with pytest.raises(ValueError, match=reason):
         load_cases(write(tmp_path, TWO_VISITS.replace(old, new)))
+
+
+def test_a_turn_cannot_need_the_escalation_that_the_case_rules_out(tmp_path):
+    text = TWO_VISITS.replace("tools_used: [lookup_order]", "escalated: true").replace("tickets_created: 0", "escalated: false")
+    with pytest.raises(ValueError, match="must not be escalated"):
+        load_cases(write(tmp_path, text))
+
+
+def test_a_ticket_tool_that_fails_is_a_sensible_case(tmp_path):
+    [case] = load_cases(write(tmp_path, TWO_VISITS.replace("[lookup_order]}}", "[lookup_order, create_ticket]}}")))
+    assert case.checks.tickets_created == 0

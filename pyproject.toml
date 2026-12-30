@@ -16,6 +16,7 @@ supportorbit = "supportorbit.cli:main"
 dev = [
     "pydantic>=2.14",
     "pytest>=9.2",
+    "pytest-xdist>=3",
     "pyyaml>=6.0",
 ]
 

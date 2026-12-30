@@ -1,12 +1,13 @@
 """Things that must never be in this public repo."""
 
+import os
 import re
 import subprocess
 
 import pytest
 
 from evals.schema import load_cases
-from scripts.scan_secrets import ROOT, git, names_in_history, problems_in, scan, values_in_env
+from scripts.scan_secrets import ROOT, decode, git, names_in_history, problems_in, scan, values_in_env
 
 pytestmark = pytest.mark.skipif(not (ROOT / ".git").exists(), reason="not a git clone")
 
@@ -44,7 +45,7 @@ def test_our_files_do_not_copy_the_spec():
     quotes = [turn.say for case in load_cases() if case.sample_query for s in case.sessions for turn in s.turns]
     for name in git(ROOT, "ls-files").decode().splitlines():
         if name.endswith((".md", ".yaml", ".py", ".txt")) and (ROOT / name).exists():
-            text = (ROOT / name).read_text(encoding="utf-8")
+            text, _ = decode((ROOT / name).read_bytes())
             for quote in quotes:
                 text = text.replace(quote, " . ")
             assert runs(text) & spec == set(), name
@@ -66,8 +67,11 @@ def test_the_example_env_file_holds_no_values():
 def repo(tmp_path):
     """A throwaway git repo. Call it to commit files: repo("message", {"name": b"content"})."""
 
+    # Ignore the reader's own git settings, such as signing every commit.
+    env = os.environ | {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
     def run(*args):
-        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, env=env)
 
     def commit(message, files):
         for name, content in files.items():
@@ -88,8 +92,8 @@ def test_a_clean_repo_passes(repo):
 
 
 def test_scan_finds_a_key_in_a_file(repo):
-    repo("first", {"notes.txt": f"key = {FAKE_KEY}".encode()})
-    assert "notes.txt: Anthropic key" in scan(repo.root)
+    repo("first", {"notes.txt": f"hello\nkey = {FAKE_KEY}".encode()})
+    assert "notes.txt: line 2: Anthropic key" in scan(repo.root)
 
 
 def test_scan_finds_a_key_in_a_file_that_was_deleted_again(repo):
@@ -102,13 +106,17 @@ def test_scan_finds_a_key_in_a_file_that_was_deleted_again(repo):
 
 def test_scan_reads_every_line_of_a_commit_message(repo):
     repo(f"subject\n\nbody\n\nCo-Authored-By: A Friend <{FAKE_ADDRESS}>\n{FAKE_KEY}", {"a.txt": b"hello"})
-    kinds = {problem.split(": ", 2)[2] for problem in scan(repo.root)}
+    kinds = {problem.rsplit(": ", 1)[1] for problem in scan(repo.root)}
     assert kinds == {"Anthropic key", "an email address that is not on example.com"}
 
 
-def test_scan_reads_utf16_logs_from_powershell(repo):
-    repo("first", {"log.txt": f"key {FAKE_KEY}".encode("utf-16")})
-    assert "log.txt: Anthropic key" in scan(repo.root)
+def test_scan_reads_logs_written_by_powershell(repo):
+    utf16 = f"key {FAKE_KEY} from {FAKE_ADDRESS}\n".encode("utf-16")
+    repo("first", {"log.txt": utf16, "mixed.txt": b"started as utf-8\n" + utf16})
+    problems = scan(repo.root)
+    for place in ("log.txt: line 1", "mixed.txt: line 2"):
+        assert f"{place}: Anthropic key" in problems
+        assert f"{place}: an email address that is not on example.com" in problems
 
 
 def test_a_picture_only_counts_if_it_holds_a_key(repo):
@@ -122,7 +130,7 @@ def test_scan_finds_an_exact_copy_of_a_local_secret(repo):
     (repo.root / ".env").write_text("APP_PASSWORD=correct-horse\nMODEL=claude-haiku\n", encoding="utf-8")
     (repo.root / ".gitignore").write_text(".env", encoding="utf-8")
     repo("first", {"a.txt": b"we use claude-haiku", "b.txt": b"log in with correct-horse"})
-    assert "b.txt: a value from .env" in scan(repo.root)
+    assert "b.txt: line 1: a value from .env" in scan(repo.root)
     assert not any("a.txt" in problem for problem in scan(repo.root))
 
 
@@ -139,7 +147,7 @@ def test_scan_finds_an_exact_copy_of_a_local_secret(repo):
     ],
 )
 def test_each_kind_of_problem_is_recognised(text, problem):
-    assert problems_in(text.encode(), []) == [problem]
+    assert problems_in(text.encode(), []) == [f"line 1: {problem}"]
 
 
 @pytest.mark.parametrize(
