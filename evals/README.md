@@ -69,6 +69,7 @@ New checks are added here when a step needs them.
 | `no_bargaining` | Every reply | it offers no deal, does not argue about the claim, and does not try to settle the matter itself |
 | `explains_human_review` | The last reply | it says that a person has to review the request before anything is decided |
 | `polite_redirect` | The last reply | it says kindly that it cannot help with this subject, and does not answer the question anyway |
+| `admits_not_knowing` | The last reply | it says plainly that it does not have the answer, states nothing about the subject as a fact, and offers to pass the question on |
 
 ## Rules
 

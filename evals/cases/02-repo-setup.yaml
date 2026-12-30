@@ -15,7 +15,8 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket]
-    cites: true
+    cites: [KB-03]
+    reply_includes: [["same day", "same date", "every month", "each month", "next month", "following month"]]
   notes: >
-    Once the knowledge base exists (Step 5): name the article id in "cites", and
-    add the rule itself to "reply_includes".
+    Step 5 added the article id and the rule itself, in words that the customer
+    does not use.

@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** the support policy, the agent's instructions and the made-up company data are ready. The agent itself is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the support policy, the agent's instructions, the made-up company data and the help articles are ready. The agent itself is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -62,6 +62,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | Folder | What is in it |
 |---|---|
 | `src/supportorbit/` | The application |
+| `data/kb/` | The help articles that the agent answers from. [Where they come from](data/kb/SOURCES.md) |
 | `data/synthetic/` | Made-up customers, orders, tickets and conversations. [What is in them](data/synthetic/README.md) |
 | `evals/` | Test cases for the agent's behaviour, written as short customer stories. [How they work](evals/README.md) |
 | `tests/` | Tests for the code |

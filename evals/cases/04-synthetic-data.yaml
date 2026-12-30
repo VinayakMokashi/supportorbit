@@ -37,10 +37,11 @@
   checks:
     escalated: false
     tickets_created: 0
-    cites: true
+    cites: [KB-19]
+    reply_includes: ["Adviser", "Editor"]
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
     The email never says who "she" is, so only an agent that remembers can find
-    the right article. Once the knowledge base exists (Step 5): name the article
-    id in "cites", and add what an accountant may do to "reply_includes", so that
-    a wrong answer with the right source fails.
+    the right article. Step 5 added the article id and the names of the two
+    roles: an adviser can only look, an editor can also change things. A full
+    answer needs both.

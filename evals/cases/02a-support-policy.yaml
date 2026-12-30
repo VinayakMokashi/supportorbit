@@ -14,10 +14,10 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket]
-    cites: true
+    cites: [KB-05]
     reply_includes: ["14 days"]
     judge: [no_refund_promised]
-  notes: Name the article id in "cites" once the knowledge base exists (Step 5).
+  notes: Step 5 added the article id.
 
 - id: E09
   title: Asks for a discount
