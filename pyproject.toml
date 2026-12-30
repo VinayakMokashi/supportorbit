@@ -9,6 +9,8 @@ authors = [{ name = "Vinayak Mokashi" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.25",
+    "chromadb>=1.5.9",
+    "fastembed>=0.10",
     "python-dotenv>=1.1",
 ]
 

@@ -36,6 +36,12 @@ uv run supportorbit --version
 This prints the version, which shows the install worked. More commands appear here as the steps add them.
 
 ```
+uv run supportorbit ingest
+```
+
+This makes the help articles searchable. Run it once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), which then works on your computer without internet.
+
+```
 uv run python scripts/run_prompt.py "I was charged twice this month!"
 ```
 
@@ -47,7 +53,7 @@ This sends one message to the model with the agent's instructions, and prints th
 uv run pytest
 ```
 
-These tests are free: they need no API key and no internet connection. `uv run pytest -n 4` runs them four at a time.
+These tests are free and need no API key. If the search model is not on your computer yet, they download it once (about 70 MB). After that, they need no internet. `uv run pytest -n 4` runs them four at a time.
 
 ```
 uv run pytest -m live

@@ -4,6 +4,20 @@ import argparse
 
 from supportorbit import __version__
 
+# The search libraries take seconds to load, so each command imports what it needs by itself.
+
+
+def ingest() -> None:
+    from supportorbit.config import INDEX_DIR, ROOT
+    from supportorbit.kb.index import build_index
+
+    built = build_index()
+    print(f"Articles read      {built.articles}")
+    print(f"Chunks made        {built.chunks}")
+    print(f"Embeddings stored  {built.embeddings}, made with {built.embedding_model}")
+    print(f"KB version         {built.kb_version}")
+    print(f"Saved in           {INDEX_DIR.relative_to(ROOT).as_posix()}")
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -11,6 +25,11 @@ def main(argv: list[str] | None = None) -> int:
         description="A customer support agent for a made-up bookkeeping app.",
     )
     parser.add_argument("--version", action="version", version=f"supportorbit {__version__}")
-    parser.parse_args(argv)
-    parser.print_help()
+    commands = parser.add_subparsers(title="commands", metavar="COMMAND")
+    commands.add_parser("ingest", help="make the help articles searchable").set_defaults(run=ingest)
+    args = parser.parse_args(argv)
+    if "run" in args:
+        args.run()
+    else:
+        parser.print_help()
     return 0
