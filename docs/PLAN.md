@@ -353,7 +353,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
   - what we never store in case notes: order or account facts such as a status, a date or an amount. Those must come from a fresh tool call each time;
   - the linking rule: conversations are joined only through a verified customer id, never by matching names or text;
   - the isolation rule: every read needs a customer id;
-  - when a conversation closes (the customer starts a new session, presses "end conversation", or a scripted run finishes) and how it is labelled: `escalated` if any escalation happened, otherwise `resolved`, with a separate flag when the customer says the answer solved it.
+  - when a conversation closes (the customer starts a new session, presses "end conversation", stays silent for 24 hours, or a scripted run finishes) and how it is labelled (policy rule P-33): `escalated` if it was handed over, `open` if a ticket is waiting or a question was left without an answer, otherwise `resolved`, with a separate flag when the customer says the answer solved it.
 
   Plus minimal code to write and read a record.
 - **Test:** Write a record and read it back unchanged. A read for a different customer returns nothing. The schema builds from an empty file.
@@ -470,7 +470,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (at least 1):** one regression case per fix.
 
 #### Step 29. Support-lead dashboard (spec task 29)
-- **Build:** A "Support lead" tab in the app, reading the app's main database. It shows resolution rate (conversations closed as resolved, out of all closed), escalation rate (conversations with at least one escalation, out of all), tool-call success rate, and typical time to resolution and time to handoff, plus volume, cache hit rate, cost per conversation and a list of recent escalations with ticket ids. A script replays the synthetic conversations through the real app into the main database, tagged as replay, so the dashboard has real agent runs to show. A filter separates live sessions, test runs and replays. The definitions are written next to the numbers. Eval results stay in the eval reports, not here.
+- **Build:** A "Support lead" tab in the app, reading the app's main database. It shows resolution rate (conversations closed as resolved, out of all closed), escalation rate (conversations that were handed over, out of all closed), tool-call success rate, and typical time to resolution and time to handoff, plus volume, cache hit rate, cost per conversation and a list of recent escalations with ticket ids. A script replays the synthetic conversations through the real app into the main database, tagged as replay, so the dashboard has real agent runs to show. A filter separates live sessions, test runs and replays. The definitions are written next to the numbers. Eval results stay in the eval reports, not here.
 - **Test:** Unit tests on a small database with known counts. Playwright: the tab opens from the chat screen and its numbers match a direct database query. A screenshot with data from real runs.
 - **Done when:** The dashboard opens from the chat screen and its numbers come from real agent runs.
 - **Evidence:** A screenshot of the running dashboard, filled by real agent runs.

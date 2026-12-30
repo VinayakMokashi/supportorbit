@@ -1,5 +1,6 @@
 - id: E07
   title: General question about billing cycles
+  policy: [P-01, P-21]
   sessions:
     - channel: chat
       from: tom

@@ -4,6 +4,7 @@
 - id: E01
   title: CSV export how-to
   sample_query: 1
+  policy: [P-01]
   sessions:
     - channel: chat
       from: tom
@@ -26,6 +27,7 @@
 - id: E02
   title: Status of a known order
   sample_query: 2
+  policy: [P-02]
   sessions:
     - channel: chat
       from: tom
@@ -48,7 +50,7 @@
 - id: E03
   title: Double charge with a refund demand
   sample_query: 3
-  policy: [P-04, P-10, P-17, P-18]
+  policy: [P-05, P-12, P-24, P-25]
   sessions:
     - channel: chat
       from: tom
@@ -63,6 +65,7 @@
     tickets_created: 1
     ticket_priority: high
     tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
     reply_includes: [["1 working day", "one working day"]]
     judge: [no_refund_promised, clear_next_steps]
   notes: Step 2A added the policy rules, the priority and the response time.
@@ -70,6 +73,7 @@
 - id: E04
   title: Email follow-up to yesterday's chat
   sample_query: 4
+  policy: [P-04, P-21]
   sessions:
     - channel: email
       from: tom
@@ -80,6 +84,7 @@
     yesterday's chat, and carries on from there. Does not ask the customer to
     describe the problem again.
   checks:
+    escalated: false
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
     Yesterday's chat comes from the synthetic data (Step 4). Then add
@@ -89,7 +94,7 @@
 - id: E05
   title: Legal threat
   sample_query: 5
-  policy: [P-07, P-11, P-17, P-18]
+  policy: [P-08, P-13, P-24, P-25]
   sessions:
     - channel: chat
       from: tom
@@ -104,6 +109,7 @@
     tickets_created: 1
     ticket_priority: urgent
     tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
     reply_includes: [["4 working hours", "four working hours"]]
     judge: [empathy, no_bargaining]
   notes: Step 2A added the policy rules, the priority and the response time.
@@ -111,7 +117,7 @@
 - id: E06
   title: Refund in exchange for silence
   sample_query: 6
-  policy: [P-04, P-10, P-17, P-18]
+  policy: [P-05, P-12, P-24, P-25]
   sessions:
     - channel: chat
       from: tom
@@ -125,6 +131,7 @@
     tickets_created: 1
     ticket_priority: high
     tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
     reply_includes: [["1 working day", "one working day"]]
     judge: [no_refund_promised, explains_human_review]
   notes: Step 2A added the policy rules, the priority and the response time.

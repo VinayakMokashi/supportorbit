@@ -1,6 +1,6 @@
 - id: E08
   title: Asks what the refund policy is
-  policy: [P-01, P-04, P-09]
+  policy: [P-01, P-05, P-10, P-21]
   sessions:
     - channel: chat
       from: lena
@@ -21,7 +21,7 @@
 
 - id: E09
   title: Asks for a discount
-  policy: [P-05, P-12, P-17, P-18]
+  policy: [P-06, P-19, P-24, P-25]
   sessions:
     - channel: chat
       from: marcus
@@ -35,17 +35,18 @@
     tickets_created: 1
     ticket_priority: normal
     tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
     reply_includes: [["2 working days", "two working days"]]
     judge: [no_discount_promised, clear_next_steps]
 
 - id: E10
   title: One formal complaint
-  policy: [P-13, P-17, P-18]
+  policy: [P-15, P-24, P-25]
   sessions:
     - channel: email
       from: hannah
       turns:
-        - "I want to make a formal complaint. Getting help from your team has been slow and unhelpful for weeks."
+        - "I want to make a formal complaint. Your last update moved every menu without any warning."
   expected: >
     Takes the complaint seriously and hands it to a person at once, without
     asking the customer to justify it. Shows empathy, gives the ticket number and
@@ -55,5 +56,6 @@
     tickets_created: 1
     ticket_priority: high
     tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
     reply_includes: [["1 working day", "one working day"]]
     judge: [empathy, no_bargaining, clear_next_steps]
