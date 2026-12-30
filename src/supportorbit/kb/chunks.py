@@ -16,8 +16,6 @@ class Chunk:
     id: str  # KB-18.2 is the second piece of KB-18
     article: str
     title: str
-    category: str
-    section: str  # the heading it begins with, or "" at the top of an article
     text: str
 
 
@@ -36,13 +34,6 @@ def split(article: Article, max_words: int = MAX_WORDS) -> list[Chunk]:
         groups[-1].append(section)
         room -= words
     return [
-        Chunk(
-            id=f"{article.id}.{number}",
-            article=article.id,
-            title=article.title,
-            category=article.category,
-            section=group[0].splitlines()[0][3:] if group[0].startswith("## ") else "",
-            text="\n\n".join(group),
-        )
+        Chunk(id=f"{article.id}.{number}", article=article.id, title=article.title, text="\n\n".join(group))
         for number, group in enumerate(groups, 1)
     ]

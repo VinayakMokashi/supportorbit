@@ -39,7 +39,9 @@ This prints the version, which shows the install worked. More commands appear he
 uv run supportorbit ingest
 ```
 
-This makes the help articles searchable. Run it once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), which then works on your computer without internet.
+This prepares the help articles for searching. The search itself comes with the next step. Run the command once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), so it needs the internet once. You can ignore a message about `HF_TOKEN`.
+
+The result is in the folder `var/chroma`. To start over, delete that folder and run the command again. Do not delete all of `var`: the record of what the model calls cost is in there too.
 
 ```
 uv run python scripts/run_prompt.py "I was charged twice this month!"
@@ -76,6 +78,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/policy/` | The support policy that the agent follows |
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
+| `var/` | What the app writes while it runs: the search index, the search model and the record of costs. Not in git |
 
 ## Branches
 

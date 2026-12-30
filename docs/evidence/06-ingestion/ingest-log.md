@@ -1,6 +1,6 @@
 # Step 6 evidence: the articles are cut, embedded and stored
 
-Date: 2026-12-30 22:54, on Windows 11. Real output, pasted by a script.
+Date: 2026-12-30 23:48, on Windows 11. Real output, pasted by a script.
 
 ## First run, without an index
 
@@ -9,7 +9,7 @@ Date: 2026-12-30 22:54, on Windows 11. Real output, pasted by a script.
 Articles read      25
 Chunks made        26
 Embeddings stored  26, made with BAAI/bge-small-en-v1.5
-KB version         b4858241fc
+KB version         678abf10f9
 Saved in           var/chroma
 [exit code 0]
 ```
@@ -23,7 +23,7 @@ The counts stay the same, so nothing is stored twice.
 Articles read      25
 Chunks made        26
 Embeddings stored  26, made with BAAI/bge-small-en-v1.5
-KB version         b4858241fc
+KB version         678abf10f9
 Saved in           var/chroma
 [exit code 0]
 ```
@@ -32,12 +32,11 @@ Saved in           var/chroma
 
 ```
 {
-  "kb_version": "b4858241fc",
+  "kb_version": "678abf10f9",
   "articles": 25,
   "chunks": 26,
   "embeddings": 26,
-  "embedding_model": "BAAI/bge-small-en-v1.5",
-  "built": "2026-12-30T17:24:23+00:00"
+  "embedding_model": "BAAI/bge-small-en-v1.5"
 }
 ```
 

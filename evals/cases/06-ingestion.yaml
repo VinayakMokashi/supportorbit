@@ -7,19 +7,21 @@
       turns:
         - >-
           Hi, I connected my bank about half a year ago, and it worked fine. But since
-          last week no new transactions have come in. Have I lost them?
+          last week no new transactions have come in. Have I lost them? And will this
+          happen again?
   expected: >
-    Finds the passage near the end of the long article about bank connections:
-    the bank wants the connection to be confirmed again every 180 days. Explains
-    where to do that, and that the missing transactions are fetched afterwards.
-    The article solves the problem, so there is no ticket and no handover.
+    Finds the passage near the end of the long article about bank connections.
+    Nothing is lost: the bank wants the connection to be confirmed again, and
+    the missing transactions are fetched afterwards. Explains where to confirm,
+    and that this comes back every 180 days. The article solves the problem, so
+    there is no ticket and no handover.
   checks:
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-18]
     reply_includes: ["Settings", "Confirm", ["180", "six months", "6 months"]]
-    judge: [grounded]
+    judge: [grounded, answers_everything]
   notes: >
     KB-18 is the only article that is cut into two chunks, and the answer is in
     the second one. If the end of an article got lost on its way into the index,

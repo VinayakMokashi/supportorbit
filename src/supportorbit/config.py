@@ -17,7 +17,8 @@ EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"  # for search; free, runs on this com
 WARN_AT = 7.00
 STOP_AT = 9.50
 
-# Everything the app writes while it runs. Not in git: all of it can be made again.
+# Everything the app writes while it runs. Not in git. The index and the model can be made
+# again at any time, but not the spend folder: it holds the costs that are not in the ledger yet.
 VAR_DIR = ROOT / "var"
 INDEX_DIR = VAR_DIR / "chroma"
 MODEL_DIR = VAR_DIR / "models"

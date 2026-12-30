@@ -289,7 +289,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (2):** a different how-to; a question the KB does not cover (admit it, invent nothing).
 
 #### Step 6. Ingestion (spec task 6)
-- **Build:** A command that reads the articles, splits them into chunks along their headings (roughly 150 to 300 words, with the article id, title and section kept on each chunk), turns each chunk into an embedding with the local model, and stores them in Chroma. Running it again replaces the old index. It prints how many articles, chunks and embeddings it handled and writes a small manifest (KB version, counts, model name).
+- **Build:** A command that reads the articles, splits them into chunks along their headings (roughly 150 to 300 words, with the article id and title kept on each chunk; the section headings are part of its text), turns each chunk into an embedding with the local model, and stores them in Chroma. Running it again replaces the old index. It prints how many articles, chunks and embeddings it handled and writes a small manifest (KB version, counts, model name).
 - **Test:** Unit tests for the splitter. An ingest of a tiny fixture corpus with a known chunk count. For the real corpus, the number of stored chunks must equal the number the splitter produces, and a second run must leave the same count.
 - **Done when:** The pipeline runs without errors and the store holds the expected number of chunks.
 - **Evidence:** The console log with the counts.
