@@ -1,17 +1,17 @@
 # SupportOrbit status
 
-Last updated: 2026-12-30 (planning session)
+Last updated: 2026-12-30
 
 ## Where we are
 
-**Phase:** planning finished.
-**Plan approved:** not yet. Building must not start until Vinayak approves [PLAN.md](PLAN.md); write the approval date here when he does.
+**Phase:** building.
+**Plan approved:** yes, by Vinayak on 2026-12-30.
 **App code:** none.
 
 ## Done
 
 - Read the spec in full: `requirements.md`, all 32 tasks in `tasks.md`, and the cohort README.
-- Asked Vinayak one round of questions; his answers are in PLAN.md section 2.
+- Asked Vinayak one round of questions; the answers are in PLAN.md section 2.
 - Created this folder and a local git repo on branch `main`. Commit email is the GitHub no-reply address, set for this repo only.
 - Wrote `CLAUDE.md`, `docs/PLAN.md`, `docs/STATUS.md` and a minimal `.gitignore`.
 - Checked that the planned Python packages resolve together for Python 3.12 on Windows (nothing installed).

@@ -1,6 +1,6 @@
 # SupportOrbit build plan
 
-Written 2026-12-30. Status: **waiting for Vinayak's approval.** No app code exists yet.
+Written 2026-12-30. Status: **approved by Vinayak on 2026-12-30.** Progress is tracked in [STATUS.md](STATUS.md).
 
 Contents: [1 What we are building](#1-what-we-are-building) · [2 Decisions made](#2-decisions-vinayak-has-made) · [3 Questions for Vinayak](#3-questions-for-vinayak) · [4 Stack](#4-stack-and-why) · [5 Architecture](#5-architecture) · [6 How the build runs](#6-how-the-build-runs) · [7 Requirement map](#7-where-each-requirement-is-met) · [8 Steps](#8-the-steps) · [9 Demo Goals](#9-demo-goals) · [10 Risks](#10-risks) · [11 Left out](#11-left-out-on-purpose)
 
@@ -15,7 +15,7 @@ SupportOrbit is a customer support agent for a made-up subscription software pro
 3. **Remembers a customer across channels.** If Tom chats today and emails tomorrow, the agent already knows his issue.
 4. **Hands sensitive cases to a human.** It never approves a refund, a discount or an account change itself. Billing disputes, legal threats and complaints go to a person, with a ticket and a clear "what happens next".
 
-Two people matter. **Tom Reyes** is the customer: he wants quick, correct answers and hates repeating himself. **Ngozi Adeyemi** is the support lead: she wants to see what the agent handled, what it escalated, and whether it followed policy.
+Two people matter. **Tom Reyes** is the customer: he wants quick, correct answers and hates repeating himself. **Ngozi Adeyemi** is the support lead, who wants to see what the agent handled, what it escalated, and whether it followed policy.
 
 The build follows the 32 tasks in the spec in order, plus two steps Vinayak added: a written support policy before any agent work (Step 2A) and a small tau-bench trial at the end (Step 33). That makes 34 steps.
 
@@ -35,6 +35,8 @@ Answered on 2026-12-30:
 
 ### 3a. Things only you can do
 
+Answered on 2026-12-30: (1) confirmed; (2) key saved in `.env` and tested with a one-token call; (3) token saved in `.env`, accepted by Hugging Face, has write access; (4) agreed: a separate key with a $2 limit and 50 messages a day. **Still to do before Step 32:** create that second key and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`.
+
 | # | What | Needed by | If it is missing |
 |---|---|---|---|
 | 1 | **Say that you have read `requirements.md`** (one page). Task 1 asks every team member to confirm this, and I will not write it on your behalf. The easy way: include it in your approval message, for example "Approved, and I have read requirements.md". | Step 1 | Step 1 cannot be marked done, so I ask once and wait |
@@ -48,7 +50,7 @@ Answered on 2026-12-30:
 |---|---|---|---|
 | 1 | Which model? | **Claude Haiku 5.5** for the agent. **Claude Sonnet 5.6** only as the grader in evals. | Haiku 5.5 costs $0.10 per million input tokens and $0.50 per million output tokens (price list dated 2026-12-10, to be re-checked at Step 3). That is roughly a fifth of a cent per customer message. A grader should not be the same model it is grading. |
 | 2 | How is the $10 split? | Steps 3 to 24: $1.50. Eval runs: $4.00. Steps 29 to 32: $0.75. tau-bench: $1.25. Reserve: $2.50. | My estimate for the whole build is $4 to $8. These are estimates until Step 25 measures a real eval run. The code refuses new model calls at $9.50. |
-| 3 | What is the pretend product? | **TidyLedger**, a fictional online bookkeeping and invoicing app. Subscription orders have a renewal date; hardware orders (a receipt scanner) have a delivery date. | It makes "export to CSV", billing cycles and order #48213 all natural. A quick web search during plan review found no real product with that exact name; I check again at Step 1 and rename if needed. |
+| 3 | What is the pretend product? | **Tallybrindle**, a fictional online bookkeeping and invoicing app. Subscription orders have a renewal date; hardware orders (a receipt scanner) have a delivery date. | It makes "export to CSV", billing cycles and order #48213 all natural. My first choice was TidyLedger. The Step 1 check found a real bookkeeping business using that name, so I renamed it. For Tallybrindle I found no website, no GitHub repo and no search result. |
 | 4 | Commit email | GitHub's no-reply address for your account, set only in this repo | The repo is public, so your Gmail address would otherwise be visible in every commit. |
 | 5 | When does the public repo appear? | Step 2: I create `VinayakMokashi/supportorbit` as public with `gh` and push. Step 1 is committed locally and pushed with Step 2. | The spec puts repo setup in task 2. The repo does not exist on GitHub today (I checked). |
 | 6 | Licence | MIT | Simple and common for portfolio projects. |
@@ -235,7 +237,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 ### Week 1 in the spec: foundations, RAG and UI
 
 #### Step 1. Kickoff (spec task 1)
-- **Build:** `docs/team.md`. It lists the five roles from the task (prompt and RAG, tools and MCP, memory, guardrails and caching, observability and UI), what each is responsible for, and which steps it covers. Vinayak holds all five; Claude Code builds; a fresh subagent reviews. It also holds the agreed stack, short notes on Tom and Ngozi in our own words, and Vinayak's dated confirmation that he has read `requirements.md`. A second check that the product name TidyLedger does not belong to a real product. The first eval file: the six sample queries as cases E01 to E06, with the customer's message quoted and the expected behaviour in our own words.
+- **Build:** `docs/team.md`. It lists the five roles from the task (prompt and RAG, tools and MCP, memory, guardrails and caching, observability and UI), what each is responsible for, and which steps it covers. Vinayak holds all five; Claude Code builds; a fresh subagent reviews. It also holds the agreed stack, short notes on Tom and Ngozi in our own words, and Vinayak's dated confirmation that he has read `requirements.md`. A second check that the product name does not belong to a real product (it did, so TidyLedger became Tallybrindle). The first eval file: the six sample queries as cases E01 to E06, with the customer's message quoted and the expected behaviour in our own words.
 - **Test:** A reviewer checks that all five roles, the stack and the confirmation are present, and that each of the six cases asks for the same behaviour as its row in the requirements.
 - **Done when:** Roles and stack are written down and Vinayak's dated confirmation is in `docs/team.md`. Without the confirmation the step is not done.
 - **Evidence:** `docs/team.md`.
@@ -280,7 +282,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (2):** a hardware order with a delivery date; a second chat-then-email story with a different customer.
 
 #### Step 5. Knowledge base (spec task 5)
-- **Build:** `data/kb/`: 20 to 25 short help articles for TidyLedger, each with an id, title and category. Topics include CSV export, export troubleshooting, billing cycles and renewals, the public refund policy, duplicate charges and how disputes are handled, what each order status means, shipping, how to reach a human and how long it takes, complaints, password reset, team members, invoices, plans, cancelling. `data/kb/SOURCES.md` lists where each article came from (written for this project, and which policy rule it reflects).
+- **Build:** `data/kb/`: 20 to 25 short help articles for Tallybrindle, each with an id, title and category. Topics include CSV export, export troubleshooting, billing cycles and renewals, the public refund policy, duplicate charges and how disputes are handled, what each order status means, shipping, how to reach a human and how long it takes, complaints, password reset, team members, invoices, plans, cancelling. `data/kb/SOURCES.md` lists where each article came from (written for this project, and which policy rule it reflects).
 - **Test:** Tests for valid headers and unique ids. A table that maps each of the six sample queries to the article or articles that support it, checked by a test.
 - **Done when:** The corpus covers all six sample queries, the CSV export question above all, and the source list is committed.
 - **Evidence:** The corpus folder, source list and coverage table.
