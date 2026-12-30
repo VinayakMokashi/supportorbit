@@ -1,16 +1,16 @@
 # SupportOrbit status
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Where we are
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** none open. Step 5 is done; Step 6 is next.
+**Current step:** none open. Step 6 is done; Step 7 is next.
 
 ## Exact next action
 
-Start Step 6 (ingestion) on branch `step/06-ingestion`. See PLAN.md section 8, and the notes for Step 6 at the end of this file.
+Start Step 7 (retrieval) on branch `step/07-retrieval`. See PLAN.md section 8, and the notes for Step 7 at the end of this file.
 
 ## Open questions for Vinayak
 
@@ -26,7 +26,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $0.23 after Step 5 | $10.00 | $7.00 | $9.50 |
+| $0.23 after Step 6 | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
@@ -39,7 +39,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | 3 | System prompt | Done | `step-03` | [note](steps/03-system-prompt.md) |
 | 4 | Synthetic data | Done | `step-04` | [note](steps/04-synthetic-data.md) |
 | 5 | Knowledge base | Done | `step-05` | [note](steps/05-knowledge-base.md) |
-| 6 to 33 | See PLAN.md section 8 | Not started | | |
+| 6 | Ingestion | Done | `step-06` | [note](steps/06-ingestion.md) |
+| 7 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
@@ -61,6 +62,9 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 ## Notes for later steps
 
-- **Step 6.** Tried out on 2026-12-30: fastembed returns normalised vectors of 384 numbers, adds no prefix to a question, and cuts a text at 512 tokens without a warning (`token_count` never returns more than 512). After the first download (67 MB) it loads without internet if `local_files_only=True` is set. Chroma wants collection names of at least 3 characters. Deleting a collection and creating it again breaks programs that have it open and leaves old folders behind, so update it in place. On Windows, close the client before deleting its folder.
+- **Step 7.** `Index()` on a folder without an index makes an empty one, and a search in it finds nothing without an error. So refuse to search if the manifest is missing or its KB version does not match the articles, and say that `uv run supportorbit ingest` has to run. An index that is open while `ingest` runs in another program goes on searching the old embeddings, and a deleted chunk comes back with the text `None`. Check in a test that the score is the cosine similarity: no test does that yet. fastembed adds nothing to a question, although the makers of the model suggest a sentence in front of it: measure whether it helps.
+- **Step 8.** The prompt does not say yet how to name an article. Ask for the id, for example [KB-18]: the eval check `cites` counts ids only.
+- **Step 9.** The README has to say that the app must be restarted after `ingest`.
 - **Step 18.** The rough check `promises_money` in the live tests also flags the article's own rule ("can be refunded if you ask within 14 days"). The real check must let general rules through.
+- **Step 20.** Read the KB version once, when the index is opened, and not with every question. An open index still searches the old articles, and its results must not be cached under the new version.
 - **Step 25.** `evals/README.md` says how texts are compared: upper and lower case are the same, and a text has to begin where a word begins.

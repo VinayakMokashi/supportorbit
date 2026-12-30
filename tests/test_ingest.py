@@ -140,8 +140,19 @@ def test_a_small_collection_gives_the_expected_chunks(fake_model, kb):
     assert json.loads((kb.index / "manifest.json").read_text(encoding="utf-8")) == vars(manifest)
 
 
-def test_an_index_that_is_not_finished_has_no_manifest(fake_model, kb, monkeypatch):
+def test_a_run_that_stops_halfway_leaves_no_manifest(fake_model, kb, monkeypatch):
     build_index(kb.folder, kb.index)
+
+    def stop(*_):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Index, "replace", stop)
+    with pytest.raises(KeyboardInterrupt):
+        build_index(kb.folder, kb.index)
+    assert not (kb.index / "manifest.json").exists()
+
+
+def test_a_wrong_number_of_chunks_is_an_error(fake_model, kb, monkeypatch):
     monkeypatch.setattr(Index, "count", lambda self: 2)
     with pytest.raises(RuntimeError, match="made 3 chunks, but the index holds 2"):
         build_index(kb.folder, kb.index)
