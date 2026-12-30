@@ -1,0 +1,66 @@
+[
+  {
+    "id": "C-101",
+    "name": "Tom Reyes",
+    "trade": "carpenter",
+    "login": "tom",
+    "email": "tom.reyes@example.com",
+    "joined_day": -400
+  },
+  {
+    "id": "C-102",
+    "name": "Priya Nair",
+    "trade": "translator",
+    "login": "priya",
+    "email": "priya.nair@example.com",
+    "joined_day": -200
+  },
+  {
+    "id": "C-103",
+    "name": "Marcus Webb",
+    "trade": "garden designer",
+    "login": "marcus",
+    "email": "marcus.webb@example.com",
+    "joined_day": -1080
+  },
+  {
+    "id": "C-104",
+    "name": "Lena Fischer",
+    "trade": "photographer",
+    "login": "lena",
+    "email": "lena.fischer@example.com",
+    "joined_day": -100
+  },
+  {
+    "id": "C-105",
+    "name": "Aisha Bello",
+    "trade": "bakery",
+    "login": "aisha",
+    "email": "aisha.bello@example.com",
+    "joined_day": -540
+  },
+  {
+    "id": "C-106",
+    "name": "Diego Santos",
+    "trade": "bike repair shop",
+    "login": "diego",
+    "email": "diego.santos@example.com",
+    "joined_day": -70
+  },
+  {
+    "id": "C-107",
+    "name": "Hannah Cole",
+    "trade": "ceramics studio",
+    "login": "hannah",
+    "email": "hannah.cole@example.com",
+    "joined_day": -495
+  },
+  {
+    "id": "C-108",
+    "name": "Kenji Mori",
+    "trade": "tea shop",
+    "login": "kenji",
+    "email": "kenji.mori@example.com",
+    "joined_day": -150
+  }
+]

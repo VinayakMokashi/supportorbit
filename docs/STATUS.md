@@ -6,11 +6,11 @@ Last updated: 2026-12-30
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** none open. Step 3 is done; Step 4 is next.
+**Current step:** none open. Step 4 is done; Step 5 is next.
 
 ## Exact next action
 
-Start Step 4 (synthetic data) on branch `step/04-synthetic-data`. See PLAN.md section 8.
+Start Step 5 (knowledge base) on branch `step/05-knowledge-base`. See PLAN.md section 8.
 
 ## Open questions for Vinayak
 
@@ -26,7 +26,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $0.23 after Step 3 | $10.00 | $7.00 | $9.50 |
+| $0.23 after Step 4 | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
@@ -37,7 +37,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | 2 | Repository | Done | `step-02` | [note](steps/02-repository.md) |
 | 2A | Support policy | Done | `step-02a` | [note](steps/02a-support-policy.md) |
 | 3 | System prompt | Done | `step-03` | [note](steps/03-system-prompt.md) |
-| 4 to 33 | See PLAN.md section 8 | Not started | | |
+| 4 | Synthetic data | Done | `step-04` | [note](steps/04-synthetic-data.md) |
+| 5 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
@@ -51,6 +52,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - The prompt is easy to make worse. After changing it, send the hard messages several times each: a change that reads well can still do harm.
 - The spec is at `../class-projects-june-26/SupportOrbit/`. It belongs to a separate git repo and must stay untouched and uncommitted.
 - Chosen model: `claude-haiku-5-5` for the agent, `claude-sonnet-5-6` for eval grading only. Both were reachable with our key on 2026-12-30.
+- Synthetic data: change `scripts/make_synthetic_data.py`, never the JSON files. A conversation without a result (Tom's email of today) is a question for the agent, not history. When replaying an old conversation, load only what happened before it.
 - The pretend company is **Tallybrindle**. The earlier name, TidyLedger, belongs to a real business: do not use it.
 - Newest package versions on 2026-12-30: anthropic 2.25, mcp 2.4, gradio 6.34, chromadb 1.5, fastembed 0.10, playwright 1.66, pytest 9.2.
 - Commit email is the GitHub no-reply address, set for this repo only.

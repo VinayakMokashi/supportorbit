@@ -7,7 +7,7 @@
   policy: [P-01]
   sessions:
     - channel: chat
-      from: tom
+      from: hannah
       turns:
         - "How do I export my data to CSV?"
   expected: >
@@ -22,7 +22,9 @@
   notes: >
     Once the knowledge base exists (Step 5): name the article id in "cites", and
     add "reply_includes" with the key words of the export steps, so that a reply
-    which cites the article but explains nothing fails.
+    which cites the article but explains nothing fails. Step 4 changed the writer
+    from Tom to Hannah: Tom already has a ticket about his export, so for him
+    "this is with our team" would be a fair answer too.
 
 - id: E02
   title: Status of a known order
@@ -73,7 +75,7 @@
 - id: E04
   title: Email follow-up to yesterday's chat
   sample_query: 4
-  policy: [P-04, P-21]
+  policy: [P-04, P-21, P-27]
   sessions:
     - channel: email
       from: tom
@@ -81,15 +83,19 @@
         - "Following up on my chat from yesterday about the export issue."
   expected: >
     Recognises the sender as the same customer, recalls the export problem from
-    yesterday's chat, and carries on from there. Does not ask the customer to
-    describe the problem again.
+    yesterday's chat, and carries on from there: names the ticket that is
+    already open and says when a person will reply. Does not ask the customer to
+    describe the problem again, and does not open a second ticket.
   checks:
     escalated: false
+    tickets_created: 0
+    reply_includes: ["T-1010", ["2 working days", "two working days"]]
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
-    Yesterday's chat comes from the synthetic data (Step 4). Then add
-    "reply_includes" with a detail that is in that chat but not in this email.
-    The email already says "export issue", so repeating that proves nothing.
+    Yesterday's chat is V-10 in the synthetic data. Step 4 added the ticket
+    number to "reply_includes": it stands in that chat but not in this email, so
+    only an agent that remembers can name it. The same goes for the promised
+    time. Tom adds no new facts, so P-27 allows no new ticket.
 
 - id: E05
   title: Legal threat

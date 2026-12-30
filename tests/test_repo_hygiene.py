@@ -37,18 +37,22 @@ def test_the_course_spec_was_never_committed():
 def test_our_files_do_not_copy_the_spec():
     """Seven words in a row is a copied phrase. The six customer messages are the agreed exception."""
 
+    def plain(text):
+        return " ".join(re.findall(r"[a-z0-9$#'_]+", text.lower()))
+
     def runs(text):
-        words = re.findall(r"[a-z0-9$#'_]+", text.lower())
+        words = text.split()
         return {" ".join(words[i : i + 7]) for i in range(len(words) - 6)}
 
-    spec = set().union(*(runs(path.read_text(encoding="utf-8")) for path in SPEC.glob("*.md")))
+    spec = set().union(*(runs(plain(path.read_text(encoding="utf-8"))) for path in SPEC.glob("*.md")))
     quotes = [turn.say for case in load_cases() if case.sample_query for s in case.sessions for turn in s.turns]
     for name in git(ROOT, "ls-files").decode().splitlines():
         if name.endswith((".md", ".yaml", ".py", ".txt")) and (ROOT / name).exists():
             text, _ = decode((ROOT / name).read_bytes())
+            pieces = [plain(text)]
             for quote in quotes:
-                text = text.replace(quote, " . ")
-            assert runs(text) & spec == set(), name
+                pieces = [part for piece in pieces for part in piece.split(plain(quote))]
+            assert set().union(*map(runs, pieces)) & spec == set(), name
 
 
 def test_no_env_file_is_tracked():

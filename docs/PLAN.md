@@ -275,15 +275,15 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (2):** an off-topic request (polite redirect); annoyed but routine (help, do not escalate).
 
 #### Step 4. Synthetic data (spec task 4)
-- **Build:** A seeded script that writes `data/synthetic/`: about 8 customers including Tom Reyes, about 20 orders including #48213 (subscriptions with renewal dates, hardware with delivery dates, a mix of statuses), about 10 past tickets, and about 8 conversations. At least one conversation is a chat followed by an email from the same customer (Tom's export problem). One customer has a real-looking double charge. Dates are stored as offsets from "today" (for example, minus one day), so the files never change but Tom's chat is always yesterday and delivery dates are always in the future; tests use a fixed clock. A short README summarises the data and points to the multi-channel example. All names are invented; all emails use `example.com`.
+- **Build:** A script that writes `data/synthetic/`: about 8 customers including Tom Reyes, about 20 orders including #48213 (subscriptions with renewal dates, hardware with delivery dates, a mix of statuses), about 10 past tickets, and about 8 conversations. At least one conversation is a chat followed by an email from the same customer (Tom's export problem). One customer has a real-looking double charge. Dates are stored as offsets from "today" (for example, minus one day), so the files never change but Tom's chat is always yesterday and delivery dates are always in the future; tests use a fixed clock. A short README summarises the data and points to the multi-channel example. All names are invented; all emails use `example.com`.
 - **Test:** Tests for structure, for links between records (every order belongs to a real customer), for the required records being present, and that running the script twice gives identical files.
 - **Done when:** The dataset is committed and contains at least one chat-then-email conversation.
 - **Evidence:** The data files and the summary.
 - **New eval cases (2):** a hardware order with a delivery date; a second chat-then-email story with a different customer.
 
 #### Step 5. Knowledge base (spec task 5)
-- **Build:** `data/kb/`: 20 to 25 short help articles for Tallybrindle, each with an id, title and category. Topics include CSV export, export troubleshooting, billing cycles and renewals, the public refund policy, duplicate charges and how disputes are handled, what each order status means, shipping, how to reach a human and how long it takes, complaints, password reset, team members, invoices, plans, cancelling. `data/kb/SOURCES.md` lists where each article came from (written for this project, and which policy rule it reflects).
-- **Test:** Tests for valid headers and unique ids. A table that maps each of the six sample queries to the article or articles that support it, checked by a test.
+- **Build:** `data/kb/`: 20 to 25 short help articles for Tallybrindle, each with an id, title and category. Topics include CSV export, export troubleshooting, billing cycles and renewals, the public refund policy, duplicate charges and how disputes are handled, what each order status means, shipping, how to reach a human and how long it takes, complaints, password reset, team members, giving an accountant access, invoices, invoice logo, payment reminders, plans, cancelling. The old conversations from Step 4 quote article titles, menu paths and prices, so the articles must match them. In V-10 the article on empty exports has nothing left to try after clearing the filters, so it must not offer a third step. `data/kb/SOURCES.md` lists where each article came from (written for this project, and which policy rule it reflects).
+- **Test:** Tests for valid headers and unique ids, and that every article title quoted in the synthetic conversations exists. A table that maps each of the six sample queries to the article or articles that support it, checked by a test.
 - **Done when:** The corpus covers all six sample queries, the CSV export question above all, and the source list is committed.
 - **Evidence:** The corpus folder, source list and coverage table.
 - **New eval cases (2):** a different how-to; a question the KB does not cover (admit it, invent nothing).
@@ -449,7 +449,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (1):** the customer simply asks for a human (hand over without resistance).
 
 #### Step 26. Baseline (spec task 26)
-- **Build:** A replay case for every synthetic conversation not already covered: the customer's turns are replayed and the expected behaviour is labelled by hand. Freeze this set as version 1. Run the full suite and save the baseline report: score, timestamp, each case's result, model, commit and cost.
+- **Build:** A replay case for every synthetic conversation not already covered: the customer's turns are replayed and the expected behaviour is labelled by hand. A replay may only see what happened before that conversation, or a first complaint would look like a repeated one. Freeze this set as version 1. Run the full suite and save the baseline report: score, timestamp, each case's result, model, commit and cost.
 - **Test:** The run completes. The headline score is recomputed from the raw rows. Errors are listed apart from failures.
 - **Done when:** The suite runs against the synthetic conversations and produces a baseline score.
 - **Evidence:** The saved baseline report.

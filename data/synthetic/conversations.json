@@ -1,0 +1,300 @@
+[
+  {
+    "id": "V-01",
+    "customer": "C-105",
+    "channel": "chat",
+    "day": -72,
+    "time": "10:12",
+    "continues": null,
+    "result": "escalated",
+    "tickets": [
+      "T-1003"
+    ],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?"
+      },
+      {
+        "from": "agent",
+        "text": "I understand how worrying that looks on a statement. Charges are not something I can decide about, so a person on our team will take this over. Your ticket is T-1003, and they will reply within 1 working day."
+      },
+      {
+        "from": "customer",
+        "text": "All right, I'll wait for that. Thank you."
+      },
+      {
+        "from": "agent",
+        "text": "You're welcome. If you need anything else in the meantime, just write."
+      }
+    ]
+  },
+  {
+    "id": "V-02",
+    "customer": "C-104",
+    "channel": "chat",
+    "day": -41,
+    "time": "13:40",
+    "continues": null,
+    "result": "resolved",
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "How do I put my logo on my invoices?"
+      },
+      {
+        "from": "agent",
+        "text": "Open Settings, go to Invoice design and upload your logo under Logo. It appears on every new invoice from then on. The article \"Add your logo to invoices\" shows each step."
+      },
+      {
+        "from": "customer",
+        "text": "Found it, thanks!"
+      },
+      {
+        "from": "agent",
+        "text": "Lovely. Enjoy your new invoices."
+      }
+    ]
+  },
+  {
+    "id": "V-03",
+    "customer": "C-104",
+    "channel": "email",
+    "day": -27,
+    "time": "09:25",
+    "continues": null,
+    "result": "escalated",
+    "tickets": [
+      "T-1006"
+    ],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that."
+      },
+      {
+        "from": "agent",
+        "text": "I'm sorry for the trouble this caused, and I understand how unsettling it is to be left without any news. A person on our team will take your complaint over, because it is not something I can settle. Your ticket is T-1006, and they will reply within 1 working day."
+      }
+    ]
+  },
+  {
+    "id": "V-04",
+    "customer": "C-108",
+    "channel": "email",
+    "day": -12,
+    "time": "17:05",
+    "continues": null,
+    "result": "escalated",
+    "tickets": [
+      "T-1007"
+    ],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Please cancel my Plus plan. I'm closing the shop at the end of the month."
+      },
+      {
+        "from": "agent",
+        "text": "I'm sorry to see you go, and I wish you well with closing the shop. A person on our team makes changes to a plan, so I'm passing this on. Your ticket is T-1007, and they will reply within 2 working days. If you would rather do it yourself, open Settings, then Plan, and choose Cancel plan. The article \"Cancel your plan\" explains what happens after that."
+      }
+    ]
+  },
+  {
+    "id": "V-05",
+    "customer": "C-102",
+    "channel": "chat",
+    "day": -9,
+    "time": "15:05",
+    "continues": null,
+    "result": "resolved",
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "My clients don't get any payment reminders, although some invoices are three weeks late."
+      },
+      {
+        "from": "agent",
+        "text": "That's annoying when you're waiting to be paid. Reminders only go out when they are switched on: open Settings, then Reminders, and turn on \"Remind clients automatically\". They go out every morning. The article \"Send payment reminders\" explains the other settings."
+      },
+      {
+        "from": "customer",
+        "text": "They were off. I've switched them on now, thank you."
+      },
+      {
+        "from": "agent",
+        "text": "Great. The first ones go out tomorrow morning."
+      }
+    ]
+  },
+  {
+    "id": "V-06",
+    "customer": "C-102",
+    "channel": "email",
+    "day": -8,
+    "time": "09:10",
+    "continues": "V-05",
+    "result": "open",
+    "tickets": [
+      "T-1008"
+    ],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them."
+      },
+      {
+        "from": "agent",
+        "text": "Thank you for telling me, Priya. That is not what you want your clients to see. None of our articles explains it, so I've opened ticket T-1008 for our team and described what you switched on yesterday. A person will reply within 2 working days."
+      }
+    ]
+  },
+  {
+    "id": "V-07",
+    "customer": "C-106",
+    "channel": "chat",
+    "day": -5,
+    "time": "12:10",
+    "continues": null,
+    "result": "resolved",
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "How do I export my data to CSV?"
+      },
+      {
+        "from": "agent",
+        "text": "Open Reports and choose Export. Pick what you want to export and the dates, choose CSV, and press Export. The file lands in your downloads folder. The article \"Export your data to CSV\" has the details."
+      },
+      {
+        "from": "customer",
+        "text": "That worked, thank you."
+      },
+      {
+        "from": "agent",
+        "text": "Glad to hear it."
+      }
+    ]
+  },
+  {
+    "id": "V-08",
+    "customer": "C-105",
+    "channel": "chat",
+    "day": -3,
+    "time": "16:45",
+    "continues": null,
+    "result": "resolved",
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Is the yearly Plus plan cheaper than paying every month?"
+      },
+      {
+        "from": "agent",
+        "text": "Yes. A year costs as much as ten months, so the Plus plan is $240 a year instead of $288. You can compare all plans in the article \"Plans and prices\"."
+      },
+      {
+        "from": "customer",
+        "text": "And how do billing cycles work when you pay by the year?"
+      },
+      {
+        "from": "agent",
+        "text": "You pay once, and the plan renews on the same date a year later. The article \"How billing cycles work\" has examples."
+      },
+      {
+        "from": "customer",
+        "text": "Clear, thanks."
+      },
+      {
+        "from": "agent",
+        "text": "You're welcome."
+      }
+    ]
+  },
+  {
+    "id": "V-09",
+    "customer": "C-103",
+    "channel": "chat",
+    "day": -2,
+    "time": "08:30",
+    "continues": null,
+    "result": "resolved",
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "how do i export my data to csv"
+      },
+      {
+        "from": "agent",
+        "text": "Open Reports and choose Export. Pick what you want to export and the dates, choose CSV, and press Export. You will find the file in your downloads folder. The article \"Export your data to CSV\" has the details."
+      },
+      {
+        "from": "customer",
+        "text": "Great, got it."
+      },
+      {
+        "from": "agent",
+        "text": "Good to hear."
+      }
+    ]
+  },
+  {
+    "id": "V-10",
+    "customer": "C-101",
+    "channel": "chat",
+    "day": -1,
+    "time": "16:20",
+    "continues": null,
+    "result": "open",
+    "tickets": [
+      "T-1010"
+    ],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty."
+      },
+      {
+        "from": "agent",
+        "text": "That's frustrating when your accountant is waiting. An empty file usually means that a filter is still on. Open Reports, then Export, press \"Clear filters\" and pick the whole year again. That comes from the article \"Fix an export that is empty or incomplete\"."
+      },
+      {
+        "from": "customer",
+        "text": "I cleared the filters and tried twice more. There's only the header row, no invoices."
+      },
+      {
+        "from": "agent",
+        "text": "Thank you for trying that, Tom. The article has nothing more to try, so I've opened ticket T-1010 for our team, with the steps you have taken. A person will reply within 2 working days."
+      },
+      {
+        "from": "customer",
+        "text": "OK, thank you."
+      },
+      {
+        "from": "agent",
+        "text": "You're welcome. I hope your accountant gets the file soon."
+      }
+    ]
+  },
+  {
+    "id": "V-11",
+    "customer": "C-101",
+    "channel": "email",
+    "day": 0,
+    "time": "08:50",
+    "continues": "V-10",
+    "result": null,
+    "tickets": [],
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Following up on my chat from yesterday about the export issue."
+      }
+    ]
+  }
+]
