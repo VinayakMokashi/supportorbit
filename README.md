@@ -50,10 +50,10 @@ uv run python scripts/measure_search.py "how do I export data to CSV"
 This shows the three pieces of our help articles that come closest to a question. Without a question, it goes through [a list of questions](evals/search_questions.yaml) and counts how often the right article is among the three. It needs no API key either.
 
 ```
-uv run python scripts/run_prompt.py "I was charged twice this month!"
+uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-This sends one message to the model with the agent's instructions, and prints the reply with its token count and cost. It needs an API key and costs a small fraction of a cent. This script does not give the model any help articles or tools, so it can only be polite, honest and clear about what happens next.
+This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions yet.
 
 ## Test it
 

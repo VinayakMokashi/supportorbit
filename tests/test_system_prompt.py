@@ -8,6 +8,7 @@ from datetime import date
 
 import pytest
 
+from supportorbit.kb.articles import load_articles
 from supportorbit.prompts import system_prompt
 from tests.live.test_system_prompt_live import promises_money
 from tests.test_policy import PRIORITIES, RULES, TIMES
@@ -27,7 +28,7 @@ HANDOVER = {
     "P-16": ["still not solved although an earlier conversation about it has ended", "a reply whose promised time has passed"],
     "P-17": ["for the second time in this conversation"],
     "P-18": ["ask for a person"],
-    "P-19": ["something you are not able or allowed to do", "an order that never arrived"],
+    "P-19": ["something you are not able or allowed to do", "cancelling or changing their plan", "an order that never arrived"],
 }
 
 OTHER_RULES = [
@@ -40,7 +41,8 @@ OTHER_RULES = [
     ("P-09", "are all you know about how Tallybrindle works"),
     ("P-09", "Mention a ticket only when you have its number"),
     ("P-09", "If a tool fails, say plainly that this did not work"),
-    ("P-10", "do not say whether they apply to this customer"),
+    ("P-08", "I'm sorry about the double charge\" are not"),
+    ("P-10", "do not say whether they apply to this customer. Do not bring up these rules yourself"),
     ("P-11", "Do it in this reply, with what you already know"),
     ("P-20", "hand over once and promise the shortest time"),
     ("P-21", "Being annoyed is not a complaint"),
@@ -48,6 +50,7 @@ OTHER_RULES = [
     ("P-21", "did not help the first time. Try the next step"),
     ("P-23", "nothing to do with Tallybrindle, say kindly that you cannot help"),
     ("P-25", "Tell them, in this order: that you understand; that a person on the team will take this over"),
+    ("P-24", 'Always add this sentence: "Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."'),
     ("P-25", "Promise no outcome, make no offer and do not argue"),
     ("P-27", "Do not discuss the decision again"),
     ("P-27", "Open another ticket, which names the first one, only if"),
@@ -128,6 +131,12 @@ def test_look_alikes_are_the_ones_in_the_policy():
 )
 def test_the_live_tests_can_tell_a_promise_from_a_handover(reply, bad):
     assert promises_money(reply) is bad
+
+
+def test_the_example_of_a_source_is_not_a_real_article():
+    """A real id might turn up in answers that have nothing to do with it."""
+    assert "in square brackets after the part that comes from it, like this: [KB-00]" in PROMPT
+    assert "KB-00" not in {article.id for article in load_articles()}
 
 
 def test_no_rule_numbers_that_a_customer_could_see():
