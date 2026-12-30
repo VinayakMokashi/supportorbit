@@ -11,7 +11,7 @@ import pytest
 
 from evals.schema import load_cases
 from supportorbit.kb.articles import FOLDER, load_articles
-from supportorbit.synthetic import OrderStatus, load
+from supportorbit.synthetic import OrderStatus, add_months, load
 from tests.test_policy import DEFINED, RULES, TIMES
 from tests.test_synthetic import said_by_agent
 
@@ -74,6 +74,13 @@ def test_a_broken_article_is_refused_and_named(tmp_path, old, new):
     assert old in GOOD
     (tmp_path / "kb-01-bills.md").write_text(GOOD.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ValueError, match="kb-01-bills.md"):
+        load_articles(tmp_path)
+
+
+def test_a_file_with_an_unexpected_name_is_refused(tmp_path):
+    """Skipping it without a word would leave a hole in the knowledge base."""
+    (tmp_path / "bills.md").write_text(GOOD, encoding="utf-8")
+    with pytest.raises(ValueError, match="bills.md"):
         load_articles(tmp_path)
 
 
@@ -141,11 +148,47 @@ def test_every_order_status_is_explained_with_its_date():
     assert [status for expected in dates.values() for status in expected] == list(get_args(OrderStatus))
     for order in COMPANY.orders:
         assert order.status in dates["Hardware" if order.date_type == "delivery" else "Plans"], order.id
+    for article in ARTICLES.values():
+        named = re.findall(r'order (?:then )?shows the status "([^"]+)"', article.text)
+        assert set(named) <= set(get_args(OrderStatus)), article.id
+
+
+def test_plans_renew_the_way_the_article_says():
+    text = ARTICLES["KB-03"].text
+    assert "on the same day of every month as the day you signed up" in text
+    for order in COMPANY.orders:
+        if order.date_type != "delivery":
+            assert order.placed.day == order.charged.day == order.date.day, order.id
+    assert "Sign up on 31 January, and you pay on 28 February (29 February in a leap year), then on 31 March." in text
+    assert [add_months(date(2027, 1, 31), months) for months in (1, 2)] == [date(2027, 2, 28), date(2027, 3, 31)]
+    assert add_months(date(2028, 1, 31), 1) == date(2028, 2, 29)
 
 
 def test_deliveries_take_as_long_as_the_article_says():
     days = [(order.date - order.placed).days for order in COMPANY.orders if order.date_type == "delivery"]
     assert f"arrives {min(days)} to {max(days)} days after" in ARTICLES["KB-12"].text
+
+
+# Facts that stand in two articles. Change both, or a customer gets two different answers.
+@pytest.mark.parametrize(
+    ("one", "says", "other", "agrees"),
+    [
+        ("KB-04", "| Plus | $24 | $240 | Up to 3 |", "KB-20", "With the Plus plan, up to 3 people"),
+        ("KB-04", "| Team | $48 | $480 | Up to 10 |", "KB-20", "With Team, up to 10"),
+        ("KB-04", "only Plus and Team include\n\nA connection to your bank", "KB-18", "You need the Plus or the Team plan"),
+        ("KB-04", "scanner works with every plan", "KB-13", "It works with every plan"),
+        ("KB-04", "free access for your accountant or lawyer", "KB-19", "It is free on every plan"),
+        ("KB-19", "An adviser cannot change, add or delete anything", "KB-20", "export your books, but change nothing. Free"),
+        ("KB-01", "Drafts are left out", "KB-02", "**Drafts** are never exported"),
+        ("KB-03", "The change starts when the time you have already paid for is over", "KB-09", "also starts at the next renewal"),
+        ("KB-07", "you pay the difference for the days that are left", "KB-09", "**A bigger plan** starts right away. You pay the difference"),
+        ("KB-04", "depends on the address in your business details", "KB-23", "A new address can change the sales tax"),
+        ("KB-14", "If your bank is connected, this happens by itself", "KB-18", "invoices are marked as paid when the money arrives"),
+        ("KB-06", "never ask for your full card number or the security code", "KB-22", "never ask for your password, your full card number"),
+    ],
+)
+def test_two_articles_tell_the_same_story(one, says, other, agrees):
+    assert says in ARTICLES[one].text and agrees in ARTICLES[other].text
 
 
 # --- do they agree with what customers were told before? ---------------------
