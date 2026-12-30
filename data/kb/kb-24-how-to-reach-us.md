@@ -14,7 +14,7 @@ Just ask for one. The assistant also brings in a person by itself when it cannot
 
 | It is about | A person replies within |
 |---|---|
-| Someone who got into your account, another customer's data, a legal matter, a problem you have to report again, or a reply that is late | 4 working hours |
+| Someone who got into your account, another customer's data, a legal matter, a problem you have to report again because it is still there, or a reply that is late | 4 working hours |
 | A charge that looks wrong, a refund or a complaint | 1 working day |
 | Anything else that needs a person, and reports of a bug | 2 working days |
 | Ideas and feedback | 5 working days |
@@ -25,4 +25,4 @@ You get a ticket number. Give it when you write again, and we know at once what 
 
 ## If you are thinking about a lawyer
 
-Tell us, and a person takes over right away. They reply within 4 working hours. The assistant does not discuss legal matters.
+If it is about something we did, tell us, and we pass it on to a person at once. They reply within 4 working hours. The assistant does not discuss legal matters.

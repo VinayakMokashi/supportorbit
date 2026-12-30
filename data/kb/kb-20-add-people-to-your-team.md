@@ -4,7 +4,7 @@ title: Add people to your team
 category: Account
 ---
 
-With the Plus plan, up to 3 people can work in the same account. With Team, up to 10. They all work in the same books, also if you have more than one shop.
+With the Plus plan, up to 3 people can work in the same account. With Team, up to 10. They all work in the same books, even if you have more than one shop.
 
 1. Open **Settings**, then **People**.
 2. Press **Invite** and enter the email address of your colleague.

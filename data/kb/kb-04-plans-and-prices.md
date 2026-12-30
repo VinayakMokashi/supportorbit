@@ -12,7 +12,7 @@ category: Billing
 
 A year costs as much as ten months.
 
-When you reach the limit on Starter, new invoices stay drafts until the next month begins, or until you move to a bigger plan.
+When you reach the limit on Starter, you can still save new invoices as drafts. You can send them when the next month begins, or as soon as you move to a bigger plan.
 
 ## What every plan includes
 

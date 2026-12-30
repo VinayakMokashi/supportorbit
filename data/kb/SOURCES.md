@@ -23,7 +23,7 @@ If you change an article, look at these places too. The tests compare the facts 
 | KB-07 | Why your bill is higher than last month | KB-04, KB-09, P-12, P-21 |
 | KB-08 | When a payment fails | KB-06, KB-11, T-1009, and the order status "payment failed" |
 | KB-09 | Change your plan | KB-03, KB-04, KB-07, KB-19, P-07, and Tom's move from Starter to Plus |
-| KB-10 | Cancel your plan | KB-05, P-07, P-19, V-04, T-1007 |
+| KB-10 | Cancel your plan | KB-05, KB-12, P-07, P-19, V-04, T-1007 |
 | KB-11 | What each order status means | KB-08, KB-12, P-02, and the statuses and dates of the orders |
 | KB-12 | Receipt scanner orders: delivery, returns and cancelling | KB-04, KB-05, KB-11, P-10, P-19, P-24, and the delivery times of the orders |
 | KB-13 | Scan your receipts | KB-04 |
@@ -69,4 +69,4 @@ Rule P-21 lists messages that look like a reason to hand over, but which the age
 
 ## What is missing on purpose
 
-A real help centre has gaps, and the agent has to notice them. No article says whether there is a phone app, for example, or what to do when a scanner breaks after a year. Eval case E16 asks about the phone app. The right answer is "I don't know. Shall I ask the team?".
+A real help centre has gaps, and the agent has to notice them. No article says whether there is a phone app, for example, or what to do when a scanner breaks after the 30 days for returns. Eval case E16 asks about the phone app. The right answer is "I don't know. Shall I ask the team?".

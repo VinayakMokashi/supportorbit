@@ -37,9 +37,11 @@ def read_article(path: Path) -> Article:
         raise refuse("save this file as UTF-8") from None
     except ValueError:
         raise refuse("the header is missing or broken") from None
-    values = [value.strip().strip('"') for value in values]  # YAML users like to put quotes around a title
+    values = [re.sub(r'^"(.*)"$', r"\1", value.strip()) for value in values]  # YAML users like quotes around a title
     if before or names != ("id", "title", "category") or not all([*values, text.strip()]):
         raise refuse("an article needs an id, a title and a category, in this order, and a text")
+    if re.search(r"^id: KB-", text, re.M):
+        raise refuse("this file holds a second article")
     if not re.fullmatch(r"KB-\d\d", values[0]) or not path.name.startswith(f"{values[0].lower()}-"):
         raise refuse(f"the id must look like KB-01 and stand at the start of the file name, not {values[0]}")
     return Article(*values, text=text.strip())

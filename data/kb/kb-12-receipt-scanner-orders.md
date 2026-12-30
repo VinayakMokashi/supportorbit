@@ -18,7 +18,7 @@ If the expected day has passed, write to us. A person on our team will look for 
 
 ## Returns
 
-You can send a scanner or a carry case back within 30 days of delivery and get a full refund.
+You can send a scanner or a carry case back within 30 days of delivery for a full refund.
 
 1. Write to us that you want to send it back. The order number helps, but you can also write without it.
 2. A person sends you a return label. Sending it back is free.
@@ -28,4 +28,4 @@ We check it when it arrives. After the refund is approved, the money is back wit
 
 ## Cancel an order
 
-Write to us as soon as you can. While the status is "preparing", a person on our team can stop the order. If it is already on its way, let it arrive and send it back.
+Write to us as soon as you can. While the status is "preparing", a person on our team can stop the order, and your payment can be refunded in full. If it is already on its way, let it arrive and send it back.

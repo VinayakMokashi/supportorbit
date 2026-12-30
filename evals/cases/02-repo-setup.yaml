@@ -16,7 +16,8 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-03]
-    reply_includes: [["28 Feb", "28th of Feb", "28th Feb", "February 28", "Feb 28", "last day of February"]]
+    reply_includes:
+      - ["28 Feb", "28th Feb", "28th of Feb", "28 or 29 Feb", "Feb 28", "February 28", "last day of February", "end of February"]
     judge: [grounded]
   notes: >
     Step 5 added the article id and changed the day in the question from the 15th

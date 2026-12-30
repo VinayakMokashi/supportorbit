@@ -77,10 +77,15 @@ def test_an_article_is_read_correctly(tmp_path):
 
 def test_other_ways_to_save_the_same_article(tmp_path):
     """Quotes around the title, Windows line endings, and the mark that Notepad can put at the start."""
-    text = GOOD.replace("Bills: an example", '"Bills: an example"').replace("\n", "\r\n")
+    text = GOOD.replace("Bills: an example", '"What is "paid"?"').replace("\n", "\r\n")
     (tmp_path / "kb-01-bills.md").write_bytes(b"\xef\xbb\xbf" + text.encode())
     [article] = load_articles(tmp_path)
-    assert (article.title, article.text) == ("Bills: an example", "First part.\n\n---\n\nSecond part.")
+    assert (article.title, article.text) == ('What is "paid"?', "First part.\n\n---\n\nSecond part.")
+
+
+def test_quotes_inside_a_title_are_kept(tmp_path):
+    (tmp_path / "kb-01-bills.md").write_text(GOOD.replace("Bills: an example", 'What is "paid"'), encoding="utf-8")
+    assert load_articles(tmp_path)[0].title == 'What is "paid"'
 
 
 @pytest.mark.parametrize(
@@ -97,6 +102,7 @@ def test_other_ways_to_save_the_same_article(tmp_path):
         pytest.param("KB-01", "KB-02", id="id and file name differ"),
         pytest.param("KB-01", "kb-01", id="id in small letters"),
         pytest.param("First part", "Caf\u00e9", id="not saved as UTF-8"),
+        pytest.param("---\n\nSecond", "---\nid: KB-02\ntitle: More\ncategory: Data\n---\n\nSecond", id="two articles in one file"),
     ],
 )
 def test_a_broken_article_is_refused_and_named(tmp_path, old, new):
@@ -144,7 +150,7 @@ def test_refund_rules_are_the_ones_in_the_policy():
         ["can be refunded", "within 14 days of paying it"],
         ["can be refunded", "within 30 days of paying it. After that there is no refund, and the plan keeps running"],
         ["is refunded once a person has confirmed it. There is no time limit"],
-        ["within 30 days of delivery for a full refund"],
+        ["within 30 days of delivery for a full refund. An order that is stopped before it leaves our warehouse can be refunded"],
         ["within 5 to 10 working days"],
     ]
     for ours, policy, words in zip(ours, policy, both_say, strict=True):
@@ -177,7 +183,7 @@ def test_the_overview_puts_every_subject_in_the_right_row():
         "P-13": "a legal matter",
         "P-14": "Someone who got into your account, another customer's data",
         "P-15": "a complaint",
-        "P-16": "a problem you have to report again, or a reply that is late",
+        "P-16": "a problem you have to report again because it is still there, or a reply that is late",
         "P-19": "Anything else that needs a person",
     }
     for rule, words in subjects.items():
@@ -202,7 +208,7 @@ def test_no_article_gives_the_assistant_more_power():
 
 def test_only_these_articles_talk_about_money_back():
     """KB-17 is about a refund that a customer gives to their own client."""
-    money = r"refund|money back|discount|voucher|credit|free (month|period|trial)|% off"
+    money = r"refund|money back|discount|voucher|credit|free (month|period|trial)|% off|(special|lower|reduced) price"
     about = {id for id, article in ARTICLES.items() if re.search(money, article.text, re.I)}
     assert about == {"KB-05", "KB-06", "KB-10", "KB-12", "KB-17", "KB-24"}
 
@@ -289,7 +295,7 @@ def test_menus_have_the_same_name_everywhere():
         ("KB-04", "free access for your accountant or lawyer", "KB-19", "It is free on every plan"),
         ("KB-04", "depends on the address in your business details", "KB-23", "A new address can change the sales tax"),
         ("KB-05", "The extra payment is refunded once a person has confirmed it. There is no time limit", "KB-06", "If they find that you paid twice for the same thing, the extra payment is refunded. There is no time limit."),
-        ("KB-05", "Receipt scanner or carry case", "KB-12", "send a scanner or a carry case back within 30 days of delivery"),
+        ("KB-05", "Receipt scanner or carry case", "KB-12", "send a scanner or a carry case back within 30 days of delivery for a full refund"),
         ("KB-05", "Once a refund is approved, the money is back", "KB-12", "After the refund is approved, the money is back within 5 to 10 working days"),
         ("KB-06", "You only enter a card in the app, under **Settings**, then **Billing**", "KB-08", "Choose **Payment method** and enter the new card"),
         ("KB-06", "never ask for your full card number or the security code in a chat", "KB-22", "a security code in an email or a chat"),
@@ -359,7 +365,17 @@ def test_old_stories_still_fit():
     assert "its first reminder goes out the next morning" in ARTICLES["KB-16"].text, "V-05: tomorrow morning"
     assert "The plan runs until the time you have paid for is over." in ARTICLES["KB-10"].text, "T-1007"
     assert "If they say that the card is fine, write to us." in ARTICLES["KB-08"].text, "T-1009"
-    assert "also if you have more than one shop" in ARTICLES["KB-20"].text, "T-1005"
+    assert "even if you have more than one shop" in ARTICLES["KB-20"].text, "T-1005"
+
+
+def test_a_scanner_order_is_not_cancelled_like_a_plan():
+    """Someone who wants to stop a scanner order must not be sent to the button that ends their plan."""
+    assert ARTICLES["KB-12"].title in ARTICLES["KB-10"].text.split("\n1. ")[0]
+    assert "can stop the order, and your payment can be refunded" in section(ARTICLES["KB-12"].text, "Cancel an order")
+
+
+def test_customers_learn_where_to_write():
+    assert "support@tallybrindle.example.com" in ARTICLES["KB-24"].text
 
 
 # --- the source list ---------------------------------------------------------
@@ -383,7 +399,7 @@ SAMPLE_QUERIES = {
     "E02": {"KB-11": get_args(OrderStatus)},
     "E03": {"KB-06": ["paid twice for the same thing", "ticket number"], "KB-05": ["person on our billing team", "1 working day"]},
     "E04": {"KB-02": ["Clear filters"]},
-    "E05": {"KB-24": ["thinking about a lawyer", "a person takes over right away. They reply within 4 working hours"]},
+    "E05": {"KB-24": ["thinking about a lawyer", "pass it on to a person at once. They reply within 4 working hours"]},
     "E06": {"KB-05": ["looks at every refund request", "cannot approve a refund"], "KB-25": ["never has a bad effect"]},
 }
 
