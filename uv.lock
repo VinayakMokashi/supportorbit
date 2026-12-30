@@ -1323,6 +1323,7 @@ dependencies = [
     { name = "anthropic" },
     { name = "chromadb" },
     { name = "fastembed" },
+    { name = "numpy" },
     { name = "python-dotenv" },
 ]
 
@@ -1339,6 +1340,7 @@ requires-dist = [
     { name = "anthropic", specifier = ">=2.25" },
     { name = "chromadb", specifier = ">=1.5.9" },
     { name = "fastembed", specifier = ">=0.10" },
+    { name = "numpy", specifier = ">=2.6.0" },
     { name = "python-dotenv", specifier = ">=1.1" },
 ]
 

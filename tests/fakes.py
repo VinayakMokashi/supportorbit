@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+from math import hypot
 
 from anthropic.types import Message
 
@@ -44,8 +45,9 @@ class FakeClient:
 
 
 def fake_embedding(text: str) -> list[float]:
-    """Numbers that depend on the text and mean nothing."""
-    return [byte / 255 for byte in hashlib.sha256(text.encode()).digest()]
+    """Numbers that depend on the text and mean nothing. Like a real embedding, they have length 1."""
+    numbers = hashlib.sha256(text.encode()).digest()
+    return [number / hypot(*numbers) for number in numbers]
 
 
 def words(number: int) -> str:

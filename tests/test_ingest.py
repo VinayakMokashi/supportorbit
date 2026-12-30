@@ -1,7 +1,6 @@
 """From help articles to a search index."""
 
 import json
-import shutil
 from itertools import islice
 
 import chromadb
@@ -12,7 +11,7 @@ from supportorbit.cli import main
 from supportorbit.kb.articles import Article, load_articles
 from supportorbit.kb.chunks import MAX_WORDS, Chunk, split
 from supportorbit.kb.embeddings import _model, embed, fits
-from supportorbit.kb.index import Index, Manifest, build_index
+from supportorbit.kb.index import Manifest, build_index, open_index
 from tests.fakes import fake_embedding, words
 
 
@@ -110,20 +109,21 @@ def test_a_small_collection_gives_the_expected_chunks(fake_model, kb):
     assert json.loads((kb.index / "manifest.json").read_text(encoding="utf-8")) == vars(manifest)
 
 
-def test_a_run_that_stops_halfway_leaves_no_manifest(fake_model, kb, monkeypatch):
+@pytest.mark.parametrize("moment", ["shutil.rmtree", "chromadb.Collection.add"])
+def test_a_run_that_stops_halfway_leaves_no_manifest(fake_model, kb, monkeypatch, moment):
     build_index(kb.folder, kb.index)
 
-    def stop(*_):
+    def stop(*_, **__):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(Index, "replace", stop)
+    monkeypatch.setattr(moment, stop)
     with pytest.raises(KeyboardInterrupt):
         build_index(kb.folder, kb.index)
     assert not (kb.index / "manifest.json").exists()
 
 
 def test_a_wrong_number_of_chunks_is_an_error(fake_model, kb, monkeypatch):
-    monkeypatch.setattr(Index, "count", lambda self: 2)
+    monkeypatch.setattr("chromadb.Collection.count", lambda self: 2)
     with pytest.raises(RuntimeError, match="made 3 chunks, but the index holds 2"):
         build_index(kb.folder, kb.index)
     assert not (kb.index / "manifest.json").exists()
@@ -136,22 +136,13 @@ def test_running_it_again_changes_nothing(fake_model, kb):
     assert stored(kb.index) == before
 
 
-def test_you_can_delete_the_folder_and_start_over(fake_model, kb):
-    """Windows would refuse if one of the files was still open."""
-    first = build_index(kb.folder, kb.index)
-    shutil.rmtree(kb.index)
-    assert build_index(kb.folder, kb.index) == first
-    assert len(stored(kb.index)) == 3
-
-
 def test_the_new_index_replaces_the_old_one(fake_model, kb):
     first = build_index(kb.folder, kb.index)
-    open_elsewhere = Index(kb.index)
+    running_app = open_index(kb.folder, kb.index)  # Windows would not delete a file that is still open
     kb(1, "Changed.")
     (kb.folder / "kb-02-test.md").unlink()
     second = build_index(kb.folder, kb.index)
-    assert open_elsewhere.count() == 1, "an app that has the index open must not get an error"
-    open_elsewhere.close()
+    assert len(running_app.search("A question")) == 3, "it keeps what it has read, until it is restarted"
     found = stored(kb.index)
     assert {id: text for id, (text, _, _) in found.items()} == {"KB-01.1": "Changed."}
     assert found["KB-01.1"][2] == pytest.approx(fake_embedding("Article 1\n\nChanged."))

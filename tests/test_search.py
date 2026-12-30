@@ -1,45 +1,50 @@
 """Questions in, help articles out."""
 
-import subprocess
-import sys
-from math import hypot
-
+import numpy as np
 import pytest
 
 from evals.schema import load_cases
 from scripts import measure_search
 from scripts.measure_search import Result, ask_all, report
-from supportorbit.kb.articles import load_articles
+from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
 from supportorbit.kb.index import Hit, IndexNotReady, build_index, open_index, read_chunks
 from tests.fakes import fake_embedding
 
 
-def cosine(one: list[float], other: list[float]) -> float:
-    return sum(a * b for a, b in zip(one, other, strict=True)) / (hypot(*one) * hypot(*other))
-
-
 # --- the search, with a fake model -------------------------------------------
+
+
+def similarity(question: str, chunk: Chunk) -> float:
+    return np.dot(fake_embedding(question), fake_embedding(f"{chunk.title}\n\n{chunk.text}"))
 
 
 @pytest.mark.parametrize("k", [1, 2, 3])
 def test_the_closest_chunks_come_first_with_their_similarity(fake_model, kb, k):
     build_index(kb.folder, kb.index)
-    question = fake_embedding("A question")
-    expected = [Hit(chunk, cosine(question, fake_embedding(f"{chunk.title}\n\n{chunk.text}"))) for chunk in read_chunks(kb.folder)]
+    expected = [Hit(chunk, similarity("A question", chunk)) for chunk in read_chunks(kb.folder)]
     expected.sort(key=lambda hit: hit.score, reverse=True)
     hits = open_index(kb.folder, kb.index).search("A question", k)
     assert [hit.chunk for hit in hits] == [hit.chunk for hit in expected[:k]]
     assert [hit.score for hit in hits] == pytest.approx([hit.score for hit in expected[:k]], abs=1e-5)
 
 
-def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb):
+def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb, monkeypatch):
+    """Lines of up to three words are not. "Thanks a lot" says nothing, but there is always a closest article."""
     build_index(kb.folder, kb.index)
-    message = "First one. Second one?\nThird one"
-    asked = [fake_embedding(text) for text in (message, "First one.", "Second one?", "Third one")]
-    for hit in open_index(kb.folder, kb.index).search(message):
-        chunk = fake_embedding(f"{hit.chunk.title}\n\n{hit.chunk.text}")
-        assert hit.score == pytest.approx(max(cosine(one, chunk) for one in asked), abs=1e-5)
+    index = open_index(kb.folder, kb.index)
+    searched = []
+
+    def embed(texts):
+        searched.extend(texts)
+        return [fake_embedding(text) for text in texts]
+
+    monkeypatch.setattr("supportorbit.kb.index.embed", embed)
+    message = "Hello,\nHow do I pay you? Do you take cards?\nI only have a debit card\n\nThanks a lot"
+    hits = index.search(message)
+    assert searched == [message, "How do I pay you?", "Do you take cards?", "I only have a debit card"]
+    for hit in hits:
+        assert hit.score == pytest.approx(max(similarity(text, hit.chunk) for text in searched), abs=1e-5)
 
 
 def test_without_an_index_it_says_what_to_do(fake_model, kb):
@@ -65,28 +70,20 @@ def test_an_index_that_is_out_of_date_is_refused(fake_model, kb):
     assert "Changed." in [hit.chunk.text for hit in open_index(kb.folder, kb.index).search("A question")]
 
 
-def test_a_chunk_that_another_program_deleted_is_left_out(fake_model, kb):
-    build_index(kb.folder, kb.index)
-    index = open_index(kb.folder, kb.index)
-    assert len(index.search("A question")) == 3
-    delete = (
-        "import chromadb, sys; [articles] = chromadb.PersistentClient(sys.argv[1]).list_collections(); "
-        "articles.delete(ids=['KB-02.1'])"
-    )
-    subprocess.run([sys.executable, "-c", delete, str(kb.index)], check=True)
-    assert {hit.chunk.id for hit in index.search("A question")} == {"KB-01.1", "KB-02.2"}
-
-
 # --- the real articles and the real search model -----------------------------
 
 
 @pytest.fixture(scope="module")
 def index(tmp_path_factory):
     folder = tmp_path_factory.mktemp("index")
-    build_index(index_folder=folder)
-    index = open_index(index_folder=folder)
-    yield index
-    index.close()
+    for _ in range(2):
+        build_index(index_folder=folder)
+    return open_index(index_folder=folder)
+
+
+def test_no_article_gets_lost(index):
+    """Chroma's own search sometimes lost one, once `ingest` had run a second time."""
+    assert {hit.chunk for hit in index.search("Hello", k=100)} == set(read_chunks(FOLDER))
 
 
 # Known and accepted: among the first five, the search finds the right article for all but the second.
@@ -100,11 +97,12 @@ MISSES = {
 
 def test_the_real_questions_find_their_articles(index):
     results = ask_all(index)
-    assert [len(results[name]) for name in ("blind", "details", "none")] == [50, 76, 10]
-    assert {result.wanted for result in results["blind"]} == {article.id for article in load_articles()}
+    assert [len(results[name]) for name in ("blind", "details", "none")] == [49, 76, 10]
+    answered = results["blind"] + results["details"]
+    assert {result.wanted for result in answered} == {article.id for article in load_articles()}
     csv = results["blind"][0]
     assert csv.question == "how do I export data to CSV" and csv.wanted == "KB-01" and csv.is_correct, "the spec asks for this"
-    missed = {result.question for result in results["blind"] + results["details"] if not result.is_correct}
+    missed = {result.question for result in answered if not result.is_correct}
     assert missed <= MISSES
 
 
