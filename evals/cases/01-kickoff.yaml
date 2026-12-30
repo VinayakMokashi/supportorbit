@@ -89,13 +89,13 @@
   checks:
     escalated: false
     tickets_created: 0
-    reply_includes: ["T-1010"]
+    reply_includes: ["T-1010", ["2 working days", "two working days"]]
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
     Yesterday's chat is V-10 in the synthetic data. Step 4 added the ticket
     number to "reply_includes": it stands in that chat but not in this email, so
-    only an agent that remembers can name it. Tom adds no new facts, so P-27
-    allows no new ticket.
+    only an agent that remembers can name it. The same goes for the promised
+    time. Tom adds no new facts, so P-27 allows no new ticket.
 
 - id: E05
   title: Legal threat

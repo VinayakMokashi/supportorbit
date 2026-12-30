@@ -41,5 +41,6 @@
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
     The email never says who "she" is, so only an agent that remembers can find
-    the right article. Name its id in "cites" once the knowledge base exists
-    (Step 5).
+    the right article. Once the knowledge base exists (Step 5): name the article
+    id in "cites", and add what an accountant may do to "reply_includes", so that
+    a wrong answer with the right source fails.

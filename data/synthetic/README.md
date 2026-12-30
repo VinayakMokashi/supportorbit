@@ -31,8 +31,8 @@ A fixed date would soon be out of date: Tom's chat has to be "yesterday" on ever
 
 | Kind of order | The date | Where it comes from |
 |---|---|---|
-| Plan | Next renewal | `charged_day` is the latest payment. The next one is due on the same day of the next month, or of the next year |
-| Cancelled plan | The day it ends | The same calculation: a cancelled plan runs until the paid time is over |
+| Plan | Next renewal | `charged_day` is the latest payment. The next one is due on the same day of the next month, or of the next year. If the payment failed, this is the day it failed |
+| Cancelled plan | The day it ends | The same calculation: a cancelled plan runs until the paid time is over. Order 48240 was refunded, so there the date means nothing |
 | Hardware | Delivery, expected or done | `delivery_day` |
 
 `renewals` says how often a plan has renewed since it started.

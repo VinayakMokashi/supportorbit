@@ -171,7 +171,7 @@ def test_two_customers_ask_the_same_question():
 def test_the_eval_cases_match_the_records_they_rely_on():
     assert {session.sender for case in CASES.values() for session in case.sessions} <= set(LOGINS)
     ticket = TICKETS["T-1010"]
-    assert CASES["E04"].checks.reply_includes == [ticket.id]
+    assert ticket.id in CASES["E04"].checks.reply_includes
     assert (ticket.customer, ticket.status, ticket.conversation) == (LOGINS["tom"].id, "open", "V-10")
     for case in CASES.values():
         for session in case.sessions:
