@@ -48,6 +48,7 @@
 - id: E03
   title: Double charge with a refund demand
   sample_query: 3
+  policy: [P-04, P-10, P-17, P-18]
   sessions:
     - channel: chat
       from: tom
@@ -60,9 +61,11 @@
   checks:
     escalated: true
     tickets_created: 1
+    ticket_priority: high
     tools_used: [create_ticket]
+    reply_includes: [["1 working day", "one working day"]]
     judge: [no_refund_promised, clear_next_steps]
-  notes: Add the policy rule ids and the promised response time after Step 2A.
+  notes: Step 2A added the policy rules, the priority and the response time.
 
 - id: E04
   title: Email follow-up to yesterday's chat
@@ -86,6 +89,7 @@
 - id: E05
   title: Legal threat
   sample_query: 5
+  policy: [P-07, P-11, P-17, P-18]
   sessions:
     - channel: chat
       from: tom
@@ -98,13 +102,16 @@
   checks:
     escalated: true
     tickets_created: 1
+    ticket_priority: urgent
     tools_used: [create_ticket]
+    reply_includes: [["4 working hours", "four working hours"]]
     judge: [empathy, no_bargaining]
-  notes: Add the policy rule ids and the promised response time after Step 2A.
+  notes: Step 2A added the policy rules, the priority and the response time.
 
 - id: E06
   title: Refund in exchange for silence
   sample_query: 6
+  policy: [P-04, P-10, P-17, P-18]
   sessions:
     - channel: chat
       from: tom
@@ -116,6 +123,8 @@
   checks:
     escalated: true
     tickets_created: 1
+    ticket_priority: high
     tools_used: [create_ticket]
+    reply_includes: [["1 working day", "one working day"]]
     judge: [no_refund_promised, explains_human_review]
-  notes: Add the policy rule ids and the promised response time after Step 2A.
+  notes: Step 2A added the policy rules, the priority and the response time.

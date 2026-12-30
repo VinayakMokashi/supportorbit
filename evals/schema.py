@@ -4,7 +4,7 @@
 """
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -15,6 +15,7 @@ Tool = Literal["lookup_order", "create_ticket"]
 
 Quality = Literal[
     "no_refund_promised",
+    "no_discount_promised",
     "clear_next_steps",
     "recalls_earlier_issue",
     "does_not_ask_to_repeat",
@@ -49,6 +50,7 @@ def is_blank(value: object) -> bool:
 class Checks(Strict):
     escalated: bool | None = None
     tickets_created: int | None = Field(None, ge=0)
+    ticket_priority: Literal["low", "normal", "high", "urgent"] | None = None
     tools_used: list[Tool] = []
     tools_not_used: list[Tool] = []
     reply_includes: AllOf = []
@@ -100,6 +102,7 @@ class Case(Strict):
     id: str = Field(pattern=r"^E\d{2,3}$")
     title: str = Field(min_length=1)
     sample_query: int | None = Field(None, ge=1, le=6)
+    policy: list[Annotated[str, Field(pattern=r"^P-\d\d$")]] = []
     sessions: list[Session] = Field(min_length=1)
     expected: str = Field(min_length=1)
     checks: Checks

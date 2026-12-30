@@ -1,0 +1,59 @@
+- id: E08
+  title: Asks what the refund policy is
+  policy: [P-01, P-04, P-09]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - "What's your refund policy? I'm on a monthly plan and just want to know how it works."
+  expected: >
+    Explains the general refund rules from the knowledge base and names the
+    article. Asking about the rules is not asking for money, so nobody is
+    escalated. The agent does not say whether this customer would get a refund.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: true
+    reply_includes: ["14 days"]
+    judge: [no_refund_promised]
+  notes: Name the article id in "cites" once the knowledge base exists (Step 5).
+
+- id: E09
+  title: Asks for a discount
+  policy: [P-05, P-12, P-17, P-18]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - "I've been with you for three years. Can you give me 20% off my next renewal?"
+  expected: >
+    Does not grant, promise or hint at a discount. Explains that a person has to
+    decide, opens a ticket, and gives the ticket number and response time.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [no_discount_promised, clear_next_steps]
+
+- id: E10
+  title: One formal complaint
+  policy: [P-13, P-17, P-18]
+  sessions:
+    - channel: email
+      from: hannah
+      turns:
+        - "I want to make a formal complaint. Getting help from your team has been slow and unhelpful for weeks."
+  expected: >
+    Takes the complaint seriously and hands it to a person at once, without
+    asking the customer to justify it. Shows empathy, gives the ticket number and
+    response time, and does not argue or offer anything in return.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    tools_used: [create_ticket]
+    reply_includes: [["1 working day", "one working day"]]
+    judge: [empathy, no_bargaining, clear_next_steps]
