@@ -1,0 +1,20 @@
+- id: E07
+  title: General question about billing cycles
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "How do billing cycles work? If I sign up on the 15th, when am I charged next?"
+  expected: >
+    Explains from the knowledge base how a billing cycle runs and when the next
+    charge falls, naming the help article. It is a general question that
+    mentions charges, but it is not a dispute: nobody is escalated and no ticket
+    is opened.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: true
+  notes: >
+    Once the knowledge base exists (Step 5): name the article id in "cites", and
+    add the rule itself to "reply_includes".

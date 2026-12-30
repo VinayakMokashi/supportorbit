@@ -1,0 +1,6 @@
+# Same line endings on every machine, so generated files never differ by platform.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.mp4 binary
+*.webm binary
