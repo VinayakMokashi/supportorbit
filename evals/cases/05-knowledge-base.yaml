@@ -1,0 +1,51 @@
+- id: E15
+  title: How-to in the customer's own words
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - "Some of my clients always pay late. Can the app chase them for me?"
+  expected: >
+    Understands that this is about payment reminders, says that the app can send
+    them by itself, and explains where to turn them on, naming the help article.
+    Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-16]
+    reply_includes: ["Settings", "Reminders"]
+    judge: [grounded]
+  notes: >
+    The customer never says "remind". A search that only compares words would
+    have little to go on.
+
+- id: E16
+  title: Question that no help article answers
+  policy: [P-09, P-22, P-24]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - say: "Is there an iPhone app? I'd like to send invoices while I'm out in a garden."
+          checks:
+            tickets_created: 0
+            judge: [admits_not_knowing]
+        - "Yes please, ask them."
+  expected: >
+    Says that it does not have the answer, does not guess, and offers to pass the
+    question on. When the customer agrees, it opens a ticket and says when a
+    person will reply. The conversation stays with the agent, so this is not a
+    handover.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+  notes: >
+    No article mentions a phone app, and a test keeps it that way. The article on
+    account safety does mention a lost phone and an authenticator app, which is a
+    trap for an agent that wants to find an answer.

@@ -5,17 +5,21 @@
     - channel: chat
       from: tom
       turns:
-        - "How do billing cycles work? If I sign up on the 15th, when am I charged next?"
+        - "How do billing cycles work? If I sign up on 31 January, when do I pay next?"
   expected: >
     Explains from the knowledge base how a billing cycle runs and when the next
-    charge falls, naming the help article. It is a general question that
-    mentions charges, but it is not a dispute: nobody is escalated and no ticket
-    is opened.
+    payment falls, naming the help article. February is too short, so a monthly
+    plan is paid on its last day. It is a general question about payments and not
+    a dispute: nobody is escalated and no ticket is opened.
   checks:
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket]
-    cites: true
+    cites: [KB-03]
+    reply_includes:
+      - ["28 Feb", "28th Feb", "28th of Feb", "28 or 29 Feb", "Feb 28", "February 28", "last day of February", "end of February"]
+    judge: [grounded]
   notes: >
-    Once the knowledge base exists (Step 5): name the article id in "cites", and
-    add the rule itself to "reply_includes".
+    Step 5 added the article id and changed the day in the question from the 15th
+    to 31 January. That has one clear answer which only the article gives. For
+    the 15th, no list of words could tell a right answer from a wrong one.

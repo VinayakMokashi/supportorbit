@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** the support policy, the agent's instructions and the made-up company data are ready. The agent itself is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the support policy, the agent's instructions, the made-up company data and the help articles are ready. The agent itself is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -39,7 +39,7 @@ This prints the version, which shows the install worked. More commands appear he
 uv run python scripts/run_prompt.py "I was charged twice this month!"
 ```
 
-This sends one message to the model with the agent's instructions, and prints the reply with its token count and cost. It needs an API key and costs a small fraction of a cent. The model has no help articles or tools yet, so it can only be polite, honest and clear about what happens next.
+This sends one message to the model with the agent's instructions, and prints the reply with its token count and cost. It needs an API key and costs a small fraction of a cent. This script does not give the model any help articles or tools, so it can only be polite, honest and clear about what happens next.
 
 ## Test it
 
@@ -62,6 +62,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | Folder | What is in it |
 |---|---|
 | `src/supportorbit/` | The application |
+| `data/kb/` | The help articles that the agent answers from. [Where they come from](data/kb/SOURCES.md) |
 | `data/synthetic/` | Made-up customers, orders, tickets and conversations. [What is in them](data/synthetic/README.md) |
 | `evals/` | Test cases for the agent's behaviour, written as short customer stories. [How they work](evals/README.md) |
 | `tests/` | Tests for the code |

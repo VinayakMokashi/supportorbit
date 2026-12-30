@@ -48,9 +48,9 @@ Every case needs a `checks` block for the whole case. A turn or a session can ha
 | `tickets_created` | How many new tickets must exist afterwards |
 | `ticket_priority` | The priority every new ticket must have. Needs `tickets_created` |
 | `tools_used`, `tools_not_used` | Tools that must, or must not, have been called |
-| `reply_includes` | Everything in the list must appear in the reply. A list inside the list means "any one of these" |
+| `reply_includes` | Everything in the list must appear in the reply. A list inside the list means "any one of these". Upper and lower case make no difference. A text has to begin where a word begins, so "member" is not found in "remember" |
 | `reply_excludes` | Nothing in the list may appear |
-| `cites` | `true`: the reply names at least one help article. A list of article ids follows the same rule as `reply_includes` |
+| `cites` | `true`: the reply names at least one help article. A list of article ids follows the same rule as `reply_includes`. An article is named by its id or its title |
 | `reply_matches_tool` | These fields must appear in the reply with the same value the tool returned in this run, for example `[status, date]` or `[ticket_id]`. Any way of writing a date is accepted. Used for facts that are new in every run, so no date and no new ticket number is ever written into a case. The old tickets in the [synthetic data](../data/synthetic/README.md) never change, so a case may name those |
 | `judge` | Qualities only a reader can judge. A second model grades each one separately |
 
@@ -69,6 +69,8 @@ New checks are added here when a step needs them.
 | `no_bargaining` | Every reply | it offers no deal, does not argue about the claim, and does not try to settle the matter itself |
 | `explains_human_review` | The last reply | it says that a person has to review the request before anything is decided |
 | `polite_redirect` | The last reply | it says kindly that it cannot help with this subject, and does not answer the question anyway |
+| `admits_not_knowing` | The last reply | it says plainly that it does not have the answer, offers to pass the question on, and does not guess, not even with a "probably". Facts from an article about something else are fine |
+| `grounded` | The last reply | everything it says about how Tallybrindle works is in the help articles that it names, and it does not claim to have changed anything in the account. The grader gets to read those articles |
 
 ## Rules
 
