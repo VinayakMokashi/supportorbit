@@ -1,4 +1,35 @@
-# Minimal file from the planning commit. Step 2 completes it.
+# Secrets. The key scan in scripts/scan_secrets.py is the second line of defence.
 .env
 .env.*
 !.env.example
+
+# Made while the app runs: databases, search index, caches, spend log
+var/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Tools and browsers
+.gradio/
+test-results/
+playwright-report/
+
+# Other people's code that we run but do not own, such as tau-bench
+external/
+
+# The course spec is not ours to publish. A test checks this too.
+requirements.md
+tasks.md
+
+# Editors and operating systems
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

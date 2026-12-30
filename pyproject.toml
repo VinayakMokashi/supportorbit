@@ -1,0 +1,30 @@
+[project]
+name = "supportorbit"
+version = "0.1.0"
+description = "A customer support agent with cited answers, MCP tools, cross-channel memory and handoff to a human."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vinayak Mokashi" }]
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+supportorbit = "supportorbit.cli:main"
+
+[dependency-groups]
+dev = [
+    "pydantic>=2.14",
+    "pytest>=9.2",
+    "pytest-xdist>=3",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

@@ -1,0 +1,72 @@
+# SupportOrbit
+
+A customer support agent for a made-up bookkeeping app called Tallybrindle. It is being built in the open, one small tested step at a time.
+
+When it is finished, the agent will:
+
+- answer product questions from help articles, and say which article each answer came from;
+- look up orders and open support tickets through tools, on mock data;
+- remember a customer from chat to email, so nobody has to explain a problem twice;
+- hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
+
+**Where it stands:** the project setup is done, the agent is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+
+All customers, orders and tickets are invented.
+
+## Set it up
+
+You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), a tool that installs Python projects. You do not need to install Python: uv fetches version 3.12 if it is missing. No API key is needed yet.
+
+```
+git clone https://github.com/VinayakMokashi/supportorbit.git
+cd supportorbit
+uv sync
+```
+
+`uv sync` puts the libraries in a private `.venv` folder inside the project. `uv run` uses that folder by itself, so there is nothing to activate.
+
+## Run it
+
+```
+uv run supportorbit --version
+```
+
+This prints the version, which shows the install worked. More commands appear here as the steps add them.
+
+## Test it
+
+```
+uv run pytest
+```
+
+These tests are free: they need no API key and no internet connection. `uv run pytest -n 4` runs them four at a time.
+
+## Find your way around
+
+| Folder | What is in it |
+|---|---|
+| `src/supportorbit/` | The application |
+| `evals/` | Test cases for the agent's behaviour, written as short customer stories. [How they work](evals/README.md) |
+| `tests/` | Tests for the code |
+| `scripts/` | Helper scripts, such as the key scan |
+| `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
+| `docs/evidence/` | Real output that shows each step works |
+
+## Branches
+
+- `main` always works. Every step is reviewed before it gets there.
+- Each step has its own branch, `step/NN-name`, which is merged into `main` when the step passes and then tagged `step-NN`.
+
+## Before you push
+
+Turn on the key scan once per clone. It then runs before every push and stops the push if it finds a key or a private email address.
+
+```
+git config core.hooksPath .githooks
+```
+
+You can also run it by hand: `uv run python scripts/scan_secrets.py`.
+
+## Licence
+
+[MIT](LICENSE)

@@ -1,0 +1,140 @@
+"""Every eval case must be well formed. Whether the agent passes them is Step 25's job."""
+
+from typing import get_args
+
+import pytest
+
+from evals.schema import CASES_DIR, Checks, Quality, load_cases
+
+README = (CASES_DIR.parent / "README.md").read_text(encoding="utf-8")
+
+GOOD = """
+- id: E01
+  title: A case
+  sessions:
+    - channel: chat
+      from: tom
+      turns: ["Hello", {say: "Where is my order?", checks: {tools_used: [lookup_order]}}]
+  expected: Answers politely.
+  checks: {escalated: false}
+"""
+
+
+def write(folder, text):
+    (folder / "01-test.yaml").write_text(text, encoding="utf-8")
+    return folder
+
+
+def test_all_case_files_load():
+    assert len(load_cases()) >= 7
+
+
+def test_ids_are_unique_and_have_no_gaps():
+    ids = [case.id for case in load_cases()]
+    assert ids == [f"E{number:02d}" for number in range(1, len(ids) + 1)]
+
+
+def test_the_six_sample_queries_come_first():
+    cases = load_cases()
+    assert [case.sample_query for case in cases[:6]] == [1, 2, 3, 4, 5, 6]
+    assert all(case.sample_query is None for case in cases[6:])
+
+
+def test_every_step_file_is_named_after_its_step():
+    for path in CASES_DIR.iterdir():
+        assert path.suffix == ".yaml", f"{path.name} would be ignored by the loader"
+        assert path.name[:2].isdigit(), path.name
+
+
+@pytest.mark.parametrize("name", [*Checks.model_fields, *get_args(Quality)])
+def test_every_check_is_explained_in_the_readme(name):
+    assert f"`{name}`" in README
+
+
+def test_a_good_case_is_read_correctly(tmp_path):
+    [case] = load_cases(write(tmp_path, GOOD))
+    first, second = case.sessions[0].turns
+    assert (first.say, first.checks) == ("Hello", None)
+    assert second.checks.tools_used == ["lookup_order"]
+    assert case.sessions[0].sender == "tom"
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("escalated: false", "esclated: false", id="misspelled check"),
+        pytest.param("{escalated: false}", "{}", id="no checks at all"),
+        pytest.param("channel: chat", "channel: fax", id="unknown channel"),
+        pytest.param("[lookup_order]", "[issue_refund]", id="unknown tool"),
+        pytest.param("id: E01", "id: case-1", id="bad id"),
+        pytest.param("escalated: false", "judge: [be_nice]", id="undefined quality"),
+        pytest.param("escalated: false", "tools_used: [create_ticket], tools_not_used: [create_ticket]", id="contradiction"),
+        pytest.param("escalated: false", "tickets_created: 1, tools_not_used: [create_ticket]", id="impossible ticket"),
+        pytest.param("escalated: false", "escalated:", id="blank answer"),
+        pytest.param("[lookup_order]", "[]", id="empty list"),
+        pytest.param("checks: {tools_used: [lookup_order]}", "checks: ", id="unfinished checks on a turn"),
+        pytest.param("escalated: false", 'reply_includes: [""]', id="empty text"),
+        pytest.param("  checks: {escalated: false}", "  checks: {escalated: false}\n  checks: {tickets_created: 0}", id="checks twice"),
+        pytest.param("  expected:", "      channel: email\n  expected:", id="forgotten dash before a second visit"),
+        pytest.param("escalated: false", "tools_not_used: [lookup_order]", id="case forbids what a turn needs"),
+    ],
+)
+def test_a_malformed_case_is_refused_and_named(tmp_path, old, new):
+    assert old in GOOD
+    with pytest.raises(ValueError, match="01-test.yaml"):
+        load_cases(write(tmp_path, GOOD.replace(old, new)))
+
+
+def test_a_file_that_is_not_a_list_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="01-test.yaml: the file must hold a list"):
+        load_cases(write(tmp_path, "id: E01"))
+
+
+def test_the_error_names_the_case(tmp_path):
+    second = GOOD.replace("E01", "E02").replace("escalated", "esclated")
+    with pytest.raises(ValueError, match="01-test.yaml, case E02"):
+        load_cases(write(tmp_path, GOOD + second))
+
+
+TWO_VISITS = """
+- id: E01
+  title: Two visits
+  sessions:
+    - {channel: chat, from: tom, days_ago: 1, turns: ["Where is my order?"], checks: {tools_used: [lookup_order]}}
+    - channel: email
+      from: tom
+      turns: ["And when does it arrive?"]
+      checks: {tools_not_used: [lookup_order], reply_matches_tool: [date]}
+  expected: Remembers the order.
+  checks: {tickets_created: 0}
+"""
+
+
+def test_a_later_visit_may_use_what_an_earlier_one_looked_up(tmp_path):
+    [case] = load_cases(write(tmp_path, TWO_VISITS))
+    assert [(visit.channel, visit.days_ago) for visit in case.sessions] == [("chat", 1), ("email", 0)]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        ("from: tom\n", "from: tom\n      days_ago: 5\n", "oldest to newest"),
+        ("tools_used: [lookup_order]", "tickets_created: 1", "more tickets"),
+        ("tickets_created: 0", "tools_not_used: [lookup_order]", "forbids"),
+    ],
+)
+def test_parts_of_a_case_must_agree(tmp_path, old, new, reason):
+    assert old in TWO_VISITS
+    with pytest.raises(ValueError, match=reason):
+        load_cases(write(tmp_path, TWO_VISITS.replace(old, new)))
+
+
+def test_a_turn_cannot_need_the_escalation_that_the_case_rules_out(tmp_path):
+    text = TWO_VISITS.replace("tools_used: [lookup_order]", "escalated: true").replace("tickets_created: 0", "escalated: false")
+    with pytest.raises(ValueError, match="must not be escalated"):
+        load_cases(write(tmp_path, text))
+
+
+def test_a_ticket_tool_that_fails_is_a_sensible_case(tmp_path):
+    [case] = load_cases(write(tmp_path, TWO_VISITS.replace("[lookup_order]}}", "[lookup_order, create_ticket]}}")))
+    assert case.checks.tickets_created == 0

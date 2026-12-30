@@ -30,7 +30,7 @@ Each build step adds at least one case, in its own file: `cases/01-kickoff.yaml`
 
 ## What each check looks at
 
-A `checks` block can sit on a turn, on a session or on the whole case. It covers only the place where it is written.
+Every case needs a `checks` block for the whole case. A turn or a session can have its own as well. A block covers only the place where it is written, and the loader refuses blocks that contradict each other or could never fail.
 
 | Check | Turn | Session or whole case |
 |---|---|---|
