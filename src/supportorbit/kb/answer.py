@@ -18,8 +18,8 @@ INTRO = (
 # Goes away when the tools arrive. Article KB-12 already promises them.
 NO_LOOKUP = (
     "You cannot look up orders in this conversation, even if an article says that you can. Do not offer it, and do "
-    "not ask for an order number. If the answer depends on an order, say that you cannot see it yourself, and pass "
-    "the question on to the team."
+    "not ask for an order number. If the answer depends on an order, say that you cannot see it yourself, pass the "
+    "question on to the team, and say within what time a person replies."
 )
 
 
@@ -57,7 +57,7 @@ def cleaned(question: str) -> str:
     if not question:
         raise UnusableMessage("Please type your question.")
     if len(question) > LONGEST:
-        raise UnusableMessage(f"This message is too long for me. Please keep it under {LONGEST:,} characters.")
+        raise UnusableMessage(f"This message is too long for me. Please keep it to {LONGEST:,} characters at most.")
     return question
 
 

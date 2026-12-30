@@ -34,6 +34,11 @@ class Result:
         return self.wanted == self.hits[0].chunk.article
 
 
+def best(index: Index, question: str) -> list[Hit]:
+    """Without what the search adds for a second question. Only the first places count here."""
+    return index.search(question, TOP)[:TOP]
+
+
 def ask_all(index: Index) -> dict[str, list[Result]]:
     """Search for every question. The keys are the three lists: blind, details and none."""
     lists = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))
@@ -41,9 +46,9 @@ def ask_all(index: Index) -> dict[str, list[Result]]:
     for name in ("blind", "details"):
         for article, questions in lists[name].items():
             for question in questions:
-                results[name].append(Result(question, article, index.search(question, TOP)))
+                results[name].append(Result(question, article, best(index, question)))
     for question in lists["none"]:
-        results["none"].append(Result(question, None, index.search(question, TOP)))
+        results["none"].append(Result(question, None, best(index, question)))
     return results
 
 
@@ -92,7 +97,7 @@ def main(argv: list[str] | None = None) -> None:
         index = open_index()
     except IndexNotReady as problem:
         sys.exit(str(problem))
-    print(show(index.search(question, TOP)) if question else report(ask_all(index)))
+    print(show(best(index, question)) if question else report(ask_all(index)))
 
 
 if __name__ == "__main__":

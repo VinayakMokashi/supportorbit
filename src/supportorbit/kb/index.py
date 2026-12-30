@@ -47,10 +47,17 @@ class IndexNotReady(Exception):
 # in the same sentence, as in "What does it cost, and how do I pay?"
 ASKS = r"(?:how|what|where|when|why|which|who|can|could|do|does|did|is|are|will|would|should)\b"
 CUTS = re.compile(rf"(?<=[.!?])\s+|\n+|(?:,|,?\s+(?:and|but|also))\s+(?={ASKS})", re.IGNORECASE)
+ADDED = 2  # how many questions can bring in a chunk on top of the best ones
 
 
 def is_question(text: str) -> bool:
     return text.endswith("?") or bool(re.match(ASKS, text, re.IGNORECASE))
+
+
+def pieces_of(message: str) -> list[str]:
+    """Its sentences and its questions, for searching each of them on its own."""
+    # Short lines such as "Thanks a lot" say nothing. Short questions do: "Where's my order?"
+    return [part for part in CUTS.split(message) if len(part.split()) > 3 or is_question(part)]
 
 
 def read_chunks(folder: Path) -> list[Chunk]:
@@ -116,26 +123,29 @@ class Index:
     embeddings: np.ndarray  # one row for each chunk
 
     def search(self, question: str, k: int = 3) -> list[Hit]:
-        """The chunks that come closest to the question, best first.
+        """The `k` chunks that come closest to the question, and up to two more. The best comes first.
 
         People ask two things at once, or hide the question behind small talk. So we also search
-        for every sentence and every question on its own, and a chunk keeps its best score. The
-        closest chunk of each question is always among the results. Otherwise, one question could
-        take all the places. Something always comes back, even if no article has the answer.
+        for every sentence and every question on its own, and a chunk keeps its best score. One
+        question can still take all `k` places. So if the closest chunk of another question is
+        missing, we add it. We do that for two questions at most, and those that fit an article
+        best go first: "Why?" fits none. Nothing is ever pushed out for them. Something always
+        comes back, even if no article has the answer.
 
         We compare with every chunk. Chroma has a search of its own, which is faster with
         millions of chunks, but it is approximate, and in our tests it sometimes lost one.
         """
-        # Short lines such as "Thanks a lot" say nothing. Short questions do: "Where's my order?"
-        pieces = [part for part in CUTS.split(question) if len(part.split()) > 3 or is_question(part)]
+        pieces = pieces_of(question)
         # Two calls, because within one call every text takes as long as the longest.
         asked = np.array(embed([question]) + embed(pieces))
         # Embeddings have length 1. For such vectors, this product is the cosine similarity.
         scores = asked @ self.embeddings.T  # a row for each text, a column for each chunk
         best = scores.max(axis=0)
-        reserved = [row.argmax() for row, piece in zip(scores[1:], pieces, strict=True) if is_question(piece)]
-        chosen = list(dict.fromkeys([*reserved, *np.argsort(-best)]))[:k]
-        return [Hit(self.chunks[i], float(best[i])) for i in sorted(chosen, key=lambda i: -best[i])]
+        order = list(np.argsort(-best))
+        questions = [row for row, piece in zip(scores[1:], pieces, strict=True) if is_question(piece)]
+        closest = dict.fromkeys(row.argmax() for row in sorted(questions, key=max, reverse=True))
+        added = [i for i in closest if i not in order[:k]][:ADDED]
+        return [Hit(self.chunks[i], float(best[i])) for i in sorted([*order[:k], *added], key=lambda i: -best[i])]
 
 
 def open_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) -> Index:

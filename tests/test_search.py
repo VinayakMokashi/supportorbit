@@ -10,7 +10,7 @@ from scripts.measure_search import Result, ask_all, report
 from supportorbit.kb.answer import CHUNKS
 from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
-from supportorbit.kb.index import Hit, IndexNotReady, build_index, open_index, read_chunks
+from supportorbit.kb.index import ADDED, Hit, IndexNotReady, build_index, open_index, pieces_of, read_chunks
 from tests.fakes import fake_embedding
 
 
@@ -50,16 +50,33 @@ def test_every_sentence_and_every_question_is_searched_too_and_the_best_score_co
         assert hit.score == pytest.approx(max(similarity(text, hit.chunk) for text in searched), abs=1e-5)
 
 
-def test_one_question_cannot_take_the_places_of_another(fake_model, kb):
+KINDS = "how what where when why which who can could do does did is are will would should".split()
+
+
+@pytest.mark.parametrize("word", KINDS)
+def test_a_message_is_cut_before_every_kind_of_question(word):
+    for joint in (", ", " and ", ", and ", " but ", ", but ", " also "):
+        assert pieces_of(f"I paid my bill{joint}{word} x") == ["I paid my bill", f"{word} x"]
+    assert pieces_of(f"Hi! {word.capitalize()} x") == [f"{word.capitalize()} x"], "a short question without a question mark"
+    assert pieces_of(f"I paid my bill and {word}ever is right") == [f"I paid my bill and {word}ever is right"]
+
+
+def test_a_question_without_an_article_brings_in_its_own(fake_model, kb):
+    """One question can take all the places. The two clearest of the others add theirs, and nothing is pushed out."""
     for number in range(3, 20):
         kb(number, f"Text {number}.")
     build_index(kb.folder, kb.index)
-    questions = ["How do I pay?", "Is it safe?", "Who are you?"]
-    closest = {max(read_chunks(kb.folder), key=lambda chunk: similarity(question, chunk)) for question in questions}
-    best = {chunk.id: max(similarity(text, chunk) for text in [*questions, " ".join(questions)]) for chunk in read_chunks(kb.folder)}
-    assert not {chunk.id for chunk in closest} <= set(sorted(best, key=best.get)[-3:]), "choose other questions"
-    hits = open_index(kb.folder, kb.index).search(" ".join(questions), 3)
-    assert {hit.chunk for hit in hits} == closest
+    chunks, questions = read_chunks(kb.folder), ["How do I pay?", "Is it safe?", "Who are you?", "Why?", "What now?"]
+    message = " ".join(questions)
+    best = {chunk: max(similarity(text, chunk) for text in [*questions, message]) for chunk in chunks}
+    clearest_first = sorted(questions, key=lambda question: max(similarity(question, chunk) for chunk in chunks), reverse=True)
+    closest = [max(chunks, key=lambda chunk: similarity(question, chunk)) for question in clearest_first]
+    top = sorted(best, key=best.get, reverse=True)[:2]
+    without = [chunk for chunk in dict.fromkeys(closest) if chunk not in top]
+    assert len(without) > ADDED and clearest_first != questions, "choose other questions"
+    hits = open_index(kb.folder, kb.index).search(message, 2)
+    assert [hit.chunk for hit in hits[:2]] == top
+    assert {hit.chunk for hit in hits[2:]} == set(without[:ADDED])
     assert [hit.score for hit in hits] == sorted([hit.score for hit in hits], reverse=True)
 
 
@@ -164,7 +181,7 @@ back room, probably yellow, although my husband says green. """
 def test_a_question_is_found_wherever_it_stands_in_the_message(index, message, articles):
     hits = index.search(message)
     assert articles <= {hit.chunk.article for hit in hits}
-    assert len(hits) == 3, "one search per sentence must not give more results"
+    assert len(hits) <= 3 + ADDED, "one search per sentence must not give one result per sentence"
 
 
 @pytest.mark.parametrize(
@@ -177,6 +194,34 @@ def test_a_question_is_found_wherever_it_stands_in_the_message(index, message, a
 )
 def test_several_questions_in_one_sentence_all_find_their_article(index, message, articles):
     assert articles <= {hit.chunk.article for hit in index.search(message, CHUNKS)}
+
+
+@pytest.mark.parametrize(
+    ("message", "article"),
+    [
+        (
+            "I can't get in!! Why? What is wrong with this thing? Is it down? Is it me? Can you see it on your side? "
+            "I forgot my password I think",
+            "KB-21",
+        ),
+        (
+            "Hello? Is anybody there? Can someone please help me? My bank transactions stopped coming in last week. "
+            "What is going on? Is this a known problem? When will it be fixed?",
+            "KB-18",
+        ),
+        (
+            "I paid a client back half of her money. Is that a refund? Where does it go? Do I need a new invoice? "
+            "Is it an expense? Will my tax change? How do I put that in the books?",
+            "KB-17",
+        ),
+    ],
+    ids=["password", "bank", "refund"],
+)
+def test_small_questions_do_not_push_the_right_article_out(index, message, article):
+    """An earlier version kept a place for every question. "Is it me?" got one, and the article with the answer got none."""
+    hits = index.search(message, CHUNKS)
+    assert article in [hit.chunk.article for hit in hits]
+    assert len(hits) <= CHUNKS + ADDED
 
 
 def test_eval_cases_can_find_the_article_they_ask_for(index):

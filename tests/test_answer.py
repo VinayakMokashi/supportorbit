@@ -52,21 +52,28 @@ def test_the_model_gets_our_rules_whole_articles_and_the_question(ask, kb):
 def test_the_model_is_told_what_it_can_rely_on(ask):
     _, [request] = ask("How do I export?", reply())
     told = request["messages"][0]["content"].split("<article ")[0]
-    for words in ("Some of them may have nothing to do with it", "customer cannot see them", "You cannot look up orders"):
+    for words in (
+        "Some of them may have nothing to do with it",
+        "customer cannot see them",
+        "You cannot look up orders in this conversation, even if an article says that you can",
+        "Do not offer it, and do not ask for an order number",
+        "pass the question on to the team, and say within what time a person replies",
+    ):
         assert words in told
 
 
 def test_a_question_at_the_end_of_a_long_message_gets_through(ask, kb, monkeypatch):
     searched = []
     monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
-    message = "We had a good summer. " * 150 + "How do I export?"
+    message = ("We had a good summer. " * 200)[: LONGEST - 16] + "How do I export?"
+    assert len(message) == LONGEST
     _, [request] = ask(f"\n {message} \n", reply())
     assert searched == [message]
     assert request["messages"][0]["content"].endswith(f"<message>\n{message}\n</message>")
 
 
 @pytest.mark.parametrize(
-    ("message", "says"), [("", "type your question"), (" \n\t", "type your question"), ("a" * (LONGEST + 1), "under 4,000 characters")]
+    ("message", "says"), [("", "type your question"), (" \n\t", "type your question"), ("a" * (LONGEST + 1), "4,000 characters at most")]
 )
 def test_a_message_without_a_question_or_far_too_long_costs_nothing(ask, message, says):
     client = FakeClient()
@@ -104,6 +111,16 @@ def test_the_sources_are_the_articles_that_the_answer_names(ask, text, sources):
     answer, _ = ask("How?", reply(text))
     assert answer.text == text
     assert list(answer.sources.items()) == list(sources.items())
+
+
+def test_an_article_that_the_model_did_not_get_is_no_source(ask, kb):
+    """It exists, but the answer cannot come from there."""
+    for number in range(3, 10):
+        kb(number, f"Text {number}.")
+    answer, [request] = ask("How?", reply(" ".join(f"[KB-0{number}]" for number in range(1, 10))))
+    given = re.findall(r'<article id="(.+?)"', request["messages"][0]["content"])
+    assert 0 < len(given) < 9
+    assert sorted(answer.sources) == sorted(given)
 
 
 @pytest.mark.parametrize(
