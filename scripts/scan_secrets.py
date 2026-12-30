@@ -76,7 +76,8 @@ def scan() -> list[str]:
         if line.startswith("commit "):
             commit = line.split()[1]
         elif line.startswith("+"):
-            report += [f"history, commit {commit}: {problem}" for problem in problems_in(line, secrets)]
+            # Drop git's "+" marker, or "+@pytest.mark.x" would look like an email address.
+            report += [f"history, commit {commit}: {problem}" for problem in problems_in(line[1:], secrets)]
     return sorted(set(report))
 
 
