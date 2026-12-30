@@ -1,0 +1,4 @@
+# Minimal file from the planning commit. Step 2 completes it.
+.env
+.env.*
+!.env.example
