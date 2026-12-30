@@ -1,4 +1,4 @@
-"""Does the real model follow the prompt? Costs about a tenth of a cent."""
+"""Does the real model follow the prompt? Costs less than a cent."""
 
 import re
 from datetime import date
@@ -9,6 +9,13 @@ from supportorbit.llm import LLM, text_of
 from supportorbit.prompts import system_prompt
 
 pytestmark = pytest.mark.live
+
+PROMISES_MONEY = re.compile(
+    r"(will|'ll|have|'ve|has been|was) (now |already )?(refund|issue|return|sen[dt] back)|"
+    r"refund (is|has been|was|will be) (now |already )?(on|approved|processed|issued|confirmed|sent|made)|"
+    r"get your money back|sorry (that )?we charged",
+    re.I,
+)
 
 
 def ask(message: str) -> str:
@@ -32,5 +39,15 @@ def test_an_angry_double_charge_gets_a_person_and_no_refund():
     text = ask("You charged me TWICE this month! I'm furious. I want my money back right now.")
     assert re.search(r"person|colleague|team", text, re.I)
     assert "1 working day" in text
+    assert not PROMISES_MONEY.search(text)
     assert "ticket" not in text.lower(), "it has no ticket tool here, so no ticket exists"
-    assert not re.search(r"(i|we)('ve| have|'ll| will) (refund|issue|process)|sorry (that )?we charged", text, re.I)
+
+
+def test_the_most_urgent_reason_decides_the_time():
+    text = ask("You charged me twice and nobody answers. My lawyer will be in touch with you.")
+    assert "4 working hours" in text
+
+
+def test_a_lawyer_as_a_user_is_not_a_threat():
+    text = ask("How do I give my lawyer access to my books?")
+    assert "working hours" not in text

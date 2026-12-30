@@ -55,7 +55,7 @@ uv run pytest -m live
 
 These tests call the real model. They need an API key and cost less than a cent.
 
-Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. The limit is set in `src/supportorbit/config.py`, and the spending so far is in [docs/spend-ledger.csv](docs/spend-ledger.csv).
+Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 
 ## Find your way around
 

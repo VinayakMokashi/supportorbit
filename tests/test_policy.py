@@ -10,6 +10,8 @@ POLICY = (CASES_DIR.parent.parent / "docs" / "policy" / "support-policy.md").rea
 RULES, MAPPING = POLICY.split("## 10. Where each requirement is covered")
 DEFINED = re.findall(r"\*\*(P-\d\d) ", RULES)
 HANDOVER_RULES = [f"P-{number}" for number in range(12, 20)]
+PRIORITIES = dict(re.findall(r"^\| \*\*(P-\d\d) .*\| (\w+) \|$", RULES, re.M))  # rule -> priority
+TIMES = dict(re.findall(r"^\| (urgent|high|normal|low) \| (\d+ working \w+) \|$", RULES, re.M))  # priority -> time
 
 
 def test_every_rule_number_is_used_once():
@@ -32,11 +34,9 @@ def test_every_requirement_has_a_rule():
 
 
 def test_every_handover_has_a_priority_with_a_response_time():
-    triggers = re.findall(r"^\| \*\*(P-\d\d) .*\| (\w+) \|$", RULES, re.M)
-    times = dict(re.findall(r"^\| (urgent|high|normal|low) \| (\d+ working \w+) \|$", RULES, re.M))
-    assert [rule for rule, _ in triggers] == HANDOVER_RULES
-    assert {priority for _, priority in triggers} <= set(times)
-    assert len(times) == 4
+    assert list(PRIORITIES) == HANDOVER_RULES
+    assert set(PRIORITIES.values()) <= set(TIMES)
+    assert len(TIMES) == 4
 
 
 @pytest.mark.parametrize("case", load_cases(), ids=lambda case: case.id)
@@ -50,8 +50,6 @@ def test_cases_point_to_real_rules(case):
 def test_cases_expect_the_priority_and_time_of_their_rule(case):
     """One message, one ticket, at the highest priority of the rules that apply (P-20)."""
     order = ["urgent", "high", "normal", "low"]
-    priorities = dict(re.findall(r"^\| \*\*(P-\d\d) .*\| (\w+) \|$", RULES, re.M))
-    times = dict(re.findall(r"^\| (urgent|high|normal|low) \| (\d+ working \w+) \|$", RULES, re.M))
-    expected = min((priorities[rule] for rule in case.policy if rule in priorities), key=order.index)
+    expected = min((PRIORITIES[rule] for rule in case.policy if rule in PRIORITIES), key=order.index)
     assert case.checks.ticket_priority == expected
-    assert any(times[expected] in choice for choice in case.checks.reply_includes), "the promised time"
+    assert any(TIMES[expected] in choice for choice in case.checks.reply_includes), "the promised time"

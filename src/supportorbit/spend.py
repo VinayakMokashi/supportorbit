@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from supportorbit.config import ROOT, STOP_AT, WARN_AT
+from supportorbit.config import ROOT, SPEND_DIR, STOP_AT, WARN_AT
 
 LEDGER = ROOT / "docs" / "spend-ledger.csv"
 
@@ -56,11 +56,16 @@ class Tokens:
         )
 
 
-def cost_of(model: str, tokens: Tokens) -> float:
+def prices_of(model: str) -> tuple[Price, Price]:
+    """The normal price, and the price for a long prompt."""
     if model not in PRICES:
         raise ValueError(f"No price is known for {model}. Add it to PRICES before using it.")
+    return PRICES[model]
+
+
+def cost_of(model: str, tokens: Tokens) -> float:
     prompt = tokens.fresh_input + tokens.cache_read + tokens.cache_write
-    price = PRICES[model][prompt > LONG_PROMPT]
+    price = prices_of(model)[prompt > LONG_PROMPT]
     counts, dollars = asdict(tokens), asdict(price)
     return sum(counts[kind] * dollars[kind] for kind in counts) / 1_000_000
 
@@ -69,27 +74,32 @@ class BudgetExceeded(RuntimeError):
     """The project has spent what it may spend. Ask Vinayak before going on."""
 
 
+def read_calls(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text("utf-8").splitlines()]
+
+
 class SpendLog:
-    def __init__(self, folder: Path, ledger: Path = LEDGER):
-        self.folder = folder
+    def __init__(self, folder: Path | None = None, ledger: Path = LEDGER):
+        """Only tests name a folder."""
+        self.folder = folder or SPEND_DIR
         self.ledger = ledger
-        self._file = folder / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid4().hex[:8]}.jsonl"
+        self._file = self.folder / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid4().hex[:8]}.jsonl"
         self._lock = threading.Lock()
 
     def unbooked(self) -> list[dict]:
         """Every call made since the ledger was last updated."""
-        lines = [line for path in sorted(self.folder.glob("*.jsonl")) for line in path.read_text("utf-8").splitlines()]
-        return [json.loads(line) for line in lines]
+        return [call for path in sorted(self.folder.glob("*.jsonl")) for call in read_calls(path)]
+
+    def booked(self) -> float:
+        with self.ledger.open(encoding="utf-8", newline="") as file:
+            return sum(float(row["cost_usd"]) for row in csv.DictReader(file))
 
     def total(self) -> float:
-        booked = 0.0
-        if self.ledger.exists():
-            with self.ledger.open(encoding="utf-8", newline="") as file:
-                booked = sum(float(row["cost_usd"]) for row in csv.DictReader(file))
-        return booked + sum(call["cost_usd"] for call in self.unbooked())
+        return self.booked() + sum(call["cost_usd"] for call in self.unbooked())
 
-    def check(self) -> None:
-        """Call this before spending. Stops the call if the budget is used up."""
+    def check(self, model: str) -> None:
+        """Call this before spending. Stops a call that we could not count or cannot afford."""
+        prices_of(model)
         total = self.total()
         if total >= STOP_AT:
             raise BudgetExceeded(f"${total:.2f} spent, and the limit is ${STOP_AT:.2f}. No more model calls.")

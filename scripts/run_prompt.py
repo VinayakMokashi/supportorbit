@@ -6,6 +6,7 @@ Costs a fraction of a cent per run.
 """
 
 import argparse
+import sys
 from datetime import date, datetime
 from pathlib import Path
 
@@ -43,7 +44,8 @@ transcript = f"""# Transcript of one prompt run
 
 {text_of(message)}
 """
-print(transcript)
 if args.save:
     args.save.parent.mkdir(parents=True, exist_ok=True)
-    args.save.write_text(transcript, encoding="utf-8")
+    args.save.write_text(transcript, encoding="utf-8", newline="\n")
+sys.stdout.reconfigure(errors="replace")  # some Windows consoles cannot show every character
+print(transcript)

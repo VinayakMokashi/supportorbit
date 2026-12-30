@@ -10,7 +10,7 @@ from typing import Literal
 import anthropic
 from anthropic.types import Message
 
-from supportorbit.config import AGENT_MODEL, secret, var_dir
+from supportorbit.config import AGENT_MODEL, secret
 from supportorbit.spend import SpendLog, Tokens
 
 Effort = Literal["low", "medium", "high"]
@@ -20,10 +20,9 @@ class LLM:
     def __init__(self, client=None, spend: SpendLog | None = None):
         """Tests pass in a fake client. Without one, the real client is made on first use."""
         self._client = client
-        self.spend = spend or SpendLog(var_dir() / "spend")
+        self.spend = spend or SpendLog()
 
-    @property
-    def client(self):
+    def _connect(self):
         if self._client is None:
             key = secret("ANTHROPIC_API_KEY")
             if not key:
@@ -47,9 +46,9 @@ class LLM:
         `max_tokens` also has to cover the model's thinking, so keep it well above the length
         of the reply. Sampling settings such as temperature do not exist for these models.
         """
-        self.spend.check()
+        self.spend.check(model)
         started = time.perf_counter()
-        message = self.client.messages.create(
+        message = self._connect().messages.create(
             model=model,
             max_tokens=max_tokens,
             # The system prompt is the same in every call, so let the API reuse it at a tenth of the price.

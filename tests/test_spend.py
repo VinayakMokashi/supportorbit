@@ -1,5 +1,6 @@
 import csv
 import warnings
+from pathlib import Path
 
 import pytest
 
@@ -27,7 +28,8 @@ def booked(log, dollars):
         pytest.param(HAIKU, Tokens(fresh_input=10_000, output=1_000), 0.0010 + 0.0005, id="plain call"),
         pytest.param(HAIKU, Tokens(1_000, 0, cache_read=50_000, cache_write=2_000), 0.0001 + 0.0005 + 0.00025, id="cache"),
         pytest.param(HAIKU, Tokens(fresh_input=100_000), 0.01, id="longest prompt at the low price"),
-        pytest.param(HAIKU, Tokens(1_000, 1_000, cache_read=100_000), 0.0005 + 0.0025 + 0.005, id="long prompt, mostly cached"),
+        pytest.param(HAIKU, Tokens(3_000, 1_000, cache_read=100_000), 0.0015 + 0.0025 + 0.005, id="long prompt, mostly cached"),
+        pytest.param(HAIKU, Tokens(99_000, 0, cache_write=2_000), 0.0495 + 0.00125, id="long prompt, partly stored"),
         pytest.param(SONNET, Tokens(10_000, 1_000, 10_000, 1_000), 0.02 + 0.01 + 0.001 + 0.0025, id="grader"),
     ],
 )
@@ -58,21 +60,21 @@ def test_below_seven_dollars_nothing_happens(log):
     booked(log, 6.99)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        log.check()
+        log.check(HAIKU)
 
 
 @pytest.mark.parametrize("spent", [7.00, 9.49])
 def test_from_seven_dollars_it_warns(log, spent):
     booked(log, spent)
     with pytest.warns(UserWarning, match="budget is spent"):
-        log.check()
+        log.check(HAIKU)
 
 
 @pytest.mark.parametrize("spent", [9.50, 12.00])
 def test_at_the_limit_it_refuses(log, spent):
     booked(log, spent)
     with pytest.raises(BudgetExceeded):
-        log.check()
+        log.check(HAIKU)
 
 
 def test_booking_moves_calls_into_the_ledger_and_keeps_the_total(log):
@@ -90,6 +92,31 @@ def test_booking_moves_calls_into_the_ledger_and_keeps_the_total(log):
         ("3", "answer (2 calls)", "2500"),
         ("3", "grade (1 calls)", "1000"),
     ]
+
+
+def test_booking_copes_with_a_ledger_line_that_has_no_line_end(log):
+    booked(log, 3.0)
+    log.ledger.write_text(log.ledger.read_text("utf-8").rstrip("\n"), encoding="utf-8")
+    log.record(purpose="answer", model=HAIKU, tokens=Tokens(output=2_000), milliseconds=5)
+    book("3", log)
+    assert log.total() == pytest.approx(3.001)
+
+
+def test_booking_leaves_a_file_that_is_in_use_for_next_time(log, monkeypatch):
+    busy = SpendLog(log.folder, log.ledger)
+    for each in (log, busy):
+        each.record(purpose="answer", model=HAIKU, tokens=Tokens(output=2_000), milliseconds=5)
+    move = Path.replace
+
+    def refuse_busy_file(path, target):
+        if path == busy._file:
+            raise PermissionError("in use")
+        return move(path, target)
+
+    monkeypatch.setattr(Path, "replace", refuse_busy_file)
+    book("3", log)
+    assert log.booked() == pytest.approx(0.001)
+    assert log.total() == pytest.approx(0.002)
 
 
 def test_the_real_ledger_adds_up():

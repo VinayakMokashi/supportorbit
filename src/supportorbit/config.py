@@ -15,6 +15,10 @@ GRADER_MODEL = "claude-sonnet-5-6"  # used only to grade evals, never to talk to
 WARN_AT = 7.00
 STOP_AT = 9.50
 
+# One fixed place for the whole project. Evals will keep their databases somewhere else, but
+# the money they spend has to be counted here, or they would slip past the limit.
+SPEND_DIR = ROOT / "var" / "spend"
+
 
 def secret(name: str) -> str | None:
     """Read a secret from the environment, or else from `.env`.
@@ -23,8 +27,3 @@ def secret(name: str) -> str | None:
     other program we start can pick it up.
     """
     return os.environ.get(name) or dotenv_values(ROOT / ".env").get(name) or None
-
-
-def var_dir() -> Path:
-    """Where the app keeps the files it makes. Tests and evals point this somewhere else."""
-    return Path(os.environ.get("SUPPORTORBIT_VAR") or ROOT / "var")

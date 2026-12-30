@@ -10,9 +10,11 @@ from tests.fakes import FakeClient, reply
 HELLO = [{"role": "user", "content": "Hello"}]
 
 
-def make(tmp_path, *answers):
+def make(tmp_path, *answers, spent=0.0):
+    ledger = tmp_path / "ledger.csv"
+    ledger.write_text(f"cost_usd\n{spent}\n", encoding="utf-8")
     client = FakeClient(*answers)
-    return LLM(client, SpendLog(tmp_path / "spend", tmp_path / "ledger.csv")), client
+    return LLM(client, SpendLog(tmp_path / "spend", ledger)), client
 
 
 def test_the_request_has_the_settings_we_expect(tmp_path):
@@ -36,11 +38,26 @@ def test_every_call_is_written_to_the_spend_log(tmp_path):
     assert call["cost_usd"] == pytest.approx((1_000 * 0.10 + 200 * 0.50 + 500 * 0.01 + 300 * 0.125) / 1e6)
 
 
+def test_another_model_is_really_used_and_counted_at_its_own_price(tmp_path):
+    llm, client = make(tmp_path, reply(fresh=1_000, output=200))
+    llm.create(purpose="grade", system="s", messages=HELLO, model="claude-sonnet-5-6", max_tokens=900)
+    assert (client.requests[0]["model"], client.requests[0]["max_tokens"]) == ("claude-sonnet-5-6", 900)
+    [call] = llm.spend.unbooked()
+    assert call["model"] == "claude-sonnet-5-6"
+    assert call["cost_usd"] == pytest.approx((1_000 * 2.00 + 200 * 10.00) / 1e6)
+
+
 def test_no_call_is_made_when_the_budget_is_used_up(tmp_path):
-    llm, client = make(tmp_path, reply())
-    llm.spend.ledger.write_text("cost_usd\n9.5\n", encoding="utf-8")
+    llm, client = make(tmp_path, reply(), spent=9.5)
     with pytest.raises(BudgetExceeded):
         llm.create(purpose="test", system="s", messages=HELLO)
+    assert client.requests == []
+
+
+def test_no_call_is_made_to_a_model_whose_price_we_do_not_know(tmp_path):
+    llm, client = make(tmp_path, reply())
+    with pytest.raises(ValueError, match="No price is known"):
+        llm.create(purpose="test", system="s", messages=HELLO, model="some-new-model")
     assert client.requests == []
 
 
@@ -67,6 +84,6 @@ def test_without_a_key_the_error_says_what_to_do():
 
 
 def test_only_the_gateway_uses_the_anthropic_library():
-    files = [path for folder in ("src", "evals", "scripts") for path in (ROOT / folder).rglob("*.py")]
-    users = [path.name for path in files if re.search(r"^\s*(import|from) anthropic", path.read_text("utf-8"), re.M)]
-    assert users == ["llm.py"]
+    files = [*ROOT.glob("*.py"), *(path for name in ("src", "evals", "scripts") for path in (ROOT / name).rglob("*.py"))]
+    direct = re.compile(r"^\s*(import|from) anthropic|messages\.(create|stream|parse|batches)\b", re.M)
+    assert [path.name for path in files if direct.search(path.read_text("utf-8"))] == ["llm.py"]
