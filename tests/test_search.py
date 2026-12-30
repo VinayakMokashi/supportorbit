@@ -7,6 +7,7 @@ from math import hypot
 import pytest
 
 from evals.schema import load_cases
+from scripts import measure_search
 from scripts.measure_search import Result, ask_all, report
 from supportorbit.kb.articles import load_articles
 from supportorbit.kb.chunks import Chunk
@@ -32,16 +33,33 @@ def test_the_closest_chunks_come_first_with_their_similarity(fake_model, kb, k):
     assert [hit.score for hit in hits] == pytest.approx([hit.score for hit in expected[:k]], abs=1e-5)
 
 
+def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb):
+    build_index(kb.folder, kb.index)
+    message = "First one. Second one?\nThird one"
+    asked = [fake_embedding(text) for text in (message, "First one.", "Second one?", "Third one")]
+    for hit in open_index(kb.folder, kb.index).search(message):
+        chunk = fake_embedding(f"{hit.chunk.title}\n\n{hit.chunk.text}")
+        assert hit.score == pytest.approx(max(cosine(one, chunk) for one in asked), abs=1e-5)
+
+
 def test_without_an_index_it_says_what_to_do(fake_model, kb):
     with pytest.raises(IndexNotReady, match="uv run supportorbit ingest"):
         open_index(kb.folder, kb.index)
     assert not kb.index.exists(), "an empty index would look like a real one"
 
 
+@pytest.mark.parametrize("damage", ["", "{}"])
+def test_a_damaged_manifest_counts_as_no_index(fake_model, kb, damage):
+    build_index(kb.folder, kb.index)
+    (kb.index / "manifest.json").write_text(damage, encoding="utf-8")
+    with pytest.raises(IndexNotReady, match="uv run supportorbit ingest"):
+        open_index(kb.folder, kb.index)
+
+
 def test_an_index_that_is_out_of_date_is_refused(fake_model, kb):
     build_index(kb.folder, kb.index)
     kb(1, "Changed.")
-    with pytest.raises(IndexNotReady, match="have changed.*uv run supportorbit ingest"):
+    with pytest.raises(IndexNotReady, match="out of date.*uv run supportorbit ingest"):
         open_index(kb.folder, kb.index)
     build_index(kb.folder, kb.index)
     assert "Changed." in [hit.chunk.text for hit in open_index(kb.folder, kb.index).search("A question")]
@@ -52,8 +70,8 @@ def test_a_chunk_that_another_program_deleted_is_left_out(fake_model, kb):
     index = open_index(kb.folder, kb.index)
     assert len(index.search("A question")) == 3
     delete = (
-        "import chromadb, sys; client = chromadb.PersistentClient(sys.argv[1]); "
-        "client.get_collection('articles', embedding_function=None).delete(ids=['KB-02.1'])"
+        "import chromadb, sys; [articles] = chromadb.PersistentClient(sys.argv[1]).list_collections(); "
+        "articles.delete(ids=['KB-02.1'])"
     )
     subprocess.run([sys.executable, "-c", delete, str(kb.index)], check=True)
     assert {hit.chunk.id for hit in index.search("A question")} == {"KB-01.1", "KB-02.2"}
@@ -71,17 +89,51 @@ def index(tmp_path_factory):
     index.close()
 
 
+# Known and accepted: among the first five, the search finds the right article for all but the second.
+MISSES = {
+    "Will you warn me before my annual subscription is renewed?",
+    "A payment was put against the wrong invoice",
+    "I want to remove one of my bank accounts from the app",
+    "We moved offices, how do I update what's printed on my invoices?",
+}
+
+
 def test_the_real_questions_find_their_articles(index):
     results = ask_all(index)
-    assert {result.wanted for result in results} == {article.id for article in load_articles()} | {"none"}
-    [csv] = [result for result in results if result.question == "how do I export data to CSV"]
-    assert csv.wanted == "KB-01" and csv.is_correct, "the requirements name this question"
-    misses = [result.question for result in results if result.wanted != "none" and not result.is_correct]
-    assert len(misses) <= 1, misses
+    assert [len(results[name]) for name in ("blind", "details", "none")] == [50, 76, 10]
+    assert {result.wanted for result in results["blind"]} == {article.id for article in load_articles()}
+    csv = results["blind"][0]
+    assert csv.question == "how do I export data to CSV" and csv.wanted == "KB-01" and csv.is_correct, "the spec asks for this"
+    missed = {result.question for result in results["blind"] + results["details"] if not result.is_correct}
+    assert missed <= MISSES
+
+
+SMALL_TALK = """Hi there, hope you had a good weekend. We finally got the new sign up at the shop, and the whole
+street came to look at it. My sister helped with the cakes, and the kids ran around until nine in the evening.
+Business has been slow since the rain started, but that is how it goes in winter. Next month we want to paint the
+back room, probably yellow, although my husband says green. """
+
+
+@pytest.mark.parametrize(
+    ("message", "articles"),
+    [
+        (f"{SMALL_TALK} How do I chase up clients who haven't paid?", {"KB-16"}),
+        ("What does the yearly plan cost? And how do I connect my bank?", {"KB-04", "KB-18"}),
+    ],
+    ids=["behind small talk", "two questions"],
+)
+def test_a_question_is_found_wherever_it_stands_in_the_message(index, message, articles):
+    hits = index.search(message)
+    assert articles <= {hit.chunk.article for hit in hits}
+    assert len(hits) == 3, "one search per sentence must not give more results"
 
 
 def test_eval_cases_can_find_the_article_they_ask_for(index):
-    """If the search cannot find it, no agent can pass the case."""
+    """If no message of the customer finds the article, no agent can pass the case.
+
+    A follow-up may not find it alone. E14 only says "could she change things as well?", so once the
+    agent has a memory, it has to search with the earlier messages too.
+    """
     checked = 0
     for case in load_cases():
         messages = [turn.say for session in case.sessions for turn in session.turns]
@@ -93,23 +145,48 @@ def test_eval_cases_can_find_the_article_they_ask_for(index):
     assert checked >= 7
 
 
-# --- the report --------------------------------------------------------------
+# --- the script --------------------------------------------------------------
 
 
 def test_the_report_counts_and_judges_honestly():
-    def hits(*articles):
-        return [Hit(Chunk(f"{article}.1", article, "A title", "Text"), 0.9 - place / 10) for place, article in enumerate(articles)]
+    def result(question, wanted, *found):
+        return Result(question, wanted, [Hit(Chunk(f"{article}.1", article, "A title", "Text"), score) for article, score in found])
 
     text = report(
-        [
-            Result("first", "KB-01", hits("KB-01", "KB-02", "KB-03")),
-            Result("third", "KB-01", hits("KB-02", "KB-03", "KB-01")),
-            Result("missed", "KB-01", hits("KB-02", "KB-03", "KB-04")),
-            Result("no answer", "none", hits("KB-05", "KB-06", "KB-07")),
-        ]
+        {
+            "blind": [
+                result("first", "KB-01", ("KB-01", 0.9), ("KB-02", 0.8), ("KB-03", 0.7)),
+                result("third", "KB-01", ("KB-02", 0.6), ("KB-03", 0.5), ("KB-01", 0.4)),
+                result("missed", "KB-01", ("KB-02", 0.7), ("KB-03", 0.6), ("KB-04", 0.5)),
+            ],
+            "details": [result("detail", "KB-05", ("KB-05", 0.5), ("KB-06", 0.4), ("KB-07", 0.3))],
+            "none": [result("no answer", None, ("KB-08", 0.3), ("KB-09", 0.2), ("KB-10", 0.1))],
+        }
     )
-    assert "among the first three: **2 of 3 (67%)**" in text
-    assert "in first place: 1 of 3 (33%)" in text
-    assert "| correct | third | KB-01 | KB-02.1 (0.90), KB-03.1 (0.80), KB-01.1 (0.70) |" in text
-    assert "| **incorrect** | missed | KB-01 | KB-02.1 (0.90), KB-03.1 (0.80), KB-04.1 (0.70) |" in text
-    assert "| no answer | KB-05.1 (0.90), KB-06.1 (0.80), KB-07.1 (0.70) |" in text
+    for line in (
+        "| Blind | **2 of 3** | 1 of 3 | 0.60 to 0.90 |",
+        "| About details | **1 of 1** | 1 of 1 | 0.50 to 0.50 |",
+        "| No article answers them | - | - | 0.30 to 0.30 |",
+        "| correct | third | KB-01 | KB-02.1 (0.60), KB-03.1 (0.50), KB-01.1 (0.40) |",
+        "| **incorrect** | missed | KB-01 | KB-02.1 (0.70), KB-03.1 (0.60), KB-04.1 (0.50) |",
+        "| - | no answer | none | KB-08.1 (0.30), KB-09.1 (0.20), KB-10.1 (0.10) |",
+    ):
+        assert line in text.splitlines()
+
+
+def test_the_script_shows_what_one_question_finds(index, monkeypatch, capsys):
+    monkeypatch.setattr(measure_search, "open_index", lambda: index)
+    measure_search.main(["how do I export data to CSV"])
+    printed = capsys.readouterr().out
+    assert printed.startswith("--- 1. KB-01.1, Export your data to CSV (score 0.8")
+    assert "Open **Reports** and choose **Export**." in printed
+    assert printed.count("\n--- ") == 2
+
+
+def test_the_script_explains_a_missing_index(monkeypatch):
+    def refuse():
+        raise IndexNotReady("Run this first.")
+
+    monkeypatch.setattr(measure_search, "open_index", refuse)
+    with pytest.raises(SystemExit, match="Run this first."):
+        measure_search.main([])

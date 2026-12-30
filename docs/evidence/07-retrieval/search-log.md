@@ -1,6 +1,6 @@
 # Step 7 evidence: the search finds the right article
 
-Date: 2026-12-31 00:24, on Windows 11. Real output, put together by a script.
+Date: 2026-12-31 01:04, on Windows 11. Real output, put together by a script.
 
 ```
 > uv run supportorbit ingest
@@ -11,7 +11,7 @@ KB version         2008bda1f0
 Saved in           var/chroma
 ```
 
-## The question that the requirements name
+## The question from the spec
 
 ```
 > uv run python scripts/measure_search.py "how do I export data to CSV"
@@ -93,31 +93,45 @@ Wrong match? Open the invoice, choose **More**, then **Undo match**. Both the pa
 
 **Judgment: correct.** The first text, KB-01, is the article about exporting, and it holds the steps. The second one is about exports that went wrong. The third has nothing to do with the question: three texts come back in any case, whether they fit or not.
 
-## The whole list
+## Many more questions
 
-### First run
+They stand in [search_questions.yaml](../../../evals/search_questions.yaml). An AI agent that had never seen our articles wrote the blind ones. Another one, who had the articles in view, wrote the questions about details.
 
-These are the questions as a stranger to our articles wrote them, before anything was changed because of them.
+Two of the blind questions asked about order words that do not exist in Tallybrindle, "awaiting" and "reconciled". No article explains them, so they belong to the list without answers. The same writer replaced one of them.
 
-- Right article among the first three: **50 of 51 (98%)**
-- Right article in first place: 40 of 51 (78%)
+### The first result
 
-The miss:
+| Questions | Right article among the first 3 | Right article first | Best score, from lowest to highest |
+|---|---|---|---|
+| Blind | **49 of 50** | 40 of 50 | 0.63 to 0.84 |
+| About details | **72 of 76** | 56 of 76 | 0.54 to 0.87 |
+
+The miss among the blind questions:
 
 | Judgment | Question | Right article | Found, best first (score) |
 |---|---|---|---|
 | **incorrect** | need to bill a new client, I'm a photographer and the booking came in by phone. I can't tell whether I make the bill from the client list or from the bills page, the menus are confusing me and I've got a shoot tomorrow | KB-14 | KB-07.1 (0.75), KB-06.1 (0.75), KB-16.1 (0.74) |
 
-The customer says "bill", and the article about invoices never used that word. The articles about our own bills did. So KB-14 now begins with "An invoice is the bill you send to a client."
+The customer says "bill". The article about invoices never used that word, but the articles about our own bills did.
 
-### Second run, with that sentence
+### After two changes
 
-`uv run python scripts/measure_search.py` prints this. It is no longer a blind test, because I changed an article after I had seen the questions.
+- KB-14 now begins with "An invoice is the bill you send to a client."
+- The search also looks for every sentence of a message on its own. That hardly changes these numbers, but it helps with long messages and with two questions at once.
 
-- Right article among the first three: **51 of 51 (100%)**
-- Right article in first place: 40 of 51 (78%)
-- Best score of a question that an article answers: 0.63 to 0.84
-- Best score of a question that no article answers: 0.54 to 0.73
+The blind list is no longer blind now, because I changed an article after I had seen its questions. The four misses among the details are still there. With five results instead of three, the right article is among them for 50 of 50 blind questions and 75 of 76 questions about details.
+
+This is what `uv run python scripts/measure_search.py` prints now:
+
+| Questions | Right article among the first 3 | Right article first | Best score, from lowest to highest |
+|---|---|---|---|
+| Blind | **50 of 50** | 40 of 50 | 0.63 to 0.84 |
+| About details | **72 of 76** | 57 of 76 | 0.54 to 0.87 |
+| No article answers them | - | - | 0.54 to 0.77 |
+
+"Correct" means that the main article for the question is among the results. It may not answer every part of it.
+
+**Blind questions**
 
 | Judgment | Question | Right article | Found, best first (score) |
 |---|---|---|---|
@@ -131,7 +145,7 @@ The customer says "bill", and the article about invoices never used that word. T
 | correct | What versions of the program are there and how much is each one? | KB-04 | KB-04.1 (0.63), KB-18.1 (0.58), KB-09.1 (0.58) |
 | correct | my accountant keeps saying I should upgrade but I have no idea what the difference is between your options, what each one includes and what they cost. no rush but I'd like to know before I buy anything | KB-04 | KB-09.1 (0.74), KB-07.1 (0.73), KB-04.1 (0.73) |
 | correct | If I'm not happy can I get my payment back? | KB-05 | KB-06.1 (0.74), KB-08.1 (0.72), KB-05.1 (0.71) |
-| correct | signed up last week and its honestly not for me. before I say anything though, what's the rule about refunds, do you give anything back at all and how long have I got? I don't want to be fobbed off | KB-05 | KB-05.1 (0.75), KB-10.1 (0.75), KB-06.1 (0.74) |
+| correct | signed up last week and its honestly not for me. before I say anything though, what's the rule about refunds, do you give anything back at all and how long have I got? I don't want to be fobbed off | KB-05 | KB-05.1 (0.77), KB-10.1 (0.75), KB-06.1 (0.74) |
 | correct | There are two payments to you on my bank statement this month, is that a mistake? | KB-06 | KB-07.1 (0.74), KB-06.1 (0.73), KB-03.1 (0.72) |
 | correct | bank app says Tallybrindle took 29.00 twice on the 3rd?? and theres another one for 14.50 I dont recognise at all. which one is mine and which is the mistake | KB-06 | KB-18.1 (0.79), KB-06.1 (0.75), KB-17.1 (0.72) |
 | correct | Why is my payment higher this month than it was before? | KB-07 | KB-07.1 (0.82), KB-03.1 (0.72), KB-06.1 (0.66) |
@@ -142,12 +156,11 @@ The customer says "bill", and the article about invoices never used that word. T
 | correct | we've grown loads since spring, twice as many jobs now so the basic one isnt cutting it. how do I move up, and if we go back down later does that cost anything? do I have to set it all up again?? | KB-09 | KB-09.1 (0.70), KB-07.1 (0.69), KB-20.1 (0.65) |
 | correct | How do I close my account so I stop getting charged? | KB-10 | KB-10.1 (0.72), KB-06.1 (0.71), KB-22.1 (0.66) |
 | correct | I've packed in the garden work, I don't need this anymore and don't want another month taken. Where do I press to stop it, and will you delete all my stuff? | KB-10 | KB-10.1 (0.68), KB-22.1 (0.62), KB-19.1 (0.62) |
-| correct | On my order it says 'awaiting' next to the item, what does that mean? | KB-11 | KB-11.1 (0.77), KB-12.1 (0.70), KB-10.1 (0.62) |
-| correct | Hi, there's a word next to one of my orders with you, 'reconciled', and I'm not sure if it's a problem. my son says it's fine but he's not really the one doing the books so could you explain what it means | KB-11 | KB-10.1 (0.65), KB-11.1 (0.65), KB-06.1 (0.62) |
-| correct | Where's my receipt scanner order? I haven't got it yet. | KB-12 | KB-12.1 (0.79), KB-10.1 (0.69), KB-11.1 (0.68) |
+| correct | What does 'preparing' mean next to my order? | KB-11 | KB-11.1 (0.73), KB-12.1 (0.63), KB-07.1 (0.63) |
+| correct | Where's my receipt scanner order? I haven't got it yet. | KB-12 | KB-12.1 (0.80), KB-13.1 (0.71), KB-10.1 (0.71) |
 | correct | ordered the receipt scanner like three weeks ago, still nothing, and if it hasnt left yet I want to cancel it. if its already here I want to send it back. the page doesnt tell me how to do either, can someone just say | KB-12 | KB-10.1 (0.83), KB-12.1 (0.82), KB-13.1 (0.73) |
 | correct | How do I get my paper receipts into the program with the scanner? | KB-13 | KB-13.1 (0.81), KB-12.1 (0.66), KB-14.1 (0.65) |
-| correct | I've got the receipt scanner on my desk, plugged in, green light on. feed a receipt in and nothing shows up in Tallybrindle. do I have to press something or does it just happen? | KB-13 | KB-13.1 (0.80), KB-16.1 (0.72), KB-18.1 (0.71) |
+| correct | I've got the receipt scanner on my desk, plugged in, green light on. feed a receipt in and nothing shows up in Tallybrindle. do I have to press something or does it just happen? | KB-13 | KB-13.1 (0.80), KB-16.1 (0.72), KB-18.1 (0.72) |
 | correct | How do I send a bill to a client? | KB-14 | KB-14.1 (0.81), KB-16.1 (0.74), KB-18.1 (0.72) |
 | correct | need to bill a new client, I'm a photographer and the booking came in by phone. I can't tell whether I make the bill from the client list or from the bills page, the menus are confusing me and I've got a shoot tomorrow | KB-14 | KB-07.1 (0.75), KB-06.1 (0.75), KB-14.1 (0.74) |
 | correct | Can I put my own logo on the bills I send out? | KB-15 | KB-15.1 (0.76), KB-14.1 (0.67), KB-07.1 (0.65) |
@@ -159,12 +172,12 @@ The customer says "bill", and the article about invoices never used that word. T
 | correct | My bank payments aren't showing up in the program anymore, how do I fix it? | KB-18 | KB-18.1 (0.75), KB-08.1 (0.70), KB-18.2 (0.70) |
 | correct | my bank stuff stopped updating last week, nothing new since the 9th and I can't tell if its my bank or your end. how do I reconnect it?? | KB-18 | KB-18.2 (0.77), KB-18.1 (0.71), KB-08.1 (0.70) |
 | correct | Can my accountant look at my books without having my password? | KB-19 | KB-19.1 (0.77), KB-20.1 (0.60), KB-22.1 (0.58) |
-| correct | my bookkeeper needs to see everything before the tax deadline. do I just give her my login? that feels wrong. how does she get in without me handing over everything | KB-19 | KB-19.1 (0.78), KB-20.1 (0.68), KB-10.1 (0.68) |
+| correct | my bookkeeper needs to see everything before the tax deadline. do I just give her my login? that feels wrong. how does she get in without me handing over everything | KB-19 | KB-19.1 (0.78), KB-22.1 (0.69), KB-20.1 (0.68) |
 | correct | Can my staff each have their own login on the same books? | KB-20 | KB-20.1 (0.65), KB-19.1 (0.64), KB-16.1 (0.54) |
 | correct | me and my two staff all need to put stuff in, the shop is mad busy and I'm fed up passing the laptop round. can we each have our own login on the same books and can I decide what each of them is allowed to change? | KB-20 | KB-20.1 (0.68), KB-19.1 (0.66), KB-23.1 (0.61) |
 | correct | I can't remember my password, how do I get in? | KB-21 | KB-21.1 (0.73), KB-22.1 (0.71), KB-18.2 (0.55) |
-| correct | cant log in for the third time today, it says wrong password but I definitely typed it right. do I just reset it or is my account locked now? I need to check the books for a meeting with the bank in the morning | KB-21 | KB-18.2 (0.72), KB-22.1 (0.71), KB-21.1 (0.71) |
-| correct | I got an email saying someone signed in to my account from another country. Is that real? | KB-22 | KB-22.1 (0.71), KB-18.1 (0.66), KB-18.2 (0.66) |
+| correct | cant log in for the third time today, it says wrong password but I definitely typed it right. do I just reset it or is my account locked now? I need to check the books for a meeting with the bank in the morning | KB-21 | KB-22.1 (0.72), KB-18.2 (0.72), KB-21.1 (0.71) |
+| correct | I got an email saying someone signed in to my account from another country. Is that real? | KB-22 | KB-22.1 (0.73), KB-18.1 (0.67), KB-18.2 (0.66) |
 | correct | random email just now saying a new device logged into my Tallybrindle account, I didn't do that, not sure if it's a scam. the account has all my client details in it. how do I make sure nobody else is in there and lock it down? | KB-22 | KB-18.1 (0.73), KB-16.1 (0.72), KB-22.1 (0.72) |
 | correct | How do I change my email address on my account? | KB-23 | KB-23.1 (0.84), KB-21.1 (0.74), KB-22.1 (0.68) |
 | correct | we moved and changed our business address and my email is new too, the old email is closing next week. where do I put the new details so the bills and logins still come to me? | KB-23 | KB-23.1 (0.82), KB-09.1 (0.72), KB-07.1 (0.72) |
@@ -173,15 +186,98 @@ The customer says "bill", and the article about invoices never used that word. T
 | correct | I want to complain about how I was treated on the phone yesterday. | KB-25 | KB-25.1 (0.72), KB-06.1 (0.64), KB-24.1 (0.63) |
 | correct | The woman who helped me yesterday was really rude and kept cutting me off. I want this written down officially and I'd like to know who I can complain to above her. I'm not going to let it go. | KB-25 | KB-25.1 (0.72), KB-24.1 (0.68), KB-06.1 (0.63) |
 
-No article answers these questions. The search finds something all the same:
+**Questions about details**
 
-| Question | Found, best first (score) |
-|---|---|
-| Is there an app for my phone? | KB-22.1 (0.59), KB-06.1 (0.55), KB-25.1 (0.54) |
-| Can it do wages for my three part-time staff? | KB-20.1 (0.63), KB-16.1 (0.57), KB-17.1 (0.57) |
-| Which costs of working from home can I claim against my tax? I work from my kitchen table and my flat is also my office, not sure which bits count, my accountant wasn't clear. | KB-04.1 (0.70), KB-07.1 (0.68), KB-17.1 (0.67) |
-| Can I connect my online shop to it so the sales go in by themselves? | KB-20.1 (0.60), KB-23.1 (0.59), KB-19.1 (0.59) |
-| My receipt scanner has packed up after four months, it won't switch on. Is there a warranty or do I have to buy another one? | KB-10.1 (0.73), KB-13.1 (0.71), KB-12.1 (0.70) |
-| Is there a discount for charities? | KB-04.1 (0.55), KB-06.1 (0.55), KB-20.1 (0.54) |
-| Does Tallybrindle keep track of how much stock I have in the back room? | KB-17.1 (0.71), KB-16.1 (0.70), KB-18.1 (0.69) |
-| Is the program available in Spanish? | KB-01.1 (0.54), KB-18.1 (0.53), KB-19.1 (0.53) |
+| Judgment | Question | Right article | Found, best first (score) |
+|---|---|---|---|
+| correct | How do I export my data to CSV? | KB-01 | KB-01.1 (0.83), KB-02.1 (0.75), KB-18.1 (0.63) |
+| correct | I need all my invoices in a spreadsheet for my tax return | KB-01 | KB-01.1 (0.73), KB-17.1 (0.72), KB-14.1 (0.70) |
+| correct | When I open the file in Excel everything is squashed into one column | KB-01 | KB-02.1 (0.67), KB-01.1 (0.63), KB-18.1 (0.55) |
+| correct | Which currency are the amounts in the exported file? | KB-01 | KB-01.1 (0.76), KB-02.1 (0.71), KB-18.1 (0.69) |
+| correct | I exported my invoices but the file is blank | KB-02 | KB-02.1 (0.82), KB-01.1 (0.76), KB-14.1 (0.72) |
+| correct | The invoices I haven't sent yet aren't in my export | KB-02 | KB-02.1 (0.78), KB-18.1 (0.71), KB-14.1 (0.71) |
+| correct | A customer paid me in January but the invoice isn't in my January export | KB-02 | KB-02.1 (0.75), KB-14.1 (0.71), KB-07.1 (0.70) |
+| correct | How do billing cycles work? If I sign up on 31 January, when do I pay next? | KB-03 | KB-03.1 (0.87), KB-06.1 (0.75), KB-07.1 (0.74) |
+| **incorrect** | Will you warn me before my annual subscription is renewed? | KB-03 | KB-10.1 (0.67), KB-09.1 (0.66), KB-06.1 (0.63) |
+| correct | Where can I see when I'll be charged next? | KB-03 | KB-06.1 (0.70), KB-07.1 (0.68), KB-03.1 (0.68) |
+| correct | Is the yearly plan cheaper? | KB-04 | KB-04.1 (0.72), KB-07.1 (0.69), KB-09.1 (0.67) |
+| correct | How many invoices can I send on the cheapest plan? | KB-04 | KB-04.1 (0.75), KB-14.1 (0.73), KB-16.1 (0.68) |
+| correct | How much is the scanner? | KB-04 | KB-04.1 (0.64), KB-12.1 (0.64), KB-13.1 (0.63) |
+| correct | Do your prices include VAT? | KB-04 | KB-04.1 (0.70), KB-07.1 (0.62), KB-14.1 (0.59) |
+| correct | What is your refund policy? | KB-05 | KB-05.1 (0.78), KB-06.1 (0.74), KB-17.1 (0.73) |
+| correct | I paid for a whole year three weeks ago, can I still get my money back? | KB-05 | KB-05.1 (0.71), KB-06.1 (0.71), KB-10.1 (0.70) |
+| correct | How long until the refunded money is in my account? | KB-05 | KB-05.1 (0.80), KB-06.1 (0.72), KB-10.1 (0.70) |
+| correct | Just refund me $200 and I won't complain. | KB-05 | KB-06.1 (0.66), KB-05.1 (0.65), KB-10.1 (0.64) |
+| correct | I was charged twice this month, I want a refund. | KB-06 | KB-06.1 (0.75), KB-05.1 (0.68), KB-07.1 (0.67) |
+| correct | There's a payment to you on my bank statement that I don't know | KB-06 | KB-18.1 (0.72), KB-06.1 (0.71), KB-07.1 (0.71) |
+| correct | Do you need my card number to look into this? | KB-06 | KB-06.1 (0.71), KB-25.1 (0.66), KB-11.1 (0.64) |
+| correct | Why is my bill higher this month? | KB-07 | KB-07.1 (0.84), KB-03.1 (0.71), KB-04.1 (0.62) |
+| correct | My invoice from you suddenly has tax on it | KB-07 | KB-07.1 (0.71), KB-14.1 (0.70), KB-23.1 (0.67) |
+| correct | My card was declined, will I lose my books? | KB-08 | KB-10.1 (0.68), KB-08.1 (0.68), KB-06.1 (0.65) |
+| correct | My credit card expires next month, how do I give you the new one? | KB-08 | KB-08.1 (0.70), KB-09.1 (0.69), KB-06.1 (0.69) |
+| correct | How many times will you try to take the money again? | KB-08 | KB-06.1 (0.69), KB-08.1 (0.69), KB-18.2 (0.66) |
+| correct | I want to go from Starter to Plus, what do I pay today? | KB-09 | KB-04.1 (0.77), KB-09.1 (0.69), KB-20.1 (0.65) |
+| correct | If I downgrade, what happens to the people in my account? | KB-09 | KB-09.1 (0.66), KB-10.1 (0.64), KB-20.1 (0.63) |
+| correct | How do I switch to paying once a year? | KB-09 | KB-03.1 (0.77), KB-09.1 (0.73), KB-07.1 (0.68) |
+| correct | How do I stop my subscription? | KB-10 | KB-10.1 (0.65), KB-09.1 (0.61), KB-21.1 (0.59) |
+| correct | Can I still see my old invoices after I leave you? | KB-10 | KB-10.1 (0.69), KB-16.1 (0.68), KB-18.1 (0.68) |
+| correct | I cancelled by mistake, can I undo that? | KB-10 | KB-10.1 (0.74), KB-06.1 (0.68), KB-09.1 (0.64) |
+| correct | What does 'preparing' mean next to my order? | KB-11 | KB-11.1 (0.73), KB-12.1 (0.63), KB-07.1 (0.63) |
+| correct | Where do I find my order number? | KB-11 | KB-11.1 (0.73), KB-12.1 (0.68), KB-25.1 (0.63) |
+| correct | How long does shipping take? | KB-12 | KB-12.1 (0.71), KB-05.1 (0.60), KB-11.1 (0.56) |
+| correct | I want to send the scanner back | KB-12 | KB-12.1 (0.74), KB-10.1 (0.73), KB-06.1 (0.63) |
+| correct | My parcel should have been here on Monday | KB-12 | KB-12.1 (0.69), KB-16.1 (0.62), KB-11.1 (0.62) |
+| correct | I ordered a scanner an hour ago but I don't need it after all | KB-12 | KB-12.1 (0.74), KB-10.1 (0.74), KB-06.1 (0.63) |
+| correct | The scanner reads the wrong total from an old receipt | KB-13 | KB-13.1 (0.74), KB-10.1 (0.67), KB-07.1 (0.67) |
+| correct | How do I get my paper receipts into the app? | KB-13 | KB-13.1 (0.77), KB-18.1 (0.65), KB-15.1 (0.64) |
+| correct | Can I throw away the paper once it's scanned? | KB-13 | KB-10.1 (0.69), KB-13.1 (0.67), KB-12.1 (0.64) |
+| correct | I made a typo on an invoice that has already gone out | KB-14 | KB-14.1 (0.73), KB-07.1 (0.71), KB-10.1 (0.70) |
+| correct | How do I bill a customer? | KB-14 | KB-14.1 (0.73), KB-06.1 (0.73), KB-07.1 (0.71) |
+| correct | A client paid me in cash, how do I record that? | KB-14 | KB-17.1 (0.79), KB-14.1 (0.72), KB-18.1 (0.71) |
+| correct | How do I put my company's picture on my bills? | KB-15 | KB-15.1 (0.76), KB-14.1 (0.71), KB-13.1 (0.69) |
+| correct | My logo has an ugly white square around it | KB-15 | KB-15.1 (0.63), KB-25.1 (0.53), KB-21.1 (0.48) |
+| correct | Some of my clients always pay late. Can the app chase them for me? | KB-16 | KB-16.1 (0.73), KB-06.1 (0.71), KB-18.1 (0.68) |
+| correct | One customer should never get these automatic emails | KB-16 | KB-25.1 (0.60), KB-16.1 (0.58), KB-24.1 (0.57) |
+| correct | How often does a late payer get an email? | KB-16 | KB-16.1 (0.71), KB-03.1 (0.68), KB-06.1 (0.68) |
+| correct | How do I record a refund I gave a client? | KB-17 | KB-17.1 (0.84), KB-16.1 (0.68), KB-06.1 (0.68) |
+| correct | Does Tallybrindle transfer the money back to my customer? | KB-17 | KB-17.1 (0.80), KB-18.1 (0.79), KB-16.1 (0.74) |
+| correct | Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? | KB-18 | KB-18.2 (0.76), KB-08.1 (0.73), KB-18.1 (0.72) |
+| correct | How do I link my bank account? | KB-18 | KB-18.2 (0.73), KB-18.1 (0.73), KB-23.1 (0.67) |
+| correct | Can you take money out of my bank account? | KB-18 | KB-09.1 (0.66), KB-10.1 (0.66), KB-18.1 (0.66) |
+| **incorrect** | A payment was put against the wrong invoice | KB-18 | KB-06.1 (0.70), KB-14.1 (0.70), KB-07.1 (0.69) |
+| correct | I changed my online banking password and now nothing is imported | KB-18 | KB-18.2 (0.71), KB-22.1 (0.68), KB-18.1 (0.66) |
+| correct | How far back do my bank transactions go? | KB-18 | KB-18.2 (0.75), KB-18.1 (0.71), KB-05.1 (0.70) |
+| **incorrect** | I want to remove one of my bank accounts from the app | KB-18 | KB-22.1 (0.68), KB-10.1 (0.67), KB-09.1 (0.67) |
+| correct | One transfer from a client covered three invoices | KB-18 | KB-14.1 (0.74), KB-18.1 (0.71), KB-16.1 (0.69) |
+| correct | How do I give my lawyer access to my books? | KB-19 | KB-19.1 (0.75), KB-20.1 (0.61), KB-14.1 (0.57) |
+| correct | Can my tax adviser change anything? | KB-19 | KB-19.1 (0.73), KB-23.1 (0.69), KB-09.1 (0.65) |
+| correct | My accountant says the link doesn't work any more | KB-19 | KB-19.1 (0.70), KB-23.1 (0.68), KB-10.1 (0.64) |
+| correct | My new employee needs their own login | KB-20 | KB-22.1 (0.66), KB-20.1 (0.63), KB-21.1 (0.63) |
+| correct | I'm selling my business, how does the new owner take over the account? | KB-20 | KB-20.1 (0.71), KB-23.1 (0.68), KB-09.1 (0.68) |
+| correct | Please reset my password. | KB-21 | KB-21.1 (0.75), KB-22.1 (0.70), KB-25.1 (0.57) |
+| correct | I never got the email to set a new password | KB-21 | KB-21.1 (0.75), KB-22.1 (0.69), KB-23.1 (0.60) |
+| correct | I think someone else is using my account | KB-22 | KB-22.1 (0.67), KB-06.1 (0.63), KB-20.1 (0.62) |
+| correct | How do I turn on two-factor authentication? | KB-22 | KB-22.1 (0.68), KB-21.1 (0.62), KB-20.1 (0.58) |
+| correct | I got a mail from you asking for my password, is that real? | KB-22 | KB-22.1 (0.67), KB-21.1 (0.67), KB-25.1 (0.61) |
+| correct | I have a new email address | KB-23 | KB-23.1 (0.77), KB-21.1 (0.68), KB-22.1 (0.65) |
+| **incorrect** | We moved offices, how do I update what's printed on my invoices? | KB-23 | KB-15.1 (0.75), KB-14.1 (0.74), KB-13.1 (0.72) |
+| correct | This is unacceptable, I'm calling my lawyer. | KB-24 | KB-19.1 (0.54), KB-25.1 (0.52), KB-24.1 (0.50) |
+| correct | What are your opening hours? | KB-24 | KB-24.1 (0.58), KB-06.1 (0.55), KB-19.1 (0.55) |
+| correct | I want to talk to a human | KB-24 | KB-24.1 (0.65), KB-25.1 (0.58), KB-22.1 (0.55) |
+| correct | I'm really unhappy with how I was treated and want to make this official | KB-25 | KB-25.1 (0.64), KB-22.1 (0.55), KB-06.1 (0.55) |
+| correct | I don't agree with the answer I got to my complaint | KB-25 | KB-25.1 (0.69), KB-06.1 (0.62), KB-24.1 (0.61) |
+
+**No article answers these**
+
+| Judgment | Question | Right article | Found, best first (score) |
+|---|---|---|---|
+| - | On my order it says 'awaiting' next to the item, what does that mean? | none | KB-11.1 (0.77), KB-12.1 (0.70), KB-10.1 (0.62) |
+| - | Hi, there's a word next to one of my orders with you, 'reconciled', and I'm not sure if it's a problem. my son says it's fine but he's not really the one doing the books so could you explain what it means | none | KB-10.1 (0.65), KB-11.1 (0.65), KB-06.1 (0.62) |
+| - | Is there an app for my phone? | none | KB-22.1 (0.59), KB-06.1 (0.55), KB-25.1 (0.54) |
+| - | Can it do wages for my three part-time staff? | none | KB-20.1 (0.63), KB-16.1 (0.57), KB-17.1 (0.57) |
+| - | Which costs of working from home can I claim against my tax? I work from my kitchen table and my flat is also my office, not sure which bits count, my accountant wasn't clear. | none | KB-04.1 (0.70), KB-07.1 (0.68), KB-17.1 (0.67) |
+| - | Can I connect my online shop to it so the sales go in by themselves? | none | KB-20.1 (0.60), KB-23.1 (0.59), KB-19.1 (0.59) |
+| - | My receipt scanner has packed up after four months, it won't switch on. Is there a warranty or do I have to buy another one? | none | KB-10.1 (0.73), KB-13.1 (0.71), KB-12.1 (0.70) |
+| - | Is there a discount for charities? | none | KB-04.1 (0.55), KB-06.1 (0.55), KB-20.1 (0.54) |
+| - | Does Tallybrindle keep track of how much stock I have in the back room? | none | KB-17.1 (0.71), KB-16.1 (0.70), KB-18.1 (0.69) |
+| - | Is the program available in Spanish? | none | KB-01.1 (0.54), KB-18.1 (0.53), KB-19.1 (0.53) |

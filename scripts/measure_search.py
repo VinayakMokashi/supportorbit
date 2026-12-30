@@ -16,12 +16,13 @@ import yaml
 from supportorbit.kb.index import Hit, Index, IndexNotReady, open_index
 
 QUESTIONS = Path(__file__).resolve().parent.parent / "evals" / "search_questions.yaml"
+TOP = 3
 
 
 @dataclass(frozen=True)
 class Result:
     question: str
-    wanted: str  # an article id, or "none" if no article has the answer
+    wanted: str | None  # the id of the right article, or None if no article has the answer
     hits: list[Hit]
 
     @property
@@ -33,63 +34,67 @@ class Result:
         return self.wanted == self.hits[0].chunk.article
 
 
-def ask_all(index: Index) -> list[Result]:
-    """Three chunks for every question in the list."""
-    questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))
-    return [Result(text, wanted, index.search(text)) for wanted, texts in questions.items() for text in texts]
+def ask_all(index: Index) -> dict[str, list[Result]]:
+    """Search for every question. The keys are the three lists: blind, details and none."""
+    lists = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))
+    results = {"blind": [], "details": [], "none": []}
+    for name in ("blind", "details"):
+        for article, questions in lists[name].items():
+            for question in questions:
+                results[name].append(Result(question, article, index.search(question, TOP)))
+    for question in lists["none"]:
+        results["none"].append(Result(question, None, index.search(question, TOP)))
+    return results
 
 
-def report(results: list[Result]) -> str:
-    answered = [result for result in results if result.wanted != "none"]
-    others = [result for result in results if result.wanted == "none"]
-
-    def found(result: Result) -> str:
-        return ", ".join(f"{hit.chunk.id} ({hit.score:.2f})" for hit in result.hits)
-
-    def share(number: int) -> str:
-        return f"{number} of {len(answered)} ({number / len(answered):.0%})"
-
-    def best_scores(group: list[Result]) -> str:
+def report(results: dict[str, list[Result]]) -> str:
+    lines = [
+        f"| Questions | Right article among the first {TOP} | Right article first | Best score, from lowest to highest |",
+        "|---|---|---|---|",
+    ]
+    for name, label in (("blind", "Blind"), ("details", "About details"), ("none", "No article answers them")):
+        group = results[name]
         scores = [result.hits[0].score for result in group]
-        return f"{min(scores):.2f} to {max(scores):.2f}"
+        correct = f"**{sum(result.is_correct for result in group)} of {len(group)}**"
+        first = f"{sum(result.is_first for result in group)} of {len(group)}"
+        if name == "none":
+            correct = first = "-"
+        lines.append(f"| {label} | {correct} | {first} | {min(scores):.2f} to {max(scores):.2f} |")
 
-    return "\n".join(
-        [
-            f"- Right article among the first three: **{share(sum(result.is_correct for result in answered))}**",
-            f"- Right article in first place: {share(sum(result.is_first for result in answered))}",
-            f"- Best score of a question that an article answers: {best_scores(answered)}",
-            f"- Best score of a question that no article answers: {best_scores(others)}",
-            "",
-            "| Judgment | Question | Right article | Found, best first (score) |",
-            "|---|---|---|---|",
-            *(
-                f"| {'correct' if result.is_correct else '**incorrect**'} | {result.question} | {result.wanted} | {found(result)} |"
-                for result in answered
-            ),
-            "",
-            "No article answers these questions. The search finds something all the same:",
-            "",
-            "| Question | Found, best first (score) |",
-            "|---|---|",
-            *(f"| {result.question} | {found(result)} |" for result in others),
-        ]
-    )
+    lines += [
+        "",
+        '"Correct" means that the main article for the question is among the results. It may not answer every part of it.',
+    ]
+    for name, title in (("blind", "Blind questions"), ("details", "Questions about details"), ("none", "No article answers these")):
+        lines += ["", f"**{title}**", "", "| Judgment | Question | Right article | Found, best first (score) |", "|---|---|---|---|"]
+        for result in results[name]:
+            judgment = "correct" if result.is_correct else "**incorrect**"
+            if name == "none":
+                judgment = "-"
+            found = ", ".join(f"{hit.chunk.id} ({hit.score:.2f})" for hit in result.hits)
+            lines.append(f"| {judgment} | {result.question} | {result.wanted or 'none'} | {found} |")
+    return "\n".join(lines)
 
 
 def show(hits: list[Hit]) -> str:
-    return "\n\n".join(
-        f"--- {place}. {hit.chunk.id}, {hit.chunk.title} (score {hit.score:.2f}) ---\n\n{hit.chunk.text}"
-        for place, hit in enumerate(hits, 1)
-    )
+    parts = []
+    for place, hit in enumerate(hits, 1):
+        parts.append(f"--- {place}. {hit.chunk.id}, {hit.chunk.title} (score {hit.score:.2f}) ---")
+        parts.append(hit.chunk.text)
+    return "\n\n".join(parts)
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("question", nargs="?", help="search for this instead of the whole list")
-    question = parser.parse_args().question
-    sys.stdout.reconfigure(encoding="utf-8")
+    question = parser.parse_args(argv).question
     try:
         index = open_index()
     except IndexNotReady as problem:
         sys.exit(str(problem))
-    print(show(index.search(question)) if question else report(ask_all(index)))
+    print(show(index.search(question, TOP)) if question else report(ask_all(index)))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows would use an old alphabet when the output goes to a file
+    main()

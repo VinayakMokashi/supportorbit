@@ -15,9 +15,10 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-01]
-    reply_includes: ["Reports", "Export", "CSV"]
+    reply_includes: ["Reports", "CSV", ["date", "day", "period"]]
     judge: [grounded]
   notes: >
-    Almost no word of this message stands in the article. The search has to find
-    it by meaning. Kenji is closing the shop and has cancelled the plan, so the
-    books really have to go to the accountant.
+    None of the words that matter stand in the article, so the search has to
+    find it by meaning. The dates are in the checks because a reply that only
+    names the article explains nothing. Kenji is closing the shop and has
+    cancelled the plan, so the books really have to go to the accountant.

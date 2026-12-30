@@ -91,7 +91,7 @@ def test_no_internet_is_needed_once_the_model_is_here(monkeypatch):
 def stored(folder) -> dict[str, tuple[str, dict, list[float]]]:
     """What a stranger finds in the index: id -> text, labels and embedding."""
     client = chromadb.PersistentClient(path=str(folder))
-    articles = client.get_collection("articles", embedding_function=None)
+    [articles] = client.list_collections()
     found = articles.get(include=["documents", "metadatas", "embeddings"])
     client.close()
     columns = found["documents"], found["metadatas"], found["embeddings"].tolist()

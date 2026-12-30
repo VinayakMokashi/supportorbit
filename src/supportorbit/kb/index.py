@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -65,7 +66,7 @@ class Index:
     def __init__(self, folder: Path = INDEX_DIR):
         self._client = chromadb.PersistentClient(path=str(folder))
         self._chunks = self._client.get_or_create_collection(
-            "articles",
+            EMBEDDING_MODEL.replace("/", "-"),  # one per model, because their embeddings do not fit together
             configuration={"hnsw": {"space": "cosine"}},
             embedding_function=None,  # we make the embeddings, so Chroma does not fetch a model of its own
         )
@@ -89,15 +90,22 @@ class Index:
     def search(self, question: str, k: int = 3) -> list[Hit]:
         """The chunks that come closest to the question, best first.
 
-        There is always a closest chunk, even if no article has the answer.
+        People ask two things at once, or hide the question behind small talk. So we also search
+        for every sentence on its own, and a chunk keeps its best score. There is always a
+        closest chunk, even if no article has the answer.
         """
-        found = self._chunks.query(query_embeddings=embed([question]), n_results=k)
-        columns = (found[name][0] for name in ("ids", "documents", "metadatas", "distances"))
-        return [
-            Hit(Chunk(id=id, text=text, **labels), score=1 - distance)
-            for id, text, labels, distance in zip(*columns, strict=True)
-            if text is not None  # another program has deleted this chunk since we opened the index
-        ]
+        sentences = re.split(r"(?<=[.!?])\s+|\n+", question)
+        # Two calls, because within one call every text takes as long as the longest.
+        found = self._chunks.query(query_embeddings=embed([question]) + embed(sentences), n_results=k)
+        best: dict[str, Hit] = {}
+        for one_search in zip(found["ids"], found["documents"], found["metadatas"], found["distances"], strict=True):
+            for id, text, labels, distance in zip(*one_search, strict=True):
+                if text is None:  # another program has deleted this chunk since we opened the index
+                    continue
+                hit = Hit(Chunk(id=id, article=labels["article"], title=labels["title"], text=text), score=1 - distance)
+                if id not in best or hit.score > best[id].score:
+                    best[id] = hit
+        return sorted(best.values(), key=lambda hit: hit.score, reverse=True)[:k]
 
     def count(self) -> int:
         return self._chunks.count()
@@ -135,10 +143,10 @@ def build_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) 
 
 def open_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) -> Index:
     """The index, ready for searching. Refuses one that is missing, not finished or out of date."""
-    manifest_file = index_folder / "manifest.json"
-    if not manifest_file.exists():
-        raise IndexNotReady("The help articles are not ready for searching. Run: uv run supportorbit ingest")
-    manifest = Manifest(**json.loads(manifest_file.read_text(encoding="utf-8")))
-    if manifest.kb_version != version_of(read_chunks(articles_folder)):
-        raise IndexNotReady("The help articles have changed. Run: uv run supportorbit ingest")
+    try:
+        version = json.loads((index_folder / "manifest.json").read_text(encoding="utf-8"))["kb_version"]
+    except (FileNotFoundError, ValueError, KeyError):
+        raise IndexNotReady("The help articles are not ready for searching. Run: uv run supportorbit ingest") from None
+    if version != version_of(read_chunks(articles_folder)):
+        raise IndexNotReady("The search index is out of date. Run: uv run supportorbit ingest")
     return Index(index_folder)
