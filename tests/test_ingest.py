@@ -186,6 +186,15 @@ def test_the_real_articles_are_all_stored(tmp_path):
 # --- the command -------------------------------------------------------------
 
 
+def test_the_command_says_when_another_program_is_in_the_way(monkeypatch):
+    def refuse():
+        raise PermissionError(13, "in use", "var/chroma/data.bin")
+
+    monkeypatch.setattr("supportorbit.kb.index.build_index", refuse)
+    with pytest.raises(SystemExit, match="Another program is using var/chroma/data.bin"):
+        main(["ingest"])
+
+
 def test_the_command_reports_the_counts(monkeypatch, capsys):
     made = Manifest("abc123", articles=2, chunks=3, embeddings=4, embedding_model="a-model")
     monkeypatch.setattr("supportorbit.kb.index.build_index", lambda: made)

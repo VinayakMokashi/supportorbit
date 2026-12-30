@@ -117,7 +117,7 @@ The customer says "bill". The article about invoices never used that word, but t
 ### After two changes
 
 - KB-14 now begins with "An invoice is the bill you send to a client."
-- The search also looks for every sentence of more than three words on its own. That hardly changes the numbers above, but it helps when a message holds two questions. To measure that, I put two blind questions about different articles into one message, for every pair of articles, and looked at the first five results:
+- The search also looks for every sentence of more than three words, and every shorter question, on its own. That hardly changes the numbers above, but it helps when a message holds two questions. To measure that, I put two blind questions about different articles into one message, for every pair of articles, and looked at the first five results:
 
 | Both right articles among the first five | Whole message only | Every sentence too |
 |---|---|---|

@@ -1,5 +1,6 @@
 """Questions in, help articles out."""
 
+import chromadb
 import numpy as np
 import pytest
 
@@ -30,7 +31,7 @@ def test_the_closest_chunks_come_first_with_their_similarity(fake_model, kb, k):
 
 
 def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb, monkeypatch):
-    """Lines of up to three words are not. "Thanks a lot" says nothing, but there is always a closest article."""
+    """Lines of up to three words are not, unless they ask something. "Thanks a lot" says nothing."""
     build_index(kb.folder, kb.index)
     index = open_index(kb.folder, kb.index)
     searched = []
@@ -40,9 +41,9 @@ def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb
         return [fake_embedding(text) for text in texts]
 
     monkeypatch.setattr("supportorbit.kb.index.embed", embed)
-    message = "Hello,\nHow do I pay you? Do you take cards?\nI only have a debit card\n\nThanks a lot"
+    message = "Hello,\nHow do I pay you? Which cards?\nI only have PayPal\n\nThanks a lot"
     hits = index.search(message)
-    assert searched == [message, "How do I pay you?", "Do you take cards?", "I only have a debit card"]
+    assert searched == [message, "How do I pay you?", "Which cards?", "I only have PayPal"]
     for hit in hits:
         assert hit.score == pytest.approx(max(similarity(text, hit.chunk) for text in searched), abs=1e-5)
 
@@ -59,6 +60,26 @@ def test_a_damaged_manifest_counts_as_no_index(fake_model, kb, damage):
     (kb.index / "manifest.json").write_text(damage, encoding="utf-8")
     with pytest.raises(IndexNotReady, match="uv run supportorbit ingest"):
         open_index(kb.folder, kb.index)
+
+
+def lose_the_database(folder):
+    (folder / "chroma.sqlite3").unlink()
+
+
+def lose_one_chunk(folder):
+    client = chromadb.PersistentClient(path=str(folder))
+    client.get_collection("articles", embedding_function=None).delete(ids=["KB-02.1"])
+    client.close()
+
+
+@pytest.mark.parametrize("damage", [lose_the_database, lose_one_chunk])
+def test_a_damaged_index_is_refused_although_its_manifest_is_fine(fake_model, kb, damage):
+    build_index(kb.folder, kb.index)
+    damage(kb.index)
+    with pytest.raises(IndexNotReady, match="uv run supportorbit ingest"):
+        open_index(kb.folder, kb.index)
+    build_index(kb.folder, kb.index)
+    assert len(open_index(kb.folder, kb.index).chunks) == 3
 
 
 def test_an_index_that_is_out_of_date_is_refused(fake_model, kb):
@@ -117,8 +138,9 @@ back room, probably yellow, although my husband says green. """
     [
         (f"{SMALL_TALK} How do I chase up clients who haven't paid?", {"KB-16"}),
         ("What does the yearly plan cost? And how do I connect my bank?", {"KB-04", "KB-18"}),
+        (f"{SMALL_TALK} {SMALL_TALK} Reset my password?", {"KB-21"}),
     ],
-    ids=["behind small talk", "two questions"],
+    ids=["behind small talk", "two questions", "a short question in a long mail"],
 )
 def test_a_question_is_found_wherever_it_stands_in_the_message(index, message, articles):
     hits = index.search(message)

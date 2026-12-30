@@ -12,6 +12,7 @@ from pathlib import Path
 
 import chromadb
 import numpy as np
+from chromadb.errors import ChromaError
 
 from supportorbit.config import EMBEDDING_MODEL, INDEX_DIR
 from supportorbit.kb.articles import FOLDER, load_articles
@@ -62,7 +63,7 @@ def embed_chunks(chunks: list[Chunk]) -> list[list[float]]:
 
 
 def build_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) -> Manifest:
-    """Read, cut, embed and store all articles. The new index takes the place of the old one."""
+    """Read, cut, embed and store all articles. Everything that was in the index folder is deleted."""
     chunks = read_chunks(articles_folder)
     embeddings = embed_chunks(chunks)
 
@@ -114,7 +115,9 @@ class Index:
         We compare with every chunk. Chroma has a search of its own, which is faster with
         millions of chunks, but it is approximate, and in our tests it sometimes lost one.
         """
-        sentences = [part for part in re.split(r"(?<=[.!?])\s+|\n+", question) if len(part.split()) > 3]
+        parts = re.split(r"(?<=[.!?])\s+|\n+", question)
+        # Short lines such as "Thanks a lot" say nothing. Short questions do: "Where's my order?"
+        sentences = [part for part in parts if len(part.split()) > 3 or part.endswith("?")]
         # Two calls, because within one call every text takes as long as the longest.
         asked = np.array(embed([question]) + embed(sentences))
         # Embeddings have length 1. For such vectors, this product is the cosine similarity.
@@ -123,13 +126,19 @@ class Index:
 
 
 def open_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) -> Index:
-    """Read the index into memory. Refuses one that is missing, not finished or out of date."""
+    """Read the index into memory. Refuses one that is missing, not finished, damaged or out of date."""
+    expected = read_chunks(articles_folder)
     try:
         version = json.loads((index_folder / "manifest.json").read_text(encoding="utf-8"))["kb_version"]
-    except (FileNotFoundError, ValueError, KeyError):
-        version = None
-    if version != version_of(read_chunks(articles_folder)):
+        index = read_index(index_folder)
+    except (FileNotFoundError, ValueError, KeyError, ChromaError):
+        index = None
+    if index is None or version != version_of(expected) or index.chunks != expected:
         raise IndexNotReady("The search index is missing or out of date. Run: uv run supportorbit ingest")
+    return index
+
+
+def read_index(index_folder: Path) -> Index:
     client = chromadb.PersistentClient(path=str(index_folder))
     try:
         collection = client.get_collection("articles", embedding_function=None)

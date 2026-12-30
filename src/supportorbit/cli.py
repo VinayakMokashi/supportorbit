@@ -1,6 +1,7 @@
 """The `supportorbit` command. Later steps add things to run here."""
 
 import argparse
+import sys
 
 from supportorbit import __version__
 
@@ -11,7 +12,10 @@ def ingest() -> None:
     from supportorbit.config import INDEX_DIR, ROOT
     from supportorbit.kb.index import build_index
 
-    built = build_index()
+    try:
+        built = build_index()
+    except PermissionError as problem:  # Windows does not delete what another program has open
+        sys.exit(f"Another program is using {problem.filename}. Close it, then run this again.")
     print(f"Articles read      {built.articles}")
     print(f"Chunks made        {built.chunks}")
     print(f"Embeddings stored  {built.embeddings}, made with {built.embedding_model}")
