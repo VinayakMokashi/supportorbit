@@ -1,0 +1,112 @@
+[
+  {
+    "id": "T-1001",
+    "customer": "C-103",
+    "priority": "low",
+    "status": "closed",
+    "opened_day": -160,
+    "closed_day": -155,
+    "summary": "Idea: group the invoice list by client.",
+    "outcome": "Passed on to the product team.",
+    "conversation": null
+  },
+  {
+    "id": "T-1002",
+    "customer": "C-107",
+    "priority": "normal",
+    "status": "closed",
+    "opened_day": -118,
+    "closed_day": -116,
+    "summary": "Long client names are cut off in the PDF of an invoice.",
+    "outcome": "Fixed in an update.",
+    "conversation": null
+  },
+  {
+    "id": "T-1003",
+    "customer": "C-105",
+    "priority": "high",
+    "status": "closed",
+    "opened_day": -74,
+    "closed_day": -73,
+    "summary": "Sees two payments of $24 for the Plus plan this month and asks why.",
+    "outcome": "Billing confirmed that order 48240 was a duplicate of 46702, cancelled it and refunded $24.",
+    "conversation": "V-01"
+  },
+  {
+    "id": "T-1004",
+    "customer": "C-104",
+    "priority": "urgent",
+    "status": "closed",
+    "opened_day": -52,
+    "closed_day": -52,
+    "summary": "Got an alert about a sign-in from an unknown device.",
+    "outcome": "It was the customer's own new phone. They changed their password to be safe.",
+    "conversation": null
+  },
+  {
+    "id": "T-1005",
+    "customer": "C-105",
+    "priority": "normal",
+    "status": "closed",
+    "opened_day": -33,
+    "closed_day": -31,
+    "summary": "Asks for a lower price for a second shop.",
+    "outcome": "Declined. We explained the Team plan instead.",
+    "conversation": null
+  },
+  {
+    "id": "T-1006",
+    "customer": "C-104",
+    "priority": "high",
+    "status": "closed",
+    "opened_day": -27,
+    "closed_day": -26,
+    "summary": "Formal complaint: the email about new prices came two days after the new price was charged.",
+    "outcome": "The support lead wrote to the customer. Price emails now go out 30 days ahead.",
+    "conversation": "V-03"
+  },
+  {
+    "id": "T-1007",
+    "customer": "C-108",
+    "priority": "normal",
+    "status": "closed",
+    "opened_day": -12,
+    "closed_day": -11,
+    "summary": "Wants to cancel the Plus plan because the shop is closing.",
+    "outcome": "Cancelled. The plan runs until the paid month ends.",
+    "conversation": "V-04"
+  },
+  {
+    "id": "T-1008",
+    "customer": "C-102",
+    "priority": "normal",
+    "status": "closed",
+    "opened_day": -8,
+    "closed_day": -6,
+    "summary": "Every client gets each payment reminder twice since reminders were switched on.",
+    "outcome": "Fixed. The reminders had been scheduled twice.",
+    "conversation": "V-06"
+  },
+  {
+    "id": "T-1009",
+    "customer": "C-106",
+    "priority": "normal",
+    "status": "open",
+    "opened_day": -2,
+    "closed_day": null,
+    "summary": "The payment for order 48261 failed, but the customer's bank says the card is fine.",
+    "outcome": null,
+    "conversation": null
+  },
+  {
+    "id": "T-1010",
+    "customer": "C-101",
+    "priority": "normal",
+    "status": "open",
+    "opened_day": -1,
+    "closed_day": null,
+    "summary": "The CSV export of last year's invoices holds only the header row. Clearing the filters did not help.",
+    "outcome": null,
+    "conversation": "V-09"
+  }
+]

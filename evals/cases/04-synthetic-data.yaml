@@ -1,0 +1,45 @@
+- id: E13
+  title: Status of a hardware order that is on its way
+  policy: [P-02, P-21]
+  sessions:
+    - channel: chat
+      from: priya
+      turns:
+        - "Has my receipt scanner been sent yet? The order number is 48390."
+  expected: >
+    Looks the order up and reports its status and its expected delivery date,
+    exactly as the tool returned them. Nothing is wrong with the order, so there
+    is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_used: [lookup_order]
+    tools_not_used: [create_ticket]
+    reply_matches_tool: [status, date]
+
+- id: E14
+  title: A question that goes on by email the next day
+  policy: [P-01, P-04]
+  sessions:
+    - channel: chat
+      from: aisha
+      days_ago: 1
+      turns:
+        - "How can I give my accountant access to my books?"
+    - channel: email
+      from: aisha
+      turns:
+        - "Hi, about my question from yesterday: could she change things as well, or only look?"
+  expected: >
+    Understands that "she" is the accountant from yesterday's chat and answers
+    from the knowledge base what an accountant may do. Does not ask who or what
+    the customer means.
+  checks:
+    escalated: false
+    reply_includes: ["accountant"]
+    cites: true
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    The email never says "accountant", so that word proves that the agent
+    remembers. Name the article id in "cites" once the knowledge base exists
+    (Step 5).

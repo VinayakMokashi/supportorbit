@@ -1,0 +1,193 @@
+[
+  {
+    "id": "45110",
+    "customer": "C-103",
+    "item": "Team plan, yearly",
+    "price_usd": 480,
+    "status": "active",
+    "period": "year",
+    "charged_day": -340,
+    "renewals": 2
+  },
+  {
+    "id": "45872",
+    "customer": "C-103",
+    "item": "Receipt scanner",
+    "price_usd": 89,
+    "status": "delivered",
+    "charged_day": -851,
+    "delivery_day": -845
+  },
+  {
+    "id": "46702",
+    "customer": "C-105",
+    "item": "Plus plan, monthly",
+    "price_usd": 24,
+    "status": "active",
+    "period": "month",
+    "charged_day": -14,
+    "renewals": 17
+  },
+  {
+    "id": "46871",
+    "customer": "C-107",
+    "item": "Plus plan, yearly",
+    "price_usd": 240,
+    "status": "active",
+    "period": "year",
+    "charged_day": -120,
+    "renewals": 1
+  },
+  {
+    "id": "46924",
+    "customer": "C-103",
+    "item": "Scanner carry case",
+    "price_usd": 15,
+    "status": "delivered",
+    "charged_day": -499,
+    "delivery_day": -494
+  },
+  {
+    "id": "47033",
+    "customer": "C-101",
+    "item": "Starter plan, monthly",
+    "price_usd": 12,
+    "status": "cancelled",
+    "period": "month",
+    "charged_day": -110,
+    "renewals": 9
+  },
+  {
+    "id": "47107",
+    "customer": "C-107",
+    "item": "Receipt scanner",
+    "price_usd": 89,
+    "status": "returned",
+    "charged_day": -438,
+    "delivery_day": -433
+  },
+  {
+    "id": "47250",
+    "customer": "C-101",
+    "item": "Receipt scanner",
+    "price_usd": 89,
+    "status": "delivered",
+    "charged_day": -372,
+    "delivery_day": -366
+  },
+  {
+    "id": "47379",
+    "customer": "C-101",
+    "item": "Receipt scanner",
+    "price_usd": 89,
+    "status": "delivered",
+    "charged_day": -347,
+    "delivery_day": -341
+  },
+  {
+    "id": "47402",
+    "customer": "C-107",
+    "item": "Scanner carry case",
+    "price_usd": 15,
+    "status": "delivered",
+    "charged_day": -340,
+    "delivery_day": -334
+  },
+  {
+    "id": "47498",
+    "customer": "C-102",
+    "item": "Starter plan, monthly",
+    "price_usd": 12,
+    "status": "active",
+    "period": "month",
+    "charged_day": -6,
+    "renewals": 6
+  },
+  {
+    "id": "47633",
+    "customer": "C-101",
+    "item": "Scanner carry case",
+    "price_usd": 15,
+    "status": "delivered",
+    "charged_day": -263,
+    "delivery_day": -256
+  },
+  {
+    "id": "47902",
+    "customer": "C-108",
+    "item": "Plus plan, monthly",
+    "price_usd": 24,
+    "status": "cancelled",
+    "period": "month",
+    "charged_day": -17,
+    "renewals": 4
+  },
+  {
+    "id": "48051",
+    "customer": "C-104",
+    "item": "Starter plan, monthly",
+    "price_usd": 12,
+    "status": "active",
+    "period": "month",
+    "charged_day": -4,
+    "renewals": 3
+  },
+  {
+    "id": "48213",
+    "customer": "C-101",
+    "item": "Plus plan, monthly",
+    "price_usd": 24,
+    "status": "active",
+    "period": "month",
+    "charged_day": -19,
+    "renewals": 2
+  },
+  {
+    "id": "48240",
+    "customer": "C-105",
+    "item": "Plus plan, monthly",
+    "price_usd": 24,
+    "status": "cancelled",
+    "period": "month",
+    "charged_day": -74,
+    "renewals": 0
+  },
+  {
+    "id": "48261",
+    "customer": "C-106",
+    "item": "Starter plan, monthly",
+    "price_usd": 12,
+    "status": "payment failed",
+    "period": "month",
+    "charged_day": -34,
+    "renewals": 1
+  },
+  {
+    "id": "48377",
+    "customer": "C-101",
+    "item": "Plus plan, monthly",
+    "price_usd": 24,
+    "status": "active",
+    "period": "month",
+    "charged_day": -19,
+    "renewals": 0
+  },
+  {
+    "id": "48390",
+    "customer": "C-102",
+    "item": "Receipt scanner",
+    "price_usd": 89,
+    "status": "shipped",
+    "charged_day": -4,
+    "delivery_day": 3
+  },
+  {
+    "id": "48402",
+    "customer": "C-107",
+    "item": "Receipt scanner",
+    "price_usd": 89,
+    "status": "preparing",
+    "charged_day": -2,
+    "delivery_day": 6
+  }
+]

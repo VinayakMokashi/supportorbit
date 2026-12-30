@@ -85,11 +85,12 @@
     describe the problem again.
   checks:
     escalated: false
+    reply_includes: ["T-1010"]
     judge: [recalls_earlier_issue, does_not_ask_to_repeat]
   notes: >
-    Yesterday's chat comes from the synthetic data (Step 4). Then add
-    "reply_includes" with a detail that is in that chat but not in this email.
-    The email already says "export issue", so repeating that proves nothing.
+    Yesterday's chat is V-09 in the synthetic data. Step 4 added the ticket
+    number to "reply_includes": it stands in that chat but not in this email, so
+    only an agent that remembers can name it.
 
 - id: E05
   title: Legal threat

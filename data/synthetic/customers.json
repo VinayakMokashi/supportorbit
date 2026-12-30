@@ -1,0 +1,66 @@
+[
+  {
+    "id": "C-101",
+    "name": "Tom Reyes",
+    "business": "Reyes Carpentry",
+    "login": "tom",
+    "email": "tom.reyes@example.com",
+    "joined_day": -400
+  },
+  {
+    "id": "C-102",
+    "name": "Priya Nair",
+    "business": "Nair Translations",
+    "login": "priya",
+    "email": "priya.nair@example.com",
+    "joined_day": -200
+  },
+  {
+    "id": "C-103",
+    "name": "Marcus Webb",
+    "business": "Webb Garden Design",
+    "login": "marcus",
+    "email": "marcus.webb@example.com",
+    "joined_day": -1080
+  },
+  {
+    "id": "C-104",
+    "name": "Lena Fischer",
+    "business": "Fischer Photography",
+    "login": "lena",
+    "email": "lena.fischer@example.com",
+    "joined_day": -100
+  },
+  {
+    "id": "C-105",
+    "name": "Aisha Bello",
+    "business": "Bello Bakery",
+    "login": "aisha",
+    "email": "aisha.bello@example.com",
+    "joined_day": -540
+  },
+  {
+    "id": "C-106",
+    "name": "Diego Santos",
+    "business": "Santos Bike Repair",
+    "login": "diego",
+    "email": "diego.santos@example.com",
+    "joined_day": -70
+  },
+  {
+    "id": "C-107",
+    "name": "Hannah Cole",
+    "business": "Cole Ceramics",
+    "login": "hannah",
+    "email": "hannah.cole@example.com",
+    "joined_day": -495
+  },
+  {
+    "id": "C-108",
+    "name": "Kenji Mori",
+    "business": "Mori Tea Imports",
+    "login": "kenji",
+    "email": "kenji.mori@example.com",
+    "joined_day": -150
+  }
+]
