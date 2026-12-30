@@ -18,6 +18,7 @@ If the file is still empty after that, write to us. Tell us what you exported an
 
 ## Some invoices are missing, but others are there
 
+- **The days you chose** decide what is in the file. Look at the first and the last day once more, and press **Clear filters**.
 - **Drafts** are never exported. Send the invoice first.
 - **Dates** in an export are invoice dates, not payment dates. An invoice from December that was paid in January is in the December export.
 

@@ -4,7 +4,7 @@ title: What each order status means
 category: Orders
 ---
 
-Every plan and every piece of hardware has its own order. The order number has five digits. You find it in the receipt we sent you by email, and under **Settings**, then **Billing**.
+Every plan and every piece of hardware has its own order. The order number has five digits. You find it in the receipt we sent you by email. It also stands under **Settings**, then **Billing**, next to the status of the order.
 
 ## Plans
 

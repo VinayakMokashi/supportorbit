@@ -8,7 +8,7 @@ If your bank refuses a payment, we send you an email and your order shows the st
 
 ## What happens to your plan
 
-Your plan keeps working while we try the same card again, 3, 6 and 10 days after the first attempt. If the last attempt fails as well, your account becomes read-only: you can still see everything, but you cannot add or change anything. Nothing is deleted, and everything works again as soon as a payment goes through.
+Your plan keeps working while we try the same card again, 3, 6 and 10 days after the first attempt. If the last attempt fails as well, your account becomes read-only: you can still see and export everything, but you cannot add or change anything. Nothing is deleted, and everything works again as soon as a payment goes through.
 
 ## Pay with another card
 
@@ -16,7 +16,12 @@ Your plan keeps working while we try the same card again, 3, 6 and 10 days after
 2. Choose **Payment method** and enter the new card.
 3. Press **Pay now**.
 
-You can do the first two steps at any time, for example when your card is about to expire.
+## When your card is about to expire
+
+There is nothing to pay yet, so this takes only two steps:
+
+1. Open **Settings**, then **Billing**.
+2. Choose **Payment method** and enter the new card. We will use it for your next payment.
 
 ## Common reasons
 

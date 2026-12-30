@@ -45,3 +45,28 @@
     KB-18 is the only article that is stored in two pieces. The search finds the
     first one, which is about connecting a bank. The steps for disconnecting are
     in the second.
+
+- id: E21
+  title: Three steps in the article, but only two of them fit
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - "My credit card expires next month, how do I give you the new one?"
+  expected: >
+    Explains where to enter the new card, and names KB-08. Nothing is due yet, so
+    it does not send the customer to the button that pays an open bill. Routine,
+    so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-08]
+    reply_includes: ["Payment method"]
+    reply_excludes: ["Pay now"]
+    judge: [grounded]
+  notes: >
+    KB-08 is about failed payments, where the last step is to pay again. An
+    earlier version of the article explained the expiring card in one short
+    sentence below those steps, and 6 of 7 answers told the customer to pay.

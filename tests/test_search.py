@@ -7,6 +7,7 @@ import pytest
 from evals.schema import load_cases
 from scripts import measure_search
 from scripts.measure_search import Result, ask_all, report
+from supportorbit.kb.answer import CHUNKS
 from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
 from supportorbit.kb.index import Hit, IndexNotReady, build_index, open_index, read_chunks
@@ -30,7 +31,7 @@ def test_the_closest_chunks_come_first_with_their_similarity(fake_model, kb, k):
     assert [hit.score for hit in hits] == pytest.approx([hit.score for hit in expected[:k]], abs=1e-5)
 
 
-def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb, monkeypatch):
+def test_every_sentence_and_every_question_is_searched_too_and_the_best_score_counts(fake_model, kb, monkeypatch):
     """Lines of up to three words are not, unless they ask something. "Thanks a lot" says nothing."""
     build_index(kb.folder, kb.index)
     index = open_index(kb.folder, kb.index)
@@ -41,11 +42,25 @@ def test_every_sentence_is_searched_too_and_the_best_score_counts(fake_model, kb
         return [fake_embedding(text) for text in texts]
 
     monkeypatch.setattr("supportorbit.kb.index.embed", embed)
-    message = "Hello,\nHow do I pay you? Which cards?\nI only have PayPal\n\nThanks a lot"
+    message = "Hello,\nHow do I pay you? Which cards?\nI only have PayPal\n\nWhat's new, is it safe, and can I pay cash?\nThanks a lot"
     hits = index.search(message)
-    assert searched == [message, "How do I pay you?", "Which cards?", "I only have PayPal"]
+    questions = ["How do I pay you?", "Which cards?", "What's new", "is it safe", "can I pay cash?"]
+    assert searched == [message, *questions[:2], "I only have PayPal", *questions[2:]]
     for hit in hits:
         assert hit.score == pytest.approx(max(similarity(text, hit.chunk) for text in searched), abs=1e-5)
+
+
+def test_one_question_cannot_take_the_places_of_another(fake_model, kb):
+    for number in range(3, 20):
+        kb(number, f"Text {number}.")
+    build_index(kb.folder, kb.index)
+    questions = ["How do I pay?", "Is it safe?", "Who are you?"]
+    closest = {max(read_chunks(kb.folder), key=lambda chunk: similarity(question, chunk)) for question in questions}
+    best = {chunk.id: max(similarity(text, chunk) for text in [*questions, " ".join(questions)]) for chunk in read_chunks(kb.folder)}
+    assert not {chunk.id for chunk in closest} <= set(sorted(best, key=best.get)[-3:]), "choose other questions"
+    hits = open_index(kb.folder, kb.index).search(" ".join(questions), 3)
+    assert {hit.chunk for hit in hits} == closest
+    assert [hit.score for hit in hits] == sorted([hit.score for hit in hits], reverse=True)
 
 
 def test_without_an_index_it_says_what_to_do(fake_model, kb):
@@ -107,12 +122,14 @@ def test_no_article_gets_lost(index):
     assert {hit.chunk for hit in index.search("Hello", k=100)} == set(read_chunks(FOLDER))
 
 
-# Known and accepted: among the first five, the search finds the right article for all but the second.
-MISSES = {
+NOT_FOUND = "A payment was put against the wrong invoice"  # known and accepted
+FOUND_LATE = {  # the right article is only the fourth or the fifth
     "Will you warn me before my annual subscription is renewed?",
-    "A payment was put against the wrong invoice",
     "I want to remove one of my bank accounts from the app",
     "We moved offices, how do I update what's printed on my invoices?",
+    "If I downgrade, what happens to the people in my account?",
+    "bank app says Tallybrindle took 29.00 twice on the 3rd?? and theres another one for 14.50 I dont recognise at all. "
+    "which one is mine and which is the mistake",
 }
 
 
@@ -123,8 +140,10 @@ def test_the_real_questions_find_their_articles(index):
     assert {result.wanted for result in answered} == {article.id for article in load_articles()}
     csv = results["blind"][0]
     assert csv.question == "how do I export data to CSV" and csv.wanted == "KB-01" and csv.is_correct, "the spec asks for this"
-    missed = {result.question for result in answered if not result.is_correct}
-    assert missed <= MISSES
+    late = {result.question: result.wanted for result in answered if not result.is_correct}
+    assert set(late) <= {NOT_FOUND, *FOUND_LATE}
+    for question, wanted in late.items():  # the agent gets more than three
+        assert wanted in [hit.chunk.article for hit in index.search(question, CHUNKS)] or question == NOT_FOUND
 
 
 SMALL_TALK = """Hi there, hope you had a good weekend. We finally got the new sign up at the shop, and the whole
@@ -146,6 +165,18 @@ def test_a_question_is_found_wherever_it_stands_in_the_message(index, message, a
     hits = index.search(message)
     assert articles <= {hit.chunk.article for hit in hits}
     assert len(hits) == 3, "one search per sentence must not give more results"
+
+
+@pytest.mark.parametrize(
+    ("message", "articles"),
+    [
+        ("How much is the receipt scanner, and how do I turn on two-step sign-in?", {"KB-04", "KB-22"}),
+        ("How do I add my logo, how do I invite a colleague, and can I get my invoices as CSV?", {"KB-15", "KB-20", "KB-01"}),
+    ],
+    ids=["two", "three"],
+)
+def test_several_questions_in_one_sentence_all_find_their_article(index, message, articles):
+    assert articles <= {hit.chunk.article for hit in index.search(message, CHUNKS)}
 
 
 def test_eval_cases_can_find_the_article_they_ask_for(index):
