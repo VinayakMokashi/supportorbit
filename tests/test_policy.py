@@ -46,7 +46,7 @@ def test_cases_point_to_real_rules(case):
         assert set(case.policy) & set(HANDOVER_RULES), "name the rule that causes the handover"
 
 
-@pytest.mark.parametrize("case", [case for case in load_cases() if case.checks.ticket_priority], ids=lambda case: case.id)
+@pytest.mark.parametrize("case", [case for case in load_cases() if case.checks.escalated], ids=lambda case: case.id)
 def test_cases_expect_the_priority_and_time_of_their_rule(case):
     """One message, one ticket, at the highest priority of the rules that apply (P-20)."""
     order = ["urgent", "high", "normal", "low"]

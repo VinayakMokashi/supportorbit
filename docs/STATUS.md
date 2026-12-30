@@ -6,11 +6,11 @@ Last updated: 2026-12-30
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** none open. Step 2 is done; Step 2A is next.
+**Current step:** none open. Step 2A is done; Step 3 is next.
 
 ## Exact next action
 
-Start Step 2A (support policy) on branch `step/02a-support-policy`. See PLAN.md section 8.
+Start Step 3 (system prompt, model gateway) on branch `step/03-system-prompt`. See PLAN.md section 8. This is the first step that spends real money.
 
 ## Open questions for Vinayak
 
@@ -35,12 +35,15 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | Plan | Planning | Done | | |
 | 1 | Kickoff | Done | `step-01` | [note](steps/01-kickoff.md) |
 | 2 | Repository | Done | `step-02` | [note](steps/02-repository.md) |
-| 2A to 33 | See PLAN.md section 8 | Not started | | |
+| 2A | Support policy | Done | `step-02a` | [note](steps/02a-support-policy.md) |
+| 3 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
 - Machine: Windows 11, Python 3.12.3, uv 0.12.19, git 2.51, GitHub CLI signed in as `VinayakMokashi`, Docker present, Node 24. The `ant` CLI is not installed.
 - GitHub: https://github.com/VinayakMokashi/supportorbit (public). The key scan runs before each push here (`git config core.hooksPath .githooks`, once per clone).
+- The support policy ([policy/support-policy.md](policy/support-policy.md)) is the source for the prompt, the guardrails and the eval cases. Rule numbers never change.
+- Official prices, read on 2026-12-30, per million tokens: Haiku 5.5 $0.10 in, $0.50 out, $0.01 cache read, $0.125 cache write ($0.50 / $2.50 / $0.05 / $0.625 when the whole prompt is over 100,000 tokens). Sonnet 5.6 $2 in, $10 out, $0.10 cache read, $2.50 cache write. The Batch API costs half.
 - Run the tests with `uv run pytest -n 4`. Commit only when they pass.
 - The spec is at `../class-projects-june-26/SupportOrbit/`. It belongs to a separate git repo and must stay untouched and uncommitted.
 - Chosen model: `claude-haiku-5-5` for the agent, `claude-sonnet-5-6` for eval grading only. Both were reachable with our key on 2026-12-30.

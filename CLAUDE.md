@@ -22,7 +22,7 @@ Vinayak is building a customer support agent alone. Public repo: `VinayakMokashi
 3. Add tests: unit tests for new code, and at least one new case in `evals/cases/`.
 4. Run the tests. Save the evidence the spec asks for in `docs/evidence/NN-name/`.
 5. Start a fresh subagent to review the step against the spec's Definition of Done and Evidence columns. For Steps 2A and 33, which have no spec row, use the "Done when" line in PLAN.md. Give it the files and the spec, not your conclusions.
-6. Fix what it finds, retest, review again until clean.
+6. Fix what it finds and retest. After a serious fix, have the reviewer check that part again.
 7. Write `docs/steps/NN-name.md` to teach Vinayak later. Headings: What we built, Why, How it works, How to run it, What went wrong, Key terms.
 8. Keep the README true: if the step adds or changes a command, update it.
 9. Update `docs/STATUS.md` and `docs/spend-ledger.csv`, merge to `main`, tag `step-NN`, push. (Step 1 is committed locally; the remote first exists in Step 2, which pushes both.)

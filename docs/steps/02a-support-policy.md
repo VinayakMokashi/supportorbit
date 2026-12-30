@@ -45,7 +45,7 @@ The tests check that every rule number is used once, that every rule mentioned a
 
 ## What went wrong
 
-- **The first version read well and did not work.** The reviewer tried 26 realistic messages on it. Only 8 got one clear answer. The rest got no answer, such as "my scanner never arrived", or two that disagreed. A policy is like code: you find out whether it works by running examples through it.
+- **The first version read well and did not work.** The reviewer tried 26 realistic messages on it. Only 8 got one clear answer. The rest got no answer, such as "my scanner never arrived", or two that disagreed. After a rewrite, 25 of the 26 did, and the last one is fixed too. A policy is like code: you find out whether it works by running examples through it.
 - **One rule needed a tool we do not have.** It said an open ticket is "raised to urgent". The agent can only create tickets, never change them. The rule now asks for a follow-up ticket that names the first one.
 - **The success number would have been flattering.** Every conversation without a handover counted as resolved, even a bug report still waiting for an answer. There is now a third result, "open".
 - **A case file was never written, and the tests still passed.** One command ran in the wrong folder, so the file with the three new cases was skipped. The tests check the cases that exist and could not know that three were missing. Reading the list of cases showed it.
