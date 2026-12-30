@@ -84,3 +84,15 @@ Not right:
 Seven of the eight answers above that name no article are right all the same: complaints, a demand for money, a legal threat, and people who want to talk to a person. The policy wants a person to take over there, and that needs no article. The eighth is a real miss: the search does not find KB-18 for "A payment was put against the wrong invoice", as already seen in Step 7. The agent says that it has no steps for this.
 
 After this run, KB-09 and KB-14 each got one more sentence, because two questions showed that something was missing there. I asked the ten questions about these articles again, three times each: all 30 answers name the right article, and what they say is in it.
+
+## Other languages
+
+The search model was made for English. I asked the same five easy questions in five languages, and looked only at the search: does it find the right article among the first five chunks?
+
+| Question | English | German | French | Spanish | Hindi |
+|---|---|---|---|---|---|
+| How do I export my data to CSV? | yes | yes | yes | yes | yes |
+| I forgot my password, what now? | yes | yes | no | no | no |
+| How do I cancel my plan? | yes | no | no | yes | yes |
+| How do I put my logo on my invoices? | yes | yes | yes | yes | no |
+| How do I connect my bank account? | yes | yes | yes | no | no |

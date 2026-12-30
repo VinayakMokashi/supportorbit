@@ -19,7 +19,7 @@
     judge: [grounded]
   notes: >
     The search puts two other articles first, about changing and about
-    cancelling a plan. Both speak of renewals, but neither mentions the email.
+    cancelling a plan. They fit the subject, but neither mentions the email.
     Naming one of them would send the customer to a page without the answer.
 
 - id: E20

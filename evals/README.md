@@ -6,6 +6,8 @@ Each build step adds at least one case, in its own file: `cases/01-kickoff.yaml`
 
 [search_questions.yaml](search_questions.yaml) is something else: it only tests the search. It says which article each question should find, and `scripts/measure_search.py` counts how often that works.
 
+[hard_messages.yaml](hard_messages.yaml) holds messages that are easy to get wrong, such as a legal threat or a wish that only a person can fulfil. `scripts/measure_answers.py` sends them and the search questions to the agent, and counts how often it names the right article and promises the right time.
+
 ## What a case looks like
 
 ```yaml

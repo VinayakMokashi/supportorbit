@@ -53,7 +53,7 @@ This shows the three pieces of our help articles that come closest to a question
 uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions yet.
+This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions yet. So when it says that it passes something on to the team, nobody gets a message.
 
 ## Test it
 
@@ -68,6 +68,12 @@ uv run pytest -m live
 ```
 
 These tests call the real model. They need an API key and cost less than a cent.
+
+```
+uv run python scripts/measure_answers.py var/answers.json
+```
+
+This sends 297 messages to the agent, counts how many answers are good, and saves all of them so that you can read them. It needs an API key, costs about $0.20 and takes about four minutes.
 
 Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 
