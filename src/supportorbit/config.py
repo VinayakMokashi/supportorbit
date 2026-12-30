@@ -10,15 +10,23 @@ ROOT = Path(__file__).resolve().parents[2]
 AGENT_MODEL = "claude-haiku-5-5"
 AGENT_EFFORT = "high"  # how hard the model thinks; measured in docs/steps/03-system-prompt.md
 GRADER_MODEL = "claude-sonnet-5-6"  # used only to grade evals, never to talk to customers
+# For search. Free, and it runs on this computer. After a change, delete var/chroma and run `ingest`.
+EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 
 # US dollars for the whole project. The agreed limit is $10; stopping earlier leaves room
 # for calls that are already on their way.
 WARN_AT = 7.00
 STOP_AT = 9.50
 
+# Everything the app writes while it runs. Not in git. The index and the model can be made
+# again at any time, but not the spend folder: it holds the costs that are not in the ledger yet.
+VAR_DIR = ROOT / "var"
+INDEX_DIR = VAR_DIR / "chroma"
+MODEL_DIR = VAR_DIR / "models"
+
 # One fixed place for the whole project. Evals will keep their databases somewhere else, but
 # the money they spend has to be counted here, or they would slip past the limit.
-SPEND_DIR = ROOT / "var" / "spend"
+SPEND_DIR = VAR_DIR / "spend"
 
 
 def secret(name: str) -> str | None:

@@ -36,6 +36,14 @@ uv run supportorbit --version
 This prints the version, which shows the install worked. More commands appear here as the steps add them.
 
 ```
+uv run supportorbit ingest
+```
+
+This prepares the help articles for searching. The search itself comes with the next step. Run the command once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), so it needs the internet once. You can ignore a message about `HF_TOKEN`.
+
+The result is in the folder `var/chroma`. To start over, delete that folder and run the command again. Do not delete all of `var`: the record of what the model calls cost is in there too.
+
+```
 uv run python scripts/run_prompt.py "I was charged twice this month!"
 ```
 
@@ -47,7 +55,7 @@ This sends one message to the model with the agent's instructions, and prints th
 uv run pytest
 ```
 
-These tests are free: they need no API key and no internet connection. `uv run pytest -n 4` runs them four at a time.
+These tests are free and need no API key. If the search model is not on your computer yet, they download it once (about 70 MB). After that, they need no internet. `uv run pytest -n 4` runs them four at a time.
 
 ```
 uv run pytest -m live
@@ -70,6 +78,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/policy/` | The support policy that the agent follows |
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
+| `var/` | What the app writes while it runs: the search index, the search model and the record of costs. Not in git |
 
 ## Branches
 
