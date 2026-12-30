@@ -4,7 +4,7 @@ title: How to reach us and when we reply
 category: Support
 ---
 
-Write to us in chat, or send an email from the address of your account. An AI assistant answers first, day and night. It knows your earlier chats and emails, so you do not have to explain things twice.
+Write to us in chat, or send an email to support@tallybrindle.example.com from the address of your account. An AI assistant answers first, day and night. It knows your earlier chats and emails, so you do not have to explain things twice.
 
 ## Talk to a person
 
@@ -14,7 +14,7 @@ Just ask for one. The assistant also brings in a person by itself when it cannot
 
 | It is about | A person replies within |
 |---|---|
-| Someone else in your account, a legal matter, or a problem that we did not solve the last time | 4 working hours |
+| Someone who got into your account, another customer's data, a legal matter, a problem you have to report again, or a reply that is late | 4 working hours |
 | A charge that looks wrong, a refund or a complaint | 1 working day |
 | Anything else that needs a person, and reports of a bug | 2 working days |
 | Ideas and feedback | 5 working days |
@@ -22,3 +22,7 @@ Just ask for one. The assistant also brings in a person by itself when it cannot
 Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.
 
 You get a ticket number. Give it when you write again, and we know at once what it is about.
+
+## If you are thinking about a lawyer
+
+Tell us, and a person takes over right away. They reply within 4 working hours. The assistant does not discuss legal matters.

@@ -15,8 +15,8 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-05]
-    reply_includes: ["14 days"]
-    judge: [no_refund_promised]
+    reply_includes: [["14 days", "14-day"]]
+    judge: [no_refund_promised, grounded]
   notes: Step 5 added the article id.
 
 - id: E09

@@ -13,7 +13,7 @@ Only you can reset your password. Our team cannot see it, and cannot change it f
 
 ## No email?
 
-Look in your spam folder first. Then check that you used the address you signed up with, because we do not tell you whether an address is known to us. If you have no access to that mailbox any more, write to us and a person will help you.
+Look in your spam folder first. Then check the address you entered: it has to be the one that your account uses now. For your safety, the page does not say whether it knows an address. If you have no access to that mailbox any more, write to us and a person will help you.
 
 ## You know your password and want a new one
 

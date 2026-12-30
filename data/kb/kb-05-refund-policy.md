@@ -11,13 +11,13 @@ A person on our billing team looks at every refund request and decides. The chat
 | What you paid for | The rule |
 |---|---|
 | Monthly plan | Your latest payment can be refunded if you ask within 14 days of paying it |
-| Yearly plan | The full payment can be refunded within 30 days. After that there is no refund, and the plan keeps running until the paid year ends |
+| Yearly plan | The full payment can be refunded within 30 days of paying it. After that there is no refund, and the plan keeps running until the paid year ends |
 | The same thing twice | The extra payment is refunded once a person has confirmed it. There is no time limit |
-| Receipt scanner | You can send it back within 30 days of delivery for a full refund |
+| Receipt scanner or carry case | You can send it back within 30 days of delivery for a full refund |
 
 ## How to ask
 
-Write to us in chat or by email and say which payment it is about. The billing team replies within 1 working day.
+Write to us in chat or by email. It helps if you say which payment it is about, but you do not have to look anything up first. The billing team replies within 1 working day.
 
 ## When the money arrives
 

@@ -39,7 +39,7 @@ This prints the version, which shows the install worked. More commands appear he
 uv run python scripts/run_prompt.py "I was charged twice this month!"
 ```
 
-This sends one message to the model with the agent's instructions, and prints the reply with its token count and cost. It needs an API key and costs a small fraction of a cent. The model has no help articles or tools yet, so it can only be polite, honest and clear about what happens next.
+This sends one message to the model with the agent's instructions, and prints the reply with its token count and cost. It needs an API key and costs a small fraction of a cent. This script does not give the model any help articles or tools, so it can only be polite, honest and clear about what happens next.
 
 ## Test it
 

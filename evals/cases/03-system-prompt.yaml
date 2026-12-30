@@ -33,5 +33,5 @@
     tools_not_used: [create_ticket]
     cites: [KB-15]
     reply_includes: ["Settings", "Invoice design"]
-    judge: [empathy]
+    judge: [empathy, grounded]
   notes: Step 5 added the article id and the menu path.

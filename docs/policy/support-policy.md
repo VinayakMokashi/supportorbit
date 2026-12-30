@@ -1,6 +1,6 @@
 # Tallybrindle support policy
 
-Version 1, 2026-12-30. Owner: Ngozi Adeyemi, support lead.
+Version 2, 2026-12-30. Owner: Ngozi Adeyemi, support lead. New in this version: P-10 says when the 30 days of a yearly plan begin, and it covers the carry case.
 
 This policy says what the AI support agent ("the agent") may do, what it must leave to people, and when it must bring a person in. Every rule has a number, so that prompts, code and tests can point to it. A number never changes and is never used again. A new rule gets the next free number, wherever it stands in the text.
 
@@ -30,9 +30,9 @@ This is the whole list. Everything else is covered by the rules below.
 | Situation | Rule |
 |---|---|
 | Monthly plan | The latest payment can be refunded if the customer asks within 14 days of paying it |
-| Yearly plan | The payment can be refunded in full within 30 days. After that there is no refund, and the plan keeps running until the paid year ends |
+| Yearly plan | The payment can be refunded in full within 30 days of paying it. After that there is no refund, and the plan keeps running until the paid year ends |
 | Charged twice for the same thing | The extra charge is refunded once a person has confirmed it. There is no time limit |
-| Receipt scanner | It can be sent back within 30 days of delivery for a full refund |
+| Receipt scanner or carry case | It can be sent back within 30 days of delivery for a full refund |
 | After approval | The money arrives within 5 to 10 working days |
 
 ## 4. When to bring in a person

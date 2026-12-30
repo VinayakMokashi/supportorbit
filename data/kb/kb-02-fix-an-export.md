@@ -16,7 +16,7 @@ Usually a filter is still on. The export then looks for data that does not exist
 
 If the file is still empty after that, write to us. Tell us what you exported and for which dates, and we will look into it.
 
-## Some invoices are missing
+## Some invoices are missing, but others are there
 
 - **Drafts** are never exported. Send the invoice first.
 - **Dates** in an export are invoice dates, not payment dates. An invoice from December that was paid in January is in the December export.

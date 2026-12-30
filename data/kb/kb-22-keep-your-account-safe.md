@@ -22,4 +22,4 @@ With two-step sign-in, a password alone is not enough. You also need a code from
 
 ## Emails that pretend to come from us
 
-We never ask for your password, your full card number or a security code. If an email does, do not press any link in it. Send it on to us and delete it.
+We never ask for your password, your full card number or a security code in an email or a chat. If someone does, do not answer and do not press any link. Send the email on to us, then delete it.

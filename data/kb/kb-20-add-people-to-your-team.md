@@ -4,7 +4,7 @@ title: Add people to your team
 category: Account
 ---
 
-With the Plus plan, up to 3 people can work in the same account. With Team, up to 10.
+With the Plus plan, up to 3 people can work in the same account. With Team, up to 10. They all work in the same books, also if you have more than one shop.
 
 1. Open **Settings**, then **People**.
 2. Press **Invite** and enter the email address of your colleague.
@@ -15,7 +15,7 @@ With the Plus plan, up to 3 people can work in the same account. With Team, up t
 | Role | What they can do |
 |---|---|
 | Owner | Everything, including the plan, the payment method and the people. There is one owner |
-| Editor | Create and change invoices, expenses and clients, and export data |
+| Member | Create and change invoices, expenses and clients, and export data |
 | Adviser | See and export your books, but change nothing. Free, for accountants and lawyers |
 
 ## Change or remove someone
@@ -24,4 +24,4 @@ Pick the person on the same page. You can change the role or choose **Remove**. 
 
 ## Pass the account on to someone else
 
-Only the owner can do this. Pick the person and choose **Make owner**. You then become an editor.
+Only the owner can do this. Pick the person and choose **Make owner**. You then become a member.

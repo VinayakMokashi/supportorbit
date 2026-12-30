@@ -16,7 +16,7 @@ They get an email with a link. The link works for 7 days.
 
 An adviser can see everything in your books, run reports and export data. An adviser cannot change, add or delete anything, and cannot see your payment details.
 
-If your accountant should also enter or correct things, choose the role **Editor** instead. An editor counts as one of the people in your plan, so you need Plus or Team.
+If your accountant should also enter or correct things, choose the role **Member** instead. A member counts as one of the people in your plan, so you need Plus or Team.
 
 ## Take the access away
 

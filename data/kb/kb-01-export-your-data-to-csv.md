@@ -10,7 +10,7 @@ You can download your invoices, expenses and clients as a CSV file. Excel, Googl
 
 1. Open **Reports** and choose **Export**.
 2. Pick what you want to export: **Invoices**, **Expenses** or **Clients**.
-3. Choose the first and the last day.
+3. Choose the first and the last day. You can skip this for clients.
 4. Choose **CSV** as the format.
 5. Press **Export**. The file lands in your downloads folder.
 

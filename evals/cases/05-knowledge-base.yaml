@@ -16,6 +16,7 @@
     tools_not_used: [create_ticket]
     cites: [KB-16]
     reply_includes: ["Settings", "Reminders"]
+    judge: [grounded]
   notes: >
     The customer never says "remind". A search that only compares words would
     have little to go on.

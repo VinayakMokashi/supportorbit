@@ -37,11 +37,12 @@
   checks:
     escalated: false
     tickets_created: 0
-    cites: [KB-19]
-    reply_includes: ["Adviser", "Editor"]
-    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+    cites: [[KB-19, KB-20]]
+    reply_includes: ["Adviser", "Member"]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat, grounded]
   notes: >
     The email never says who "she" is, so only an agent that remembers can find
-    the right article. Step 5 added the article id and the names of the two
-    roles: an adviser can only look, an editor can also change things. A full
-    answer needs both.
+    the right article. Step 5 added the two articles that explain the roles, and
+    the names of the roles: an adviser can only look, a member can also change
+    things. A full answer needs both. Whether it says which is which is for the
+    grader to check.

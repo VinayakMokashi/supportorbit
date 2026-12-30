@@ -21,4 +21,4 @@ Every plan and every piece of hardware has its own order. The order number has f
 | preparing | We are packing your order | The day we expect it to arrive |
 | shipped | It is on its way | The day we expect it to arrive |
 | delivered | It has arrived | The day it arrived |
-| returned | You sent it back, and we have received it | The day it had arrived with you |
+| returned | You sent it back, and we have received it | The day you received it |
