@@ -20,4 +20,4 @@ A sent invoice cannot be changed or deleted, because your books have to stay com
 
 ## Mark it as paid
 
-Open the invoice and press **Mark as paid**. If your bank is connected, this happens by itself when the money arrives.
+Open the invoice and press **Mark as paid**, for example when a client has paid in cash. If your bank is connected, this happens by itself when the money arrives there.
