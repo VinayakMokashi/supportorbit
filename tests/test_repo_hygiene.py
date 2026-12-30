@@ -53,6 +53,6 @@ def test_the_scan_finds_an_exact_copy_of_a_local_secret():
     assert problems_in("password: correct-horse-battery", ["correct-horse-battery"]) == ["A value from .env"]
 
 
-@pytest.mark.parametrize("text", ["ANTHROPIC_API_KEY=", "tom.reyes@example.com", "keys start with sk-ant-"])
+@pytest.mark.parametrize("text", ["ANTHROPIC_API_KEY=", "tom.reyes@example.com", "keys start with sk-ant-", "+@pytest.mark.parametrize("])
 def test_the_scan_leaves_harmless_text_alone(text):
     assert problems_in(text, []) == []

@@ -22,7 +22,8 @@ PATTERNS = {
     "AWS key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "Private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 }
-EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+# The name must start with a letter or digit, or a Python decorator in a diff would match.
+EMAIL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._%+\-]*@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 # Made-up people use example.com. The other two belong to commit messages.
 ALLOWED_EMAIL = re.compile(
     r"@(?:[a-z0-9\-]+\.)*example\.(?:com|org|net)$|@users\.noreply\.github\.com$|^noreply@anthropic\.com$",
@@ -76,8 +77,7 @@ def scan() -> list[str]:
         if line.startswith("commit "):
             commit = line.split()[1]
         elif line.startswith("+"):
-            # Drop git's "+" marker, or "+@pytest.mark.x" would look like an email address.
-            report += [f"history, commit {commit}: {problem}" for problem in problems_in(line[1:], secrets)]
+            report += [f"history, commit {commit}: {problem}" for problem in problems_in(line, secrets)]
     return sorted(set(report))
 
 
