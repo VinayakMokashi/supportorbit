@@ -37,7 +37,9 @@ def test_sections_share_a_chunk_until_it_is_full(max_words, sections):
 
 def test_only_main_headings_are_places_to_cut():
     text = "## One\n\na b c\n\n### Detail\n\nd e f\n\nPress ## twice."
-    assert [chunk.text for chunk in split(Article("KB-90", "A title", "Data", text), 14)] == [text]
+    assert [chunk.text for chunk in split(Article("KB-90", "A title", "Data", text), 13)] == [text]
+    with pytest.raises(ValueError, match="13 words"):
+        split(Article("KB-90", "A title", "Data", text), 12)
 
 
 def test_a_part_that_is_too_long_is_refused():
@@ -74,13 +76,16 @@ def test_we_notice_when_the_model_would_not_read_to_the_end():
 
 def test_no_internet_is_needed_once_the_model_is_here(monkeypatch):
     embed(["This downloads the model, if it is not here yet."])
+    attempts = []
 
-    def refuse(*_):
+    def refuse(_, address):
+        attempts.append(address)
         raise OSError("no internet in this test")
 
     monkeypatch.setattr("socket.socket.connect", refuse)
     _model.cache_clear()
     assert len(embed(["Hello"])[0]) == 384
+    assert attempts == [], "it should not even try"
 
 
 # --- storing -----------------------------------------------------------------

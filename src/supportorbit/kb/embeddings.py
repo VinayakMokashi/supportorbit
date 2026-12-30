@@ -4,7 +4,6 @@ The model runs on this computer. It costs nothing, and no text is sent anywhere.
 """
 
 import os
-import sys
 from functools import cache
 
 from supportorbit.config import EMBEDDING_MODEL, MODEL_DIR
@@ -14,17 +13,15 @@ MAX_TOKENS = 512  # the model ignores everything after that, without a warning
 
 @cache
 def _model():
-    """Takes seconds to load, so this happens once, and only when somebody needs it."""
+    """Takes seconds to load, so this happens once, and only when somebody needs it.
+
+    The first time ever, the model is downloaded. After that, the library finds it in
+    MODEL_DIR and does not go online.
+    """
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")  # a long but harmless message on Windows
     from fastembed import TextEmbedding
-    from loguru import logger
 
-    logger.disable("fastembed")  # it reports an error when the model is not here yet, which is normal once
-    try:
-        return TextEmbedding(EMBEDDING_MODEL, cache_dir=str(MODEL_DIR), local_files_only=True)
-    except ValueError:
-        print("Downloading the search model (about 70 MB). This happens only once.", file=sys.stderr)
-        return TextEmbedding(EMBEDDING_MODEL, cache_dir=str(MODEL_DIR))
+    return TextEmbedding(EMBEDDING_MODEL, cache_dir=str(MODEL_DIR))
 
 
 def embed(texts: list[str]) -> list[list[float]]:
