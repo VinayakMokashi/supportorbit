@@ -35,7 +35,7 @@ def test_the_course_spec_was_never_committed():
 
 @pytest.mark.skipif(not SPEC.exists(), reason="the spec is only on the author's computer")
 def test_our_files_do_not_copy_the_spec():
-    """Seven words in a row is a copied phrase. The six customer messages are the agreed exception."""
+    """Seven words in a row is a copied phrase. The customer messages that it tells us to try are the agreed exception."""
 
     def plain(text):
         return " ".join(re.findall(r"[a-z0-9$#'_]+", text.lower()))
@@ -46,6 +46,7 @@ def test_our_files_do_not_copy_the_spec():
 
     spec = set().union(*(runs(plain(path.read_text(encoding="utf-8"))) for path in SPEC.glob("*.md")))
     quotes = [turn.say for case in load_cases() if case.sample_query for s in case.sessions for turn in s.turns]
+    quotes.append("how do I export data to CSV")  # for the search in Step 7
     for name in git(ROOT, "ls-files").decode().splitlines():
         if name.endswith((".md", ".yaml", ".py", ".txt")) and (ROOT / name).exists():
             text, _ = decode((ROOT / name).read_bytes())

@@ -33,7 +33,7 @@ With only 25 articles, we could also give the model all of them each time. It wo
 
 The manifest is removed before anything is stored, and written again at the very end. So if the program stops halfway, there is no manifest, and everybody can see that the index is not finished.
 
-**Running it twice is safe.** A chunk with a known id is overwritten, and a chunk whose article is gone is deleted.
+**Running it twice is safe.** A chunk with a known id is overwritten, and a chunk whose article is gone is deleted. (Step 7 changed this: `ingest` now makes a new index each time. The [note for Step 7](07-retrieval.md#what-went-wrong) says why.)
 
 ## How to run it
 

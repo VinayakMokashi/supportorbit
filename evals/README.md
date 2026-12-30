@@ -4,6 +4,8 @@ An eval case is one short story about a customer, plus what must and must not ha
 
 Each build step adds at least one case, in its own file: `cases/01-kickoff.yaml`, `cases/02-repo-setup.yaml` and so on.
 
+[search_questions.yaml](search_questions.yaml) is something else: it only tests the search. It says which article each question should find, and `scripts/measure_search.py` counts how often that works.
+
 ## What a case looks like
 
 ```yaml

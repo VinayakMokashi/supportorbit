@@ -11,6 +11,7 @@ dependencies = [
     "anthropic>=2.25",
     "chromadb>=1.5.9",
     "fastembed>=0.10",
+    "numpy>=2.6.0",
     "python-dotenv>=1.1",
 ]
 

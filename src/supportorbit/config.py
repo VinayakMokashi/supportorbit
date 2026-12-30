@@ -10,8 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 AGENT_MODEL = "claude-haiku-5-5"
 AGENT_EFFORT = "high"  # how hard the model thinks; measured in docs/steps/03-system-prompt.md
 GRADER_MODEL = "claude-sonnet-5-6"  # used only to grade evals, never to talk to customers
-# For search. Free, and it runs on this computer. After a change, delete var/chroma and run `ingest`.
-EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"  # for search; free, runs on this computer. After a change, run `ingest`
 
 # US dollars for the whole project. The agreed limit is $10; stopping earlier leaves room
 # for calls that are already on their way.

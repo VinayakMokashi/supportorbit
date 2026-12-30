@@ -1,8 +1,6 @@
 """From help articles to a search index."""
 
-import hashlib
 import json
-import shutil
 from itertools import islice
 
 import chromadb
@@ -13,11 +11,8 @@ from supportorbit.cli import main
 from supportorbit.kb.articles import Article, load_articles
 from supportorbit.kb.chunks import MAX_WORDS, Chunk, split
 from supportorbit.kb.embeddings import _model, embed, fits
-from supportorbit.kb.index import Index, Manifest, build_index
-
-
-def words(number: int) -> str:
-    return " ".join(["word"] * number)
+from supportorbit.kb.index import Manifest, build_index, open_index
+from tests.fakes import fake_embedding, words
 
 
 # --- cutting -----------------------------------------------------------------
@@ -92,36 +87,10 @@ def test_no_internet_is_needed_once_the_model_is_here(monkeypatch):
 # --- storing -----------------------------------------------------------------
 
 
-def fake_embedding(text: str) -> list[float]:
-    """Numbers that depend on the text and mean nothing. Enough to test the storing, and fast."""
-    return [byte / 255 for byte in hashlib.sha256(text.encode()).digest()]
-
-
-@pytest.fixture
-def fake_model(monkeypatch):
-    monkeypatch.setattr("supportorbit.kb.index.embed", lambda texts: [fake_embedding(text) for text in texts])
-    monkeypatch.setattr("supportorbit.kb.index.fits", lambda text: "far too long" not in text)
-
-
-@pytest.fixture
-def kb(tmp_path):
-    """Two small articles, one of which has to be cut in two. Call it to write another one."""
-
-    def write(number: int, text: str) -> None:
-        header = f"---\nid: KB-{number:02d}\ntitle: Article {number}\ncategory: Data\n---\n\n"
-        (tmp_path / "kb" / f"kb-{number:02d}-test.md").write_text(header + text, encoding="utf-8")
-
-    (tmp_path / "kb").mkdir()
-    write(1, "Short.")
-    write(2, f"Long.\n\n## First\n\n{words(200)}\n\n## Second\n\n{words(200)}")
-    write.folder, write.index = tmp_path / "kb", tmp_path / "index"
-    return write
-
-
 def stored(folder) -> dict[str, tuple[str, dict, list[float]]]:
     """What a stranger finds in the index: id -> text, labels and embedding."""
     client = chromadb.PersistentClient(path=str(folder))
-    articles = client.get_collection("articles", embedding_function=None)
+    [articles] = client.list_collections()
     found = articles.get(include=["documents", "metadatas", "embeddings"])
     client.close()
     columns = found["documents"], found["metadatas"], found["embeddings"].tolist()
@@ -140,20 +109,21 @@ def test_a_small_collection_gives_the_expected_chunks(fake_model, kb):
     assert json.loads((kb.index / "manifest.json").read_text(encoding="utf-8")) == vars(manifest)
 
 
-def test_a_run_that_stops_halfway_leaves_no_manifest(fake_model, kb, monkeypatch):
+@pytest.mark.parametrize("moment", ["shutil.rmtree", "chromadb.Collection.add"])
+def test_a_run_that_stops_halfway_leaves_no_manifest(fake_model, kb, monkeypatch, moment):
     build_index(kb.folder, kb.index)
 
-    def stop(*_):
+    def stop(*_, **__):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(Index, "replace", stop)
+    monkeypatch.setattr(moment, stop)
     with pytest.raises(KeyboardInterrupt):
         build_index(kb.folder, kb.index)
     assert not (kb.index / "manifest.json").exists()
 
 
 def test_a_wrong_number_of_chunks_is_an_error(fake_model, kb, monkeypatch):
-    monkeypatch.setattr(Index, "count", lambda self: 2)
+    monkeypatch.setattr("chromadb.Collection.count", lambda self: 2)
     with pytest.raises(RuntimeError, match="made 3 chunks, but the index holds 2"):
         build_index(kb.folder, kb.index)
     assert not (kb.index / "manifest.json").exists()
@@ -166,22 +136,13 @@ def test_running_it_again_changes_nothing(fake_model, kb):
     assert stored(kb.index) == before
 
 
-def test_you_can_delete_the_folder_and_start_over(fake_model, kb):
-    """Windows would refuse if one of the files was still open."""
-    first = build_index(kb.folder, kb.index)
-    shutil.rmtree(kb.index)
-    assert build_index(kb.folder, kb.index) == first
-    assert len(stored(kb.index)) == 3
-
-
 def test_the_new_index_replaces_the_old_one(fake_model, kb):
     first = build_index(kb.folder, kb.index)
-    open_elsewhere = Index(kb.index)
+    running_app = open_index(kb.folder, kb.index)  # Windows would not delete a file that is still open
     kb(1, "Changed.")
     (kb.folder / "kb-02-test.md").unlink()
     second = build_index(kb.folder, kb.index)
-    assert open_elsewhere.count() == 1, "an app that has the index open must not get an error"
-    open_elsewhere.close()
+    assert len(running_app.search("A question")) == 3, "it keeps what it has read, until it is restarted"
     found = stored(kb.index)
     assert {id: text for id, (text, _, _) in found.items()} == {"KB-01.1": "Changed."}
     assert found["KB-01.1"][2] == pytest.approx(fake_embedding("Article 1\n\nChanged."))
@@ -223,6 +184,15 @@ def test_the_real_articles_are_all_stored(tmp_path):
 
 
 # --- the command -------------------------------------------------------------
+
+
+def test_the_command_says_when_another_program_is_in_the_way(monkeypatch):
+    def refuse():
+        raise PermissionError(13, "in use", "var/chroma/data.bin")
+
+    monkeypatch.setattr("supportorbit.kb.index.build_index", refuse)
+    with pytest.raises(SystemExit, match="Another program is using var/chroma/data.bin"):
+        main(["ingest"])
 
 
 def test_the_command_reports_the_counts(monkeypatch, capsys):

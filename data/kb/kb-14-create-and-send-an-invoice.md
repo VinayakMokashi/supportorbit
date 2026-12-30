@@ -4,6 +4,8 @@ title: Create and send an invoice
 category: Invoices and expenses
 ---
 
+An invoice is the bill you send to a client.
+
 1. Open **Invoices** and choose **New invoice**.
 2. Pick a client, or add a new one.
 3. Add a line for each product or service, with its price.

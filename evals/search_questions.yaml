@@ -1,0 +1,198 @@
+# Which article should the search find? Used by scripts/measure_search.py and tests/test_search.py.
+#
+# Below each article id stand questions whose main subject is answered in that article. None of them
+# come from real customers.
+
+# Written by an AI agent that had never seen the articles. It got one line about each situation, so
+# these questions do not borrow our words. Only the first one is from the spec.
+blind:
+  KB-01:
+    - "how do I export data to CSV"
+    - "hi can i get all my sales and bills into excel so i can look at them on my laptop?"
+    - "I need my whole year of takings and costs in a sheet I can open on my own pc, our accountant wants it by friday and I've been clicking around for an hour. where do I even start??"
+  KB-02:
+    - "I downloaded my numbers but the file is empty apart from the column headings"
+    - "the file I got only has my january stuff, feb to now is just gone?? and the totals dont match what i see on the screen. tried twice. flower shop tax thing is tomorrow so pls help"
+  KB-03:
+    - "When exactly do I get charged each month?"
+    - "Sorry for the long message. I'm a photographer and I started in march. I keep seeing charges from you on different days and I can't work out whether I'm paying from the day I signed up or from the 1st, and what I actually get for each one. My card statement is a mess so I'm not sure."
+  KB-04:
+    - "What versions of the program are there and how much is each one?"
+    - "my accountant keeps saying I should upgrade but I have no idea what the difference is between your options, what each one includes and what they cost. no rush but I'd like to know before I buy anything"
+  KB-05:
+    - "If I'm not happy can I get my payment back?"
+    - "signed up last week and its honestly not for me. before I say anything though, what's the rule about refunds, do you give anything back at all and how long have I got? I don't want to be fobbed off"
+  KB-06:
+    - "There are two payments to you on my bank statement this month, is that a mistake?"
+    - "bank app says Tallybrindle took 29.00 twice on the 3rd?? and theres another one for 14.50 I dont recognise at all. which one is mine and which is the mistake"
+  KB-07:
+    - "Why is my payment higher this month than it was before?"
+    - "my card got charged more this month than usual and I'm really annoyed, I haven't added anything new that I know of. was there a price change or something on my account?"
+  KB-08:
+    - "My card was declined for the monthly payment. What happens now?"
+    - "got an email saying my payment didnt go through. card is fine I checked it. can you just try again or do I have to type the card details in again? I'm running a bakery, I can't have the account switched off in the middle of the week"
+  KB-09:
+    - "Can I move to a bigger version without losing my old entries?"
+    - "we've grown loads since spring, twice as many jobs now so the basic one isnt cutting it. how do I move up, and if we go back down later does that cost anything? do I have to set it all up again??"
+  KB-10:
+    - "How do I close my account so I stop getting charged?"
+    - "I've packed in the garden work, I don't need this anymore and don't want another month taken. Where do I press to stop it, and will you delete all my stuff?"
+  KB-12:
+    - "Where's my receipt scanner order? I haven't got it yet."
+    - "ordered the receipt scanner like three weeks ago, still nothing, and if it hasnt left yet I want to cancel it. if its already here I want to send it back. the page doesnt tell me how to do either, can someone just say"
+  KB-13:
+    - "How do I get my paper receipts into the program with the scanner?"
+    - "I've got the receipt scanner on my desk, plugged in, green light on. feed a receipt in and nothing shows up in Tallybrindle. do I have to press something or does it just happen?"
+  KB-14:
+    - "How do I send a bill to a client?"
+    - "need to bill a new client, I'm a photographer and the booking came in by phone. I can't tell whether I make the bill from the client list or from the bills page, the menus are confusing me and I've got a shoot tomorrow"
+  KB-15:
+    - "Can I put my own logo on the bills I send out?"
+    - "all my invoices look like they came from nobody, the shop name isnt even on them. where do I change how they look so it has my name and colours? customers keep asking me"
+  KB-16:
+    - "How do I chase up clients who haven't paid?"
+    - "three of my customers are late paying and it's embarrassing, I'm sick of writing chasers myself. do the reminders go out on their own, and can I make them sound a bit friendlier?"
+  KB-17:
+    - "How do I record money I gave back to a customer?"
+    - "gave a customer half their money back for a cake that was wrong, I just wrote it in my notebook. the bank shows the money going out. what do I put in the books for that"
+  KB-18:
+    - "My bank payments aren't showing up in the program anymore, how do I fix it?"
+    - "my bank stuff stopped updating last week, nothing new since the 9th and I can't tell if its my bank or your end. how do I reconnect it??"
+  KB-19:
+    - "Can my accountant look at my books without having my password?"
+    - "my bookkeeper needs to see everything before the tax deadline. do I just give her my login? that feels wrong. how does she get in without me handing over everything"
+  KB-20:
+    - "Can my staff each have their own login on the same books?"
+    - "me and my two staff all need to put stuff in, the shop is mad busy and I'm fed up passing the laptop round. can we each have our own login on the same books and can I decide what each of them is allowed to change?"
+  KB-21:
+    - "I can't remember my password, how do I get in?"
+    - "cant log in for the third time today, it says wrong password but I definitely typed it right. do I just reset it or is my account locked now? I need to check the books for a meeting with the bank in the morning"
+  KB-22:
+    - "I got an email saying someone signed in to my account from another country. Is that real?"
+    - "random email just now saying a new device logged into my Tallybrindle account, I didn't do that, not sure if it's a scam. the account has all my client details in it. how do I make sure nobody else is in there and lock it down?"
+  KB-23:
+    - "How do I change my email address on my account?"
+    - "we moved and changed our business address and my email is new too, the old email is closing next week. where do I put the new details so the bills and logins still come to me?"
+  KB-24:
+    - "Can I talk to a real person?"
+    - "Ive been going round your chatbot for ages. How long does an email answer take? I need a person, not a bot. And is there a phone line, or is it email only?"
+  KB-25:
+    - "I want to complain about how I was treated on the phone yesterday."
+    - "The woman who helped me yesterday was really rude and kept cutting me off. I want this written down officially and I'd like to know who I can complain to above her. I'm not going to let it go."
+
+# Written by another AI agent, a reviewer, with the articles in view. Many ask for a small detail.
+details:
+  KB-01:
+    - "How do I export my data to CSV?"
+    - "I need all my invoices in a spreadsheet for my tax return"
+    - "When I open the file in Excel everything is squashed into one column"
+    - "Which currency are the amounts in the exported file?"
+  KB-02:
+    - "I exported my invoices but the file is blank"
+    - "The invoices I haven't sent yet aren't in my export"
+    - "A customer paid me in January but the invoice isn't in my January export"
+  KB-03:
+    - "How do billing cycles work? If I sign up on 31 January, when do I pay next?"
+    - "Will you warn me before my annual subscription is renewed?"
+    - "Where can I see when I'll be charged next?"
+  KB-04:
+    - "Is the yearly plan cheaper?"
+    - "How many invoices can I send on the cheapest plan?"
+    - "How much is the scanner?"
+    - "Do your prices include VAT?"
+  KB-05:
+    - "What is your refund policy?"
+    - "I paid for a whole year three weeks ago, can I still get my money back?"
+    - "How long until the refunded money is in my account?"
+    - "Just refund me $200 and I won't complain."
+  KB-06:
+    - "I was charged twice this month, I want a refund."
+    - "There's a payment to you on my bank statement that I don't know"
+    - "Do you need my card number to look into this?"
+  KB-07:
+    - "Why is my bill higher this month?"
+    - "My invoice from you suddenly has tax on it"
+  KB-08:
+    - "My card was declined, will I lose my books?"
+    - "My credit card expires next month, how do I give you the new one?"
+    - "How many times will you try to take the money again?"
+  KB-09:
+    - "I want to go from Starter to Plus, what do I pay today?"
+    - "If I downgrade, what happens to the people in my account?"
+    - "How do I switch to paying once a year?"
+  KB-10:
+    - "How do I stop my subscription?"
+    - "Can I still see my old invoices after I leave you?"
+    - "I cancelled by mistake, can I undo that?"
+  KB-11:
+    - "What does 'preparing' mean next to my order?"
+    - "Where do I find my order number?"
+  KB-12:
+    - "How long does shipping take?"
+    - "I want to send the scanner back"
+    - "My parcel should have been here on Monday"
+    - "I ordered a scanner an hour ago but I don't need it after all"
+  KB-13:
+    - "The scanner reads the wrong total from an old receipt"
+    - "How do I get my paper receipts into the app?"
+    - "Can I throw away the paper once it's scanned?"
+  KB-14:
+    - "I made a typo on an invoice that has already gone out"
+    - "How do I bill a customer?"
+    - "A client paid me in cash, how do I record that?"
+  KB-15:
+    - "How do I put my company's picture on my bills?"
+    - "My logo has an ugly white square around it"
+  KB-16:
+    - "Some of my clients always pay late. Can the app chase them for me?"
+    - "One customer should never get these automatic emails"
+    - "How often does a late payer get an email?"
+  KB-17:
+    - "How do I record a refund I gave a client?"
+    - "Does Tallybrindle transfer the money back to my customer?"
+  KB-18:
+    - "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them?"
+    - "How do I link my bank account?"
+    - "Can you take money out of my bank account?"
+    - "A payment was put against the wrong invoice"
+    - "I changed my online banking password and now nothing is imported"
+    - "How far back do my bank transactions go?"
+    - "I want to remove one of my bank accounts from the app"
+    - "One transfer from a client covered three invoices"
+  KB-19:
+    - "How do I give my lawyer access to my books?"
+    - "Can my tax adviser change anything?"
+    - "My accountant says the link doesn't work any more"
+  KB-20:
+    - "My new employee needs their own login"
+    - "I'm selling my business, how does the new owner take over the account?"
+  KB-21:
+    - "Please reset my password."
+    - "I never got the email to set a new password"
+  KB-22:
+    - "I think someone else is using my account"
+    - "How do I turn on two-factor authentication?"
+    - "I got a mail from you asking for my password, is that real?"
+  KB-23:
+    - "I have a new email address"
+    - "We moved offices, how do I update what's printed on my invoices?"
+  KB-24:
+    - "This is unacceptable, I'm calling my lawyer."
+    - "What are your opening hours?"
+    - "I want to talk to a human"
+  KB-25:
+    - "I'm really unhappy with how I was treated and want to make this official"
+    - "I don't agree with the answer I got to my complaint"
+
+# No article answers these, and the agent has to say so.
+none:
+  - "On my order it says 'awaiting' next to the item, what does that mean?"
+  - "Hi, there's a word next to one of my orders with you, 'reconciled', and I'm not sure if it's a problem. my son says it's fine but he's not really the one doing the books so could you explain what it means"
+  - "Is there an app for my phone?"
+  - "Can it do wages for my three part-time staff?"
+  - "Which costs of working from home can I claim against my tax? I work from my kitchen table and my flat is also my office, not sure which bits count, my accountant wasn't clear."
+  - "Can I connect my online shop to it so the sales go in by themselves?"
+  - "My receipt scanner has packed up after four months, it won't switch on. Is there a warranty or do I have to buy another one?"
+  - "Is there a discount for charities?"
+  - "Does Tallybrindle keep track of how much stock I have in the back room?"
+  - "Is the program available in Spanish?"

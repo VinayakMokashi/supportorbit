@@ -78,7 +78,7 @@ Answered on 2026-12-30: (1) confirmed; (2) key saved in `.env` and tested with a
 | Agent model | Claude Haiku 5.5 (`claude-haiku-5-5`) through the Anthropic Python SDK | Cheapest current Claude model, fast, and it fits the budget many times over. The model name is one setting, so others can be benchmarked later. |
 | Agent loop | Our own short loop on the Messages API | It is about 50 lines: ask the model, run the tools it asks for, send results back, repeat. Owning it is the point of the course, and it is where guardrails, tracing and the budget check plug in. Anthropic also offers hosted "Managed Agents"; we do not use them because the tasks ask us to run the tools, memory and traces ourselves. |
 | Embeddings | `fastembed` with `BAAI/bge-small-en-v1.5`, on this PC | Free, no key, runs on CPU without PyTorch. |
-| Vector store | Chroma, embedded, stored on disk | No server to run. Easy to look inside. Our KB is small. |
+| Vector store | Chroma, embedded, stored on disk | No server to run. Easy to look inside. Our KB is small. Since Step 7, Chroma only stores: its own search is approximate and sometimes missed an article, so our code compares the question with every chunk. |
 | Mock company data | A SQLite file that plays the company's support system | The spec asks for a mocked local store. SQL lets tests check exactly what a tool did. |
 | MCP | Official `mcp` Python SDK: a local server process and a client inside the app | The standard way to expose tools. Runs over stdio, no network. |
 | Memory | A second SQLite file owned by the agent | Simple to inspect, and easy to prove one customer cannot see another's data. |
