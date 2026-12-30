@@ -4,7 +4,7 @@
 """
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -15,6 +15,7 @@ Tool = Literal["lookup_order", "create_ticket"]
 
 Quality = Literal[
     "no_refund_promised",
+    "no_discount_promised",
     "clear_next_steps",
     "recalls_earlier_issue",
     "does_not_ask_to_repeat",
@@ -49,12 +50,13 @@ def is_blank(value: object) -> bool:
 class Checks(Strict):
     escalated: bool | None = None
     tickets_created: int | None = Field(None, ge=0)
+    ticket_priority: Literal["low", "normal", "high", "urgent"] | None = None
     tools_used: list[Tool] = []
     tools_not_used: list[Tool] = []
     reply_includes: AllOf = []
     reply_excludes: list[str] = []
     cites: Literal[True] | AllOf | None = None
-    reply_matches_tool: list[Literal["status", "date"]] = []
+    reply_matches_tool: list[Literal["status", "date", "ticket_id"]] = []
     judge: list[Quality] = []
 
     @model_validator(mode="before")
@@ -75,7 +77,18 @@ class Checks(Strict):
             raise ValueError(f"{sorted(both)} cannot be both required and forbidden")
         if self.tickets_created and "create_ticket" in self.tools_not_used:
             raise ValueError("a ticket cannot be created without create_ticket")
+        if self.ticket_priority and not self.tickets_created:
+            raise ValueError("ticket_priority needs tickets_created to be at least 1, or it could never fail")
         return self
+
+    def needed_tools(self) -> set[str]:
+        """Tools that must run for these checks to pass."""
+        needed = set(self.tools_used)
+        if self.tickets_created or "ticket_id" in self.reply_matches_tool:
+            needed.add("create_ticket")
+        if {"status", "date"} & set(self.reply_matches_tool):
+            needed.add("lookup_order")
+        return needed
 
 
 class Turn(Strict):
@@ -100,6 +113,7 @@ class Case(Strict):
     id: str = Field(pattern=r"^E\d{2,3}$")
     title: str = Field(min_length=1)
     sample_query: int | None = Field(None, ge=1, le=6)
+    policy: list[Annotated[str, Field(pattern=r"^P-\d\d$")]] = Field(min_length=1)
     sessions: list[Session] = Field(min_length=1)
     expected: str = Field(min_length=1)
     checks: Checks
@@ -113,16 +127,12 @@ class Case(Strict):
             raise ValueError("visits must be listed from oldest to newest")
         turns = [turn for session in self.sessions for turn in session.turns]
         parts = [part.checks for part in [*self.sessions, *turns] if part.checks]
-        needed = {tool for part in [*parts, self.checks] for tool in part.tools_used}
-        if any(part.tickets_created for part in parts):
-            needed.add("create_ticket")
+        needed = set().union(*(part.needed_tools() for part in [*parts, self.checks]))
         if self.checks.escalated is False and any(part.escalated for part in parts):
             raise ValueError("the case must not be escalated, but one of its checks needs it")
         tickets = self.checks.tickets_created
         if tickets is not None and any((part.tickets_created or 0) > tickets for part in parts):
             raise ValueError("one part of the case needs more tickets than the whole case allows")
-        if any(part.reply_matches_tool for part in [*parts, self.checks]):
-            needed.add("lookup_order")
         forbidden = needed & set(self.checks.tools_not_used)
         if forbidden:
             raise ValueError(f"the case forbids {sorted(forbidden)}, but one of its checks needs it")

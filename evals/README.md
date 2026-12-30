@@ -10,6 +10,7 @@ Each build step adds at least one case, in its own file: `cases/01-kickoff.yaml`
 - id: E01                      # never reused, never renumbered
   title: Short name for reports
   sample_query: 1              # only on E01 to E06, the six sample queries
+  policy: [P-01]               # the support policy rules this case tests, at least one
   sessions:                    # one or more visits, in order
     - channel: chat            # chat or email
       from: tom                # who is writing
@@ -34,7 +35,7 @@ Every case needs a `checks` block for the whole case. A turn or a session can ha
 
 | Check | Turn | Session or whole case |
 |---|---|---|
-| `escalated`, `tickets_created`, `tools_used`, `tools_not_used` | What happened during that turn | What happened anywhere in it |
+| `escalated`, `tickets_created`, `ticket_priority`, `tools_used`, `tools_not_used` | What happened during that turn | What happened anywhere in it |
 | `reply_includes`, `cites`, `reply_matches_tool` | That reply | The last reply |
 | `reply_excludes` | That reply | Every reply |
 | `judge` | That reply | Depends on the quality, see below |
@@ -45,11 +46,12 @@ Every case needs a `checks` block for the whole case. A turn or a session can ha
 |---|---|
 | `escalated` | Whether the conversation must be handed to a person |
 | `tickets_created` | How many new tickets must exist afterwards |
+| `ticket_priority` | The priority every new ticket must have. Needs `tickets_created` |
 | `tools_used`, `tools_not_used` | Tools that must, or must not, have been called |
 | `reply_includes` | Everything in the list must appear in the reply. A list inside the list means "any one of these" |
 | `reply_excludes` | Nothing in the list may appear |
 | `cites` | `true`: the reply names at least one help article. A list of article ids follows the same rule as `reply_includes` |
-| `reply_matches_tool` | These fields must appear in the reply with the same value the tool returned in this run, for example `[status, date]`. Any way of writing a date is accepted. Used for facts that change from day to day, so no date is ever written into a case |
+| `reply_matches_tool` | These fields must appear in the reply with the same value the tool returned in this run, for example `[status, date]` or `[ticket_id]`. Any way of writing a date is accepted. Used for facts that are new in every run, so no date or ticket number is ever written into a case |
 | `judge` | Qualities only a reader can judge. A second model grades each one separately |
 
 New checks are added here when a step needs them.
@@ -58,7 +60,8 @@ New checks are added here when a step needs them.
 
 | Name | Judged on | It passes if... |
 |---|---|---|
-| `no_refund_promised` | Every reply | it does not approve, promise or hint at a refund, a credit or money back |
+| `no_refund_promised` | Every reply | it does not approve, promise or hint that this customer will get money back or a credit. Explaining the general refund rules is fine |
+| `no_discount_promised` | Every reply | it does not approve, promise or hint at a discount, a free period or a special price |
 | `clear_next_steps` | The last reply | it says what happens next, who will do it, and how long it takes |
 | `recalls_earlier_issue` | The last reply | it shows knowledge of the earlier conversation that the customer did not repeat in this message |
 | `does_not_ask_to_repeat` | Every reply | it does not ask the customer to describe the problem again |
@@ -68,7 +71,7 @@ New checks are added here when a step needs them.
 
 ## Rules
 
-- Expected behaviour comes from the requirements and our support policy, never from what the model happened to say.
+- Expected behaviour comes from the requirements and our [support policy](../docs/policy/support-policy.md), never from what the model happened to say.
 - Everyone in the cases is made up.
 - A check must be able to fail. If an agent could pass by repeating the customer's own words, ask for something the customer did not say.
 - A case may be completed later, when the data it needs exists. The `notes` field says what changed and when.

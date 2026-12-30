@@ -11,6 +11,7 @@ README = (CASES_DIR.parent / "README.md").read_text(encoding="utf-8")
 GOOD = """
 - id: E01
   title: A case
+  policy: [P-01]
   sessions:
     - channel: chat
       from: tom
@@ -65,6 +66,9 @@ def test_a_good_case_is_read_correctly(tmp_path):
         pytest.param("escalated: false", "esclated: false", id="misspelled check"),
         pytest.param("{escalated: false}", "{}", id="no checks at all"),
         pytest.param("channel: chat", "channel: fax", id="unknown channel"),
+        pytest.param("  policy: [P-01]\n", "", id="no policy rule"),
+        pytest.param("escalated: false", "ticket_priority: high", id="priority without a ticket"),
+        pytest.param("escalated: false", "reply_matches_tool: [ticket_id], tools_not_used: [create_ticket]", id="ticket id without a ticket"),
         pytest.param("[lookup_order]", "[issue_refund]", id="unknown tool"),
         pytest.param("id: E01", "id: case-1", id="bad id"),
         pytest.param("escalated: false", "judge: [be_nice]", id="undefined quality"),
@@ -99,6 +103,7 @@ def test_the_error_names_the_case(tmp_path):
 TWO_VISITS = """
 - id: E01
   title: Two visits
+  policy: [P-04]
   sessions:
     - {channel: chat, from: tom, days_ago: 1, turns: ["Where is my order?"], checks: {tools_used: [lookup_order]}}
     - channel: email
