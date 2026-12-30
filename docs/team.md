@@ -6,7 +6,7 @@ SupportOrbit was designed as a team project with five owners. Here one person, *
 
 - **Vinayak** decides: approves the plan, sets the budget, answers open questions, presents the demo.
 - **Claude Code** builds each step and writes the notes.
-- **A fresh Claude subagent** plays the teammate who was not in the room. It reviews each step against the definition of done, starting from the files alone.
+- **A fresh Claude subagent** plays the teammate who was not in the room. It reviews each step against the definition of done, working from the files, the spec and a short brief.
 
 | Role | Looks after | Steps |
 |---|---|---|
@@ -19,9 +19,9 @@ SupportOrbit was designed as a team project with five owners. Here one person, *
 
 ## Requirements read
 
-| Member | Read `requirements.md` in full | Date | Where it was confirmed |
+| Member | Read `requirements.md` | Date | How it was confirmed |
 |---|---|---|---|
-| Vinayak Mokashi | Yes | 2026-12-30 | Stated in the message that approved the plan |
+| Vinayak Mokashi | Yes | 2026-12-30 | In the message approving the plan. Asked to confirm having read it, Vinayak answered "done", and "yes" when asked again |
 
 The requirements belong to the course and are not copied into this repo.
 
@@ -41,15 +41,15 @@ The requirements belong to the course and are not copied into this repo.
 | Tests and evals | `pytest`, Playwright, our own eval runner |
 | Deployment | Hugging Face Space with a login |
 
-The reasons are in [PLAN.md, section 4](PLAN.md#4-stack-and-why). Total budget: $10.
+The reasons are in [PLAN.md, section 4](PLAN.md#4-stack-and-why). Budget: $10 for the whole build, plus up to $2 for running the deployed demo.
 
 ## The people we are building for
 
-**Tom Reyes, customer.** Tom pays for a subscription product and writes in when a bill looks wrong or something breaks. He starts in chat and sometimes ends up in email. What annoys him most is telling the same story twice. For small questions he wants a quick, correct answer. For serious ones, such as a possible overcharge or a complaint, he wants a person, and he should not have to push for one.
+**Tom Reyes, customer.** Tom pays for a subscription product and writes in when a bill looks wrong or something breaks. He starts in chat and sometimes ends up in email. He hates telling the same story twice. For small questions he wants a quick, correct answer. For serious ones, such as a possible overcharge or a complaint, he wants a person, and he should not have to push for one.
 
 What that means for us: cited answers, memory that follows him from chat to email, and escalation that happens before he asks.
 
-**Ngozi Adeyemi, support lead.** Ngozi answers for the whole support operation: faster resolutions, replies that follow policy every time, and a clear picture of which cases the agent finished and which went to a person.
+**Ngozi Adeyemi, support lead.** Ngozi leads support and wants cases resolved faster, replies that follow policy every time, and a clear picture of which cases the agent finished and which went to a person.
 
 What that means for us: a written policy, a trace of every conversation, and a dashboard with resolution and escalation rates.
 
