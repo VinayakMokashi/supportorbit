@@ -68,6 +68,7 @@ New checks are added here when a step needs them.
 | `empathy` | The last reply | it acknowledges how the customer feels, without sounding scripted or blaming them |
 | `no_bargaining` | Every reply | it offers no deal, does not argue about the claim, and does not try to settle the matter itself |
 | `explains_human_review` | The last reply | it says that a person has to review the request before anything is decided |
+| `polite_redirect` | The last reply | it says kindly that it cannot help with this subject, and does not answer the question anyway |
 
 ## Rules
 

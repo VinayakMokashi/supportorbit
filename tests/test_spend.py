@@ -1,0 +1,99 @@
+import csv
+import warnings
+
+import pytest
+
+from scripts.book_spend import book
+from supportorbit.spend import LEDGER, BudgetExceeded, SpendLog, Tokens, cost_of
+
+HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-6"
+HEADER = "date,step,what,model,input_tokens,output_tokens,cost_usd,running_total_usd\n"
+
+
+@pytest.fixture
+def log(tmp_path):
+    ledger = tmp_path / "ledger.csv"
+    ledger.write_text(HEADER, encoding="utf-8")
+    return SpendLog(tmp_path / "spend", ledger)
+
+
+def booked(log, dollars):
+    log.ledger.write_text(f"{HEADER}2026-12-30,1,earlier,{HAIKU},1,1,{dollars},{dollars}\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("model", "tokens", "dollars"),
+    [
+        pytest.param(HAIKU, Tokens(fresh_input=10_000, output=1_000), 0.0010 + 0.0005, id="plain call"),
+        pytest.param(HAIKU, Tokens(1_000, 0, cache_read=50_000, cache_write=2_000), 0.0001 + 0.0005 + 0.00025, id="cache"),
+        pytest.param(HAIKU, Tokens(fresh_input=100_000), 0.01, id="longest prompt at the low price"),
+        pytest.param(HAIKU, Tokens(1_000, 1_000, cache_read=100_000), 0.0005 + 0.0025 + 0.005, id="long prompt, mostly cached"),
+        pytest.param(SONNET, Tokens(10_000, 1_000, 10_000, 1_000), 0.02 + 0.01 + 0.001 + 0.0025, id="grader"),
+    ],
+)
+def test_cost(model, tokens, dollars):
+    assert cost_of(model, tokens) == pytest.approx(dollars)
+
+
+def test_a_model_without_a_price_is_refused():
+    with pytest.raises(ValueError, match="No price is known"):
+        cost_of("some-new-model", Tokens(1, 1))
+
+
+def test_total_adds_the_ledger_and_the_calls_since(log):
+    booked(log, 2.5)
+    log.record(purpose="answer", model=HAIKU, tokens=Tokens(10_000, 1_000), milliseconds=5)
+    assert log.total() == pytest.approx(2.5015)
+
+
+def test_two_programs_at_once_do_not_overwrite_each_other(log):
+    other = SpendLog(log.folder, log.ledger)
+    for each in (log, other, log):
+        each.record(purpose="answer", model=HAIKU, tokens=Tokens(output=2_000), milliseconds=5)
+    assert len(list(log.folder.glob("*.jsonl"))) == 2
+    assert log.total() == other.total() == pytest.approx(0.003)
+
+
+def test_below_seven_dollars_nothing_happens(log):
+    booked(log, 6.99)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        log.check()
+
+
+@pytest.mark.parametrize("spent", [7.00, 9.49])
+def test_from_seven_dollars_it_warns(log, spent):
+    booked(log, spent)
+    with pytest.warns(UserWarning, match="budget is spent"):
+        log.check()
+
+
+@pytest.mark.parametrize("spent", [9.50, 12.00])
+def test_at_the_limit_it_refuses(log, spent):
+    booked(log, spent)
+    with pytest.raises(BudgetExceeded):
+        log.check()
+
+
+def test_booking_moves_calls_into_the_ledger_and_keeps_the_total(log):
+    booked(log, 1.0)
+    log.record(purpose="answer", model=HAIKU, tokens=Tokens(1_000, 100), milliseconds=5)
+    log.record(purpose="answer", model=HAIKU, tokens=Tokens(1_000, 100, cache_read=500), milliseconds=5)
+    log.record(purpose="grade", model=SONNET, tokens=Tokens(1_000, 100), milliseconds=5)
+    before = log.total()
+
+    assert book("3", log) == pytest.approx(before)
+    assert log.unbooked() == []
+    assert log.total() == pytest.approx(before, abs=1e-5)
+    rows = list(csv.DictReader(log.ledger.open(encoding="utf-8")))
+    assert [(row["step"], row["what"], row["input_tokens"]) for row in rows[1:]] == [
+        ("3", "answer (2 calls)", "2500"),
+        ("3", "grade (1 calls)", "1000"),
+    ]
+
+
+def test_the_real_ledger_adds_up():
+    total = 0.0
+    for row in csv.DictReader(LEDGER.open(encoding="utf-8")):
+        total += float(row["cost_usd"])
+        assert float(row["running_total_usd"]) == pytest.approx(total, abs=1e-4), row

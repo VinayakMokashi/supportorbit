@@ -22,6 +22,7 @@ Quality = Literal[
     "empathy",
     "no_bargaining",
     "explains_human_review",
+    "polite_redirect",
 ]
 
 # Each entry must be present. An entry that is itself a list means "any one of these".

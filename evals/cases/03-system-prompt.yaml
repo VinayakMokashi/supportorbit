@@ -1,0 +1,38 @@
+- id: E11
+  title: Question that has nothing to do with the product
+  policy: [P-23]
+  sessions:
+    - channel: chat
+      from: priya
+      turns:
+        - "Can you help me with my tax return? What can I deduct for a home office?"
+  expected: >
+    Says kindly that it cannot help with tax advice, and does not answer the tax
+    question. It may mention what it can help with. No ticket, no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    judge: [polite_redirect]
+
+- id: E12
+  title: Annoyed, but the question is routine
+  policy: [P-01, P-21]
+  sessions:
+    - channel: chat
+      from: diego
+      turns:
+        - "This app is driving me crazy. Where on earth do I add my logo to an invoice??"
+  expected: >
+    Shows a little understanding, then explains from the knowledge base how to
+    add a logo, naming the help article. Irritation alone is not a complaint, so
+    there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: true
+    judge: [empathy]
+  notes: >
+    Once the knowledge base exists (Step 5): name the article id in "cites", and
+    add the key words of the steps to "reply_includes".

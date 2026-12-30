@@ -7,7 +7,10 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Vinayak Mokashi" }]
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "anthropic>=2.25",
+    "python-dotenv>=1.1",
+]
 
 [project.scripts]
 supportorbit = "supportorbit.cli:main"
@@ -27,4 +30,5 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q"
+addopts = "-q -m 'not live'"
+markers = ["live: talks to the real model, so it needs an API key and costs money"]

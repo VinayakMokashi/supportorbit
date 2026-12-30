@@ -1,0 +1,72 @@
+import re
+
+import pytest
+
+from supportorbit.config import ROOT
+from supportorbit.llm import LLM, text_of
+from supportorbit.spend import BudgetExceeded, SpendLog
+from tests.fakes import FakeClient, reply
+
+HELLO = [{"role": "user", "content": "Hello"}]
+
+
+def make(tmp_path, *answers):
+    client = FakeClient(*answers)
+    return LLM(client, SpendLog(tmp_path / "spend", tmp_path / "ledger.csv")), client
+
+
+def test_the_request_has_the_settings_we_expect(tmp_path):
+    llm, client = make(tmp_path, reply())
+    llm.create(purpose="test", system="Be kind.", messages=HELLO, effort="low", tools=[], output_config={"format": {}})
+    [request] = client.requests
+    assert request["model"] == "claude-haiku-5-5"
+    assert request["output_config"] == {"effort": "low", "format": {}}
+    assert request["system"] == [{"type": "text", "text": "Be kind.", "cache_control": {"type": "ephemeral"}}]
+    assert request["messages"] == HELLO
+    assert "tools" in request
+    assert not {"temperature", "top_p", "top_k"} & set(request), "these models refuse sampling settings"
+
+
+def test_every_call_is_written_to_the_spend_log(tmp_path):
+    llm, _ = make(tmp_path, reply(fresh=1_000, output=200, read=500, write=300))
+    llm.create(purpose="answer", system="s", messages=HELLO)
+    [call] = llm.spend.unbooked()
+    assert (call["purpose"], call["model"]) == ("answer", "claude-haiku-5-5")
+    assert (call["fresh_input"], call["output"], call["cache_read"], call["cache_write"]) == (1_000, 200, 500, 300)
+    assert call["cost_usd"] == pytest.approx((1_000 * 0.10 + 200 * 0.50 + 500 * 0.01 + 300 * 0.125) / 1e6)
+
+
+def test_no_call_is_made_when_the_budget_is_used_up(tmp_path):
+    llm, client = make(tmp_path, reply())
+    llm.spend.ledger.write_text("cost_usd\n9.5\n", encoding="utf-8")
+    with pytest.raises(BudgetExceeded):
+        llm.create(purpose="test", system="s", messages=HELLO)
+    assert client.requests == []
+
+
+def test_a_failed_call_is_not_counted_as_spending(tmp_path):
+    llm, _ = make(tmp_path, ConnectionError("no network"))
+    with pytest.raises(ConnectionError):
+        llm.create(purpose="test", system="s", messages=HELLO)
+    assert llm.spend.unbooked() == []
+
+
+def test_text_of_skips_thinking_and_tool_calls():
+    blocks = [
+        {"type": "thinking", "thinking": "hmm", "signature": "x"},
+        {"type": "text", "text": "First."},
+        {"type": "tool_use", "id": "t1", "name": "lookup_order", "input": {}},
+        {"type": "text", "text": "Second.\n"},
+    ]
+    assert text_of(reply(content=blocks)) == "First.\n\nSecond."
+
+
+def test_without_a_key_the_error_says_what_to_do():
+    with pytest.raises(RuntimeError, match="Copy .env.example to .env"):
+        LLM().create(purpose="test", system="s", messages=HELLO)
+
+
+def test_only_the_gateway_uses_the_anthropic_library():
+    files = [path for folder in ("src", "evals", "scripts") for path in (ROOT / folder).rglob("*.py")]
+    users = [path.name for path in files if re.search(r"^\s*(import|from) anthropic", path.read_text("utf-8"), re.M)]
+    assert users == ["llm.py"]

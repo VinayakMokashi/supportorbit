@@ -1,0 +1,72 @@
+"""The only door between our code and a model.
+
+Every call goes through `LLM.create`, so every call is checked against the budget, timed and
+written to the spend log. A test makes sure no other file uses the Anthropic library.
+"""
+
+import time
+from typing import Literal
+
+import anthropic
+from anthropic.types import Message
+
+from supportorbit.config import AGENT_MODEL, secret, var_dir
+from supportorbit.spend import SpendLog, Tokens
+
+Effort = Literal["low", "medium", "high"]
+
+
+class LLM:
+    def __init__(self, client=None, spend: SpendLog | None = None):
+        """Tests pass in a fake client. Without one, the real client is made on first use."""
+        self._client = client
+        self.spend = spend or SpendLog(var_dir() / "spend")
+
+    @property
+    def client(self):
+        if self._client is None:
+            key = secret("ANTHROPIC_API_KEY")
+            if not key:
+                raise RuntimeError("No API key. Copy .env.example to .env and fill in ANTHROPIC_API_KEY.")
+            self._client = anthropic.Anthropic(api_key=key, timeout=60)
+        return self._client
+
+    def create(
+        self,
+        *,
+        purpose: str,
+        system: str,
+        messages: list[dict],
+        model: str = AGENT_MODEL,
+        effort: Effort = "medium",
+        max_tokens: int = 4096,
+        **options,
+    ) -> Message:
+        """Ask a model. `purpose` is a short label for the spend log, such as "answer".
+
+        `max_tokens` also has to cover the model's thinking, so keep it well above the length
+        of the reply. Sampling settings such as temperature do not exist for these models.
+        """
+        self.spend.check()
+        started = time.perf_counter()
+        message = self.client.messages.create(
+            model=model,
+            max_tokens=max_tokens,
+            # The system prompt is the same in every call, so let the API reuse it at a tenth of the price.
+            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            messages=messages,
+            output_config={"effort": effort, **options.pop("output_config", {})},
+            **options,
+        )
+        self.spend.record(
+            purpose=purpose,
+            model=model,
+            tokens=Tokens.from_usage(message.usage),
+            milliseconds=round((time.perf_counter() - started) * 1000),
+        )
+        return message
+
+
+def text_of(message: Message) -> str:
+    """The words the model wrote. A reply can also hold thinking and tool calls, which this skips."""
+    return "\n\n".join(block.text for block in message.content if block.type == "text").strip()

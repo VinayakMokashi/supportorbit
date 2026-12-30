@@ -1,0 +1,30 @@
+"""Settings, in one place."""
+
+import os
+from pathlib import Path
+
+from dotenv import dotenv_values
+
+ROOT = Path(__file__).resolve().parents[2]
+
+AGENT_MODEL = "claude-haiku-5-5"
+GRADER_MODEL = "claude-sonnet-5-6"  # used only to grade evals, never to talk to customers
+
+# US dollars for the whole project. The agreed limit is $10; stopping earlier leaves room
+# for calls that are already on their way.
+WARN_AT = 7.00
+STOP_AT = 9.50
+
+
+def secret(name: str) -> str | None:
+    """Read a secret from the environment, or else from `.env`.
+
+    The value is handed to whoever needs it and never put into the environment, so no
+    other program we start can pick it up.
+    """
+    return os.environ.get(name) or dotenv_values(ROOT / ".env").get(name) or None
+
+
+def var_dir() -> Path:
+    """Where the app keeps the files it makes. Tests and evals point this somewhere else."""
+    return Path(os.environ.get("SUPPORTORBIT_VAR") or ROOT / "var")
