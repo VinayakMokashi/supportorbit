@@ -10,14 +10,14 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from supportorbit.config import AGENT_MODEL
+from supportorbit.config import AGENT_EFFORT, AGENT_MODEL
 from supportorbit.llm import LLM, text_of
 from supportorbit.prompts import system_prompt
 from supportorbit.spend import Tokens, cost_of
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("message", help="what the customer writes")
-parser.add_argument("--effort", choices=["low", "medium", "high"], default="medium")
+parser.add_argument("--effort", choices=["low", "medium", "high"], default=AGENT_EFFORT)
 parser.add_argument("--save", type=Path, help="also write a transcript to this file")
 args = parser.parse_args()
 

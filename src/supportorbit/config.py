@@ -8,6 +8,7 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parents[2]
 
 AGENT_MODEL = "claude-haiku-5-5"
+AGENT_EFFORT = "high"  # how hard the model thinks; measured in docs/steps/03-system-prompt.md
 GRADER_MODEL = "claude-sonnet-5-6"  # used only to grade evals, never to talk to customers
 
 # US dollars for the whole project. The agreed limit is $10; stopping earlier leaves room

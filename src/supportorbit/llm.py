@@ -10,7 +10,7 @@ from typing import Literal
 import anthropic
 from anthropic.types import Message
 
-from supportorbit.config import AGENT_MODEL, secret
+from supportorbit.config import AGENT_EFFORT, AGENT_MODEL, secret
 from supportorbit.spend import SpendLog, Tokens
 
 Effort = Literal["low", "medium", "high"]
@@ -37,7 +37,7 @@ class LLM:
         system: str,
         messages: list[dict],
         model: str = AGENT_MODEL,
-        effort: Effort = "medium",
+        effort: Effort = AGENT_EFFORT,
         max_tokens: int = 4096,
         **options,
     ) -> Message:
@@ -46,6 +46,8 @@ class LLM:
         `max_tokens` also has to cover the model's thinking, so keep it well above the length
         of the reply. Sampling settings such as temperature do not exist for these models.
         """
+        if options.get("stream"):
+            raise ValueError("A streamed answer comes without its token counts, so we could not count its cost.")
         self.spend.check(model)
         started = time.perf_counter()
         message = self._connect().messages.create(

@@ -17,7 +17,7 @@ COUNTS = ("fresh_input", "cache_read", "cache_write", "output")
 
 
 def put_aside(log: SpendLog) -> list[dict]:
-    """Move the local files away first, then read them.
+    """Move the local files away, and return the calls in them.
 
     A program that is still running simply starts a new file, and a file that is in use stays
     for the next booking. Either way, no call is lost or counted twice.
@@ -35,16 +35,19 @@ def put_aside(log: SpendLog) -> list[dict]:
 
 def book(step: str, log: SpendLog) -> float:
     """Returns the new running total of the ledger."""
-    groups = defaultdict(lambda: defaultdict(float))
-    for call in put_aside(log):
-        group = groups[call["purpose"], call["model"]]
-        group["calls"] += 1
-        group["cost_usd"] += call["cost_usd"]
-        for count in COUNTS:
-            group[count] += call[count]
     total = log.booked()
     ends_well = log.ledger.read_text("utf-8").endswith("\n")
     with log.ledger.open("a", encoding="utf-8", newline="") as file:
+        # Everything that can go wrong should go wrong before the first file moves: a missing
+        # ledger, a ledger that is open in Excel, or a damaged line in a local file.
+        log.unbooked()
+        groups = defaultdict(lambda: defaultdict(float))
+        for call in put_aside(log):
+            group = groups[call["purpose"], call["model"]]
+            group["calls"] += 1
+            group["cost_usd"] += call["cost_usd"]
+            for count in COUNTS:
+                group[count] += call[count]
         if not ends_well:  # a line added by hand can miss its line end
             file.write("\n")
         writer = csv.writer(file, lineterminator="\n")

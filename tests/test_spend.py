@@ -1,10 +1,12 @@
 import csv
+import runpy
 import warnings
 from pathlib import Path
 
 import pytest
 
 from scripts.book_spend import book
+from supportorbit.config import ROOT
 from supportorbit.spend import LEDGER, BudgetExceeded, SpendLog, Tokens, cost_of
 
 HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-6"
@@ -54,6 +56,17 @@ def test_two_programs_at_once_do_not_overwrite_each_other(log):
         each.record(purpose="answer", model=HAIKU, tokens=Tokens(output=2_000), milliseconds=5)
     assert len(list(log.folder.glob("*.jsonl"))) == 2
     assert log.total() == other.total() == pytest.approx(0.003)
+
+
+def test_no_setting_can_move_the_spend_log(monkeypatch):
+    """Evals will keep their databases elsewhere. Their spending must still be counted here."""
+    monkeypatch.setenv("SUPPORTORBIT_VAR", "somewhere/else")
+    assert runpy.run_path(str(ROOT / "src/supportorbit/config.py"))["SPEND_DIR"] == ROOT / "var" / "spend"
+
+
+def test_a_missing_ledger_is_an_error_and_not_a_fresh_start(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        SpendLog(tmp_path, tmp_path / "gone.csv").check(HAIKU)
 
 
 def test_below_seven_dollars_nothing_happens(log):
@@ -117,6 +130,28 @@ def test_booking_leaves_a_file_that_is_in_use_for_next_time(log, monkeypatch):
     book("3", log)
     assert log.booked() == pytest.approx(0.001)
     assert log.total() == pytest.approx(0.002)
+
+
+@pytest.mark.parametrize("trouble", ["ledger is open in Excel", "damaged line", "no ledger"])
+def test_a_booking_that_fails_moves_nothing(log, monkeypatch, trouble):
+    log.record(purpose="answer", model=HAIKU, tokens=Tokens(output=2_000), milliseconds=5)
+    if trouble == "ledger is open in Excel":
+        normal_open = Path.open
+
+        def locked(path, mode="r", *args, **kwargs):
+            if path == log.ledger and "a" in mode:
+                raise PermissionError("locked")
+            return normal_open(path, mode, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "open", locked)
+    elif trouble == "damaged line":
+        (log.folder / "damaged.jsonl").write_text('{"purpose": "ans', encoding="utf-8")
+    else:
+        log.ledger.unlink()
+    files = sorted(log.folder.glob("*.jsonl"))
+    with pytest.raises((OSError, ValueError)):
+        book("3", log)
+    assert sorted(log.folder.glob("*.jsonl")) == files
 
 
 def test_the_real_ledger_adds_up():

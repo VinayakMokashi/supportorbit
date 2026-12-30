@@ -29,6 +29,12 @@ def test_the_request_has_the_settings_we_expect(tmp_path):
     assert not {"temperature", "top_p", "top_k"} & set(request), "these models refuse sampling settings"
 
 
+def test_the_agent_thinks_hard_unless_told_otherwise(tmp_path):
+    llm, client = make(tmp_path, reply())
+    llm.create(purpose="test", system="s", messages=HELLO)
+    assert client.requests[0]["output_config"] == {"effort": "high"}
+
+
 def test_every_call_is_written_to_the_spend_log(tmp_path):
     llm, _ = make(tmp_path, reply(fresh=1_000, output=200, read=500, write=300))
     llm.create(purpose="answer", system="s", messages=HELLO)
@@ -45,6 +51,13 @@ def test_another_model_is_really_used_and_counted_at_its_own_price(tmp_path):
     [call] = llm.spend.unbooked()
     assert call["model"] == "claude-sonnet-5-6"
     assert call["cost_usd"] == pytest.approx((1_000 * 2.00 + 200 * 10.00) / 1e6)
+
+
+def test_streaming_is_refused_because_it_could_not_be_counted(tmp_path):
+    llm, client = make(tmp_path, reply())
+    with pytest.raises(ValueError, match="could not count"):
+        llm.create(purpose="test", system="s", messages=HELLO, stream=True)
+    assert client.requests == []
 
 
 def test_no_call_is_made_when_the_budget_is_used_up(tmp_path):
