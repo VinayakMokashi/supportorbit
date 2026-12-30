@@ -24,6 +24,22 @@ class Manifest:
     embedding_model: str
 
 
+@dataclass(frozen=True)
+class Hit:
+    """A chunk that a search has found."""
+
+    chunk: Chunk
+    score: float  # cosine similarity: the higher, the closer to the question; 1 is the most
+
+
+class IndexNotReady(Exception):
+    """Searching now would give old answers, or none at all."""
+
+
+def read_chunks(folder: Path) -> list[Chunk]:
+    return [chunk for article in load_articles(folder) for chunk in split(article)]
+
+
 def version_of(chunks: list[Chunk]) -> str:
     """Changes with every word in an article, with the way it is cut, and with the model."""
     content = json.dumps([EMBEDDING_MODEL, *(asdict(chunk) for chunk in chunks)])
@@ -70,6 +86,19 @@ class Index:
         if gone:
             self._chunks.delete(ids=sorted(gone))
 
+    def search(self, question: str, k: int = 3) -> list[Hit]:
+        """The chunks that come closest to the question, best first.
+
+        There is always a closest chunk, even if no article has the answer.
+        """
+        found = self._chunks.query(query_embeddings=embed([question]), n_results=k)
+        columns = (found[name][0] for name in ("ids", "documents", "metadatas", "distances"))
+        return [
+            Hit(Chunk(id=id, text=text, **labels), score=1 - distance)
+            for id, text, labels, distance in zip(*columns, strict=True)
+            if text is not None  # another program has deleted this chunk since we opened the index
+        ]
+
     def count(self) -> int:
         return self._chunks.count()
 
@@ -79,8 +108,7 @@ class Index:
 
 def build_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) -> Manifest:
     """Read, cut, embed and store all articles. Safe to run again: the result is the same."""
-    articles = load_articles(articles_folder)
-    chunks = [chunk for article in articles for chunk in split(article)]
+    chunks = read_chunks(articles_folder)
     embeddings = embed_chunks(chunks)
 
     # Up to here nothing was touched, so a mistake in an article leaves the old index as it was.
@@ -96,10 +124,21 @@ def build_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) 
         raise RuntimeError(f"made {len(chunks)} chunks, but the index holds {stored}")
     manifest = Manifest(
         kb_version=version_of(chunks),
-        articles=len(articles),
+        articles=len({chunk.article for chunk in chunks}),
         chunks=len(chunks),
         embeddings=stored,
         embedding_model=EMBEDDING_MODEL,
     )
     manifest_file.write_text(json.dumps(asdict(manifest), indent=2) + "\n", encoding="utf-8")
     return manifest
+
+
+def open_index(articles_folder: Path = FOLDER, index_folder: Path = INDEX_DIR) -> Index:
+    """The index, ready for searching. Refuses one that is missing, not finished or out of date."""
+    manifest_file = index_folder / "manifest.json"
+    if not manifest_file.exists():
+        raise IndexNotReady("The help articles are not ready for searching. Run: uv run supportorbit ingest")
+    manifest = Manifest(**json.loads(manifest_file.read_text(encoding="utf-8")))
+    if manifest.kb_version != version_of(read_chunks(articles_folder)):
+        raise IndexNotReady("The help articles have changed. Run: uv run supportorbit ingest")
+    return Index(index_folder)

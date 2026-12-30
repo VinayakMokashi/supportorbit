@@ -39,9 +39,15 @@ This prints the version, which shows the install worked. More commands appear he
 uv run supportorbit ingest
 ```
 
-This prepares the help articles for searching. The search itself comes with the next step. Run the command once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), so it needs the internet once. You can ignore a message about `HF_TOKEN`.
+This prepares the help articles for searching. Run it once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), so it needs the internet once. You can ignore a message about `HF_TOKEN`.
 
 The result is in the folder `var/chroma`. To start over, delete that folder and run the command again. Do not delete all of `var`: the record of what the model calls cost is in there too.
+
+```
+uv run python scripts/measure_search.py "how do I export data to CSV"
+```
+
+This shows the three pieces of our help articles that come closest to a question. Without a question, it goes through [a list of questions](evals/search_questions.yaml) and counts how often the right article is among the three. It needs no API key either.
 
 ```
 uv run python scripts/run_prompt.py "I was charged twice this month!"
@@ -72,7 +78,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `src/supportorbit/` | The application |
 | `data/kb/` | The help articles that the agent answers from. [Where they come from](data/kb/SOURCES.md) |
 | `data/synthetic/` | Made-up customers, orders, tickets and conversations. [What is in them](data/synthetic/README.md) |
-| `evals/` | Test cases for the agent's behaviour, written as short customer stories. [How they work](evals/README.md) |
+| `evals/` | Test cases for the agent's behaviour, written as short customer stories, and questions to test the search. [How they work](evals/README.md) |
 | `tests/` | Tests for the code |
 | `scripts/` | Helper scripts, such as the key scan |
 | `docs/policy/` | The support policy that the agent follows |

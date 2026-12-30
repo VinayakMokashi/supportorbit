@@ -1,6 +1,5 @@
 """From help articles to a search index."""
 
-import hashlib
 import json
 import shutil
 from itertools import islice
@@ -14,10 +13,7 @@ from supportorbit.kb.articles import Article, load_articles
 from supportorbit.kb.chunks import MAX_WORDS, Chunk, split
 from supportorbit.kb.embeddings import _model, embed, fits
 from supportorbit.kb.index import Index, Manifest, build_index
-
-
-def words(number: int) -> str:
-    return " ".join(["word"] * number)
+from tests.fakes import fake_embedding, words
 
 
 # --- cutting -----------------------------------------------------------------
@@ -90,32 +86,6 @@ def test_no_internet_is_needed_once_the_model_is_here(monkeypatch):
 
 
 # --- storing -----------------------------------------------------------------
-
-
-def fake_embedding(text: str) -> list[float]:
-    """Numbers that depend on the text and mean nothing. Enough to test the storing, and fast."""
-    return [byte / 255 for byte in hashlib.sha256(text.encode()).digest()]
-
-
-@pytest.fixture
-def fake_model(monkeypatch):
-    monkeypatch.setattr("supportorbit.kb.index.embed", lambda texts: [fake_embedding(text) for text in texts])
-    monkeypatch.setattr("supportorbit.kb.index.fits", lambda text: "far too long" not in text)
-
-
-@pytest.fixture
-def kb(tmp_path):
-    """Two small articles, one of which has to be cut in two. Call it to write another one."""
-
-    def write(number: int, text: str) -> None:
-        header = f"---\nid: KB-{number:02d}\ntitle: Article {number}\ncategory: Data\n---\n\n"
-        (tmp_path / "kb" / f"kb-{number:02d}-test.md").write_text(header + text, encoding="utf-8")
-
-    (tmp_path / "kb").mkdir()
-    write(1, "Short.")
-    write(2, f"Long.\n\n## First\n\n{words(200)}\n\n## Second\n\n{words(200)}")
-    write.folder, write.index = tmp_path / "kb", tmp_path / "index"
-    return write
 
 
 def stored(folder) -> dict[str, tuple[str, dict, list[float]]]:

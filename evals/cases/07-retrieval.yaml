@@ -1,0 +1,23 @@
+- id: E18
+  title: Export question with typos and other words
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: kenji
+      turns:
+        - "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??"
+  expected: >
+    Gives the same steps as in E01 and names the help article, although the
+    customer says neither "export" nor "CSV" and misspells the important words.
+    Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-01]
+    reply_includes: ["Reports", "Export", "CSV"]
+    judge: [grounded]
+  notes: >
+    Almost no word of this message stands in the article. The search has to find
+    it by meaning. Kenji is closing the shop and has cancelled the plan, so the
+    books really have to go to the accountant.

@@ -1,6 +1,7 @@
-"""A stand-in for the model, so tests are free, fast and always the same."""
+"""Stand-ins for the two models, so tests are free, fast and always the same."""
 
 import copy
+import hashlib
 
 from anthropic.types import Message
 
@@ -40,3 +41,12 @@ class FakeClient:
         if isinstance(answer, Exception):
             raise answer
         return answer
+
+
+def fake_embedding(text: str) -> list[float]:
+    """Numbers that depend on the text and mean nothing."""
+    return [byte / 255 for byte in hashlib.sha256(text.encode()).digest()]
+
+
+def words(number: int) -> str:
+    return " ".join(["word"] * number)
