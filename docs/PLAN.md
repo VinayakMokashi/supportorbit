@@ -145,7 +145,7 @@ Three layers stop an unauthorised refund, from strongest to weakest:
 | `var/chroma/` (not in git) | Embedded KB chunks | Retrieval code |
 | `var/support_system.db` (not in git) | Orders and tickets: the pretend company backend | Only the MCP server process. The agent reaches it only through the two tools. |
 | `var/supportorbit.db` (not in git) | Conversations, messages, case notes, cache, trace events | The agent app |
-| `var/spend.jsonl` (not in git) | Tokens and cost of every model call | `llm.py` |
+| `var/spend/` (not in git) | Tokens and cost of every model call since the last finished step | `llm.py` |
 | `docs/spend-ledger.csv` (in git) | Spend per step and running total | Updated at the end of each step. The budget guard starts from this total, so losing `var/` cannot reset the count. |
 
 Identity is simulated: the UI has a "signed in as" selector for chat and a "From" address for email. The app turns that into a customer id and passes it to the tools itself. The model sees only the tool parameters named in the spec and never chooses whose data it gets.

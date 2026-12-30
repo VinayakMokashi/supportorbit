@@ -9,13 +9,13 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** the project setup is done, the agent is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the support policy and the agent's instructions are written. The agent itself is not built yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
 ## Set it up
 
-You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), a tool that installs Python projects. You do not need to install Python: uv fetches version 3.12 if it is missing. No API key is needed yet.
+You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), a tool that installs Python projects. You do not need to install Python: uv fetches version 3.12 if it is missing.
 
 ```
 git clone https://github.com/VinayakMokashi/supportorbit.git
@@ -25,6 +25,8 @@ uv sync
 
 `uv sync` puts the libraries in a private `.venv` folder inside the project. `uv run` uses that folder by itself, so there is nothing to activate.
 
+To talk to the real model you also need a [Claude API key](https://platform.claude.com). Copy `.env.example` to a new file called `.env` and paste your key after `ANTHROPIC_API_KEY=`. Git ignores `.env`, so the key stays on your computer.
+
 ## Run it
 
 ```
@@ -32,6 +34,12 @@ uv run supportorbit --version
 ```
 
 This prints the version, which shows the install worked. More commands appear here as the steps add them.
+
+```
+uv run python scripts/run_prompt.py "I was charged twice this month!"
+```
+
+This sends one message to the model with the agent's instructions, and prints the reply with its token count and cost. It needs an API key and costs a small fraction of a cent. The model has no help articles or tools yet, so it can only be polite, honest and clear about what happens next.
 
 ## Test it
 
@@ -41,6 +49,14 @@ uv run pytest
 
 These tests are free: they need no API key and no internet connection. `uv run pytest -n 4` runs them four at a time.
 
+```
+uv run pytest -m live
+```
+
+These tests call the real model. They need an API key and cost less than a cent.
+
+Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
+
 ## Find your way around
 
 | Folder | What is in it |
@@ -49,6 +65,7 @@ These tests are free: they need no API key and no internet connection. `uv run p
 | `evals/` | Test cases for the agent's behaviour, written as short customer stories. [How they work](evals/README.md) |
 | `tests/` | Tests for the code |
 | `scripts/` | Helper scripts, such as the key scan |
+| `docs/policy/` | The support policy that the agent follows |
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
 
