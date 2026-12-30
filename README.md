@@ -15,13 +15,15 @@ All customers, orders and tickets are invented.
 
 ## Set it up
 
-You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). You do not need to install Python: uv fetches version 3.12 if it is missing.
+You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), a tool that installs Python projects. You do not need to install Python: uv fetches version 3.12 if it is missing. No API key is needed yet.
 
 ```
 git clone https://github.com/VinayakMokashi/supportorbit.git
 cd supportorbit
 uv sync
 ```
+
+`uv sync` puts the libraries in a private `.venv` folder inside the project. `uv run` uses that folder by itself, so there is nothing to activate.
 
 ## Run it
 

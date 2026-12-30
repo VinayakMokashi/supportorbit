@@ -23,7 +23,12 @@ playwright-report/
 # Other people's code that we run but do not own, such as tau-bench
 external/
 
+# The course spec is not ours to publish. A test checks this too.
+requirements.md
+tasks.md
+
 # Editors and operating systems
+.claude/settings.local.json
 .vscode/
 .idea/
 .DS_Store

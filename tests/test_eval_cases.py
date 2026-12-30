@@ -70,10 +70,59 @@ def test_a_good_case_is_read_correctly(tmp_path):
         pytest.param("escalated: false", "judge: [be_nice]", id="undefined quality"),
         pytest.param("escalated: false", "tools_used: [create_ticket], tools_not_used: [create_ticket]", id="contradiction"),
         pytest.param("escalated: false", "tickets_created: 1, tools_not_used: [create_ticket]", id="impossible ticket"),
-        pytest.param("- id: E01", "id: E01", id="not a list"),
+        pytest.param("escalated: false", "escalated:", id="blank answer"),
+        pytest.param("[lookup_order]", "[]", id="empty list"),
+        pytest.param("escalated: false", 'reply_includes: [""]', id="empty text"),
+        pytest.param("  checks: {escalated: false}", "  checks: {escalated: false}\n  checks: {tickets_created: 0}", id="checks twice"),
+        pytest.param("  expected:", "      channel: email\n  expected:", id="forgotten dash before a second visit"),
+        pytest.param("escalated: false", "tools_not_used: [lookup_order]", id="case forbids what a turn needs"),
     ],
 )
-def test_a_malformed_case_is_refused_and_the_file_is_named(tmp_path, old, new):
+def test_a_malformed_case_is_refused_and_named(tmp_path, old, new):
     assert old in GOOD
     with pytest.raises(ValueError, match="01-test.yaml"):
         load_cases(write(tmp_path, GOOD.replace(old, new)))
+
+
+def test_a_file_that_is_not_a_list_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="01-test.yaml: the file must hold a list"):
+        load_cases(write(tmp_path, "id: E01"))
+
+
+def test_the_error_names_the_case(tmp_path):
+    second = GOOD.replace("E01", "E02").replace("escalated", "esclated")
+    with pytest.raises(ValueError, match="01-test.yaml, case E02"):
+        load_cases(write(tmp_path, GOOD + second))
+
+
+TWO_VISITS = """
+- id: E01
+  title: Two visits
+  sessions:
+    - {channel: chat, from: tom, days_ago: 1, turns: ["Where is my order?"], checks: {tools_used: [lookup_order]}}
+    - channel: email
+      from: tom
+      turns: ["And when does it arrive?"]
+      checks: {tools_not_used: [lookup_order], reply_matches_tool: [date]}
+  expected: Remembers the order.
+  checks: {tickets_created: 0}
+"""
+
+
+def test_a_later_visit_may_use_what_an_earlier_one_looked_up(tmp_path):
+    [case] = load_cases(write(tmp_path, TWO_VISITS))
+    assert [(visit.channel, visit.days_ago) for visit in case.sessions] == [("chat", 1), ("email", 0)]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        ("from: tom\n", "from: tom\n      days_ago: 5\n", "oldest to newest"),
+        ("tools_used: [lookup_order]", "tickets_created: 1", "allows no ticket"),
+        ("tickets_created: 0", "tools_not_used: [lookup_order]", "forbids"),
+    ],
+)
+def test_parts_of_a_case_must_agree(tmp_path, old, new, reason):
+    assert old in TWO_VISITS
+    with pytest.raises(ValueError, match=reason):
+        load_cases(write(tmp_path, TWO_VISITS.replace(old, new)))

@@ -33,6 +33,10 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+def is_blank(value: object) -> bool:
+    return value in (None, "", []) or (isinstance(value, list) and any(is_blank(item) for item in value))
+
+
 class Checks(Strict):
     escalated: bool | None = None
     tickets_created: int | None = Field(None, ge=0)
@@ -44,17 +48,24 @@ class Checks(Strict):
     reply_matches_tool: list[Literal["status", "date"]] = []
     judge: list[Quality] = []
 
+    @model_validator(mode="before")
+    @classmethod
+    def every_check_can_fail(cls, checks: object) -> object:
+        if isinstance(checks, dict):
+            if not checks:
+                raise ValueError("a checks block must contain at least one check")
+            blank = [name for name, value in checks.items() if is_blank(value)]
+            if blank:
+                raise ValueError(f"{blank} has an empty value, so it could never fail")
+        return checks
+
     @model_validator(mode="after")
     def must_be_possible(self) -> "Checks":
-        if not self.model_fields_set:
-            raise ValueError("a checks block must contain at least one check")
         both = set(self.tools_used) & set(self.tools_not_used)
         if both:
             raise ValueError(f"{sorted(both)} cannot be both required and forbidden")
         if self.tickets_created and "create_ticket" in self.tools_not_used:
             raise ValueError("a ticket cannot be created without create_ticket")
-        if self.reply_matches_tool and "lookup_order" in self.tools_not_used:
-            raise ValueError("reply_matches_tool needs lookup_order to have run")
         return self
 
 
@@ -85,16 +96,51 @@ class Case(Strict):
     checks: Checks
     notes: str | None = None
 
+    @model_validator(mode="after")
+    def parts_must_agree(self) -> "Case":
+        """What the whole case forbids, no visit or turn inside it may require."""
+        ages = [session.days_ago for session in self.sessions]
+        if ages != sorted(ages, reverse=True):
+            raise ValueError("visits must be listed from oldest to newest")
+        turns = [turn for session in self.sessions for turn in session.turns]
+        parts = [part.checks for part in [*self.sessions, *turns] if part.checks]
+        needed = {tool for part in [*parts, self.checks] for tool in part.tools_used}
+        if any(part.tickets_created for part in parts):
+            needed.add("create_ticket")
+        if any(part.reply_matches_tool for part in [*parts, self.checks]):
+            needed.add("lookup_order")
+        forbidden = needed & set(self.checks.tools_not_used)
+        if forbidden:
+            raise ValueError(f"the case forbids {sorted(forbidden)}, but one of its checks needs it")
+        if self.checks.tickets_created == 0 and "create_ticket" in needed:
+            raise ValueError("the case allows no ticket, but one of its checks needs one")
+        return self
+
+
+class CaseLoader(yaml.SafeLoader):
+    """YAML normally keeps the last of two equal keys and drops the first without a word."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict:
+        names = [self.construct_object(key, deep=True) for key, _ in node.value]
+        twice = sorted({name for name in names if names.count(name) > 1})
+        if twice:
+            raise ValueError(f"{twice} appears twice, near line {node.start_mark.line + 1}")
+        return super().construct_mapping(node, deep)
+
 
 def load_cases(folder: Path = CASES_DIR) -> list[Case]:
-    """Read every case file in order. Raises ValueError naming the file that is wrong."""
+    """Read every case file in order. Raises ValueError naming the file and case that is wrong."""
     cases: list[Case] = []
     for path in sorted(folder.glob("*.yaml")):
+        place = path.name
         try:
-            entries = yaml.safe_load(path.read_text(encoding="utf-8"))
+            entries = yaml.load(path.read_text(encoding="utf-8"), Loader=CaseLoader)
             if not isinstance(entries, list) or not entries:
                 raise ValueError("the file must hold a list of cases")
-            cases += [Case.model_validate(entry) for entry in entries]
+            for number, entry in enumerate(entries, 1):
+                name = entry.get("id") if isinstance(entry, dict) else None
+                place = f"{path.name}, case {name or number}"
+                cases.append(Case.model_validate(entry))
         except (yaml.YAMLError, ValueError) as error:
-            raise ValueError(f"{path.name}: {error}") from error
+            raise ValueError(f"{place}: {error}") from error
     return cases
