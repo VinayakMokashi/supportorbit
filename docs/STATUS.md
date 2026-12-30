@@ -6,11 +6,11 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** none open. Step 7 is done; Step 8 is next.
+**Current step:** Step 8, first prototype. Built and tested; in review.
 
 ## Exact next action
 
-Start Step 8 (first prototype) on branch `step/08-prototype`. See PLAN.md section 8, and the notes for Step 8 at the end of this file. Load the `claude-api` skill first: this step calls Claude.
+Have Step 8 reviewed (branch `step/08-prototype`), fix what the review finds, run `uv run python scripts/book_spend.py 8`, merge, tag `step-08`, push. Then start Step 9 (Gradio UI): see PLAN.md section 8, and the notes for Step 9 at the end of this file.
 
 ## Open questions for Vinayak
 
@@ -63,9 +63,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 ## Notes for later steps
 
-- **Step 8.** The prompt does not say yet how to name an article. Ask for the id, for example [KB-18]: the eval check `cites` counts ids only. Hand over five chunks, not three: that costs $0.00005 more per question and finds more, above all when a message holds two questions. No score tells whether an article has the answer, so the model must judge. Do not tell it that the first chunk is the best one: that is true for only three out of four questions.
 - **Step 9.** The README has to say that the app must be restarted after `ingest`. Do one search before the app opens, because the search model takes seconds to load, and several first questions at once would each load it. Skip blank messages, limit their length (each sentence is searched on its own, and 1,000 lines of eight words take about 12 seconds), and drop broken characters: half an emoji makes the search model crash.
 - **Step 15.** A follow-up such as "could she change things as well?" (E14) finds nothing useful by itself. Search with the customer's earlier message too: in a trial with 16 follow-ups, that raised the right article from 10 to 15. In emails, cut the lines that begin with ">" before searching: they repeat an older mail. A mail is plain text, so take out the `**` around the names of buttons.
-- **Step 18.** The rough check `promises_money` in the live tests also flags the article's own rule ("can be refunded if you ask within 14 days"). The real check must let general rules through.
+- **Step 18.** "Cancel my plan please" has to go to a person, but in Step 8, 3 of 28 answers only explained how to cancel. The rules in the code have to catch it. The rough check `promises_money` in the live tests also flags the article's own rule ("can be refunded if you ask within 14 days"). The real check must let general rules through.
 - **Step 20.** Take the KB version from the moment when the index was opened (`open_index` knows it), and not from the manifest with every question. A running app still searches the old articles, and its results must not be cached under the new version. When you make two questions equal for the cache, ignore capitals and spaces, but keep the punctuation: without it, the search finds something else for 22 of our 135 questions.
 - **Step 25.** `evals/README.md` says how texts are compared: upper and lower case are the same, and a text has to begin where a word begins. Cases may run at the same time in several programs: eight of them opened the index at the same moment, 25 times each, without trouble.
