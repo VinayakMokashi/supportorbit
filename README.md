@@ -41,7 +41,7 @@ uv run supportorbit ingest
 
 This prepares the help articles for searching. Run it once after the setup, and again whenever an article changes. It needs no API key. The first run downloads a small search model (about 70 MB), so it needs the internet once. You can ignore a message about `HF_TOKEN`.
 
-The result is in the folder `var/chroma`. To start over, delete that folder and run the command again. Do not delete all of `var`: the record of what the model calls cost is in there too.
+The result is in the folder `var/chroma`, and each run makes it again from scratch. Do not delete all of `var`: the record of what the model calls cost is in there too.
 
 ```
 uv run python scripts/measure_search.py "how do I export data to CSV"

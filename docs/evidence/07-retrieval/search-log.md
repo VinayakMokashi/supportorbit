@@ -1,6 +1,6 @@
 # Step 7 evidence: the search finds the right article
 
-Date: 2026-12-31 01:04, on Windows 11. Real output, put together by a script.
+Date: 2026-12-31 01:52, on Windows 11. Real output, put together by a script.
 
 ```
 > uv run supportorbit ingest
@@ -97,13 +97,13 @@ Wrong match? Open the invoice, choose **More**, then **Undo match**. Both the pa
 
 They stand in [search_questions.yaml](../../../evals/search_questions.yaml). An AI agent that had never seen our articles wrote the blind ones. Another one, who had the articles in view, wrote the questions about details.
 
-Two of the blind questions asked about order words that do not exist in Tallybrindle, "awaiting" and "reconciled". No article explains them, so they belong to the list without answers. The same writer replaced one of them.
-
 ### The first result
+
+My very first run counted 50 of 51 blind questions as correct. Two of them asked what the order words "awaiting" and "reconciled" mean. The search found the article about order words, but Tallybrindle has no such words, and no article explains them. So these two were not correct. They are in the list without answers now. The other 49 gave this:
 
 | Questions | Right article among the first 3 | Right article first | Best score, from lowest to highest |
 |---|---|---|---|
-| Blind | **49 of 50** | 40 of 50 | 0.63 to 0.84 |
+| Blind | **48 of 49** | 39 of 49 | 0.63 to 0.84 |
 | About details | **72 of 76** | 56 of 76 | 0.54 to 0.87 |
 
 The miss among the blind questions:
@@ -117,15 +117,22 @@ The customer says "bill". The article about invoices never used that word, but t
 ### After two changes
 
 - KB-14 now begins with "An invoice is the bill you send to a client."
-- The search also looks for every sentence of a message on its own. That hardly changes these numbers, but it helps with long messages and with two questions at once.
+- The search also looks for every sentence of more than three words on its own. That hardly changes the numbers above, but it helps when a message holds two questions. To measure that, I put two blind questions about different articles into one message, for every pair of articles, and looked at the first five results:
 
-The blind list is no longer blind now, because I changed an article after I had seen its questions. The four misses among the details are still there. With five results instead of three, the right article is among them for 50 of 50 blind questions and 75 of 76 questions about details.
+| Both right articles among the first five | Whole message only | Every sentence too |
+|---|---|---|
+| The first question of each article, mostly short | 220 of 276 | 249 of 276 |
+| The last question of each article, mostly long | 139 of 276 | 153 of 276 |
+
+Two long messages in one are still hard.
+
+The blind list is no longer blind now, because I changed an article after I had seen its questions. The four misses among the details are still there. With five results instead of three, the right article is among them for 49 of 49 blind questions and 75 of 76 questions about details.
 
 This is what `uv run python scripts/measure_search.py` prints now:
 
 | Questions | Right article among the first 3 | Right article first | Best score, from lowest to highest |
 |---|---|---|---|
-| Blind | **50 of 50** | 40 of 50 | 0.63 to 0.84 |
+| Blind | **49 of 49** | 39 of 49 | 0.63 to 0.84 |
 | About details | **72 of 76** | 57 of 76 | 0.54 to 0.87 |
 | No article answers them | - | - | 0.54 to 0.77 |
 
@@ -156,7 +163,6 @@ This is what `uv run python scripts/measure_search.py` prints now:
 | correct | we've grown loads since spring, twice as many jobs now so the basic one isnt cutting it. how do I move up, and if we go back down later does that cost anything? do I have to set it all up again?? | KB-09 | KB-09.1 (0.70), KB-07.1 (0.69), KB-20.1 (0.65) |
 | correct | How do I close my account so I stop getting charged? | KB-10 | KB-10.1 (0.72), KB-06.1 (0.71), KB-22.1 (0.66) |
 | correct | I've packed in the garden work, I don't need this anymore and don't want another month taken. Where do I press to stop it, and will you delete all my stuff? | KB-10 | KB-10.1 (0.68), KB-22.1 (0.62), KB-19.1 (0.62) |
-| correct | What does 'preparing' mean next to my order? | KB-11 | KB-11.1 (0.73), KB-12.1 (0.63), KB-07.1 (0.63) |
 | correct | Where's my receipt scanner order? I haven't got it yet. | KB-12 | KB-12.1 (0.80), KB-13.1 (0.71), KB-10.1 (0.71) |
 | correct | ordered the receipt scanner like three weeks ago, still nothing, and if it hasnt left yet I want to cancel it. if its already here I want to send it back. the page doesnt tell me how to do either, can someone just say | KB-12 | KB-10.1 (0.83), KB-12.1 (0.82), KB-13.1 (0.73) |
 | correct | How do I get my paper receipts into the program with the scanner? | KB-13 | KB-13.1 (0.81), KB-12.1 (0.66), KB-14.1 (0.65) |
