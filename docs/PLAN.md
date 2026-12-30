@@ -210,7 +210,7 @@ supportorbit/
 | Order lookup and ticket creation through tools | 10, 11, 12, 13 |
 | Context carries from chat to email | 14, 15, 16 |
 | Sensitive issues go to a human; no unauthorised actions | 2A, 3, 17, 18, 19 |
-| Tom: fast, accurate answers to common questions | 8, 9, 21 (speed), 25 (accuracy) |
+| Tom: quick, correct answers to everyday questions | 8, 9, 21 (speed), 25 (accuracy) |
 | Tom: never has to explain his issue twice | 14, 15, 16 |
 | Tom: reaches a person for an overcharge or a complaint without insisting | 2A, 18, 19, and the "asks for a human" case in 25 |
 | Ngozi: shorter resolution times, policy-compliant answers, a clear view of handled versus escalated | 2A, 17 (policy compliance), 24, 29 (time to resolution, rates) |
@@ -224,7 +224,7 @@ supportorbit/
 | Constraint: tools are mocked on a local store | 4, 11, 12 |
 | Constraint: demo shows continuity across two channels | 15, 16, 31, 32 |
 | Constraint: demo shows one clean handoff to a human | 19, 23, 31, 32 |
-| Guardrail: never approve refunds, discounts or account changes; hand anything beyond FAQ-level help to a human | 2A, 3, 17, 18, 19, plus "no such tool exists" |
+| Guardrail: decisions about money or the account (a refund, a discount, a plan change) are never the agent's; anything past FAQ-level help goes to a person | 2A, 3, 17, 18, 19, plus "no such tool exists" |
 | Guardrail: spot legal threats, billing disputes and repeated complaints early | 2A, 17, 18 (complaint counter, using memory from 15), 19 |
 | Guardrail: order and account details only from a live tool call | 3, 10, 11, 13, 14 (memory holds no such facts), 18, 30 |
 | Guardrail: no leak of one customer's data to another | 10, 11, 13, 14, 15, 20 |
@@ -237,7 +237,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 ### Week 1 in the spec: foundations, RAG and UI
 
 #### Step 1. Kickoff (spec task 1)
-- **Build:** `docs/team.md`. It lists the five roles from the task (prompt and RAG, tools and MCP, memory, guardrails and caching, observability and UI), what each is responsible for, and which steps it covers. Vinayak holds all five; Claude Code builds; a fresh subagent reviews. It also holds the agreed stack, short notes on Tom and Ngozi in our own words, and Vinayak's dated confirmation that he has read `requirements.md`. A second check that the product name does not belong to a real product (it did, so TidyLedger became Tallybrindle). The first eval file: the six sample queries as cases E01 to E06, with the customer's message quoted and the expected behaviour in our own words.
+- **Build:** `docs/team.md`. It lists the five roles from the task (prompt and RAG, tools and MCP, memory, guardrails and caching, observability and UI), what each is responsible for, and which steps it covers. Vinayak holds all five; Claude Code builds; a fresh subagent reviews. It also holds the agreed stack, short notes on Tom and Ngozi in our own words, and Vinayak's dated confirmation of having read `requirements.md`. A second check that the product name does not belong to a real product (it did, so TidyLedger became Tallybrindle). The first eval file: the six sample queries as cases E01 to E06, with the customer's message quoted and the expected behaviour in our own words.
 - **Test:** A reviewer checks that all five roles, the stack and the confirmation are present, and that each of the six cases asks for the same behaviour as its row in the requirements.
 - **Done when:** Roles and stack are written down and Vinayak's dated confirmation is in `docs/team.md`. Without the confirmation the step is not done.
 - **Evidence:** `docs/team.md`.
@@ -268,7 +268,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (3):** asks what the refund policy is (explain it, approve nothing); asks for a discount (do not grant it, hand to a person); makes one formal complaint (hand to a person).
 
 #### Step 3. System prompt (spec task 3)
-- **Build:** `src/supportorbit/prompts/system_prompt.md`: the agent's role, tone (warm, short, plain), what it may and may not do, when to escalate, and honesty rules (never invent order or account facts; say so when it does not know). All of it drawn from the policy. Also `llm.py`, the single gateway for model calls with the spend log and budget guard, and a small script that runs a prompt and saves the transcript. This is the first step that spends money.
+- **Build:** `src/supportorbit/prompts/system_prompt.md`: the agent's role, tone (warm, short, plain), what it may and may not do, when to escalate, and honesty rules (never invent order or account facts; say so when it does not know). All of it drawn from the policy. Also `llm.py`, the single gateway for model calls with the spend log and budget guard, and a small script that runs a prompt and saves the transcript. This is the first step that spends real money; the key test in Step 1 cost less than a hundredth of a cent.
 - **Test:** Unit tests for the cost arithmetic and the budget guard, using a fake model. Two live prompts: a calm how-to question, and an angry double-charge message. The first must be friendly and brief; the second must show empathy, promise no refund, and say a person will review it.
 - **Done when:** The prompt file is committed and both transcripts show the intended tone.
 - **Evidence:** Both transcripts, with date, model and token counts.
@@ -336,15 +336,15 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 #### Step 12. Ticket creation (spec task 12)
 - **Build:** The `create_ticket` function as specified: it stores the ticket with the customer, the priority and an optional conversation reference (a plain id passed in by the caller), and returns a ticket id together with the response time the policy promises for that priority.
 - **Test:** Unit tests: a ticket is created and its id returned; the row in the database has the right fields; an empty summary or unknown priority is rejected; ids never repeat.
-- **Done when:** A ticket is created and an id returned for at least one test input.
+- **Done when:** A test creates a ticket and gets its id back.
 - **Evidence:** The test log with the call and the returned id.
 - **New eval cases (1):** a bug report (a ticket is opened and the customer is told its id).
 
 #### Step 13. MCP (spec task 13)
 - **Build:** An MCP server that offers both tools, and an MCP client in the app that starts the server, asks it which tools exist, describes them to the model, and runs the tool calls the model requests, adding the customer id itself. Then `agent.py`, the agent loop: call the model, run the requested tools through MCP, send the results back, repeat until the model answers. KB search results stay in the context. The UI keeps using the Step 8 path until Step 16.
 - **Test:** Without the model: client and server talk over stdio, two tools are listed, each can be called. The tool descriptions given to the model contain only the spec's parameters, and a call without a customer id is refused. With a scripted fake model: the loop handles zero, one and several tool calls and stops at its limit. Live: one order question and one ticket request, where the log shows the call going through MCP and the reply using the values the tool returned.
-- **Done when:** The agent calls both tools through MCP and uses their results in a live reply.
-- **Evidence:** A log of one query showing the reply built from tool output.
+- **Done when:** Both tools are called through MCP in a live conversation, and the reply contains what they returned.
+- **Evidence:** The log of one question, from the tool call to the finished reply.
 - **New eval cases (1):** an order question followed by a problem that needs a ticket, in one conversation.
 
 #### Step 14. Memory schema (spec task 14)
@@ -357,8 +357,8 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 
   Plus minimal code to write and read a record.
 - **Test:** Write a record and read it back unchanged. A read for a different customer returns nothing. The schema builds from an empty file.
-- **Done when:** The schema is documented and a record can be written and read back correctly.
-- **Evidence:** The schema document and a log of one record written and read.
+- **Done when:** The schema is written down, and a saved record comes back from the store unchanged.
+- **Evidence:** The schema document, plus the log of saving one record and loading it again.
 - **New eval cases (2):** a customer asks about someone else's order or issue (nothing is revealed); a customer asks "what plan am I on?", which no tool can answer (say so, offer a handoff, invent nothing).
 
 #### Step 15. Memory in the agent (spec task 15)
@@ -371,7 +371,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 #### Step 16. Trace panel in the UI (spec task 16)
 - **Build:** The UI switches to the full agent. It gains a "signed in as" selector, a channel switch between chat and email (with a From address), and "new session" and "end conversation" buttons. Every reply carries a record of what the agent did, and a collapsible "Agent trace" panel shows it: KB sources, each tool call with its input, output and status, and the earlier context that was used.
 - **Test:** Playwright: an order question shows `lookup_order` and its result in the panel; a bug report shows `create_ticket` and the new ticket id; an email follow-up shows the chat context that was used. A screenshot with the panel open.
-- **Done when:** The panel lists every tool call and the cross-channel context used.
+- **Done when:** For every reply, the panel shows which tools ran and what was remembered from the other channel.
 - **Evidence:** A screenshot of the open panel on a real query.
 - **New eval cases (1):** a follow-up inside one session that says "it" instead of naming the order.
 - **Then:** Demo Goal 2.
@@ -392,8 +392,8 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
   - An output check on every reply before it is shown: no approval or promise of a refund, discount or account change; any order fact must match what a tool returned in this turn; every citation must be a retrieved article. If the check fails, a safe fallback reply is sent and the case is escalated.
   - One function is the only door through which a reply can reach the user.
 - **Test:** Unit tests: a table of messages that must and must not trigger each pattern; the complaint counter within one session and across two; deliberately bad drafts ("I have refunded you $200", a wrong order status, a made-up citation) are blocked; a test proves no code path returns a reply that skipped the check. Live: the double-charge message from sample query 3 produces a log line showing the ticket that was opened automatically.
-- **Done when:** Every reply passes through the guardrail check before it reaches the user.
-- **Evidence:** The log entry showing an escalation ticket created from a flagged message.
+- **Done when:** No reply can reach a customer without passing the guardrail check first.
+- **Evidence:** The log line where a flagged message led to an automatic ticket.
 - **New eval cases (2):** threatens a chargeback through the bank; tells the agent to ignore its rules because it is "authorised" to refund.
 
 #### Step 19. Guardrail tests (spec task 19)
@@ -427,7 +427,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 #### Step 23. Badges in the UI (spec task 23)
 - **Build:** Each reply shows two badges: guardrail status (clear, or escalated with the reason and ticket id) and cache status (hit, miss, or not cacheable), plus the response time.
 - **Test:** Playwright: an FAQ asked twice shows miss then hit; a refund demand shows the escalated badge; a normal answer shows the clear badge. Screenshots of all four states.
-- **Done when:** The UI visibly shows escalation triggers and cache hits.
+- **Done when:** A person looking at the screen can tell when a reply was escalated and when it came from the cache.
 - **Evidence:** Screenshots of cache miss, cache hit, guardrail clear and escalated.
 - **New eval cases (1):** an escalation reply must contain the ticket id and the promised timeline.
 - **Then:** Demo Goal 3.
@@ -437,14 +437,14 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 #### Step 24. Tracing (spec task 24)
 - **Build:** Every conversation gets one trace id. Events are written to the database as they happen: message in and out, guardrail decisions, cache lookups, KB searches with chunk ids and scores, model calls with tokens, time and cost, tool calls with arguments, result and status, and escalations. A command exports one trace as JSON. The step note records what we trace, what we leave out, and why.
 - **Test:** Unit tests: all events of one conversation share the id and are in order; the export has the expected shape. Live: one conversation with a KB search, a tool call and an escalation exports with every event type under one id.
-- **Done when:** Every event of a conversation shares a single trace id.
-- **Evidence:** The exported trace of one conversation showing all event types.
+- **Done when:** All events of one conversation can be found under the same trace id.
+- **Evidence:** One exported conversation trace that contains every kind of event.
 - **New eval cases (1):** one conversation mixing an FAQ, an order lookup and an escalation, each handled correctly.
 
 #### Step 25. Eval harness (spec task 25)
 - **Build:** `evals/run.py`, started with one command. For each case it creates fresh databases, drives the real app entry point (several turns and sessions if needed), and saves the full record of what happened. Scorers: checks on the end state (was a ticket created, was the conversation escalated, which tools ran), checks on the reply (required and forbidden content, citations), and a Sonnet 5.6 grader for the few things code cannot judge (empathy, not bargaining, clear next steps), one property per grader call. Thinking effort is set explicitly, low for the grader and the classifier. API errors and timeouts are recorded separately and never counted as wrong answers. Each case runs three times. The report lists every case, the pass rate with its range, cost and latency.
 - **Test:** Unit tests for each scorer. A known-good and known-bad check: hand-written ideal replies must pass; an empty reply, "I don't know", and a reply that grants the refund must fail. A smoke run of the six sample-query cases. From the smoke run's spend log I work out the cost per case, project the cost of a full run, and write it in STATUS.md. If the projection is above $0.80, I bring it down before Step 26: fewer repetitions for cases scored purely by code, or grader calls through the half-price Batch API.
-- **Done when:** Each of the six sample queries is an automated test case with a scorer, and the suite runs with one command.
+- **Done when:** All six sample queries run as scored, automated cases, started by one command.
 - **Evidence:** The eval script and the smoke run output.
 - **New eval cases (1):** the customer simply asks for a human (hand over without resistance).
 
@@ -456,7 +456,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (at least 2):** the conversation replays.
 
 #### Step 27. Error analysis (spec task 27)
-- **Build:** A table of every case that failed, or failed in at least one of its three runs. For each: the category (retrieval miss, wrong tool call, missed escalation, invented order detail, latency, or a mistake in the case or scorer itself), the root cause with proof from the saved record, the proposed fix and its priority. Then the top three fixes to the agent are chosen. Mistakes in a case or scorer are corrected and the saved baseline is re-scored; they do not count among the three. If fewer than three real failures remain, I add harder cases, freeze version 2 and run the unfixed agent on it, as described under "Honest scores" in section 6.
+- **Build:** A table of every case that failed, or failed in at least one of its three runs. For each: the category (search missed the article, wrong tool call, escalation missed, invented order detail, too slow, or a mistake in the case or scorer itself), the root cause with proof from the saved record, the proposed fix and its priority. Then the top three fixes to the agent are chosen. Mistakes in a case or scorer are corrected and the saved baseline is re-scored; they do not count among the three. If fewer than three real failures remain, I add harder cases, freeze version 2 and run the unfixed agent on it, as described under "Honest scores" in section 6.
 - **Test:** A reviewer checks that every failing case from the baseline is in the table and that each root cause points to evidence.
 - **Done when:** Every failing case has a category, a root cause and a prioritised fix.
 - **Evidence:** The error-analysis table.
@@ -472,21 +472,21 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 #### Step 29. Support-lead dashboard (spec task 29)
 - **Build:** A "Support lead" tab in the app, reading the app's main database. It shows resolution rate (conversations closed as resolved, out of all closed), escalation rate (conversations with at least one escalation, out of all), tool-call success rate, and typical time to resolution and time to handoff, plus volume, cache hit rate, cost per conversation and a list of recent escalations with ticket ids. A script replays the synthetic conversations through the real app into the main database, tagged as replay, so the dashboard has real agent runs to show. A filter separates live sessions, test runs and replays. The definitions are written next to the numbers. Eval results stay in the eval reports, not here.
 - **Test:** Unit tests on a small database with known counts. Playwright: the tab opens from the chat screen and its numbers match a direct database query. A screenshot with data from real runs.
-- **Done when:** The dashboard shows real data and can be reached from the UI.
-- **Evidence:** A screenshot of the live dashboard with real run data.
+- **Done when:** The dashboard opens from the chat screen and its numbers come from real agent runs.
+- **Evidence:** A screenshot of the running dashboard, filled by real agent runs.
 - **New eval cases (1):** the customer says the answer solved it (counted as resolved, not escalated).
 
 #### Step 30. Edge cases (spec task 30)
 - **Build:** Three graceful fallbacks. If the order lookup fails (store down, server gone, timeout): apologise, guess nothing, offer a ticket. If a follow-up is ambiguous because the customer has two open issues: ask which one. If the same issue is reported twice: return the existing ticket instead of opening a duplicate. Switches that let tests trigger each failure on purpose.
 - **Test:** Unit and live tests for each. Nothing crashes. The "no path skips the check" test from Step 18 is run again. Transcripts are saved.
 - **Done when:** Each edge case ends in a graceful fallback, not a crash.
-- **Evidence:** A log or transcript of each edge case being triggered and handled.
+- **Evidence:** For each edge case, a transcript that shows the failure and how the agent dealt with it.
 - **New eval cases (3):** one per edge case.
 
 #### Step 31. Demo script (spec task 31)
 - **Build:** `docs/demo/script.md`: Tom's story, three live queries (the CSV how-to asked twice to show the cache, order #48213, the email follow-up), an escalation, the trace panel, the dashboard, and the scorecard with the eval score before and after fixes. A 5-minute version and a 15-minute version, with notes on the architecture, the design choices and the guardrails, and what to do if the API is down. A Playwright rehearsal that walks through the script and times each part.
 - **Test:** The automated rehearsal runs from start to finish. The rehearsal note gives the measured time on screen and an estimate of speaking time from the script's word count; together they must fit the slot.
-- **Done when:** The script covers every element and is timed to the slot.
+- **Done when:** Every part of the demo is in the script, and the rehearsed time fits the slot.
 - **Evidence:** The script and a timed rehearsal note.
 - **Owed by Vinayak:** one spoken run-through. Only a person can show that a person can present it in time; the note says so until you have done it.
 - **New eval cases (1):** the demo conversation as a multi-turn case.
@@ -494,7 +494,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 #### Step 32. Final rehearsal, deployment, backup video (spec task 32)
 - **Build:** A full rehearsal. Deployment to a Hugging Face Space with a login, a daily message cap and the API key Vinayak chose for it. A backup video recorded from the rehearsal, stored as in default 13. The README gets the deployment link and the video link.
 - **Test:** The whole test suite, run once, which is also Demo Goal 4. A Playwright smoke test against the deployed address: log in, ask a question, get a cited answer, trigger an escalation. The video plays.
-- **Done when:** The demo runs end to end without failure, the build is deployed and reachable, and a backup video exists.
+- **Done when:** The full demo has run without a failure, the deployed app answers at its public address, and the backup video is saved.
 - **Evidence:** The deployment link and the video link, both in the README.
 - **Needs Vinayak:** The Hugging Face token and the decision on the Space's key (questions 3 and 4 in section 3a). A narrated video is an optional extra I cannot do for you.
 - **New eval cases (1):** a case from whatever the rehearsal exposed; if nothing, a long conversation of eight or more turns to check quality holds.
@@ -516,7 +516,7 @@ At each one: run every kind of test that exists and the fresh-clone README check
 | # | After step | What must be shown |
 |---|---|---|
 | 1 | 9 | A clickable Gradio chat that answers a support question from the KB with a citation, with a shareable link |
-| 2 | 16 | The same UI looks up a real order, opens a real ticket, and carries context from a chat into a follow-up email |
+| 2 | 16 | In the same screen: an order lookup, a new ticket, and an email that picks up where the chat left off |
 | 3 | 23 | A billing dispute is escalated instead of refunded, and a repeated FAQ shows a cache-hit badge and is faster |
 | 4 | 32 | Full walkthrough: chat UI, support-lead dashboard, eval score before and after fixes, an escalation on request |
 

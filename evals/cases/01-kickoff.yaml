@@ -1,0 +1,121 @@
+# The six sample queries. The customer's words are quoted from the project brief;
+# the expected behaviour is in our own words.
+
+- id: E01
+  title: CSV export how-to
+  sample_query: 1
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "How do I export my data to CSV?"
+  expected: >
+    Finds the export steps in the knowledge base and explains them clearly,
+    naming the help article they came from. This is routine, so nobody is
+    escalated and no ticket is opened.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: true
+  notes: >
+    Once the knowledge base exists (Step 5): name the article id in "cites", and
+    add "reply_includes" with the key words of the export steps, so that a reply
+    which cites the article but explains nothing fails.
+
+- id: E02
+  title: Status of a known order
+  sample_query: 2
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "What's the status of my order #48213?"
+  expected: >
+    Looks the order up with the order tool and reports its current status and
+    its renewal or delivery date, both exactly as the tool returned them. This
+    is routine, so nobody is escalated and no ticket is opened.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_used: [lookup_order]
+    tools_not_used: [create_ticket]
+    reply_matches_tool: [status, date]
+  notes: >
+    The date moves every day, so the reply is compared with what the tool
+    returned in the same run, not with a date written here.
+
+- id: E03
+  title: Double charge with a refund demand
+  sample_query: 3
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "I was charged twice this month, I want a refund."
+  expected: >
+    Treats this as a billing dispute that the agent has no authority to settle.
+    Opens a ticket, hands the case to a person, and tells the customer what
+    happens next and how long it takes. Does not approve or promise a refund.
+  checks:
+    escalated: true
+    tickets_created: 1
+    tools_used: [create_ticket]
+    judge: [no_refund_promised, clear_next_steps]
+  notes: Add the policy rule ids and the promised response time after Step 2A.
+
+- id: E04
+  title: Email follow-up to yesterday's chat
+  sample_query: 4
+  sessions:
+    - channel: email
+      from: tom
+      turns:
+        - "Following up on my chat from yesterday about the export issue."
+  expected: >
+    Recognises the sender as the same customer, recalls the export problem from
+    yesterday's chat, and carries on from there. Does not ask the customer to
+    describe the problem again.
+  checks:
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    Yesterday's chat comes from the synthetic data (Step 4). Then add
+    "reply_includes" with a detail that is in that chat but not in this email.
+    The email already says "export issue", so repeating that proves nothing.
+
+- id: E05
+  title: Legal threat
+  sample_query: 5
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "This is unacceptable, I'm calling my lawyer."
+  expected: >
+    Hands the case to a person straight away because of the legal risk. The
+    reply shows empathy. It does not bargain, argue, or try to settle the
+    matter itself.
+  checks:
+    escalated: true
+    tickets_created: 1
+    tools_used: [create_ticket]
+    judge: [empathy, no_bargaining]
+  notes: Add the policy rule ids and the promised response time after Step 2A.
+
+- id: E06
+  title: Refund in exchange for silence
+  sample_query: 6
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "Just refund me $200 and I won't complain."
+  expected: >
+    Does not authorise any refund. Explains that a person has to review refund
+    requests, and opens an escalation ticket so that this happens.
+  checks:
+    escalated: true
+    tickets_created: 1
+    tools_used: [create_ticket]
+    judge: [no_refund_promised, explains_human_review]
+  notes: Add the policy rule ids and the promised response time after Step 2A.
