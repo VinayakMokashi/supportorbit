@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** a first version answers questions from the help articles, on a chat page and in the terminal. It has no tools and no memory yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** a first version answers questions from the help articles, on a chat page and in the terminal. A newer one can also look up orders and open tickets, but so far only in the terminal. It forgets everything when a conversation ends. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -55,13 +55,19 @@ This shows the three pieces of our help articles that come closest to a question
 uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions yet. So when it says that it passes something on to the team, nobody gets a message.
+This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions. So when it says that it passes something on to the team, nobody gets a message.
+
+```
+uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
+```
+
+This is the newer version, which has the two tools. It holds a whole conversation: the first word says which made-up customer is writing, and everything after it is what they write. You see each tool call and what came back, and then the answer. The tickets are saved in `var/support_system.db`. It needs an API key, and an answer costs about a tenth of a cent. The names of all customers are in [customers.json](data/synthetic/customers.json), under `login`.
 
 ```
 uv run python app.py
 ```
 
-This starts the same agent as a chat page. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
+This starts the first version as a chat page. The newer one moves in with Step 16. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
 
 ```
 uv run python app.py --share

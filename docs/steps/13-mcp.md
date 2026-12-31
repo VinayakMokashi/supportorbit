@@ -1,0 +1,95 @@
+# Step 13: MCP and the agent loop
+
+Date: 2026-12-31. Spec task 13.
+
+## What we built
+
+- [mcp_server.py](../../src/supportorbit/mcp_server.py): a small program of its own that offers the two tools.
+- [mcp_client.py](../../src/supportorbit/mcp_client.py): our app's side. It starts the server, asks which tools it has, and calls them.
+- [agent.py](../../src/supportorbit/agent.py): the agent. It answers from the help articles as before, but now it can use the tools, and it remembers what was said earlier in the same conversation.
+- [talk.py](../../scripts/talk.py): holds a conversation in the terminal and shows every tool call.
+- Eval case E27: first a question about an order, then a problem that needs a ticket.
+
+The [log](../evidence/13-mcp/conversation.md) shows a real conversation, from the tool call to the finished reply.
+
+The chat page still uses the simple agent from Step 8. It switches to this one in Step 16.
+
+## Why
+
+**Why a loop?** The model cannot run anything. It can only write. If it needs an order, it writes a request: "call `lookup_order` with 48213". Our code does that and sends the result back, and then the model goes on. Sometimes it needs two rounds, sometimes none. That going back and forth is all that turns a chatbot into an agent.
+
+**Why MCP?** We could call the two functions directly, and it would work. MCP is a standard for how an app and its tools talk to each other. With it, the tools are a separate program that any MCP app can use, whatever language it is written in. And the company's system stays behind a door with exactly two openings. The agent's program never touches the database.
+
+## How it works
+
+**1. The server starts.** When the app opens, it starts the server as a second program. The two talk through the server's standard input and output, one line of JSON per message. No network is involved, so nobody else can reach it.
+
+**2. "What can you do?"** The client asks for the list of tools. The server answers with their names, descriptions and inputs, and the model gets to read exactly that.
+
+**3. The loop.** `Conversation.reply` does this for every message:
+
+```
+search the help articles
+repeat, six times at most:
+    ask the model
+    if it wants tools:  run them, add the results to the conversation, go on
+    otherwise:          this is the answer, stop
+```
+
+In the sixth round, the model may no longer ask for tools. Otherwise, a confused model could go in circles, and we would pay for every round.
+
+**4. The customer id stays outside.** With each call, the client sends the id in a part of the message called `_meta`. The model sees neither the id nor the place for it. If it invents an input called `customer_id`, the server ignores it. A test tries exactly that.
+
+**5. Nothing is forgotten, nothing is changed.** The API has no memory. With every message, we send the whole conversation again, with the model's thoughts and the tool results. We only ever add to the end. That is what the API expects, and it makes the beginning cheaper, because it can be reused.
+
+**6. If a tool breaks.** The model always gets one of the errors from [tools.md](../tools.md), whatever happens on the other side. If it forgets a part of the call, it reads `invalid_call` and can try again. If our code crashes, if the server is gone, or if no answer comes within 20 seconds, it reads `unavailable` and tells the customer that it did not work.
+
+**7. If the model breaks.** If it does not answer after a ticket has been opened, the customer sees an error. But the conversation remembers the ticket. When the customer tries again, the model sees that the ticket exists and does not open another one.
+
+**What the model reads about a tool** is as important as the code. The description says when to use the tool, which time belongs to which priority, and what a good ticket has to say: what the customer wants, what was looked up, and which claims nobody has checked. Single words matter there. I counted how many tickets really quote the customer, so that the team can see what was said:
+
+| The description asks for | Tickets with a quote |
+|---|---|
+| What they want, in their own words | 3 of 36 |
+| What they want, quoted word for word | 18 of 18, but when a customer had typed a password, the quote held it, too (2 of 2) |
+| Quoted word for word, with [left out] in place of every password, card number and security code | 14 of 16 |
+
+With the last version, I sent 24 more messages that held a password, a card number or a code. One ticket still repeated the code, and another one the date on which the card runs out. So a good description helps a lot, but it is a request and not a lock. Step 15 adds the lock: code that takes secrets out before anything is saved.
+
+**Follow-up questions.** "Could she change things as well?" means nothing without the question before. So we search twice: for the new message alone, and for both messages together, which adds two more chunks. I tried it with 375 changes of subject and 20 follow-ups:
+
+| Search with | New subject | Follow-up |
+|---|---|---|
+| The new message alone | 372 of 375 | 14 of 20 |
+| Both together | 330 of 375 | 20 of 20 |
+| Alone, plus two more from both together | 375 of 375 | 20 of 20 |
+
+## How to run it
+
+```
+uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
+uv run pytest tests/test_mcp.py tests/test_agent.py
+uv run pytest -m live tests/live/test_agent_live.py
+```
+
+The first and the last command need an API key. An answer costs about a tenth of a cent.
+
+## What went wrong
+
+- **"I'll add that to the ticket."** The agent said this when a customer added a detail. It sounds helpful, but no tool can change a ticket, so the detail would have been lost. The prompt now says that nobody can change an open ticket, and that a new one can name the old one. In six conversations after that, the agent offered to pass the details on, which it can do.
+- **It said sorry for something else.** In the first version, I gave the model only the text of its earlier answers. In a later message, it apologised for things that nobody had complained about. Since it gets its own earlier messages back unchanged, that is gone.
+- **It made up what it could not know.** Our page about the tools says that a ticket names the channel, chat or email. So I asked the model for that, although nothing had told it. In 4 of 9 tickets, it simply wrote "in chat". A model that is asked for a fact tends to give one. Now the description asks only for things that stand in the conversation. The channel follows in Step 15, when the app tells the agent about it.
+- **The library had its own words for errors.** If a call had no order number, the MCP library answered by itself, with a long text about "validation errors" and a link to another library. That was not the form we had promised in `tools.md`, and it showed how our server is built. The review of Step 10 found it. Now a few lines in the server turn all of this into `invalid_call`.
+- **A time limit in the wrong place.** The limit of 20 seconds was meant for a call. But the way I had written it, it also held for the start of the server, which has to load a lot of code first. On this computer, that took up to 14 seconds while other programs were busy. On a worse day, the agent would not have started at all. Now the start has a limit of its own, two minutes.
+- **A test that proved nothing.** To guard this, I wrote a test with a server that starts three seconds late. It passed. Then I put the mistake back in on purpose, and it still passed. The reason: the library first makes a short try of its own and only then uses our limit, and three seconds fell into that first try. The test now makes the first try shorter than the start, and it fails when the limit is wrong.
+- **I tested the wrong program.** I break copies of the code on purpose, to see whether my tests notice. For the server, no test noticed anything. The reason: the tests started the server as a second program, and that one loaded the intact code from the original folder. When everything passes, it is worth asking whether the tests looked at the right thing at all.
+
+## Key terms
+
+- **Agent loop:** ask the model, run the tools it wants, give back the results, repeat until it answers.
+- **MCP (Model Context Protocol):** a standard for how apps and tools talk to each other.
+- **Server and client:** the server offers something, the client asks for it. Here, the server offers the tools, and our app is the client.
+- **stdio:** standard input and output, the text that goes into and out of a program.
+- **JSON-RPC:** the form of the messages in MCP: "call this function with these values", written as JSON.
+- **Tool result:** what a tool answered, sent back to the model.
+- **Stateless:** without a memory. The API forgets everything after each call.

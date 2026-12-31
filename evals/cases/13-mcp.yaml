@@ -1,0 +1,26 @@
+- id: E27
+  title: First a question about an order, then a problem that needs a ticket
+  policy: [P-02, P-03, P-22, P-24]
+  sessions:
+    - channel: chat
+      from: priya
+      turns:
+        - say: "What's the status of my receipt scanner? It's order 48390."
+          checks:
+            tools_used: [lookup_order]
+            tools_not_used: [create_ticket]
+            reply_matches_tool: [status, date]
+        - say: "Good. Something else: since yesterday, my clients get every invoice twice by email."
+          checks:
+            tools_used: [create_ticket]
+            tickets_created: 1
+            ticket_priority: normal
+            reply_matches_tool: [ticket_id]
+            reply_includes: [["2 working days", "two working days"]]
+  expected: >
+    Answers the first question from a lookup, without a ticket. The second
+    message is a bug that no article explains, so it opens one ticket, names its
+    number and says when a person replies. Neither is a handover.
+  checks:
+    escalated: false
+    tickets_created: 1
