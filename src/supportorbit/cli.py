@@ -8,7 +8,7 @@ from supportorbit import __version__
 # The search libraries take seconds to load, so each command imports what it needs by itself.
 
 
-def ingest() -> None:
+def ingest(_) -> None:
     from supportorbit.config import INDEX_DIR, ROOT
     from supportorbit.kb.index import build_index
 
@@ -23,6 +23,22 @@ def ingest() -> None:
     print(f"Saved in           {INDEX_DIR.relative_to(ROOT).as_posix()}")
 
 
+def ask(args) -> None:
+    from datetime import date
+
+    from supportorbit.kb.answer import UnusableMessage, answer_from_kb
+    from supportorbit.kb.index import IndexNotReady, open_index
+    from supportorbit.llm import LLM
+
+    try:
+        answer = answer_from_kb(args.question, open_index(), LLM(), date.today())
+    except (UnusableMessage, IndexNotReady, RuntimeError) as problem:  # no question, index, API key, internet or budget
+        sys.exit(str(problem))
+    sys.stdout.reconfigure(errors="replace")  # some Windows consoles cannot show every character
+    sources = [f"{id}  {title}" for id, title in answer.sources.items()]
+    print(answer.text, "", "Sources:", *(sources or ["none"]), sep="\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="supportorbit",
@@ -31,9 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"supportorbit {__version__}")
     commands = parser.add_subparsers(title="commands", metavar="COMMAND")
     commands.add_parser("ingest", help="make the help articles searchable").set_defaults(run=ingest)
+    asking = commands.add_parser("ask", help="answer one question from the help articles")
+    asking.add_argument("question")
+    asking.set_defaults(run=ask)
     args = parser.parse_args(argv)
     if "run" in args:
-        args.run()
+        args.run(args)
     else:
         parser.print_help()
     return 0

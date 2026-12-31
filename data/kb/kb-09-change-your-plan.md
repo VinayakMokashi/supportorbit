@@ -10,7 +10,7 @@ The owner of the account can change the plan at any time.
 2. Choose **Change plan** and pick the new one.
 3. Check the date and the amount, and confirm.
 
-The new plan gets its own order number. The old order then shows the status "cancelled".
+The new plan gets its own order number. The old order then shows the status "cancelled". Your books stay as they are, so there is nothing to set up again.
 
 ## When the change starts
 

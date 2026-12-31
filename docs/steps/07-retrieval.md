@@ -17,6 +17,8 @@ The result ([log](../evidence/07-retrieval/search-log.md)):
 | Written by someone who had never seen the articles | 48 of 49, and 49 of 49 after I improved one article |
 | About details, written with the articles in view | 72 of 76 |
 
+If you run the script today, it says 49 and 71. Since Step 8, the search cuts messages into more pieces. For one question, the right article slipped from first to fourth place. The model gets at least five chunks now, so it still sees that article.
+
 ## Why
 
 Retrieval is the R in RAG. The model can only answer from what the search hands over. If the right article is not there, the best model in the world has to guess or give up.
@@ -29,7 +31,7 @@ So we test the search alone, before any model is involved. That is free and take
 
 **Every sentence counts.** One embedding for a long message is an average of everything in it. Someone who writes about the weekend, the rain and the new shop sign, and then asks one question, gets articles about nothing in particular. So we also search for each sentence on its own, and a chunk keeps the best score it got. Short lines such as "Thanks a lot" are left out, because they would only bring in articles that have nothing to do with the question. Short questions count: "Where's my order?" says all we need.
 
-This also helps when a message holds two questions. I glued pairs of questions together and looked at the first five results. Both right articles were there for 220 of 276 pairs without this, and for 249 with it. When both questions were long and messy, it was only 139 and 153, so this stays a weak spot.
+This also helps when a message holds two questions. I glued pairs of questions together and looked at the first five results. Both right articles were there for 220 of 276 pairs without this, and for 249 with it. When both questions were long and messy, it was only 139 and 153, so this stays a weak spot. (Step 8 improved it: see [its note](08-prototype.md).)
 
 **Strangers wrote the questions.** I wrote the articles, so my own test questions would have borrowed their words, and the search would have looked better than it is. Instead, an AI agent got one line about each situation, such as "their card was refused", and wrote two questions for it, one easy and one messy. It never saw the articles. I decided the right article for each question before the first search ran. A reviewer wrote the second list, about details.
 

@@ -1,5 +1,6 @@
 import re
 
+import anthropic
 import pytest
 
 from supportorbit.config import ROOT
@@ -74,9 +75,10 @@ def test_no_call_is_made_to_a_model_whose_price_we_do_not_know(tmp_path):
     assert client.requests == []
 
 
-def test_a_failed_call_is_not_counted_as_spending(tmp_path):
-    llm, _ = make(tmp_path, ConnectionError("no network"))
-    with pytest.raises(ConnectionError):
+def test_a_failed_call_is_reported_in_plain_words_and_not_counted_as_spending(tmp_path):
+    """Every error of the library is a kind of APIError: no internet, a wrong key, a busy server."""
+    llm, _ = make(tmp_path, anthropic.APIError("no internet", request=None, body=None))
+    with pytest.raises(RuntimeError, match="The call to the model failed. no internet"):
         llm.create(purpose="test", system="s", messages=HELLO)
     assert llm.spend.unbooked() == []
 

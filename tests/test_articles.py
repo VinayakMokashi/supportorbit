@@ -361,6 +361,23 @@ def test_an_empty_export_has_one_thing_to_try():
     )
 
 
+def test_facts_that_the_agent_once_got_wrong():
+    """In Step 8, answers about these were wrong or invented, because no article said it clearly."""
+    billing = ["Open **Settings**, then **Billing**.", "Choose **Payment method** and enter the new card"]
+    failed, expiring = (section(ARTICLES["KB-08"].text, title) for title in ("Pay with another card", "When your card is about to expire"))
+    assert steps(failed) == [billing[0], f"{billing[1]}.", "Press **Pay now**."]
+    assert steps(expiring) == [billing[0], f"{billing[1]}. We will use it for your next payment."]
+    assert "There is nothing to pay yet" in expiring
+    for article, fact in (
+        ("KB-02", "**The days you chose** decide what is in the file"),
+        ("KB-08", "you can still see and export everything, but you cannot add or change anything"),
+        ("KB-09", "Your books stay as they are, so there is nothing to set up again."),
+        ("KB-11", "It also stands under **Settings**, then **Billing**, next to the status of the order."),
+        ("KB-14", "press **Mark as paid**, for example when a client has paid in cash"),
+    ):
+        assert fact in ARTICLES[article].text, article
+
+
 def test_old_stories_still_fit():
     assert "its first reminder goes out the next morning" in ARTICLES["KB-16"].text, "V-05: tomorrow morning"
     assert "The plan runs until the time you have paid for is over." in ARTICLES["KB-10"].text, "T-1007"

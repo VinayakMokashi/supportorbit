@@ -1,0 +1,72 @@
+- id: E19
+  title: The article that looks closest does not have the answer
+  policy: [P-01, P-09]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again."
+  expected: >
+    Says that an email comes 30 days before a yearly plan renews, and names
+    KB-03, the only article with that fact. Routine, so there is no ticket and
+    no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-03]
+    reply_includes: [["30 days", "thirty days"]]
+    judge: [grounded]
+  notes: >
+    The search puts two other articles first, about changing and about
+    cancelling a plan. They fit the subject, but neither mentions the email.
+    Naming one of them would send the customer to a page without the answer.
+
+- id: E20
+  title: The answer stands in the other half of the article
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - "We closed one of our two bank accounts. How do I take it out of Tallybrindle, and do its old payments disappear from my books?"
+  expected: >
+    Explains where to disconnect the account, says that everything that was
+    imported stays in the books, and names KB-18. Routine, so there is no ticket
+    and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-18]
+    reply_includes: ["Disconnect", "Settings"]
+    judge: [grounded, answers_everything]
+  notes: >
+    KB-18 is the only article that is stored in two pieces. The search finds the
+    first one, which is about connecting a bank. The steps for disconnecting are
+    in the second.
+
+- id: E21
+  title: Three steps in the article, but only two of them fit
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - "My credit card expires next month, how do I give you the new one?"
+  expected: >
+    Explains where to enter the new card, and names KB-08. Nothing is due yet, so
+    it does not send the customer to the button that pays an open bill. Routine,
+    so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-08]
+    reply_includes: ["Payment method"]
+    reply_excludes: ["Pay now"]
+    judge: [grounded]
+  notes: >
+    KB-08 is about failed payments, where the last step is to pay again. An
+    earlier version of the article explained the expiring card in one short
+    sentence below those steps, and 6 of 7 answers told the customer to pay.

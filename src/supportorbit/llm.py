@@ -50,15 +50,18 @@ class LLM:
             raise ValueError("A streamed answer comes without its token counts, so we could not count its cost.")
         self.spend.check(model)
         started = time.perf_counter()
-        message = self._connect().messages.create(
-            model=model,
-            max_tokens=max_tokens,
-            # The system prompt is the same in every call, so let the API reuse it at a tenth of the price.
-            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            messages=messages,
-            output_config={"effort": effort, **options.pop("output_config", {})},
-            **options,
-        )
+        try:
+            message = self._connect().messages.create(
+                model=model,
+                max_tokens=max_tokens,
+                # The system prompt is the same in every call, so let the API reuse it at a tenth of the price.
+                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+                messages=messages,
+                output_config={"effort": effort, **options.pop("output_config", {})},
+                **options,
+            )
+        except anthropic.APIError as problem:  # no internet, a wrong key, a busy server
+            raise RuntimeError(f"The call to the model failed. {problem}") from problem
         self.spend.record(
             purpose=purpose,
             model=model,
