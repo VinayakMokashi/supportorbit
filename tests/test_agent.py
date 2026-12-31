@@ -343,6 +343,17 @@ def test_the_agent_reads_the_whole_email_and_only_what_is_new_goes_into_the_memo
     assert searched == ["Is this from you?", "Sure?", "Is this from you?\nSure?"]
 
 
+def test_after_an_error_we_search_for_what_is_new_in_both_emails(talk, monkeypatch):
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    mail, _, _ = talk(RuntimeError("no internet"), reply("Yes."), channel="email", address="tom.reyes@example.com")
+    quote = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Your account will be closed."
+    with pytest.raises(RuntimeError):
+        mail.reply(f"Is this from you?\n\n{quote}")
+    mail.reply(f"Sure?\n\n{quote}")
+    assert searched == ["Is this from you?", "Is this from you?\n\nSure?"]
+
+
 def test_the_older_mails_do_not_make_an_email_too_long(talk):
     ours = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n" + "> It goes on and on.\n" * 300
     mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")

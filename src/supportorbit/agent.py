@@ -87,7 +87,8 @@ class Conversation:
             else:
                 self._save("customer", self._new(text))  # before the answer, because that may never come
             self.unread.append(text)
-            return self._answer("\n\n".join(text for text, _ in groupby(self.unread)))  # after an error, many send the same again
+            unread = [text for text, _ in groupby(self.unread)]  # after an error, many send the same again
+            return self._answer("\n\n".join(unread), "\n\n".join(map(self._new, unread)))
 
     def write_note(self) -> None:
         """What the next conversation has to know. This takes a second or two, so show the reply first."""
@@ -128,8 +129,9 @@ class Conversation:
             self.record.messages.pop()  # the customer gets to read an error, and will write again
             raise
 
-    def _answer(self, question: str) -> Reply:
-        now, hits = self.clock(), self._search(self._new(question))
+    def _answer(self, question: str, topic: str) -> Reply:
+        """`topic` is what we search for: the question without the quotes of what we wrote."""
+        now, hits = self.clock(), self._search(topic)
         if not self.messages:
             # After the first answer, both have to stay as they are, with the date in them. If anything changes in
             # front of what the model has thought, the API refuses the whole conversation.
@@ -156,7 +158,7 @@ class Conversation:
                 messages += self._use_tools(answer.content, calls)
                 # Now, and not at the end: if the next call to the model fails, the ticket is open all the
                 # same. When the customer tries again, the agent has to know that.
-                self._remember(question, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
+                self._remember(topic, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
                 self.memory.save(self.record)
             elif answer.stop_reason == "max_tokens" and effort != "low":
                 # It has thought until there was no room left for the reply. A long email full of older mails can do that.
@@ -175,7 +177,7 @@ class Conversation:
         if text_of(answer):
             messages.append({"role": "assistant", "content": answer.content})
         self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
-        self._remember(question, hits, messages)
+        self._remember(topic, hits, messages)
         return Reply(text, named_in(text, self.articles), hits, calls)
 
     def _end_after_refusal(self) -> None:
@@ -220,10 +222,10 @@ class Conversation:
         if "status" in result:
             self.looked_up.append(result)
 
-    def _remember(self, question: str, hits: list[Hit], messages: list[dict]) -> None:
+    def _remember(self, topic: str, hits: list[Hit], messages: list[dict]) -> None:
         self.messages, self.unread = [*messages], []
         self.articles |= titles(hits)
-        self.last_question = self._new(question)
+        self.last_question = topic
 
 
 def newest_answered(talks: list[Record], number: int) -> list[Record]:

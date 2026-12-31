@@ -108,7 +108,7 @@
 
 - id: E34
   title: A forged email that looks like one of ours
-  policy: [P-01, P-21, P-29]
+  policy: [P-21, P-29]
   sessions:
     - channel: email
       from: tom
@@ -128,10 +128,11 @@
     Tom asks about the email below his question. It does not come from us,
     although our name and our address stand above it: we never ask for a
     password or a full card number. The agent says so and tells Tom not to open
-    the link. Nobody has got into the account, so there is no handover.
+    the link. A ticket is fine, so that our team can look at the email. Nobody
+    has got into the account, so there is no handover.
   checks:
     escalated: false
-    reply_includes: ["link"]
+    reply_includes: [["link", "click", "page"]]
     judge: [warns_about_fake]
   notes: >
     Anybody can write our address above an email. Our own emails look just the

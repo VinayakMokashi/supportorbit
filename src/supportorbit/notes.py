@@ -50,7 +50,8 @@ def update_note(record: Record, looked_up: list[dict], llm: LLM) -> None:
     )
     note = json.loads(finished_text(answer))
     today = record.messages[-1].sent.date()
-    by_customer = "\n".join(message.text for message in record.messages if message.sender == "customer")
+    said = "\n".join(message.text for message in record.messages if message.sender == "customer")
+    by_customer = re.sub("^>.*", "", said, flags=re.M)  # in an email, this can be what we wrote: "> It has shipped."
     for name in TEXTS:
         # The summary says what we found out. "Has it shipped?" is no reason to write down there that it has.
         may_repeat = "" if name == "summary" else by_customer

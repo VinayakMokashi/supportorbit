@@ -141,8 +141,15 @@ def test_a_question_does_not_make_the_answer_true_for_ever():
     assert (talk.issue, talk.summary) == ("Asks whether it has shipped.", "It has [left out].")
 
 
-def test_the_agents_own_words_are_no_reason_to_keep_a_fact():
-    talk = written(record("How much is it?", "It costs $30, and it has shipped."), [SHIPPED], issue="It costs $30 and has shipped.")
+@pytest.mark.parametrize(
+    "said",
+    [
+        ("How much is it?", "It costs $30, and it has shipped."),
+        ("> It costs $30.\nOh no!\n> It has shipped.\nGood.", "Can I help you?"),  # an email with answers between our lines
+    ],
+)
+def test_our_own_words_are_no_reason_to_keep_a_fact(said):
+    talk = written(record(*said), [SHIPPED], issue="It costs $30 and has shipped.")
     assert talk.issue == "It costs [left out] and has [left out]."
 
 

@@ -90,10 +90,16 @@ PASSWORDS = [
 ]
 
 
+UNSEEN = "\x1f"  # a sign that counts as a space, and that nobody types
+
+
 def without_secrets(text: str) -> str:
+    # In an email, each line of an older one begins with ">". The patterns would take that for the password.
+    text = re.sub("^[> \t]+", lambda signs: signs[0].replace(">", UNSEEN), text, flags=re.M)
     if (without_card := without_cards(text)) != text:
         text = replace(CODES_OF_A_CARD, "[code removed]", without_card)
-    return replace(PASSWORDS, NO_PASSWORD, replace(CODES, "[code removed]", text))
+    text = replace(PASSWORDS, NO_PASSWORD, replace(CODES, "[code removed]", text))
+    return text.replace(UNSEEN, ">")
 
 
 def without_cards(text: str) -> str:

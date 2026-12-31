@@ -185,6 +185,17 @@ def test_a_secret_is_taken_out(message):
     assert without_secrets(typed) == re.sub(r"<(\w+) .+?>", lambda found: REMOVED[found[1]], message)
 
 
+@pytest.mark.parametrize("message", (CARDS + CODES + PASSWORDS).strip().replace("\n\n", "\n").splitlines())
+def test_a_secret_in_an_older_mail_is_found_just_as_well(message):
+    """Mail programs put a ">" in front of each line of it, and break the lines anew."""
+    typed = re.sub(r"<\w+ (.+?)>", r"\1", message)
+    outside = [found.start() for found in re.finditer(" ", re.sub(r"<\w+ (.+?)>", lambda found: "x" * len(found[1]), message))]
+    for signs in ("> ", ">> ", "> > "):
+        for place in [None, *outside]:
+            text = typed if place is None else f"{typed[:place]}\n{typed[place + 1 :]}"
+            assert without_secrets(re.sub("^", signs, text, flags=re.M)) == re.sub("^", signs, without_secrets(text), flags=re.M)
+
+
 @pytest.mark.parametrize("kind", ["security", "card", "verification", "confirmation", "authentication", "access", "login", "log-in", "sign-in", "one-time", "2FA"])
 def test_every_kind_of_security_code_is_taken_out(kind):
     assert without_secrets(f"The {kind} code 4829") == f"The {kind} code [code removed]"
