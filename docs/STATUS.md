@@ -6,11 +6,11 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 11, order lookup. Step 10 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
+**Current step:** Step 12, ticket creation. Step 11 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Build Step 11, order lookup, on the branch `step/11-order-lookup`, exactly as [tools.md](tools.md) describes it. A first version of Steps 11 to 14 is ready in `var/drafts/next.bundle` (see "Facts a new session should know"). It still needs its own tests, review and step note, like every step.
+Build Step 12, ticket creation, on the branch `step/12-ticket-creation`, exactly as [tools.md](tools.md) describes it. A first version of Steps 12 to 15 is ready in `var/drafts/next.bundle` (see "Facts a new session should know"). It still needs its own tests, review and step note, like every step.
 
 ## Open questions for Vinayak
 
@@ -27,7 +27,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $1.61 after Step 10 (with trials for later steps) | $10.00 | $7.00 | $9.50 |
+| $1.63 after Step 11 (with trials for later steps) | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
@@ -45,7 +45,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | 8 | First prototype | Done | `step-08` | [note](steps/08-prototype.md) |
 | 9 | Gradio UI | Done, except for the public link (question 2) | `step-09` | [note](steps/09-gradio-ui.md) |
 | 10 | Tool specs | Done | `step-10` | [note](steps/10-tool-specs.md) |
-| 11 to 33 | See PLAN.md section 8 | Not started | | |
+| 11 | Order lookup | Done | `step-11` | [note](steps/11-order-lookup.md) |
+| 12 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
@@ -64,12 +65,13 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - The pretend company is **Tallybrindle**. The earlier name, TidyLedger, belongs to a real business: do not use it.
 - Newest package versions on 2026-12-30: anthropic 2.25, mcp 2.4, gradio 6.34, chromadb 1.5, fastembed 0.10, playwright 1.66, pytest 9.2.
 - Commit email is the GitHub no-reply address, set for this repo only.
-- Steps 11 to 14 are prepared in `var/drafts/next.bundle`, one branch for each step (`step/11-order-lookup` and so on). `git clone var/drafts/next.bundle <folder>` unpacks them.
-- Drafts for Steps 15 to 18, written while reviews were running, are in `var/drafts/drafts.bundle`, only on this computer. `git clone -b drafts3 var/drafts/drafts.bundle <folder>` unpacks them. The branch `drafts-notes` holds notes and helper scripts; start with `drafts/design-notes.md` there. They are drafts: each step still gets its own branch, tests and review.
+- Everything counts in UTC. "Today" is `today()` in `support_system.py`, never `date.today()`: in India, the local date is one day ahead between midnight and 5:30.
+- Steps 12 to 15 are prepared in `var/drafts/next.bundle`, one branch for each step (`step/12-ticket-creation` and so on). `git clone var/drafts/next.bundle <folder>` unpacks them.
+- Drafts for Steps 16 to 18, written while reviews were running, are in `var/drafts/drafts.bundle`, only on this computer. `git clone -b drafts3 var/drafts/drafts.bundle <folder>` unpacks them. The branch `drafts-notes` holds notes and helper scripts; start with `drafts/design-notes.md` there. They are drafts: each step still gets its own branch, tests and review.
 
 ## Notes for later steps
 
-- **Step 11.** The page about the tools says what the code has to do, down to the names of the errors ([tools.md](tools.md)). Everything counts in UTC. "Today" is `datetime.now(UTC).date()` and never `date.today()`: in India, the local date is one day ahead between midnight and 5:30.
+- **Step 12.** The page about the tools says what the code has to do, down to the names of the errors ([tools.md](tools.md)). A number or a word that is not text gets `invalid_call`, as in the lookup. The tables and the orders are written in one go, and the tickets have to be part of that.
 - **Step 13.** `NO_LOOKUP` in `answer.py` goes away when the tools arrive. A follow-up such as "could she change things as well?" (E14) finds nothing useful by itself. Best in trials: search for the new message alone and add two more chunks from a search for "the message before + the new one". That found the right article for 20 of 20 follow-ups and 375 of 375 changes of subject. The new message alone: 14 and 372. Both glued together: 20 and 330. If a model call fails after a ticket was opened, the conversation must still know about the ticket, or the next try opens a second one. In trials, the model told customers "I'll add it to your ticket" in 3 of 6 answers, but nobody can change an open ticket. The prompt has to say that a second ticket names the first one.
 - **Step 14.** Five tables: customers, identities, conversations, messages, tickets. A ticket also stores the reason why a person took over and the ticket that it follows, so that Step 18 can use both without rebuilding the tables. The rule for how a conversation ended (P-33) stands in one place only. No password, card number or security code may reach the database (P-29).
 - **Step 15.** The app takes passwords, card numbers and security codes out of everything that it saves, tickets included ([tools.md](tools.md) promises that). The agent learns whether the customer writes in chat or by email, and the ticket says so (P-26). In emails, cut the lines that begin with ">" before searching: they repeat an older mail. A mail is plain text, so take out the `**` around the names of buttons. Every session on the page and every email is a conversation of its own, and a new one ends the older ones (P-33). So a restart loses nothing: what the next conversation needs is in the case notes. The note is written after the reply is on the screen, so nobody waits for it, and code takes out every sentence with a date, an amount or an order status. Someone from an unknown address gets the customer id `unverified: <address>` and no history (P-28). The first search of a conversation also uses the subject of the conversation before it.
