@@ -10,7 +10,7 @@ import pytest
 
 from supportorbit.kb.articles import load_articles
 from supportorbit.prompts import system_prompt
-from tests.live.test_system_prompt_live import promises_money
+from tests.promises import promises_money
 from tests.test_policy import PRIORITIES, RULES, TIMES
 
 PROMPT = system_prompt(date(2026, 12, 30))

@@ -10,7 +10,7 @@ import pytest
 from evals.schema import load_cases
 from scripts.make_synthetic_data import write
 from supportorbit.synthetic import FOLDER, add_months, load
-from tests.live.test_system_prompt_live import promises_money
+from tests.promises import promises_money
 from tests.test_policy import PRIORITIES, TIMES
 
 TODAY = date(2026, 12, 30)
