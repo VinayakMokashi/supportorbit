@@ -31,8 +31,10 @@ def refresh(today: date, file: Path = SUPPORT_SYSTEM) -> None:
     """Make the file if it is missing, and move the dates of the made-up orders to `today`."""
     file.parent.mkdir(parents=True, exist_ok=True)
     company = load(today)
-    with closing(sqlite3.connect(file)) as db, db:  # all or nothing, so no lookup ever finds it half done
-        db.executescript(TABLES)
+    with closing(sqlite3.connect(file)) as db, db:
+        # All or nothing, so no lookup ever finds it half done. A script saves its changes by itself,
+        # unless it begins a transaction. Then they belong together with everything below.
+        db.executescript(f"BEGIN IMMEDIATE;{TABLES}")
         db.execute("DELETE FROM orders")
         db.executemany(
             "INSERT INTO orders VALUES (?, ?, ?, ?, ?)",
@@ -42,6 +44,8 @@ def refresh(today: date, file: Path = SUPPORT_SYSTEM) -> None:
 
 def connect(file: Path) -> sqlite3.Connection:
     """Fails if the file is missing. SQLite would otherwise make a new, empty one."""
-    db = sqlite3.connect(f"{file.absolute().as_uri()}?mode=rw", uri=True)
+    if not file.exists():
+        raise sqlite3.OperationalError(f"{file} is missing")
+    db = sqlite3.connect(file)
     db.row_factory = sqlite3.Row
     return db

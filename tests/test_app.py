@@ -1,7 +1,6 @@
 """The chat page: what it answers, and what it needs before it starts."""
 
 import string
-from datetime import date
 
 import gradio as gr
 import pytest
@@ -9,6 +8,7 @@ import pytest
 import app
 from supportorbit.kb.answer import Answer, UnusableMessage
 from supportorbit.kb.index import IndexNotReady
+from supportorbit.support_system import today
 
 
 @pytest.fixture
@@ -32,7 +32,7 @@ def ask(monkeypatch):
 def test_a_reply_is_the_answer_and_a_box_with_its_sources(ask):
     answer = Answer("Press **Export** [KB-01].", {"KB-01": "Export your data", "KB-02": "Fix an export"}, [])
     text, box = ask("How do I export?", answer)
-    assert ask.calls == [("How do I export?", "the index", "the model", date.today())]
+    assert ask.calls == [("How do I export?", "the index", "the model", today())]
     assert (text.content, text.metadata) == (r"Press **Export** \[KB\-01\]\.", {})
     assert box.content == "- KB-01: Export your data\n- KB-02: Fix an export"
     assert box.metadata == {"title": "Sources"}

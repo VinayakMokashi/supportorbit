@@ -2,6 +2,7 @@
 
 import json
 from contextlib import closing
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
@@ -62,26 +63,52 @@ def test_a_stranger_gets_the_same_answer_for_every_number(system, written):
     assert answer == lookup_order("48213", "unverified: ann@example.com", system)
 
 
-@pytest.mark.parametrize("nobody", [None, "", "tom", "C-1", "C-101 ", "C-101' OR '1'='1", "unverified: "])
+def test_an_odd_address_is_still_a_stranger(system):
+    assert lookup_order("48213", "unverified: ann@example.com\n", system)["error"] == "not_verified"
+
+
+@pytest.mark.parametrize("nobody", [None, "", "tom", "C-1", "C-101 ", "C-101' OR '1'='1", "unverified: ", 101, ["C-101"]])
 def test_without_a_proper_customer_id_nothing_is_looked_up(system, nobody):
     assert lookup_order("48213", nobody, system)["error"] == "no_customer"
 
 
+@pytest.mark.parametrize("wrong", [48213, None, ["48213"]])
+def test_a_number_that_is_not_text_is_a_wrong_call(system, wrong):
+    assert lookup_order(wrong, TOM, system)["error"] == "invalid_call"
+
+
 def test_the_page_lists_every_way_in_which_a_lookup_can_fail(system, tmp_path):
-    calls = [("48", TOM, system), ("48999", TOM, system), ("48213", None, system)]
+    calls = [("48", TOM, system), ("48999", TOM, system), ("48213", None, system), (None, TOM, system)]
     calls += [("48213", "unverified: ann@example.com", system), ("48213", TOM, tmp_path / "missing.db")]
     answers = [lookup_order(*call) for call in calls]
     assert all(list(answer) == ["error", "message"] and answer["message"] for answer in answers)
-    # `invalid_call` is for calls that do not even reach the function.
-    assert {answer["error"] for answer in answers} | {"invalid_call"} == set(table(LOOKUP, "`error`"))
+    assert {answer["error"] for answer in answers} == set(table(LOOKUP, "`error`"))
 
 
-def test_when_the_system_is_away_the_lookup_says_so(system, tmp_path):
+def test_when_the_system_is_away_the_lookup_says_only_that(system, tmp_path):
+    unavailable = {"error": "unavailable", "message": "The company's system does not answer."}
     missing = tmp_path / "missing.db"
-    assert lookup_order("48213", TOM, missing)["error"] == "unavailable"
-    assert not missing.exists(), "an empty file would look like a system without orders"
+    assert lookup_order("48213", TOM, missing) == unavailable, "no path, and nothing about the database"
+    assert not missing.exists(), "a lookup leaves no empty file behind"
     system.write_text("not a database" * 100)
-    assert lookup_order("48213", TOM, system)["error"] == "unavailable"
+    assert lookup_order("48213", TOM, system) == unavailable
+
+
+def test_no_lookup_finds_the_system_half_done(tmp_path, monkeypatch):
+    """Somebody can ask in the very moment when the orders are written."""
+    file, answers, company = tmp_path / "system.db", [], load(TODAY)
+
+    class Orders(list):
+        def __iter__(self):
+            answers.append(lookup_order("48213", TOM, file))
+            return super().__iter__()
+
+    monkeypatch.setattr("supportorbit.support_system.load", lambda today: replace(company, orders=Orders(company.orders)))
+    refresh(TODAY, file)
+    refresh(TODAY, file)
+    first, second = answers
+    assert first["error"] == "unavailable", "and not that this order does not exist"
+    assert second["status"] == "active"
 
 
 def test_five_days_later_the_dates_have_moved_too(system):
@@ -103,7 +130,7 @@ def test_the_company_works_in_utc(monkeypatch):
     class Clock(datetime):
         @classmethod
         def now(cls, zone=None):
-            return datetime(2027, 1, 1, 20, tzinfo=UTC).astimezone(zone or timezone(timedelta(hours=5, minutes=30)))
+            return datetime(2041, 1, 1, 20, tzinfo=UTC).astimezone(zone or timezone(timedelta(hours=5, minutes=30)))
 
     monkeypatch.setattr("supportorbit.support_system.datetime", Clock)
-    assert today() == date(2027, 1, 1)
+    assert today() == date(2041, 1, 1)

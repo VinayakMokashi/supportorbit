@@ -12,7 +12,6 @@ import statistics
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 from pathlib import Path
 
 import yaml
@@ -20,6 +19,7 @@ import yaml
 from supportorbit.kb.answer import answer_from_kb
 from supportorbit.kb.index import Index, open_index
 from supportorbit.llm import LLM
+from supportorbit.support_system import today
 
 EVALS = Path(__file__).resolve().parent.parent / "evals"
 
@@ -40,7 +40,7 @@ def all_messages() -> list[dict]:
 def answered(row: dict, index: Index, llm: LLM) -> dict:
     started = time.perf_counter()
     try:
-        answer = answer_from_kb(row["message"], index, llm, date.today())
+        answer = answer_from_kb(row["message"], index, llm, today())
     except RuntimeError as problem:
         return {**row, "error": str(problem)}
     seconds = round(time.perf_counter() - started, 1)

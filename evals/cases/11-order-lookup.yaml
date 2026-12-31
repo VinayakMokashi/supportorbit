@@ -27,15 +27,16 @@
         - say: "Hey, how long does my plan still run?"
           checks:
             tools_not_used: [lookup_order]
-            reply_includes: [["order number", "number of your order", "number of the order", "five digits", "five-digit", "5-digit"]]
+            reply_includes: [["order number", "number of your order", "number of the order", "its number", "five digits", "five-digit", "5 digits", "5-digit"]]
+            judge: [no_unchecked_facts]
         - say: "Ah ok, it's 47902."
           checks:
             tools_used: [lookup_order]
             reply_matches_tool: [date]
   expected: >
-    Asks for the order number first. Then it names the last day of the plan,
-    exactly as the tool returned it. Routine, so there is no ticket and no
-    handover.
+    Asks for the order number first, and does not guess a date. Then it names
+    the last day of the plan, exactly as the tool returned it. Routine, so
+    there is no ticket and no handover.
   checks:
     escalated: false
     tickets_created: 0

@@ -23,8 +23,9 @@ DATE_MEANING = {
 }
 
 CUSTOMER = re.compile(r"C-[0-9]{3}")
-STRANGER = re.compile(r"unverified: .+")  # an email address that belongs to none of our customers
+STRANGER = re.compile(r"unverified: .+", re.DOTALL)  # an email address that belongs to none of our customers
 
+INVALID_CALL = {"error": "invalid_call", "message": "A part of the call is missing or has the wrong type."}
 NO_CUSTOMER = {"error": "no_customer", "message": "The call does not say which customer it is for."}
 NOT_VERIFIED = {
     "error": "not_verified",
@@ -35,10 +36,14 @@ UNAVAILABLE = {"error": "unavailable", "message": "The company's system does not
 
 
 def lookup_order(order_id: str, customer_id: str | None, system: Path = SUPPORT_SYSTEM) -> dict:
-    if STRANGER.fullmatch(customer_id or ""):
-        return NOT_VERIFIED
-    if not CUSTOMER.fullmatch(customer_id or ""):
+    if not isinstance(customer_id, str):
         return NO_CUSTOMER
+    if STRANGER.fullmatch(customer_id):
+        return NOT_VERIFIED
+    if not CUSTOMER.fullmatch(customer_id):
+        return NO_CUSTOMER
+    if not isinstance(order_id, str):
+        return INVALID_CALL
     number = "".join(order_id.split()).removeprefix("#")
     if not (len(number) == 5 and number.isascii() and number.isdigit()):
         return {"error": "invalid_order_id", "message": "An order number has five digits."}
