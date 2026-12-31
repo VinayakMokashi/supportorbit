@@ -95,7 +95,7 @@ Two parts of a program can each have a copy of the same conversation. As soon as
 
 - The customer ends it, or starts a new one, in chat or by email.
 - Nobody has written for 24 hours. It ended then, even if we notice it later.
-- The model refuses a message, or its answer comes to no end.
+- The model refuses a message.
 - A test or a replay is finished.
 
 So before the agent takes another message from the customer, it asks the memory whether the conversation is over. If it is, the message belongs to a new one.

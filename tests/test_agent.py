@@ -213,6 +213,15 @@ def test_a_message_that_got_no_answer_reaches_the_model_with_the_next_one(talk):
     assert second[-1]["content"].endswith("<message>\ncustomer: Thanks.\n</message>"), "and only until there is an answer"
 
 
+def test_an_answer_that_came_to_no_end_does_not_end_the_conversation(talk):
+    """That is bad luck. With the same words, the next try will probably work."""
+    chat, requests, _ = talk(reply("I", stop_reason="max_tokens"), reply("Yes."))
+    with pytest.raises(RuntimeError, match="max_tokens"):
+        chat.reply("My export is empty.")
+    assert chat.reply("Hello?").text == "Yes."
+    assert requests[1]["messages"][0]["content"].endswith("<message>\ncustomer: My export is empty.\ncustomer: Hello?\n</message>")
+
+
 def test_what_the_customer_wrote_last_counts_even_if_they_wrote_it_before(talk):
     """If we dropped the third message, the customer would want to keep the plan."""
     chat, requests, _ = talk(*[RuntimeError("no internet")] * 3, reply("Yes."))

@@ -60,17 +60,17 @@ def what_we_know(record: Record, now: datetime, newer: list[Record]) -> list[str
         lines.append(f"What happened: {record.summary}")
     if record.solved:
         lines.append("The customer said that this helped.")
-    if left := not_noted(record):
-        lines.append("This part is not in the notes yet. The customer's own words:")
-        lines += [line for message in left for line in said_by("customer", message.text).split("\n")]
-    if record.messages[-1].sender == "customer":
-        lines.append("Our app failed, so the last message got no answer.")
     told_later = " ".join(message.text for talk in newer for message in talk.messages if message.sender == "agent")
     for ticket in record.tickets:
         lines.append(promise(ticket, now))
         told = any(message.sender == "agent" and message.sent >= ticket.opened for message in record.messages)
         if not told and not re.search(rf"\b{ticket.id}\b", told_later):
             lines.append("The customer does not know about this ticket: our app failed before it could tell them.")
+    if record.messages[-1].sender == "customer":
+        lines.append("Our app failed, so the customer's last message got no answer.")
+    if left := not_noted(record):  # at the end, or the model takes the line below it for the customer's words, too
+        lines.append("This part is not in the notes yet. The customer's own words:")
+        lines += [line for message in left for line in said_by("customer", message.text).split("\n")]
     return lines
 
 

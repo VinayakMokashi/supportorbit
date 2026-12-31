@@ -40,7 +40,7 @@ def test_the_model_gets_our_rules_whole_articles_and_the_question(ask, kb):
     assert len(found) == 5
     assert ("KB-02.1" in found) != ("KB-02.2" in found), "choose a question that finds only one half of KB-02"
     assert (request["model"], request["output_config"]) == (AGENT_MODEL, {"effort": "high"})
-    assert request["max_tokens"] >= 4096, "the model's thinking counts as well"
+    assert request["max_tokens"] > 4096, "the model's thinking counts as well"
     assert request["system"][0]["text"] == system_prompt(TODAY)
     [turn] = request["messages"]
     assert turn["role"] == "user"

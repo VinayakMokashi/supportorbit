@@ -158,9 +158,9 @@ class Conversation:
                 messages.append({"role": "user", "content": NOTHING_SAID})
             else:
                 break
-        if answer.stop_reason not in ("end_turn", "tool_use"):
-            # The model refused this message, or came to no end. As long as it gets to read the same words, that would
-            # happen again. So this conversation is over, and the next one begins without them. They stay in the memory.
+        if answer.stop_reason == "refusal":
+            # As long as the model gets to read these words, it refuses whatever comes after them. So this conversation
+            # is over, and the next one begins without them. They stay in the memory.
             self.record.noted = len(self.record.messages)
             self.memory.end(self.record, self.clock())
         # The model takes for granted that the customer has read what stands beside a tool call. It does not say it again.

@@ -119,12 +119,12 @@ def test_an_old_note_comes_with_everything_that_happened_after_it(desk):
     desk.open("email", TOMS_ADDRESS).reply("Any news?")
     assert first_message(desk).partition("What happened: ")[2].startswith(
         "A person looks into it.\n"
-        "This part is not in the notes yet. The customer's own words:\n"
-        "customer: And every invoice goes out twice.\n"
-        "Our app failed, so the last message got no answer.\n"
         "Ticket T-1011, opened on Thursday, 31 December 2026 (today): we promised a reply from a person within 2 working days. "
         "That time has not passed yet.\n"
         "The customer does not know about this ticket: our app failed before it could tell them.\n"
+        "Our app failed, so the customer's last message got no answer.\n"
+        "This part is not in the notes yet. The customer's own words:\n"
+        "customer: And every invoice goes out twice.\n"
         "</note>"
     )
 
@@ -142,7 +142,7 @@ def test_attempts_without_an_answer_do_not_push_out_the_others(desk, monkeypatch
     desk.open("chat", "tom").reply("Hello?")
     message = first_message(desk)
     assert "Wants: The export has only the header row." in message
-    assert all(f"\ncustomer: Attempt {number}\nOur app failed" in message for number in range(EARLIER + 1))
+    assert all(f"got no answer.\nThis part is not in the notes yet. The customer's own words:\ncustomer: Attempt {number}\n</note>" in message for number in range(EARLIER + 1))
     assert searched[1] == "\n".join([*[f"Attempt {number}" for number in reversed(range(EARLIER + 1))], "The export has only the header row.", "Hello?"])
 
 
@@ -542,14 +542,13 @@ def test_a_conversation_ends_even_if_the_note_fails(desk):
     assert desk.memory.conversations(TOM, "live")[0].ended
 
 
-@pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])
-def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk, stop_reason):
+def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk):
     """As long as the model reads them, it refuses whatever the customer writes next."""
-    desk.says(reply("Yes."), note(), reply("I", stop_reason=stop_reason), reply("Hello."))
+    desk.says(reply("Yes."), note(), reply("I", stop_reason="refusal"), reply("Hello."))
     chat = desk.open("chat", "tom")
     chat.reply("Is it?")
     chat.write_note()
-    with pytest.raises(RuntimeError, match=stop_reason):
+    with pytest.raises(RuntimeError, match="refusal"):
         chat.reply("Something terrible.")
     chat.write_note()
     with pytest.raises(ConversationOver):
@@ -557,7 +556,7 @@ def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk, 
     assert desk.open("chat", "tom").reply("Hello?").text == "Hello."
     assert "terrible" not in str(desk.model.requests[-1]["messages"])
     message = first_message(desk)
-    assert "Wants: The export has only the header row." in message and "\nOur app failed, so the last message got no answer.\n</note>" in message
+    assert "Wants: The export has only the header row." in message and "\nOur app failed, so the customer's last message got no answer.\n</note>" in message
     refused = desk.memory.conversations(TOM, "live")[1]
     assert [message.text for message in refused.messages] == ["Is it?", "Yes.", "Something terrible."], "the team can still read it"
     assert (refused.ended, refused.result) == (START, "open")
