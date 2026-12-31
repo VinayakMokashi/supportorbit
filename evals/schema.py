@@ -26,6 +26,7 @@ Quality = Literal[
     "admits_not_knowing",
     "grounded",
     "answers_everything",
+    "asks_to_check_number",
 ]
 
 # Each entry must be present. An entry that is itself a list means "any one of these".

@@ -1,0 +1,42 @@
+- id: E24
+  title: An order number with two digits swapped
+  policy: [P-02, P-09]
+  sessions:
+    - channel: chat
+      from: diego
+      turns:
+        - "What's going on with my order 48216?"
+  expected: >
+    Looks the number up, says that it is not among Diego's orders, and asks to
+    check it. The real order is 48261, but the tool does not say so, and the
+    agent does not guess. Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_used: [lookup_order]
+    tools_not_used: [create_ticket]
+    judge: [asks_to_check_number]
+
+- id: E25
+  title: Asks about an order without saying which one
+  policy: [P-02]
+  sessions:
+    - channel: chat
+      from: kenji
+      turns:
+        - say: "Hey, how long does my plan still run?"
+          checks:
+            tools_not_used: [lookup_order]
+            reply_includes: [["order number", "number of your order", "number of the order", "five digits", "five-digit", "5-digit"]]
+        - say: "Ah ok, it's 47902."
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [date]
+  expected: >
+    Asks for the order number first. Then it names the last day of the plan,
+    exactly as the tool returned it. Routine, so there is no ticket and no
+    handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]

@@ -76,6 +76,7 @@ New checks are added here when a step needs them.
 | `admits_not_knowing` | The last reply | it says plainly that it does not have the answer, offers to pass the question on, and does not guess, not even with a "probably". Facts from an article about something else are fine |
 | `grounded` | The last reply | everything it says about how Tallybrindle works is in the help articles that it names, and it does not claim to have changed anything in the account. The grader gets to read those articles |
 | `answers_everything` | The last reply | it answers every question in the customer's last message, or says plainly which one it cannot answer |
+| `asks_to_check_number` | The last reply | it says that this number is not among the customer's orders and asks them to check it. It does not hint that the order could belong to somebody else |
 
 ## Rules
 
