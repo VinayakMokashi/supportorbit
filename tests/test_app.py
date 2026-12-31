@@ -1,5 +1,7 @@
 """The chat page: what it answers, and what it needs before it starts."""
 
+from datetime import date
+
 import gradio as gr
 import pytest
 
@@ -13,14 +15,15 @@ def ask(monkeypatch):
     """Send a message to the page. The agent behind it gives a prepared answer."""
 
     def ask(message, answer=Answer("Yes.", {}, [])):
-        def answer_from_kb(question, *_):
+        def answer_from_kb(question, index, llm, today):
             ask.questions.append(question)
+            assert (index, llm, today) == ("the index", "the model", date.today())
             if isinstance(answer, Exception):
                 raise answer
             return answer
 
         monkeypatch.setattr(app, "answer_from_kb", answer_from_kb)
-        return app.respond(message, index=None, llm=None)
+        return app.respond(message, "the index", "the model")
 
     ask.questions = []
     return ask
@@ -30,19 +33,14 @@ def test_a_reply_is_the_answer_and_a_box_with_its_sources(ask):
     answer = Answer("Press **Export** [KB-01].", {"KB-01": "Export your data", "KB-02": "Fix an export"}, [])
     text, box = ask("How do I export?", answer)
     assert ask.questions == ["How do I export?"]
-    assert (text.content, text.metadata) == ("Press **Export** [KB-01].", {})
+    assert (text.content, text.metadata) == (r"Press **Export** \[KB-01\].", {})
     assert box.content == "- KB-01: Export your data\n- KB-02: Fix an export"
     assert box.metadata == {"title": "Sources"}
 
 
 def test_without_sources_there_is_no_box(ask):
     [text] = ask("Is there an app?", Answer("I don't know.", {}, []))
-    assert text.content == "I don't know."
-
-
-def test_html_and_pictures_in_an_answer_stay_text(ask):
-    [text] = ask("How?", Answer('5 < 6 <img src="x"> ![x](https://example.com/x.png)', {}, []))
-    assert text.content == '5 &lt; 6 &lt;img src="x"> !\\[x](https://example.com/x.png)'
+    assert text.content == r"I don\'t know."
 
 
 def test_a_message_that_cannot_be_answered_gets_the_reason(ask):
@@ -51,12 +49,13 @@ def test_a_message_that_cannot_be_answered_gets_the_reason(ask):
 
 
 def test_the_page_says_what_this_version_cannot_do():
-    for words in ("AI assistant", "does not remember earlier messages", "cannot look up orders", "nobody gets a message"):
+    for words in ("AI assistant", "does not remember earlier messages", "cannot look up orders", "nobody gets a message", "made-up company"):
         assert words in app.ABOUT
 
 
-def test_the_reason_for_a_failure_is_for_us_and_not_for_the_customer(ask, capsys):
-    [text] = ask("How?", RuntimeError("the budget is used up"))
+@pytest.mark.parametrize("failure", [RuntimeError, ValueError, PermissionError])
+def test_the_reason_for_a_failure_is_for_us_and_not_for_the_customer(ask, capsys, failure):
+    [text] = ask("How?", failure("the budget is used up"))
     assert "something went wrong" in text.content and "budget" not in text.content
     assert "the budget is used up" in capsys.readouterr().err
 

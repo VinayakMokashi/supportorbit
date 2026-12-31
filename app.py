@@ -1,7 +1,9 @@
 """The chat page. `uv run python app.py` starts it, and Ctrl+C stops it."""
 
 import argparse
+import string
 import sys
+import traceback
 from datetime import date
 
 import gradio as gr
@@ -17,6 +19,14 @@ ABOUT = (
     "and when it says that it passes something on, nobody gets a message yet. Tallybrindle is a made-up company."
 )
 EXAMPLES = ["How do I export my data to CSV?", "What does the Plus plan cost?", "How do I put my logo on my invoices?"]
+AT_ONCE = 4  # answers at the same time. Whoever comes fifth has to wait
+
+# The page turns signs into content: links, pictures, diagrams, HTML. A picture is fetched from its
+# address, and whoever talks the model into writing one could send themselves what else is in the
+# conversation. So every sign becomes plain text, except the ones for bold words and lists.
+AS_TEXT = str.maketrans({sign: f"\\{sign}" for sign in string.punctuation if sign not in "*-."})
+# In case something gets through all the same: the browser may only load pictures from this page.
+OWN_PICTURES = """<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:">"""
 
 
 def respond(message: str, index: Index, llm: LLM) -> list[gr.ChatMessage]:
@@ -25,12 +35,10 @@ def respond(message: str, index: Index, llm: LLM) -> list[gr.ChatMessage]:
         answer = answer_from_kb(message, index, llm, date.today())
     except UnusableMessage as problem:
         return [gr.ChatMessage(str(problem))]
-    except RuntimeError as problem:  # no internet, API key or budget, or an unfinished answer
-        print(f"No answer: {problem}", file=sys.stderr)
+    except Exception:  # no internet, no budget, a mistake of ours: the customer gets an answer, and we get the reason
+        traceback.print_exc()
         return [gr.ChatMessage("Sorry, something went wrong on our side. Please try again in a minute.")]
-    # The page would show HTML and pictures. A picture is fetched from its address, and whoever
-    # talks the model into writing one could send themselves what else is in the conversation.
-    reply = [gr.ChatMessage(answer.text.replace("<", "&lt;").replace("![", "!\\["))]
+    reply = [gr.ChatMessage(answer.text.translate(AS_TEXT))]
     if answer.sources:
         titles = "\n".join(f"- {id}: {title}" for id, title in answer.sources.items())
         reply.append(gr.ChatMessage(titles, metadata={"title": "Sources"}))
@@ -45,11 +53,13 @@ def start(index: Index, llm: LLM, login: tuple[str, str] | None = None, **option
         description=ABOUT,
         examples=EXAMPLES,
         cache_examples=False,  # or some servers would send the examples to the model at every start
-        chatbot=gr.Chatbot(height="65vh", show_label=False, buttons=["copy"], allow_tags=False, latex_delimiters=[]),
+        chatbot=gr.Chatbot(height="65vh", show_label=False, buttons=[], allow_tags=False, latex_delimiters=[]),
+        stop_btn=False,  # it would throw the answer away, but we would still pay for it
+        concurrency_limit=AT_ONCE,
         api_visibility="private",
         analytics_enabled=False,
     )
-    options = {"footer_links": [], "run_history": False, "enable_monitoring": False, **options}
+    options = {"head": OWN_PICTURES, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
     _, address, link = page.launch(auth=login, **options)
     return address, link
 

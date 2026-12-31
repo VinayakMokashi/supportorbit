@@ -3,8 +3,8 @@
     uv run python -m scripts.photograph_app "How do I export my data to CSV?" picture.png
 
 It starts the real app with the real model, so it costs a fraction of a cent. It needs a browser
-for tests: uv run playwright install --only-shell chromium. With --share, it goes through a public
-link instead, and logs in with the name and the password from .env.
+for tests: uv run playwright install --only-shell --no-remove chromium. With --share, it goes
+through a public link instead, and logs in with the name and the password from .env.
 """
 
 import argparse
@@ -29,7 +29,7 @@ def photograph(address: str, question: str, picture: str, needs_login: bool) -> 
         box = page.get_by_placeholder("Type a message...")
         box.fill(question)
         box.press("Enter")
-        page.get_by_text("Sources").wait_for(timeout=60_000)
+        page.get_by_test_id("bot").first.wait_for(timeout=60_000)
         page.wait_for_timeout(1_000)  # the box with the sources slides open
         page.screenshot(path=picture)
         print(f"{question}\n\n" + "\n\n".join(part.inner_text() for part in page.get_by_test_id("bot").all()))

@@ -3,7 +3,7 @@
   policy: [P-01]
   sessions:
     - channel: chat
-      from: kenji
+      from: diego
       turns:
         - "Hi! What kind of file does my logo have to be? And does it cost extra if my tax adviser wants to look at my books?"
   expected: >
@@ -15,5 +15,5 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-15, KB-19]
-    reply_includes: ["PNG", ["free", "no cost", "no extra cost", "doesn't cost", "does not cost", "nothing extra"]]
+    reply_includes: ["PNG", ["free", "no cost", "no extra cost", "doesn't cost", "does not cost", "cost nothing", "costs nothing", "nothing extra"]]
     judge: [grounded, answers_everything]

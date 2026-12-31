@@ -61,13 +61,13 @@ This is the first version of the agent. It searches the help articles, gives the
 uv run python app.py
 ```
 
-This starts the same agent as a chat page. Open the address it prints, usually http://127.0.0.1:7860. Ctrl+C stops it. The page reads the help articles when it starts, so start it again after every `ingest`.
+This starts the same agent as a chat page. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
 
 ```
 uv run python app.py --share
 ```
 
-This also makes a public link. It works for as long as the program runs, but for a week at most, and everything goes through a server of the company behind Gradio, the library that draws the page. Visitors have to log in. So make up a name and a password first, and put them in `.env` as `APP_USERNAME` and `APP_PASSWORD`.
+This also makes a public link. It works for as long as the program runs, but for a week at most, and everything goes through a server of the company behind Gradio, the library that draws the page. Visitors have to log in. So make up a name and a long password first, and put them in `.env` as `APP_USERNAME` and `APP_PASSWORD`.
 
 For the link, Gradio downloads a small helper program. Some virus scanners block it, because attackers use the same tool to get into other people's networks. Then the program says that it could not make a link, and the page works only on your own computer.
 
@@ -79,7 +79,7 @@ uv run pytest
 
 These tests are free and need no API key. If the search model is not on your computer yet, they download it once (about 70 MB). After that, they need no internet. `uv run pytest -n 4` runs them four at a time.
 
-Some of them open the chat page in a browser made for tests. They are skipped until you install it with `uv run playwright install --only-shell chromium` (about 330 MB on your disk).
+Some of them open the chat page in a browser made for tests. They are skipped until you install it with `uv run playwright install --only-shell --no-remove chromium` (about 330 MB on your disk).
 
 ```
 uv run pytest -m live
