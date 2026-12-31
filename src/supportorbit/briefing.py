@@ -33,7 +33,9 @@ def write_briefing(person: Person | None, channel: Channel, earlier: list[Record
     """`earlier` are the conversations that this customer had before, the newest first."""
     if person is None:
         return UNKNOWN_SENDER
-    who = f"{person.name} is writing, {'in the chat' if channel == 'chat' else 'by email'}."
+    how = "in the chat" if channel == "chat" else "by email"
+    # Without the last sentence, one ticket in five guessed from the name whether somebody is "he" or "she".
+    who = f'{person.name} is writing, {how}. In a ticket, they are "the customer" or "they".'
     if not earlier:
         return f"{who} {NO_HISTORY}"
     return "\n\n".join([f"{who} {NOTES}", *(note(record, now) for record in earlier)])

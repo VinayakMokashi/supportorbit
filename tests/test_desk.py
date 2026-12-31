@@ -12,7 +12,6 @@ import pytest
 from supportorbit.agent import EARLIER, NOTHING_ARRIVED, ConversationOver
 from supportorbit.briefing import NO_HISTORY, UNKNOWN_SENDER
 from supportorbit.desk import BadAddress, open_desk
-from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Ticket
 from tests.fakes import START, Clock, FakeClient, note, reply, wants
@@ -59,7 +58,7 @@ def test_another_customer_gets_nothing_of_it(desk):
     chat.write_note()
     desk.open("email", "priya.nair@example.com").reply("Just following up on yesterday.")
     message = first_message(desk)
-    assert message.startswith(f"Priya Nair is writing, by email. {NO_HISTORY}\n\n")
+    assert message.startswith("Priya Nair is writing, by email. ") and f"{NO_HISTORY}\n\n" in message
     assert "header row" not in message and "Tom" not in message
 
 
@@ -382,8 +381,7 @@ def test_a_conversation_ends_even_if_the_note_fails(desk):
 
 def test_the_real_tools_the_real_memory_and_the_made_up_past(fake_model, kb, monkeypatch, tmp_path):
     """Only the model is fake."""
-    build_index(kb.folder, kb.index)
-    monkeypatch.setattr("supportorbit.desk.open_index", lambda: open_index(kb.folder, kb.index))
+    monkeypatch.setattr("supportorbit.desk.open_index", kb.in_memory)
     client = FakeClient(wants("lookup_order", order_id="48213"), reply("It is active."), reply("Hello."))
     with open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db") as desk:
         talk = desk.open("email", TOMS_ADDRESS)

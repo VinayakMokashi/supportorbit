@@ -9,7 +9,6 @@ from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS, new_part
 from supportorbit.briefing import NO_HISTORY
 from supportorbit.desk import Desk
 from supportorbit.kb.answer import UnusableMessage
-from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.mcp_client import ToolCall
 from supportorbit.memory import Memory
@@ -44,12 +43,11 @@ def talk(fake_model, kb, tmp_path):
     """Start a conversation in which the model says these things. Without an address, it is Tom who writes."""
 
     def talk(*answers, channel="chat", address="tom"):
-        build_index(kb.folder, kb.index)
         client, tools, memory = FakeClient(*answers), FakeTools(), Memory(tmp_path / "memory.db")
         for customer in load(TODAY).customers:
             memory.add_customer(customer)
         clock = Clock(datetime(2026, 12, 31, 9, tzinfo=UTC))
-        desk = Desk(open_index(kb.folder, kb.index), LLM(client), tools, memory, clock)
+        desk = Desk(kb.in_memory(), LLM(client), tools, memory, clock)
         return desk.open(channel, address), client.requests, tools.calls
 
     return talk
@@ -66,7 +64,7 @@ def test_a_question_that_needs_no_tool(talk):
     assert request["system"][0]["text"] == system_prompt(TODAY)
     assert request["tools"] == FakeTools.descriptions and request["tool_choice"] == {"type": "auto"}
     [message] = request["messages"]
-    assert message["content"].startswith(f"Tom Reyes is writing, in the chat. {NO_HISTORY}\n\n")
+    assert message["content"].startswith("Tom Reyes is writing, in the chat. ") and f"{NO_HISTORY}\n\n" in message["content"]
     assert '<article id="KB-01"' in message["content"] and message["content"].endswith("<message>\nHow do I export?\n</message>")
     assert "cannot look up orders" not in message["content"], "this agent can"
     assert (answer.text, answer.sources, answer.calls) == ("Press **Export** [KB-01].", {"KB-01": "Article 1"}, [])

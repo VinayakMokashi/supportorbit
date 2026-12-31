@@ -4,7 +4,6 @@ import pytest
 
 from scripts import talk
 from supportorbit.desk import open_desk
-from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
 from tests.fakes import FakeClient, note, reply, wants
 
@@ -14,8 +13,7 @@ def say(fake_model, kb, tmp_path, monkeypatch):
     """Somebody writes in the terminal, and the model says these things. Returns what the model got to read."""
 
     def say(*answers, sender="tom", messages=("Where is my order?",)):
-        build_index(kb.folder, kb.index)
-        monkeypatch.setattr("supportorbit.desk.open_index", lambda: open_index(kb.folder, kb.index))
+        monkeypatch.setattr("supportorbit.desk.open_index", kb.in_memory)
         client = FakeClient(*answers)
         monkeypatch.setattr(talk, "open_desk", lambda: open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db"))
         talk.main([sender, *messages])

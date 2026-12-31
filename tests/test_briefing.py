@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from supportorbit.briefing import NO_HISTORY, UNKNOWN_SENDER, due, write_briefing
+from supportorbit.briefing import NO_HISTORY, NOTES, UNKNOWN_SENDER, due, write_briefing
 from supportorbit.memory import Message, Person, Record, Ticket
 
 NOW = datetime(2026, 12, 31, 12, 0, tzinfo=UTC)  # a Thursday
@@ -37,8 +37,9 @@ def test_when_a_promised_time_is_over(priority, opened, over):
 
 
 def test_the_first_lines_say_who_is_writing_and_how():
-    assert write_briefing(TOM, "chat", [], NOW) == f"Tom Reyes is writing, in the chat. {NO_HISTORY}"
-    assert write_briefing(TOM, "email", [record()], NOW).startswith("Tom Reyes is writing, by email. ")
+    in_a_ticket = 'In a ticket, they are "the customer" or "they".'
+    assert write_briefing(TOM, "chat", [], NOW) == f"Tom Reyes is writing, in the chat. {in_a_ticket} {NO_HISTORY}"
+    assert write_briefing(TOM, "email", [record()], NOW).startswith(f"Tom Reyes is writing, by email. {in_a_ticket} {NOTES}\n\n<note")
 
 
 def test_a_note_holds_everything_that_the_agent_needs_to_go_on():
