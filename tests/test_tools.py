@@ -233,7 +233,8 @@ def test_a_number_is_never_given_twice(system):
     assert len(set(ids)) == 40
     with closing(connect(system)) as db, db:
         db.execute("DELETE FROM tickets WHERE number > 1010")
-    assert create_ticket("Help.", "low", TOM, system=system)["ticket_id"] == "T-1051"
+    refresh(TODAY, system)
+    assert create_ticket("Help.", "low", TOM, system=system)["ticket_id"] == "T-1051", "not even after a restart"
 
 
 @pytest.mark.parametrize(
