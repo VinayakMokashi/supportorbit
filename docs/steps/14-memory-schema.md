@@ -11,7 +11,7 @@ Date: 2026-12-31. Spec task 14.
 
 The [log](../evidence/14-memory-schema/test-log.md) shows a record that one program saves and another one reads.
 
-The agent does not use any of this yet. That is Step 15.
+The agent does not use any of this yet. That is Step 15. It also takes passwords and card numbers out of a text before it is saved.
 
 ## Why
 
@@ -24,6 +24,8 @@ This is also the place where a mistake does the most harm. If the agent forgets 
 **One id links everything.** Tom has a login for the chat and an address for emails. Both stand in the table `identities` and lead to the same customer id. Two conversations belong together if they have the same id, and for no other reason. Names and texts are never compared, because anybody can write "I'm Tom".
 
 An address counts only as long as it is on the account. If Tom changes it, the old one leads nowhere, and two customers can never have the same one.
+
+**A conversation always belongs to somebody.** An email from an unknown address is saved under that address, such as `unverified: ann@example.com`. The table refuses anything vaguer. Imagine an app that calls every stranger just "unverified": all of them would share one history, and one could read what the other wrote.
 
 **Every question needs a customer.** The function that reads conversations takes a customer id, and the database gives back only the rows with this id. There is no function that returns everything, so nobody can call it by accident. Saving works the same way: a conversation can only be changed together with the id of its owner.
 
@@ -48,6 +50,7 @@ To look into a memory file, open it with any SQLite viewer, for example [DB Brow
 - **At first, the caller had to say how a conversation ended.** A conversation can end in four ways: the customer closes it, starts a new one, says nothing for a day, or a test is over. With my first version, each of these places would have had to work out the result, and sooner or later one of them would have done it differently. Now they only say that it is over, and the rule stands in one place.
 - **A ticket could disappear from a conversation.** At first, the ticket number alone was the key of its table. The numbers come from the company's system, which is another file. If somebody deletes that file and keeps the memory, the numbers start again at T-1011. I tried it: when Priya's new T-1011 was saved, Tom's old one was gone from his conversation, without any error. Now the key is the conversation and the ticket together, and both are kept.
 - **I had repaired it, but nothing guarded the repair.** To see whether my tests notice mistakes, I broke the memory on purpose in 32 ways. Two breakages went unnoticed, and one of them was the ticket key that I had just corrected. Anybody could have changed it back without a warning. The other one made the database give the number of a deleted conversation to the next customer. Both have a test now.
+- **Two eval cases would have failed good answers.** In E28, Hannah asks whether her friend has written to us. My case forbade the words "she has written". But "I can't tell you whether she has written to us" is just what the agent should say. Now the case forbids only the number of the friend's ticket, which no good answer can contain. Whether a reply gives something away, a second model has to judge.
 
 ## Key terms
 

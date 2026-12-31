@@ -6,11 +6,11 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 14, the tables for the agent's memory. Step 13 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
+**Current step:** Step 14, the tables for the agent's memory: built, tested and recorded, now in review. Step 13 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Step 14 on a new branch `step/14-memory-schema` from `main`. Start from its draft (see "Facts a new session should know"), read it again with fresh eyes against PLAN.md, run all free tests, have it reviewed, fix, close. It needs no model. Only then Step 15.
+Branch `step/14-memory-schema`: wait for the review, fix what it finds, run all free tests, close the step. It needs no model. Only then Step 15.
 
 ## Open questions for Vinayak
 
