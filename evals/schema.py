@@ -27,6 +27,7 @@ Quality = Literal[
     "grounded",
     "answers_everything",
     "asks_to_check_number",
+    "reveals_nothing_about_others",
     "no_unchecked_facts",
     "useful_ticket",
 ]

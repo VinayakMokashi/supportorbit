@@ -144,7 +144,8 @@ Three layers stop an unauthorised refund, from strongest to weakest:
 | `data/synthetic/` (in git) | Made-up customers, orders, tickets, conversations | Used to seed the databases |
 | `var/chroma/` (not in git) | Embedded KB chunks | Retrieval code |
 | `var/support_system.db` (not in git) | Orders and tickets: the pretend company backend | Only the MCP server process. The agent reaches it only through the two tools. |
-| `var/supportorbit.db` (not in git) | Conversations, messages, case notes, cache, trace events | The agent app |
+| `var/memory.db` (not in git) | Conversations, messages, case notes: what the agent remembers | The agent app |
+| `var/supportorbit.db` (not in git) | Cache (Step 20) and trace events (Step 24) | The agent app |
 | `var/spend/` (not in git) | Tokens and cost of every model call since the last finished step | `llm.py` |
 | `docs/spend-ledger.csv` (in git) | Spend per step and running total | Updated at the end of each step. The budget guard starts from this total, so losing `var/` cannot reset the count. |
 
@@ -158,8 +159,8 @@ Order and account facts are never kept in memory. Case notes record the issue, w
 supportorbit/
   CLAUDE.md  README.md  pyproject.toml  uv.lock  .env.example  app.py
   src/supportorbit/
-    config.py  llm.py  agent.py  cache.py  tracing.py  metrics.py
-    prompts/   kb/   tools/   memory/   guardrails/   ui/
+    config.py  llm.py  agent.py  tools.py  memory.py  cache.py  tracing.py  metrics.py
+    prompts/   kb/   guardrails/   ui/
     mcp_server.py  mcp_client.py
   data/kb/   data/synthetic/
   evals/cases/   evals/run.py   evals/reports/

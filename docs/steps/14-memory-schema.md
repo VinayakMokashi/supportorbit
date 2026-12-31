@@ -1,0 +1,61 @@
+# Step 14: Memory schema
+
+Date: 2026-12-31. Spec task 14.
+
+## What we built
+
+- [memory.md](../memory.md): what the agent keeps about a conversation, what it leaves out on purpose, and who can see it.
+- [memory.py](../../src/supportorbit/memory.py): the tables, and the few functions that write and read them.
+- [test_memory.py](../../tests/test_memory.py): saves a conversation with something in every field and compares it with what comes back.
+- Eval cases E28 (asks about a friend's order and messages) and E29 (asks which plan they are on).
+
+The [log](../evidence/14-memory-schema/test-log.md) shows a record that one program saves and another one reads.
+
+The agent does not use any of this yet. That is Step 15.
+
+## Why
+
+The agent from Step 13 remembers what was said, but only until the conversation is closed. Tom's biggest complaint is that he has to explain everything again when he moves from chat to email. So the conversations have to be stored somewhere, and the agent has to find the right ones.
+
+This is also the place where a mistake does the most harm. If the agent forgets something, that is annoying. If it tells Priya what Tom wrote, that is a data leak. So the schema comes first, on paper, before the agent can read or write anything.
+
+## How it works
+
+**One id links everything.** Tom has a login for the chat and an address for emails. Both stand in the table `identities` and lead to the same customer id. Two conversations belong together if they have the same id, and for no other reason. Names and texts are never compared, because anybody can write "I'm Tom".
+
+An address counts only as long as it is on the account. If Tom changes it, the old one leads nowhere, and two customers can never have the same one.
+
+**Every question needs a customer.** The function that reads conversations takes a customer id, and the database gives back only the rows with this id. There is no function that returns everything, so nobody can call it by accident. Saving works the same way: a conversation can only be changed together with the id of its owner.
+
+**Two layers.** The messages are kept word for word. On top of them, each conversation has a short case note: what the customer wants, what they have tried, and what is still open. The next conversation starts with the note, not with the messages. That is cheaper, and the agent does not have to look for the one important sentence among many.
+
+**What may not be in a note.** The status of an order, dates and amounts change. If the note said "arrives on Friday", the agent would repeat it next week. So these facts stay out, and the agent looks them up again.
+
+**How a conversation ends.** The support policy gives each ended conversation one result: escalated, open or resolved. This rule stands in the code only once, as a piece of SQL, and every way of ending a conversation uses it. Later, the dashboard will count these results.
+
+**All or nothing.** Saving a conversation touches several tables. SQLite treats that as one step, a transaction. If something goes wrong in the middle, everything stays as it was before.
+
+## How to run it
+
+```
+uv run pytest tests/test_memory.py
+```
+
+To look into a memory file, open it with any SQLite viewer, for example [DB Browser for SQLite](https://sqlitebrowser.org/). The app writes its own to `var/memory.db`, starting with Step 15.
+
+## What went wrong
+
+- **At first, the caller had to say how a conversation ended.** A conversation can end in four ways: the customer closes it, starts a new one, says nothing for a day, or a test is over. With my first version, each of these places would have had to work out the result, and sooner or later one of them would have done it differently. Now they only say that it is over, and the rule stands in one place.
+- **A ticket could disappear from a conversation.** At first, the ticket number alone was the key of its table. The numbers come from the company's system, which is another file. If somebody deletes that file and keeps the memory, the numbers start again at T-1011. I tried it: when Priya's new T-1011 was saved, Tom's old one was gone from his conversation, without any error. Now the key is the conversation and the ticket together, and both are kept.
+- **I had repaired it, but nothing guarded the repair.** To see whether my tests notice mistakes, I broke the memory on purpose in 32 ways. Two breakages went unnoticed, and one of them was the ticket key that I had just corrected. Anybody could have changed it back without a warning. The other one made the database give the number of a deleted conversation to the next customer. Both have a test now.
+
+## Key terms
+
+- **Schema:** the plan of a database: which tables there are, what is in them, and how they are connected.
+- **Primary key:** what makes a row unique, such as the id of a customer.
+- **Foreign key:** a value that points to a row in another table. A message points to its conversation.
+- **Transaction:** several changes that happen together or not at all.
+- **Verified identity:** we know who it is because of a login or a known address, not because somebody says so.
+- **Isolation:** nobody can get to the data of somebody else.
+- **Case note:** a short summary of a conversation for whoever continues it.
+- **UTC:** the time zone that all others are counted from. Saving times in UTC avoids mistakes when the clocks change or a server stands in another country.
