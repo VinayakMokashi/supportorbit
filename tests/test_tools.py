@@ -1,6 +1,7 @@
-"""The tools, called directly. docs/tools.md says what they have to do."""
+"""The two tools, called directly. docs/tools.md says what they have to do."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta, timezone
@@ -9,8 +10,8 @@ import pytest
 
 from supportorbit.support_system import connect, refresh, today
 from supportorbit.synthetic import load
-from supportorbit.tools import lookup_order
-from tests.test_tools_doc import LOOKUP, examples, table
+from supportorbit.tools import create_ticket, lookup_order
+from tests.test_tools_doc import LOOKUP, TICKET, examples, table
 
 TODAY = date(2026, 12, 31)
 TOM, PRIYA = "C-101", "C-102"
@@ -21,6 +22,9 @@ def system(tmp_path):
     file = tmp_path / "new folder" / "system.db"
     refresh(TODAY, file)
     return file
+
+
+# --- looking up an order -----------------------------------------------------
 
 
 def test_the_example_in_the_documentation_is_real(system):
@@ -134,3 +138,131 @@ def test_the_company_works_in_utc(monkeypatch):
 
     monkeypatch.setattr("supportorbit.support_system.datetime", Clock)
     assert today() == date(2041, 1, 1)
+
+
+# --- opening a ticket --------------------------------------------------------
+
+
+def tickets(system) -> list[dict]:
+    with closing(connect(system)) as db:
+        return [dict(row) for row in db.execute("SELECT * FROM tickets ORDER BY number")]
+
+
+def test_the_ticket_example_in_the_documentation_is_real(system):
+    asked, answered, _ = examples(TICKET)
+    assert create_ticket(**asked, customer_id=TOM, system=system) == answered
+
+
+def test_a_new_ticket_is_saved_with_everything_a_person_needs(system, monkeypatch):
+    monkeypatch.setattr("supportorbit.tools.today", lambda: date(2027, 1, 2))
+    before = tickets(system)
+    answer = create_ticket(" The export is empty.\n", "normal", TOM, "V-12", system)
+    assert answer == {"ticket_id": "T-1011", "priority": "normal", "reply_within": "2 working days"}
+    *others, new = tickets(system)
+    assert others == before
+    assert new == {
+        "number": 1011,
+        "customer": TOM,
+        "priority": "normal",
+        "status": "open",
+        "opened": "2027-01-02",
+        "closed": None,
+        "summary": "The export is empty.",
+        "outcome": None,
+        "conversation": "V-12",
+    }
+
+
+@pytest.mark.parametrize("address", ["ann@example.com", "x'); DROP TABLE tickets; --@example.com"])
+def test_a_stranger_gets_a_ticket_that_keeps_the_address(system, address):
+    """The address comes from outside, so it can hold anything, even commands for the database."""
+    before = tickets(system)
+    assert create_ticket("Wants a person.", "normal", f"unverified: {address}", system=system)["ticket_id"] == "T-1011"
+    *others, new = tickets(system)
+    assert others == before
+    assert new["customer"] == f"unverified: {address}"
+
+
+def test_the_old_tickets_are_there_too(system):
+    old = [(f"T-{row['number']}", row["customer"], row["priority"], row["status"], row["summary"]) for row in tickets(system)]
+    assert old == [(ticket.id, ticket.customer, ticket.priority, ticket.status, ticket.summary) for ticket in load(TODAY).tickets]
+
+
+def test_a_restart_keeps_the_tickets_of_the_agent_and_never_gives_a_number_twice(system):
+    create_ticket("The export is empty.", "normal", TOM, system=system)
+    opened = tickets(system)[-1]
+    refresh(date(2027, 1, 5), system)
+    assert tickets(system)[-1] == opened
+    assert [row["opened"] for row in tickets(system)[:-1]] == [ticket.opened.isoformat() for ticket in load(date(2027, 1, 5)).tickets]
+    assert create_ticket("Help.", "low", TOM, system=system)["ticket_id"] == "T-1012"
+
+
+@pytest.mark.parametrize("priority", ["low", "normal", "high", "urgent"])
+def test_every_priority_comes_with_the_time_the_policy_promises(system, priority):
+    assert create_ticket("Help.", priority, TOM, system=system)["reply_within"] == table(TICKET, "`priority`")[priority]
+
+
+def test_a_number_is_never_given_twice(system):
+    with ThreadPoolExecutor(8) as pool:
+        ids = list(pool.map(lambda _: create_ticket("Help.", "low", TOM, system=system)["ticket_id"], range(40)))
+    assert len(set(ids)) == 40
+    with closing(connect(system)) as db, db:
+        db.execute("DELETE FROM tickets WHERE number > 1010")
+    assert create_ticket("Help.", "low", TOM, system=system)["ticket_id"] == "T-1051"
+
+
+@pytest.mark.parametrize(
+    ("summary", "priority", "customer", "error"),
+    [
+        ("", "low", TOM, "invalid_summary"),
+        (" \n", "low", TOM, "invalid_summary"),
+        ("x" * 2001, "low", TOM, "invalid_summary"),
+        ("Help.", "asap", TOM, "unknown_priority"),
+        ("Help.", "", TOM, "unknown_priority"),
+        ("Help.", "low", None, "no_customer"),
+        ("Help.", "low", "", "no_customer"),
+        ("Help.", "low", "tom", "no_customer"),
+        ("Help.", "low", "unverified: ", "no_customer"),
+        ("Help.", "low", 101, "no_customer"),
+        (None, "low", TOM, "invalid_call"),
+        (["Help."], "low", TOM, "invalid_call"),
+        ("Help.", None, TOM, "invalid_call"),
+        ("Help.", ["low"], TOM, "invalid_call"),
+    ],
+)
+def test_a_wrong_call_opens_no_ticket_and_says_what_is_wrong(system, summary, priority, customer, error):
+    before = tickets(system)
+    answer = create_ticket(summary, priority, customer, system=system)
+    assert list(answer) == ["error", "message"]
+    assert answer["error"] == error and answer["message"]
+    assert tickets(system) == before
+
+
+def test_a_long_summary_is_kept_whole(system):
+    create_ticket("x" * 2000, "low", TOM, system=system)
+    assert tickets(system)[-1]["summary"] == "x" * 2000
+
+
+def test_a_summary_with_half_an_emoji_is_saved_without_it(system):
+    """A browser can send such a character, and no file can hold it."""
+    assert create_ticket("The export is empty \ud83d again.", "low", TOM, system=system)["ticket_id"] == "T-1011"
+    assert tickets(system)[-1]["summary"] == "The export is empty  again."
+
+
+def test_when_the_system_is_away_no_ticket_is_promised(system, tmp_path):
+    unavailable = {"error": "unavailable", "message": "The company's system does not answer."}
+    missing = tmp_path / "missing.db"
+    assert create_ticket("Help.", "low", TOM, system=missing) == unavailable
+    assert not missing.exists()
+    system.write_text("not a database" * 100)
+    assert create_ticket("Help.", "low", TOM, system=system) == unavailable
+
+
+def test_the_page_lists_every_way_in_which_a_ticket_can_fail(system, tmp_path):
+    calls = [("", "low", TOM, None, system), ("Help.", "asap", TOM, None, system), ("Help.", "low", None, None, system)]
+    calls += [(None, "low", TOM, None, system), ("Help.", "low", TOM, None, tmp_path / "missing.db")]
+    assert {create_ticket(*call)["error"] for call in calls} == set(table(TICKET, "`error`"))
+
+
+def test_the_example_of_an_error_in_the_documentation_is_real(system):
+    assert create_ticket("Help.", "asap", TOM, system=system) == examples(TICKET)[2]
