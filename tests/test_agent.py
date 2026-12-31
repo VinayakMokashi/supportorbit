@@ -100,12 +100,33 @@ def test_a_model_that_goes_in_circles_has_to_answer_in_the_end(talk):
     assert len(calls) == ROUNDS - 1
 
 
-@pytest.mark.parametrize("stop_reason", ["max_tokens", "refusal", "end_turn"])
+@pytest.mark.parametrize("stop_reason", ["max_tokens", "refusal"])
 def test_half_a_tool_call_never_runs(talk, stop_reason):
     chat, _, calls = talk(wants("create_ticket", stop_reason=stop_reason))
     with pytest.raises(RuntimeError, match=stop_reason):
         chat.reply("Hello?")
     assert calls == [] and chat.messages == []
+
+
+def nothing_said():
+    return [reply(content=[THINKING]), reply(" \n"), wants("create_ticket", stop_reason="end_turn")]
+
+
+@pytest.mark.parametrize("which", range(3), ids=["only thoughts", "only spaces", "a tool it does not wait for"])
+def test_a_model_that_ends_without_a_word_is_asked_again(talk, which):
+    chat, requests, calls = talk(wants("lookup_order"), nothing_said()[which], reply("It is active."))
+    assert chat.reply("Where is my order?").text == "It is active."
+    assert requests[2] == requests[1], "it does not see that it said nothing"
+    assert [name for name, *_ in calls] == ["lookup_order"]
+    assert [message["role"] for message in chat.messages] == ["user", "assistant", "user", "assistant"]
+    assert as_data(chat.messages[-1]["content"]) == [{"type": "text", "text": "It is active."}]
+
+
+def test_a_model_that_never_says_a_word_is_an_error(talk):
+    chat, requests, _ = talk(*[nothing_said()[0]] * ROUNDS)
+    with pytest.raises(RuntimeError, match="did not finish"):
+        chat.reply("Hello?")
+    assert len(requests) == ROUNDS and chat.messages == []
 
 
 # --- more than one message ---------------------------------------------------

@@ -5,7 +5,7 @@ from datetime import date
 
 from supportorbit.kb.answer import CHUNKS, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
-from supportorbit.llm import LLM
+from supportorbit.llm import LLM, text_of
 from supportorbit.mcp_client import ToolBox, ToolCall
 from supportorbit.prompts import system_prompt
 
@@ -47,12 +47,14 @@ class Conversation:
                 tools=self.tools.descriptions,
                 tool_choice={"type": "auto" if number < ROUNDS else "none"},
             )
-            if answer.stop_reason != "tool_use":
+            if answer.stop_reason == "tool_use":
+                messages += self._use_tools(answer.content, calls)
+                # Now, and not at the end: if the next call to the model fails, the ticket is open all the
+                # same. When the customer tries again, the agent has to know that.
+                self._remember(question, hits, messages)
+            elif answer.stop_reason != "end_turn" or text_of(answer):
                 break
-            messages += self._use_tools(answer.content, calls)
-            # Now, and not at the end: if the next call to the model fails, the ticket is open all the
-            # same. When the customer tries again, the agent has to know that.
-            self._remember(question, hits, messages)
+            # Once in a while, the model ends without a word. Then we leave that out and ask again.
         text = finished_text(answer)
         self._remember(question, hits, [*messages, {"role": "assistant", "content": answer.content}])
         return Reply(text, named_in(text, self.articles), hits, calls)

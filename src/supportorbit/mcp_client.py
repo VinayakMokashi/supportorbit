@@ -54,5 +54,15 @@ def open_tools(system: Path = SUPPORT_SYSTEM) -> Iterator[ToolBox]:
     server = StdioServerParameters(command=sys.executable, args=[*SERVER, str(system)])
     # The library works with async functions and the rest of our app does not. A portal is a thread
     # of its own that runs them for us.
-    with start_blocking_portal() as portal, portal.wrap_async_context_manager(Client(server, read_timeout_seconds=LONGEST_START)) as client:
-        yield ToolBox(portal, client)
+    with start_blocking_portal() as portal:
+        connection = portal.wrap_async_context_manager(Client(server, read_timeout_seconds=LONGEST_START))
+        try:
+            client = connection.__enter__()
+        except Exception as problem:
+            raise RuntimeError("The program with the tools does not start. It says why in its own message above.") from problem
+        try:
+            yield ToolBox(portal, client)
+        finally:
+            # A `with` would tell the library about an error in our own code. It would wrap that in a group of
+            # errors, which no `except RuntimeError` catches.
+            connection.__exit__(None, None, None)

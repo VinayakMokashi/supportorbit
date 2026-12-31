@@ -186,6 +186,19 @@ def test_a_server_that_starts_slowly_still_works(system, monkeypatch):
     assert json.loads(call.output) == lookup_order("48213", TOM, system)
 
 
+def test_a_server_that_cannot_start_says_so_in_plain_words(tmp_path):
+    file = tmp_path / "system.db"
+    file.write_text("not a database" * 100)
+    with pytest.raises(RuntimeError, match="does not start"), open_tools(file):
+        pass
+
+
+def test_an_error_in_our_own_code_comes_out_as_it_is(tmp_path):
+    """Whoever holds a conversation wants to catch a lost connection to the model, and not a group of errors."""
+    with pytest.raises(RuntimeError, match="no internet"), open_tools(tmp_path / "system.db"):
+        raise RuntimeError("no internet")
+
+
 @pytest.mark.parametrize("trouble", ["1 / 0", "os._exit(1)", "time.sleep(60)"], ids=["bug", "crash", "silence"])
 def test_whatever_goes_wrong_in_the_server_the_agent_hears_that_it_is_unavailable(tmp_path, monkeypatch, trouble):
     start_instead(monkeypatch, f"tools.lookup_order = lambda *_: {trouble}")

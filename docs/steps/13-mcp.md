@@ -32,11 +32,14 @@ The chat page still uses the simple agent from Step 8. It switches to this one i
 search the help articles
 repeat, six times at most:
     ask the model
-    if it wants tools:  run them, add the results to the conversation, go on
-    otherwise:          this is the answer, stop
+    if it wants tools:   run them, add the results to the conversation, go on
+    if it says nothing:  go on
+    otherwise:           this is the answer, stop
 ```
 
 In the sixth round, the model may no longer ask for tools. Otherwise, a confused model could go in circles, and we would pay for every round.
+
+Once in a while, the model ends its turn without a word. The loop leaves that turn out of the conversation and asks again.
 
 **4. The customer id stays outside.** With each call, the client sends the id in a part of the message called `_meta`. The model sees neither the id nor the place for it. If it invents an input called `customer_id`, the server ignores it. A test tries exactly that.
 
@@ -68,7 +71,7 @@ With the last version, I sent 24 more messages that held a password, a card numb
 
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
-uv run pytest tests/test_mcp.py tests/test_agent.py
+uv run pytest tests/test_mcp.py tests/test_agent.py tests/test_talk.py
 uv run pytest -m live tests/live/test_agent_live.py
 ```
 
@@ -79,6 +82,8 @@ The first and the last command need an API key. An answer costs about a tenth of
 - **"I'll add that to the ticket."** The agent said this when a customer added a detail. It sounds helpful, but no tool can change a ticket, so the detail would have been lost. The prompt now says that nobody can change an open ticket, and that a new one can name the old one. In six conversations after that, the agent offered to pass the details on, which it can do.
 - **It said sorry for something else.** In the first version, I gave the model only the text of its earlier answers. In a later message, it apologised for things that nobody had complained about. Since it gets its own earlier messages back unchanged, that is gone.
 - **It made up what it could not know.** Our page about the tools says that a ticket names the channel, chat or email. So I asked the model for that, although nothing had told it. In 4 of 9 tickets, it simply wrote "in chat". A model that is asked for a fact tends to give one. Now the description asks only for things that stand in the conversation. The channel follows in Step 15, when the app tells the agent about it.
+- **The model said nothing.** In one trial, an answer came back empty: the model ended its turn without writing any text. Our code stopped with an error, and the customer would have had to write again. Anthropic's guide knows this case. It says to leave the empty turn out and to ask again, so the loop now does that. It is rare: in the next 97 calls for an answer, it did not happen again.
+- **An error in a parcel.** The same trial showed a second mistake. `talk.py` is meant to catch a failed call to the model and to print one clear line. But the MCP library packs every error that happens while it is connected into a group of errors, and `except RuntimeError` does not look inside a group. The result would have been a page of code instead of one line. Now our own errors come out as they are, and if the server cannot start, a plain sentence says so. The new tests for `talk.py` check the one clear line.
 - **The library had its own words for errors.** If a call had no order number, the MCP library answered by itself, with a long text about "validation errors" and a link to another library. That was not the form we had promised in `tools.md`, and it showed how our server is built. The review of Step 10 found it. Now a few lines in the server turn all of this into `invalid_call`.
 - **A time limit in the wrong place.** The limit of 20 seconds was meant for a call. But the way I had written it, it also held for the start of the server, which has to load a lot of code first. On this computer, that took up to 14 seconds while other programs were busy. On a worse day, the agent would not have started at all. Now the start has a limit of its own, two minutes.
 - **A test that proved nothing.** To guard this, I wrote a test with a server that starts three seconds late. It passed. Then I put the mistake back in on purpose, and it still passed. The reason: the library first makes a short try of its own and only then uses our limit, and three seconds fell into that first try. The test now makes the first try shorter than the start, and it fails when the limit is wrong.
