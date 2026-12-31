@@ -9,12 +9,12 @@ from supportorbit.memory import Message, Person, Record, Ticket
 
 NOW = datetime(2026, 12, 31, 12, 0, tzinfo=UTC)  # a Thursday
 TOM = Person("C-101", "Tom Reyes")
-SAID = [Message("customer", "Where is the button?", NOW), Message("agent", "There.", NOW), Message("customer", "Thanks.", NOW)]
+SAID = [Message(*said, NOW) for said in (("customer", "Where is the button?"), ("agent", "There."), ("customer", "Thanks."), ("agent", "Bye."))]
 
 
 def record(days_ago=1, **parts) -> Record:
     """An earlier conversation of Tom's."""
-    given = {"messages": SAID, "issue": "The export is empty.", "result": "resolved", "noted": 3, **parts}
+    given = {"messages": SAID, "issue": "The export is empty.", "result": "resolved", "noted": 4, **parts}
     return Record("V-12", TOM.id, "chat", "live", NOW - timedelta(days=days_ago, hours=1), **given)
 
 
@@ -105,13 +105,13 @@ def test_several_notes_stay_in_order_and_empty_parts_are_left_out():
 def test_without_a_note_the_customers_own_words_have_to_do():
     text = write_briefing(TOM, "chat", [record(issue="", noted=0)], NOW)
     words = "This part is not in the notes yet. The customer's own words:\ncustomer: Where is the button?\ncustomer: Thanks.\n"
-    assert f">\n{words}Our app failed" in text and "There." not in text
+    assert f">\n{words}</note>" in text and "There." not in text
 
 
-@pytest.mark.parametrize(("noted", "failed"), [(0, False), (2, True), (3, False)])
-def test_the_agent_knows_whether_the_last_message_got_an_answer(noted, failed):
-    messages = SAID if failed else SAID[:2]
-    text = write_briefing(TOM, "chat", [record(messages=messages, noted=noted)], NOW)
+@pytest.mark.parametrize(("messages", "noted", "failed"), [(2, 0, False), (2, 2, False), (3, 2, True), (3, 3, True)])
+def test_the_agent_knows_whether_the_last_message_got_an_answer(messages, noted, failed):
+    """Also if the note covers that message."""
+    text = write_briefing(TOM, "chat", [record(messages=SAID[:messages], noted=noted)], NOW)
     assert ("Our app failed, so the last message got no answer." in text) is failed
 
 
@@ -132,6 +132,16 @@ def test_the_agent_knows_whether_the_customer_has_heard_of_a_ticket(minutes, kno
     messages = [Message("customer", "It is broken.", NOW - timedelta(hours=1)), Message("agent", "Hm.", NOW + timedelta(minutes=minutes))]
     text = write_briefing(TOM, "chat", [record(messages=messages, tickets=[ticket])], NOW)
     assert ("The customer does not know about this ticket" in text) is not knows
+
+
+@pytest.mark.parametrize(
+    ("sender", "text", "knows"),
+    [("agent", "There is a ticket, T-1011.", True), ("customer", "Is there a ticket, say T-1011?", False), ("agent", "It is T-10112.", False)],
+)
+def test_another_conversation_may_have_told_them_since(sender, text, knows):
+    broken = record(3, messages=[Message("customer", "It is broken.", NOW)], tickets=[Ticket("T-1011", "normal", NOW)])
+    briefing = write_briefing(TOM, "chat", [record(1, messages=[Message(sender, text, NOW)]), broken], NOW)
+    assert ("The customer does not know about this ticket" in briefing) is not knows
 
 
 def test_somebody_unknown_gets_no_history_even_if_there_is_one():

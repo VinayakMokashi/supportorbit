@@ -2,11 +2,13 @@
 
 from datetime import UTC, date, datetime, timedelta
 from itertools import pairwise
+from time import process_time
 
 import pytest
 
-from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS, new_part
+from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, OUR_ADDRESS, ROUNDS, new_part
 from supportorbit.briefing import NO_HISTORY
+from supportorbit.config import ROOT
 from supportorbit.desk import Desk
 from supportorbit.kb.answer import UnusableMessage
 from supportorbit.llm import LLM
@@ -211,6 +213,17 @@ def test_a_message_that_got_no_answer_reaches_the_model_with_the_next_one(talk):
     assert second[-1]["content"].endswith("<message>\ncustomer: Thanks.\n</message>"), "and only until there is an answer"
 
 
+def test_what_the_customer_wrote_last_counts_even_if_they_wrote_it_before(talk):
+    """If we dropped the third message, the customer would want to keep the plan."""
+    chat, requests, _ = talk(*[RuntimeError("no internet")] * 3, reply("Yes."))
+    for text in ("Please cancel my plan.", "No, wait. I want to keep it.", "Please cancel my plan."):
+        with pytest.raises(RuntimeError):
+            chat.reply(text)
+    chat.reply("Did you get that?")
+    said = "customer: Please cancel my plan.\ncustomer: No, wait. I want to keep it.\ncustomer: Please cancel my plan.\ncustomer: Did you get that?"
+    assert requests[-1]["messages"][0]["content"].endswith(f"<message>\n{said}\n</message>")
+
+
 def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
     """The customer has seen only an error, and the model has to know that, too."""
     chat, requests, calls = talk(wants("create_ticket", text="Done."), RuntimeError("no internet"), reply("Your ticket is open."), reply("Yes."))
@@ -314,7 +327,43 @@ def test_a_chat_message_is_read_as_a_whole(talk):
     assert "\ncustomer: > Try again later\n" in requests[0]["messages"][0]["content"]
 
 
-@pytest.mark.parametrize("text", ["> 5 invoices are wrong", "5 > 3, or what?\nIt is > 3."])
+HEADS = [
+    f"From: Tallybrindle <{OUR_ADDRESS}>",
+    f"-----Original Message-----\nFrom: {OUR_ADDRESS}",
+    f"________________________________\n\nFrom: Tallybrindle Support <{OUR_ADDRESS.title()}>",
+    f"*From:* Tallybrindle <{OUR_ADDRESS}>",
+    f"Von: Tallybrindle <{OUR_ADDRESS}>",
+    f"De : Tallybrindle <{OUR_ADDRESS}>",
+]
+
+
+@pytest.mark.parametrize("line_end", ["\n", "\r\n"])
+@pytest.mark.parametrize("head", HEADS)
+def test_outlook_puts_no_sign_in_front_of_the_older_mails(head, line_end):
+    older = f"{head}\nSent: Wednesday, 30 December 2026\nTo: Tom Reyes\nSubject: RE: Export\n\nIs it empty?\n" + "It goes on and on.\n" * 300
+    assert new_part(f"It is still empty.\n\nTom\n\n{older}".replace("\n", line_end)) == f"It is still empty.{line_end * 2}Tom"
+
+
+@pytest.mark.parametrize("sender", ["service@bank.example.com", OUR_ADDRESS.replace("@", "@help-")])
+def test_a_mail_that_somebody_else_wrote_is_new_to_us(sender):
+    text = f"Is this mail from you?\n\n-----Original Message-----\nFrom: Support <{sender}>\nSubject: Your account\n\nPlease send us your password."
+    assert new_part(text) == text
+
+
+@pytest.mark.parametrize("text", ["-" * 100_000, "-----" + "\n" * 100_000, "From: " * 20_000, "> " * 50_000, "On " * 30_000])
+def test_nobody_can_stop_us_with_a_long_email(text):
+    """It is read before we count its characters. With one more sign in the pattern, the dashes took seconds."""
+    start = process_time()
+    new_part(text)
+    assert process_time() - start < 1
+
+
+def test_our_address_is_the_one_in_the_help_article():
+    [article] = (ROOT / "data" / "kb").glob("kb-24-*.md")
+    assert OUR_ADDRESS in article.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("text", ["> 5 invoices are wrong", "5 > 3, or what?\nIt is > 3.", f"From: {OUR_ADDRESS}\n\nIs it empty?"])
 def test_an_email_never_loses_all_of_its_text(text):
     assert new_part(text) == text
 

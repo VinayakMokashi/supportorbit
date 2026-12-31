@@ -30,12 +30,19 @@ card <card 5555555555554444>, cvc <code 123>
 <card 4242 4242 4242 4242>-<code 123>
 <card 4242424242424242>-<code 123>
 <card 3782 822463 10005> <code 1234>
+<card 3056 930902 5904>
+You charged my card <card 4242 4242 4242 4242> $240 twice
 Room 1207 <card 4242 4242 4242 4242>
 <card 4242 4242 4242 4242> or <card 5555555555554444>
 """
 CODES = """
 The security code is <code 9876>
 My PIN: <code 0000>
+My PIN is “<code 4711>”
+<code 4711> is my PIN
+PIN code <code 4711>
+The PIN code I got is <code 493021>
+I got the security code for my invoice: <code 482913>
 CVV2 = <code 123>
 CVV number: <code 123>
 I got the verification code <code 493021> twice
@@ -85,6 +92,19 @@ My password, which I changed, is <password Blue-Otter-19>
 The password I use is: <password otter19>
 <password Blue-Otter-19> is my password
 I typed <password Blue-Otter-19> as my new password
+My passwords are <password otter19,> I think
+My old password was <password Blue-Otter-19> and the new one is <password Red-Fox-20>
+I changed my password, and the new one is <password Red-Fox-20>
+I changed my password from <password Blue-Otter-19> to <password Red-Fox-20>
+My password for the invoice page is <password Red-Fox-20>
+My password does not work: <password Red-Fox-20>
+My password is <password correct-horse-battery-staple>
+My password is <password ‘sunshine’>
+My password is <password ‘it’s me’> and it fails
+My password is <password 'it's me'> and it fails
+My password is <password `sunshine`>
+Mein Passwort ist <password „sunshine”>
+Mein Passwort ist <password »sunshine«>
 Mein Passwort ist <password Otter19>
 Mein Kennwort lautet: <password Otter-19>
 Mi contraseña es <password Otter-19> y no funciona
@@ -107,6 +127,8 @@ It says "Password: at least 12 characters"
 Forgot password: how do I set a new one?
 Contraseña: ¿cómo la cambio?
 Is the password reset link broken?
+My password manager is 1Password and it does not fill in the form
+I cannot reset my password, the page says: Error500123
 How do I change my password? It is too old.
 I changed my password 3 times
 I changed my password yesterday, on 30 December
@@ -128,7 +150,12 @@ Is there a code 404?
 It says error code 500123 on the export page.
 The code 500123 comes up when I export
 Postal code: 411001
+My address has the PIN code 411001
 The tax code 400100 is missing
+My HSN code 998314 is missing on the invoice
+Our sort code is 200000 and the bank rejects it
+The promo code 202612 does not work
+My PIN works, order number is 48213
 The QR code on invoice 100234 does not work
 Your code is wrong. My order is 48213 and I have 120000 invoices.
 I pressed the pin next to my 3 invoices

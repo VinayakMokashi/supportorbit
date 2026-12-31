@@ -1,5 +1,6 @@
 """What the agent gets to read before a customer's first message: who is writing, and what happened before."""
 
+import re
 from datetime import datetime, timedelta
 
 from supportorbit.memory import Channel, Message, Person, Record, Ticket
@@ -40,17 +41,18 @@ def write_briefing(person: Person | None, channel: Channel, earlier: list[Record
     who = f'{person.name} is writing, {how}. In a ticket, they are "the customer" or "they".'
     if not earlier:
         return f"{who} {NO_HISTORY}"
-    return "\n\n".join([f"{who} {NOTES}", *(note(record, now) for record in earlier)])
+    return "\n\n".join([f"{who} {NOTES}", *(note(record, now, earlier[:place]) for place, record in enumerate(earlier))])
 
 
-def note(record: Record, now: datetime) -> str:
+def note(record: Record, now: datetime, newer: list[Record]) -> str:
     # Nothing that a customer wrote can end the note or begin a new line in it.
-    lines = [" ".join(line.split()).replace("<", "&lt;") for line in what_we_know(record, now)]
+    lines = [" ".join(line.split()).replace("<", "&lt;") for line in what_we_know(record, now, newer)]
     start = f'<note from="{day_of(record.started, now)}" channel="{record.channel}" ended="{ENDED[record.result]}">'
     return "\n".join([start, *lines, "</note>"])
 
 
-def what_we_know(record: Record, now: datetime) -> list[str]:
+def what_we_know(record: Record, now: datetime, newer: list[Record]) -> list[str]:
+    """`newer` are the conversations between this one and now."""
     lines = [f"Wants: {record.issue}"] if record.issue else []
     if record.tried:
         lines.append(f"Tried: {record.tried}")
@@ -61,11 +63,13 @@ def what_we_know(record: Record, now: datetime) -> list[str]:
     if left := not_noted(record):
         lines.append("This part is not in the notes yet. The customer's own words:")
         lines += [line for message in left for line in said_by("customer", message.text).split("\n")]
-        if record.messages[-1].sender == "customer":
-            lines.append("Our app failed, so the last message got no answer.")
+    if record.messages[-1].sender == "customer":
+        lines.append("Our app failed, so the last message got no answer.")
+    told_later = " ".join(message.text for talk in newer for message in talk.messages if message.sender == "agent")
     for ticket in record.tickets:
         lines.append(promise(ticket, now))
-        if not any(message.sender == "agent" and message.sent >= ticket.opened for message in record.messages):
+        told = any(message.sender == "agent" and message.sent >= ticket.opened for message in record.messages)
+        if not told and not re.search(rf"\b{ticket.id}\b", told_later):
             lines.append("The customer does not know about this ticket: our app failed before it could tell them.")
     return lines
 

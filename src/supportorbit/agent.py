@@ -5,6 +5,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from itertools import groupby
 from threading import RLock
 
 from supportorbit.briefing import subject, what_changed, write_briefing
@@ -21,6 +22,7 @@ ROUNDS = 6  # how often we ask the model for one reply. If it wants more, it is 
 MORE_CHUNKS = 2  # from the search that includes the question before
 EARLIER = 5  # how many earlier conversations the agent gets to know
 LOOK_BACK = 20  # among how many we look for them. Some may be of no use, because our app failed and nobody answered
+OUR_ADDRESS = "support@tallybrindle.example.com"  # as in help article KB-24
 NOTHING_SAID = (
     "Your last turn was empty. The customer has not noticed that. They read only what you write, and not what a tool "
     "answers. Write what is still missing in your reply to them."
@@ -32,7 +34,8 @@ NOTHING_ARRIVED = (
 
 
 class ConversationOver(Exception):
-    """The customer has started another one, or was silent for a day. Open a new conversation for this message.
+    """The customer has started another one or was silent for a day, or the model refused to go on. Open a new
+    conversation for this message.
 
     The text of the error is written for the customer.
     """
@@ -84,7 +87,7 @@ class Conversation:
             else:
                 self._save("customer", text)  # before the answer, because that may never come
             self.unread.append(text)
-            return self._answer("\n\n".join(dict.fromkeys(self.unread)))  # after an error, many send the same again
+            return self._answer("\n\n".join(text for text, _ in groupby(self.unread)))  # after an error, many send the same again
 
     def write_note(self) -> None:
         """What the next conversation has to know. This takes a second or two, so show the reply first."""
@@ -110,7 +113,7 @@ class Conversation:
             newest = self.memory.conversations(self.customer_id, self.source, 1 + LOOK_BACK)
             before = [talk for talk in newest if talk.ended and talk.id != record.id]
             self.earlier = newest_answered(before, EARLIER)
-            self.last_question = "\n".join(subject(talk) for talk in newest_answered(before, 1))
+            self.last_question = "\n".join(filter(None, map(subject, newest_answered(before, 1))))
         self.record = record
 
     def _save(self, sender: str, text: str) -> None:
@@ -155,6 +158,11 @@ class Conversation:
                 messages.append({"role": "user", "content": NOTHING_SAID})
             else:
                 break
+        if answer.stop_reason not in ("end_turn", "tool_use"):
+            # The model refused this message, or came to no end. As long as it gets to read the same words, that would
+            # happen again. So this conversation is over, and the next one begins without them. They stay in the memory.
+            self.record.noted = len(self.record.messages)
+            self.memory.end(self.record, self.clock())
         # The model takes for granted that the customer has read what stands beside a tool call. It does not say it again.
         text = finished_text(answer, beside)
         if self.channel == "email":  # plain text, where stars do not make a word bold
@@ -210,5 +218,9 @@ def newest_answered(talks: list[Record], number: int) -> list[Record]:
 
 
 def new_part(mail: str) -> str:
-    """Most email programs repeat the older mails below the new text. We know those already."""
-    return re.sub(r"^(?:>.*|On .+ wrote:\r?)$\n?", "", mail, flags=re.M).strip() or mail
+    """Most email programs repeat the older mails below the new text. We know those already.
+
+    Many put a ">" in front of each line. Outlook does not: there, everything below the head of a mail from us is old.
+    """
+    new = re.sub(rf"^(?:[-_]{{5}}.*\n\s*)?\*?(?:From|Von|De) ?:.*{re.escape(OUR_ADDRESS)}[\s\S]*", "", mail, flags=re.M | re.I)
+    return re.sub(r"^(?:>.*|On .+ wrote:\r?)$\n?", "", new, flags=re.M).strip() or mail

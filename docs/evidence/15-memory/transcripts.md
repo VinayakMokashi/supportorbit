@@ -1,6 +1,6 @@
 # Step 15 evidence: from the chat to the email
 
-Date: 2026-12-31 21:58, on Windows 11. Real output of four commands, one after the other, put together by a script. Everyone in here is made up.
+Date: 2026-12-31 21:58, on Windows 11, with Claude Haiku 5.5 (`claude-haiku-5-5`). Real output of four commands, one after the other, put together by a script. Everyone in here is made up.
 
 ## 1. Kenji writes in chat
 

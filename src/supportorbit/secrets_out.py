@@ -6,13 +6,17 @@ It finds the usual ways to write them. Somebody who writes "I log in with Blue-O
 
 import re
 
-IS = "is|was|ist|war|lautet|heißt|es|era|est|était"
-QUOTED = "\"[^\"\n]+\"|'[^'\n]+'|“[^”\n]+”|„[^“\n]+“|«[^»\n]+»"
+IS = "is|was|are|were|ist|war|lautet|heißt|es|era|est|était"
+QUOTED = "|".join(
+    [r'"[^"\n]+"', r"'[^\n]+?'(?!\w)", "`[^`\n]+`", "“[^”\n]+”", r"‘[^\n]+?’(?!\w)", "„[^“”\n]+[“”]", "«[^»\n]+»", "»[^«\n]+«"]
+)
 # Six characters or more with a letter and a digit, or six digits. An order number has five. But no email address,
 # and no number of a ticket, an article or an invoice, in brackets or not.
 LOOKS_SECRET = r"(?!\S+@\S+\.\w)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
 # "The password that I use here is ...", but not "I forgot my password, and my invoice is ..."
-WORDS_BETWEEN = r"(?:(?!\b(?:invoice|order|receipt|ticket|(?:and|but) (?:my|the|our))\b)[^.?!\n]){0,40}?"
+SOMETHING_ELSE = r"(?:and|but) (?:my|the|our)\b(?! (?:(?:new|old|other|first|second|current|temporary) )?(?:one|password|number)\b)"
+WORDS_BETWEEN = rf"(?:(?!\b(?:{SOMETHING_ELSE}))[^.?!\n]){{0,40}}?"
+NO_ORDER_BETWEEN = rf"(?:(?!\b(?:(?:invoice|order|receipt|ticket)\b|{SOMETHING_ELSE}))[^.?!\n]){{0,40}}?"
 
 # --- cards
 
@@ -25,7 +29,7 @@ CARD = re.compile(
 # These two only count next to a card number: "code 404" is something else.
 CODES_OF_A_CARD = [
     # right behind the number, or behind the date: "4242 4242 4242 4242, valid until 04/29, 123"
-    rf"({re.escape(NO_CARD)}(?:(?:\W+[a-z]+){{0,3}}?\W+(?:0?[1-9]|1[0-2])\s?[/.-]?\s?(?:20)?\d\d)?\W+)\d{{3,4}}(?!\d)",
+    rf"({re.escape(NO_CARD)}(?:(?:\W+[a-z]+){{0,3}}?\W+(?:0?[1-9]|1[0-2])\s?[/.-]?\s?(?:20)?\d\d)?[^\w$€£]+)\d{{3,4}}(?!\d)",
     r"\b(code\W+(?:is\s+)?)\d{3,4}\b",
 ]
 
@@ -33,21 +37,31 @@ CODES_OF_A_CARD = [
 
 KIND = "security|card|verification|confirmation|authentication|access|login|log-in|sign-in|one-time|2fa|backup|recovery"
 CODE = (
-    rf"\b(?:PIN|TAN|OTP|CV[VC]2?|passcode|(?:{KIND}) code"
+    # In India, a PIN code with six digits is a postal code.
+    rf"\b(?:PIN(?! code:? \d{{3}} ?\d{{3}}\b)|TAN|OTP|CV[VC]2?|passcode|(?:{KIND}) code"
     r"|sicherheitscode|bestätigungscode|prüfziffer|code de (?:sécurité|vérification)|código de (?:seguridad|verificación))\b"
 )
-OTHER_CODES = "".join(rf"(?<!\b{kind}[ -])" for kind in "error status postal zip tax vat account product discount qr bar".split())
+OTHER_CODES = "".join(
+    rf"(?<!\b{kind}[ -])"
+    for kind in (
+        "error status qr bar pin postal zip country area branch sort account ledger gl nominal cost expense tax vat hsn sac hs commodity "
+        "product discount promo coupon voucher"
+    ).split()
+)
+QUOTE = "[\"'`“‘„«»]"
 CODES = [
-    rf"({CODE}(?:\s+(?:number|code))?(?:\s+(?:{IS}))?\s*[:=]?\s*)(?:\d{{3}}[ -]?\d{{3}}\b|\d{{3,8}}\b|{LOOKS_SECRET})",
-    rf"({CODE}{WORDS_BETWEEN}\b(?:{IS})\s*:?\s*)\d{{3,8}}\b",  # "The PIN that I use is 4711"
-    rf"\b(on the back\b{WORDS_BETWEEN}\b)\d{{3,4}}\b",  # "The three digits on the back of my card are 123"
+    rf"({CODE}(?:\s+(?:number|code))?(?:\s+(?:{IS}))?\s*[:=]?\s*{QUOTE}?)(?:\d{{3}}[ -]?\d{{3}}\b|\d{{3,8}}\b|{LOOKS_SECRET})",
+    rf"({CODE}{WORDS_BETWEEN}(?:\b(?:{IS})\s*:?|:)\s*{QUOTE}?)(?!\d{{5}}\b)\d{{3,8}}\b",  # "The PIN that I use is 4711"
+    rf"()(?<![\w-])\d{{3,8}}(?=\s+(?:is|was) (?:my|the) {CODE})",  # "4711 is my PIN"
+    rf"\b(on the back\b{NO_ORDER_BETWEEN}\b)\d{{3,4}}\b",  # "The three digits on the back of my card are 123"
     # "The code you sent me is 482913": most codes for signing in have six digits. An error code stays, because the team needs it.
-    rf"{OTHER_CODES}\b((?:code|código)\b{WORDS_BETWEEN}\b)\d{{3}}[ -]?\d{{3}}\b(?!\s+(?:comes?|came|appears?|appeared)\b)",
+    rf"{OTHER_CODES}\b((?:code|código)\b{NO_ORDER_BETWEEN}\b)\d{{3}}[ -]?\d{{3}}\b(?!\s+(?:comes?|came|appears?|appeared)\b)",
 ]
 
 # --- passwords
 
-PASSWORD = r"\b(?:password|passwd|passcode|passphrase|passwort|kennwort|contraseña|mot de passe|pwd?|pass(?=\s*[:=]))(?:['’]s)?"
+NO_PASSWORD = "[password removed]"
+PASSWORD = r"\b(?:passwords?(?! manager)|passwd|passcode|passphrase|passwort|kennwort|contraseña|mot de passe|pwd?|pass(?=\s*[:=]))(?:['’]s)?"
 # "Forgot password: how do I ..." and "Password: at least 12 characters"
 NO_SECRET = (
     "how|what|which|why|when|where|who|can|could|do|does|did|is|are|i|it|my|the|please|help|not|no|never|must|should|at|too|try"
@@ -56,10 +70,18 @@ NO_SECRET = (
 NO_SHORT_NUMBER = r"(?!(?:[^\s\w]*\d){1,3}[^\s\w]*(?!\S))"  # "My password is 12 characters long"
 PASSWORDS = [
     rf"({PASSWORD}(?:\s+(?:{IS}))?\s*[:=]\s*)(?!¿?(?:{NO_SECRET})(?![\w-]))(?:{QUOTED}|{NO_SHORT_NUMBER}\S+)",
-    # "My password is wrong" holds no secret. So here it needs quotes, a digit, a sign or a capital letter in the middle.
-    rf"({PASSWORD}\s+(?:{IS})(?:\s+now)?\s+)(?:{QUOTED}|{NO_SHORT_NUMBER}(?=\S*(?:\d|[@#$%^&*+=~|\\_§€£!]\w|(?-i:[a-z][A-Z])))\S+)",
+    # "My password is wrong" holds no secret. So here it needs quotes, a digit, a sign, a capital letter in the middle, or
+    # four words with hyphens between them.
+    rf"({PASSWORD}\s+(?:{IS})(?:\s+now)?\s+)(?:{QUOTED}"
+    rf"|{NO_SHORT_NUMBER}(?=\S*(?:\d|[@#$%^&*+=~|\\_§€£!]\w|(?-i:[a-z][A-Z])|(?:\w{{1,20}}-){{3}}\w))\S+)",
     rf"({PASSWORD}[\s(>–-]+)(?:{QUOTED}|{LOOKS_SECRET})",
-    rf"({PASSWORD}\b{WORDS_BETWEEN}(?:['’]s|\b(?:{IS}|be|to|as|zu|auf|a|en))\s*:?\s+)(?:{QUOTED}|{LOOKS_SECRET})",  # "I changed my password to ..."
+    # "I changed my password from ... to ...". Twice, because there can be an old one and a new one.
+    *[
+        rf"({PASSWORD}\b{WORDS_BETWEEN}(?:['’]s|\b(?:{IS}|be|from|to|as|von|zu|auf|a|en))\s*:?\s+)(?:{QUOTED}|{LOOKS_SECRET})"
+    ]
+    * 2,
+    # "My password does not work: Red-Fox-20", but not what an error says
+    rf"({PASSWORD}\b(?:(?!\b(?:error|code|message|says?|shows?)\b)[^.?!:\n]){{0,40}}?:\s+){LOOKS_SECRET}",
     rf"()(?<!\S){LOOKS_SECRET}(?=\s+(?:is|was|as) (?:my|the) (?:new |old )?password)",  # "I typed Blue-Otter-19 as my password"
 ]
 
@@ -67,7 +89,7 @@ PASSWORDS = [
 def without_secrets(text: str) -> str:
     if (without_card := without_cards(text)) != text:
         text = replace(CODES_OF_A_CARD, "[code removed]", without_card)
-    return replace(PASSWORDS, "[password removed]", replace(CODES, "[code removed]", text))
+    return replace(PASSWORDS, NO_PASSWORD, replace(CODES, "[code removed]", text))
 
 
 def without_cards(text: str) -> str:

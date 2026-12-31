@@ -542,6 +542,40 @@ def test_a_conversation_ends_even_if_the_note_fails(desk):
     assert desk.memory.conversations(TOM, "live")[0].ended
 
 
+@pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])
+def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk, stop_reason):
+    """As long as the model reads them, it refuses whatever the customer writes next."""
+    desk.says(reply("Yes."), note(), reply("I", stop_reason=stop_reason), reply("Hello."))
+    chat = desk.open("chat", "tom")
+    chat.reply("Is it?")
+    chat.write_note()
+    with pytest.raises(RuntimeError, match=stop_reason):
+        chat.reply("Something terrible.")
+    chat.write_note()
+    with pytest.raises(ConversationOver):
+        chat.reply("Hello?")
+    assert desk.open("chat", "tom").reply("Hello?").text == "Hello."
+    assert "terrible" not in str(desk.model.requests[-1]["messages"])
+    message = first_message(desk)
+    assert "Wants: The export has only the header row." in message and "\nOur app failed, so the last message got no answer.\n</note>" in message
+    refused = desk.memory.conversations(TOM, "live")[1]
+    assert [message.text for message in refused.messages] == ["Is it?", "Yes.", "Something terrible."], "the team can still read it"
+    assert (refused.ended, refused.result) == (START, "open")
+
+
+def test_a_ticket_is_not_forgotten_when_the_model_refuses_after_it(desk, monkeypatch):
+    """Also, a first message that the model refuses does not lock the customer out."""
+    desk.says(wants("create_ticket"), reply("I", stop_reason="refusal"), reply("Hello."))
+    with pytest.raises(RuntimeError):
+        desk.open("chat", "tom").reply("Something terrible.")
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    desk.open("chat", "tom").reply("Hello?")
+    message = first_message(desk)
+    assert "terrible" not in message and searched == ["Hello?"]
+    assert "Ticket T-1011, opened on Thursday" in message and "The customer does not know about this ticket" in message
+
+
 # --- everything together -----------------------------------------------------
 
 

@@ -33,12 +33,13 @@ def test_every_made_up_conversation_is_part_of_the_past(memory):
         assert (record.issue, record.tried) == (talk.note.issue, talk.note.tried)
         assert (record.summary, record.solved) == (talk.note.summary, talk.note.solved)
         assert record.noted == len(record.messages), "the note covers all of it"
-        assert not any("our app failed" in line.lower() for line in what_we_know(record, NOW))
+        assert not any("our app failed" in line.lower() for line in what_we_know(record, NOW, []))
         assert record.result == talk.result, "the rule and the data say different things"
         assert record.started <= record.messages[-1].sent == record.ended
         assert [ticket.id for ticket in record.tickets] == list(talk.tickets)
         for ticket in record.tickets:
             assert (ticket.priority, ticket.opened.date()) == (tickets[ticket.id].priority, tickets[ticket.id].opened)
+            assert ticket.opened == record.messages[-1].sent, "the agent named it in its last message, so the customer knows about it"
             assert (ticket.closed and ticket.closed.date()) == tickets[ticket.id].closed
 
 
