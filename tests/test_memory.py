@@ -6,7 +6,8 @@ from contextlib import closing
 from copy import deepcopy
 from dataclasses import fields, replace
 from datetime import UTC, date, datetime, timedelta, timezone
-from threading import Timer
+from threading import Thread, Timer
+from time import sleep
 from typing import get_args
 from zoneinfo import ZoneInfo
 
@@ -128,6 +129,41 @@ def test_a_save_that_fails_changes_nothing(memory):
     with pytest.raises(sqlite3.IntegrityError):
         memory.save(broken)
     assert read(memory) == [record]
+
+
+def test_a_save_that_fails_can_be_tried_again(memory, file, monkeypatch):
+    """Say, somebody looks into the file at that moment. Nobody can save as long as they read."""
+    record = start(memory)
+    record.messages.append(ANSWER)
+    connect = sqlite3.connect
+    with closing(connect(file)) as viewer, monkeypatch.context() as impatient:
+        viewer.execute("BEGIN")
+        viewer.execute("SELECT * FROM messages").fetchall()
+        impatient.setattr(sqlite3, "connect", lambda file: connect(file, timeout=0.1))
+        for write in (memory.save, lambda record: memory.end(record, NOW + HOUR)):
+            with pytest.raises(sqlite3.OperationalError, match="locked"):
+                write(record)
+    memory.save(record)
+    assert read(memory) == [record]
+
+
+def test_several_threads_can_save_the_same_record(memory):
+    """While one of them writes the reply, another one can be writing the note."""
+
+    class Slow(Record):
+        def __setattr__(self, name, value):
+            if name == "saves":
+                sleep(0.05)  # enough for another thread to get in between, if it can
+            super().__setattr__(name, value)
+
+    record = start(memory)
+    record.__class__ = Slow
+    threads = [Thread(target=lambda: [memory.save(record) for _ in range(3)]) for _ in range(3)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert read(memory)[0].saves == record.saves == 10
 
 
 def test_nobody_can_write_in_the_middle_of_a_read(memory, file, monkeypatch):

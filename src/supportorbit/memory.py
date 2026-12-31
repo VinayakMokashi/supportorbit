@@ -10,6 +10,7 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 
 from supportorbit.config import MEMORY
@@ -141,6 +142,7 @@ class Record:
 class Memory:
     def __init__(self, file: Path = MEMORY):
         self._file = file
+        self._turn = Lock()  # one thread at a time
         file.parent.mkdir(parents=True, exist_ok=True)
         with self._open() as db:
             [version] = db.execute("PRAGMA user_version").fetchone()
@@ -152,14 +154,17 @@ class Memory:
                 db.execute(f"PRAGMA user_version = {VERSION}")
 
     @contextmanager
-    def _open(self) -> Iterator[sqlite3.Connection]:
+    def _open(self, saving: Record | None = None) -> Iterator[sqlite3.Connection]:
         """What happens inside the `with` block is one step. It is saved completely or not at all, and nobody
         else can change anything in between. So a reader never sees half of what somebody saves."""
-        with closing(sqlite3.connect(self._file)) as db, db:
-            db.row_factory = sqlite3.Row
-            db.execute("PRAGMA foreign_keys = ON")
-            db.execute("BEGIN IMMEDIATE")
-            yield db
+        with self._turn:
+            with closing(sqlite3.connect(self._file)) as db, db:
+                db.row_factory = sqlite3.Row
+                db.execute("PRAGMA foreign_keys = ON")
+                db.execute("BEGIN IMMEDIATE")
+                yield db
+            if saving:  # Not earlier: only now is it certain that everything was saved
+                saving.saves += 1
 
     # --- who is who
 
@@ -184,27 +189,27 @@ class Memory:
 
     def start(self, customer: str, channel: Channel, source: Source, text: str, now: datetime) -> Record:
         """A new conversation begins with a message from the customer. It ends the one that they had before."""
-        customer = savable(customer)
-        with self._open() as db:
+        record = Record("", savable(customer), channel, source, now, [Message("customer", text, now)])
+        with self._open(record) as db:
             self._end_silent(db, now)
             # Only one from the same source. A test must not end the chat that somebody is having right now.
-            self._end(db, now, "customer = ? AND source = ?", customer, source)
+            self._end(db, now, "customer = ? AND source = ?", record.customer, source)
             number = db.execute(
                 "INSERT INTO conversations (customer, channel, source, started) VALUES (?, ?, ?, ?)",
-                (customer, channel, source, in_utc(now)),
+                (record.customer, channel, source, in_utc(now)),
             ).lastrowid
-            record = Record(name_of(number), customer, channel, source, now, [Message("customer", text, now)])
+            record.id = name_of(number)
             self._save(db, record)
         return record
 
     def save(self, record: Record) -> None:
         """Everything about this conversation, as it is now."""
-        with self._open() as db:
+        with self._open(record) as db:
             self._save(db, record)
 
     def end(self, record: Record, now: datetime) -> None:
         """Saves the conversation a last time and ends it."""
-        with self._open() as db:
+        with self._open(record) as db:
             self._end_silent(db, now)
             self._save(db, record)
             self._end(db, now, "number = ?", number_of(record))
@@ -255,7 +260,6 @@ class Memory:
         )
         # The last note is written after the last reply. By then, the conversation may be over.
         db.execute(f"UPDATE conversations SET result = {RESULT} WHERE number = ? AND ended IS NOT NULL", (number,))
-        record.saves += 1
 
     def _end(self, db: sqlite3.Connection, when: datetime, which: str, *values: str | int) -> None:
         db.execute(
