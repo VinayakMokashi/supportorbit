@@ -6,11 +6,11 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Demo Goal 1, after Step 9. The public link of Step 9 waits for question 2.
+**Current step:** Step 10, tool specs. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Demo Goal 1: PLAN.md section 9. Run the whole test suite (free, paid, browser), check the README in a fresh clone, write `docs/demo-goals/demo-goal-1.md`, tell Vinayak. Then Step 10, tool specs, on the branch `step/10-tool-specs`.
+Step 10 on the branch `step/10-tool-specs`: write `docs/tools.md`, its test and eval case E23, have it reviewed, then close the step as described in `CLAUDE.md`.
 
 ## Open questions for Vinayak
 
