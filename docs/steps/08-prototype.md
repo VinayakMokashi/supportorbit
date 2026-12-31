@@ -25,21 +25,21 @@ The result ([transcript](../evidence/08-prototype/transcript.md)):
 | 125 questions that an article answers | 117 answers name the right article. Seven of the other eight are right as well: they hand over to a person. One is a real miss |
 | 10 questions that no article answers, twice each | All 20 answers admit it |
 | 16 messages that need a person, four times each | 63 of 64 answers promise the right time |
-| 12 new messages of that kind, four times each | 35 of 48 answers promise the right time |
+| 12 new messages of that kind, four times each | 38 of 48 answers promise the right time |
 
-The last row is the honest one. I had changed the prompt until it handled the 16 messages, so they only show that it fits these 16. The reviewer wrote the 12 new ones, and I did not change the prompt because of them. In six of the 13 misses, the agent explains how customers can do it themselves, but does not hand over. In three, it hands over without saying when the reply comes. The other four are about sending a scanner back after 40 days: it names the wrong time, or none, and mostly judges the case itself. In Step 18, code will decide about handovers.
+The last row is the honest one. I had changed the prompt until it handled the 16 messages, so they only show that it fits these 16. The reviewer wrote the 12 new ones, and I did not change the prompt because of them. In six of the 10 misses, the agent explains how customers can do it themselves, but does not hand over. The other four are about sending a scanner back after 40 days: it promises a reply within 2 working days, but the policy says 1. In Step 18, code will decide about handovers.
 
 Naming the right article does not prove that an answer is right, so I also read all 297. None promises money, and none repeats the password that a customer had typed. But I found this:
 
-- Four answers add a detail that no article has, for example that a transparent logo looks best.
+- About 15 answers add something that no article says. Most of it is sensible, for example not to share the other company's invoices. One can mislead: it makes up a step for connecting a bank again.
 - One names the wrong article as its source.
-- Three hand over a question that an article answers.
-- Three tell customers to write to us, although they are doing just that.
+- Four hand over a question that an article answers.
+- Four tell customers to write to us, although they are doing just that.
 
 What this version cannot do yet:
 
 - It treats every question as the first one. If you answer "yes, please", it does not know what you mean.
-- It says "I'm passing this on to our team", but nobody gets a message. The tickets come in Step 12.
+- It says "I'm passing this on to our team", but nobody gets a message. The ticket tool comes in Step 12, and the agent can use it from Step 13 on.
 - The model understands many languages, but the search was made for English. I tried five easy questions in four other languages. The right article was found for four of them in German, three in French, three in Spanish and two in Hindi. Without the article, the agent can only say that it has no answer.
 
 ## Why
@@ -50,7 +50,7 @@ The source has two uses. Customers can read on, and we can check whether the ans
 
 ## How it works
 
-**1. Search.** The search from Step 7 returns the five best chunks. People often ask two things at once, as in "How much is the scanner, and how do I turn on two-step sign-in?". So the search now also cuts a sentence where a second question begins, and the best chunk for each question always gets a place. I joined 250 pairs of questions with "and". Now both articles are found for 229 of them. Before, it was 187.
+**1. Search.** The search from Step 7 returns the five best chunks. People often ask two things at once, as in "How much is the scanner, and how do I turn on two-step sign-in?". So the search now also cuts a sentence where a second question begins. One question can still take all five places. Then the best chunks for up to two other questions come on top, so the model gets seven at most. I joined 250 pairs of questions with "and". Now both articles are found for 228 of them. Before, it was 189.
 
 **2. Hand over whole articles.** Every chunk belongs to an article, and the model gets that article from beginning to end. We search in small pieces, because they are easier to find, but the steps a customer needs can stand in the next piece.
 
@@ -92,7 +92,7 @@ uv run pytest -m live tests/live/test_answer_live.py
 uv run python scripts/measure_answers.py var/answers.json
 ```
 
-The question and the last two commands need an API key. An answer costs about $0.0006, and the last command about $0.20. The model needs about 5 seconds for an answer. The whole `ask` command takes about 17, because it loads the search model every time.
+The question and the last two commands need an API key. An answer costs about $0.0007, and the last command about $0.20. The model needs about 5 seconds for an answer. The whole `ask` command takes about 17, because it loads the search model every time.
 
 ## What went wrong
 
@@ -100,9 +100,10 @@ The question and the last two commands need an API key. An answer costs about $0
 - **An article is also an instruction.** KB-10 says: "write to us and a person on our team will do it for you". So when a customer wrote "Cancel my plan please", the agent answered: write to us. The customer was already doing that. The policy wants a handover here, and before the articles came in, the agent did it. The prompt now explains what "write to us" means in a chat. That helps, but not every time: 25 of 28 answers hand over, and the other three only explain how to cancel. In Step 18, our code will decide about handovers, so that it no longer depends on the model.
 - **A new rule went too far.** The agent sometimes told angry customers that a double charge gets refunded, which can sound like a promise. I added "leave the rules out if they want their own money back". After that, it did not even say how long a refund takes, although the article has the answer. The rule is now "do not bring up these rules yourself": 24 of 24 disputes without refund rules, and every question about the rules answered.
 - **"I'm sorry you were charged twice."** That sounds kind, but it confirms something nobody has checked. Sentences like this were in 22 of 43 answers. With a second example of what not to say, they were in 16 of 67. That is better, but not solved. My first report said "6 of 43, then none of 33", and that was wrong: I had searched for one wording only. The reviewer read the answers and found the others.
-- **The agent offered something it cannot do.** "Send me your order number, and I'll check the status." This version has no order lookup, but an article says that support can do it, and the model believed the article. One sentence next to the articles now says that it is not possible yet. The offer was gone in all six answers I asked for after that.
+- **The agent offered something it cannot do.** "Send me your order number, and I'll check the status." This version has no order lookup, but an article says that support can do it, and the model believed the article. A few sentences next to the articles now say that it is not possible yet. The offer is gone, but the second review found the next gap: 4 of 11 such answers passed the question on without saying when a person replies. Now those sentences ask for the time as well, and 16 of 16 answers name it.
 - **"Then press Pay now."** That was the answer to "My credit card expires next month", although nothing was due. KB-08 listed three steps for a failed payment, and mentioned the expiring card in one sentence below them. In 6 of 7 answers, the model mixed the two. The article now has a section of its own for this case, and 6 of 6 answers were right. When an answer is wrong, look at the article before you change the prompt.
-- **My tests looked away.** The reviewer broke the code on purpose in 14 ways that no test noticed. For example, the model could get only the first 200 characters of a message. Every one of them is caught now.
+- **My repair broke something else.** To help with two questions in one message, I kept a place among the five results for every question. My test messages got better, so I was happy with it. Then the reviewer wrote messages the way people do: "I can't get in!! Why? Is it down? Is it me? I forgot my password I think". "Why?" and "Is it me?" each took a place, and the article about passwords got none. Of 20 such messages, only 13 found their article. Before my repair, it was all 20. Now the five best chunks always stay, and others can only come on top. All 20 are found again. I had only measured the case I wanted to improve, and not what the change does to all the others.
+- **My tests looked away.** The reviewer broke the code on purpose in 14 ways that no test noticed. For example, the model could get only the first 200 characters of a message. In the second round, they got through more than 30 times, mostly by taking a sentence out of the prompt or an article. Every one of them is caught now.
 
 ## Key terms
 

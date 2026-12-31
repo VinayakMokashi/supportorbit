@@ -10,7 +10,7 @@ from scripts.measure_search import Result, ask_all, report
 from supportorbit.kb.answer import CHUNKS
 from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
-from supportorbit.kb.index import ADDED, Hit, IndexNotReady, build_index, open_index, pieces_of, read_chunks
+from supportorbit.kb.index import ADDED, Hit, Index, IndexNotReady, build_index, open_index, pieces_of, read_chunks
 from tests.fakes import fake_embedding
 
 
@@ -57,27 +57,31 @@ KINDS = "how what where when why which who can could do does did is are will wou
 def test_a_message_is_cut_before_every_kind_of_question(word):
     for joint in (", ", " and ", ", and ", " but ", ", but ", " also "):
         assert pieces_of(f"I paid my bill{joint}{word} x") == ["I paid my bill", f"{word} x"]
+    assert pieces_of(f"I PAID MY BILL AND {word.upper()} X") == ["I PAID MY BILL", f"{word.upper()} X"]
     assert pieces_of(f"Hi! {word.capitalize()} x") == [f"{word.capitalize()} x"], "a short question without a question mark"
     assert pieces_of(f"I paid my bill and {word}ever is right") == [f"I paid my bill and {word}ever is right"]
 
 
-def test_a_question_without_an_article_brings_in_its_own(fake_model, kb):
-    """One question can take all the places. The two clearest of the others add theirs, and nothing is pushed out."""
-    for number in range(3, 20):
-        kb(number, f"Text {number}.")
-    build_index(kb.folder, kb.index)
-    chunks, questions = read_chunks(kb.folder), ["How do I pay?", "Is it safe?", "Who are you?", "Why?", "What now?"]
-    message = " ".join(questions)
-    best = {chunk: max(similarity(text, chunk) for text in [*questions, message]) for chunk in chunks}
-    clearest_first = sorted(questions, key=lambda question: max(similarity(question, chunk) for chunk in chunks), reverse=True)
-    closest = [max(chunks, key=lambda chunk: similarity(question, chunk)) for question in clearest_first]
-    top = sorted(best, key=best.get, reverse=True)[:2]
-    without = [chunk for chunk in dict.fromkeys(closest) if chunk not in top]
-    assert len(without) > ADDED and clearest_first != questions, "choose other questions"
-    hits = open_index(kb.folder, kb.index).search(message, 2)
-    assert [hit.chunk for hit in hits[:2]] == top
-    assert {hit.chunk for hit in hits[2:]} == set(without[:ADDED])
-    assert [hit.score for hit in hits] == sorted([hit.score for hit in hits], reverse=True)
+def test_a_question_without_an_article_brings_in_its_own(monkeypatch):
+    """One question can take all the places. Then the two clearest of the others add theirs. Nothing is pushed out."""
+    scores = {  # how close each piece of the message comes to the chunks 1 to 6
+        "How do I pay?": [0.9, 0.8, 0, 0, 0, 0],
+        "Why?": [0, 0, 0.3, 0, 0, 0],
+        "Is it safe?": [0, 0, 0, 0.6, 0, 0],
+        "Is it secure?": [0, 0, 0, 0.55, 0, 0],
+        "We had a good summer.": [0, 0, 0, 0, 0.7, 0],
+        "Can I stop?": [0, 0, 0, 0, 0, 0.5],
+    }
+    message = " ".join(scores)
+    monkeypatch.setattr("supportorbit.kb.index.embed", lambda texts: [scores.get(text, [0] * 6) for text in texts])
+    index = Index([Chunk(id=str(n), article=f"KB-0{n}", title="", text="") for n in range(1, 7)], np.eye(6))
+    for k, expected in (
+        (1, {"1": 0.9, "4": 0.6, "6": 0.5}),
+        (2, {"1": 0.9, "2": 0.8, "4": 0.6, "6": 0.5}),
+        (4, {"1": 0.9, "2": 0.8, "5": 0.7, "4": 0.6, "6": 0.5, "3": 0.3}),
+        (6, {"1": 0.9, "2": 0.8, "5": 0.7, "4": 0.6, "6": 0.5, "3": 0.3}),
+    ):
+        assert [(hit.chunk.id, hit.score) for hit in index.search(message, k)] == list(expected.items()), k
 
 
 def test_without_an_index_it_says_what_to_do(fake_model, kb):

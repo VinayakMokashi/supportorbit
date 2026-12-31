@@ -17,6 +17,8 @@ The result ([log](../evidence/07-retrieval/search-log.md)):
 | Written by someone who had never seen the articles | 48 of 49, and 49 of 49 after I improved one article |
 | About details, written with the articles in view | 72 of 76 |
 
+If you run the script today, it says 49 and 71. Since Step 8, the search cuts messages into more pieces. For one question, the right article slipped from first to fourth place. The model gets at least five chunks now, so it still sees that article.
+
 ## Why
 
 Retrieval is the R in RAG. The model can only answer from what the search hands over. If the right article is not there, the best model in the world has to guess or give up.
