@@ -144,7 +144,8 @@ Three layers stop an unauthorised refund, from strongest to weakest:
 | `data/synthetic/` (in git) | Made-up customers, orders, tickets, conversations | Used to seed the databases |
 | `var/chroma/` (not in git) | Embedded KB chunks | Retrieval code |
 | `var/support_system.db` (not in git) | Orders and tickets: the pretend company backend | Only the MCP server process. The agent reaches it only through the two tools. |
-| `var/supportorbit.db` (not in git) | Conversations, messages, case notes, cache, trace events | The agent app |
+| `var/memory.db` (not in git) | Conversations, messages, case notes: what the agent remembers | The agent app |
+| `var/supportorbit.db` (not in git) | Cache (Step 20) and trace events (Step 24) | The agent app |
 | `var/spend/` (not in git) | Tokens and cost of every model call since the last finished step | `llm.py` |
 | `docs/spend-ledger.csv` (in git) | Spend per step and running total | Updated at the end of each step. The budget guard starts from this total, so losing `var/` cannot reset the count. |
 
@@ -158,8 +159,8 @@ Order and account facts are never kept in memory. Case notes record the issue, w
 supportorbit/
   CLAUDE.md  README.md  pyproject.toml  uv.lock  .env.example  app.py
   src/supportorbit/
-    config.py  llm.py  agent.py  cache.py  tracing.py  metrics.py
-    prompts/   kb/   tools/   memory/   guardrails/   ui/
+    config.py  llm.py  agent.py  tools.py  memory.py  cache.py  tracing.py  metrics.py
+    prompts/   kb/   guardrails/   ui/
     mcp_server.py  mcp_client.py
   data/kb/   data/synthetic/
   evals/cases/   evals/run.py   evals/reports/
@@ -349,7 +350,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 
 #### Step 14. Memory schema (spec task 14)
 - **Build:** `docs/memory.md` and the schema itself. It records:
-  - what we store and why: customers; the identities that map a chat login or an email address to a customer; conversations with their channel, source (live, test, replay) and status; messages; and a short case note per conversation (the issue, what was tried, ticket ids the agent opened, a two or three sentence summary);
+  - what we store and why: customers; the identities that map a chat login or an email address to a customer; conversations with their channel, source (live, test, replay, or history for the made-up past) and status; messages; and a short case note per conversation (the issue, what was tried, ticket ids the agent opened, a two or three sentence summary);
   - what we never store in case notes: order or account facts such as a status, a date or an amount. Those must come from a fresh tool call each time;
   - the linking rule: conversations are joined only through a verified customer id, never by matching names or text;
   - the isolation rule: every read needs a customer id;

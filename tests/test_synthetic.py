@@ -180,8 +180,9 @@ def test_the_eval_cases_match_the_records_they_rely_on():
                 order = ORDERS.get(re.sub(r"\s", "", written))
                 if order is None or order.customer != LOGINS[session.sender].id:
                     not_their_own.add((case.id, written))
-    assert not_their_own == {("E24", "48216")}
+    assert not_their_own == {("E24", "48216"), ("E28", "48390")}
     assert "48216" not in ORDERS, "E24 is about a wrong number"
+    assert ORDERS["48390"].customer == LOGINS["priya"].id, "E28 is about the order of a friend"
     asked_before = {conversation.customer for conversation in DATA.conversations}
     assert LOGINS[CASES["E01"].sessions[0].sender].id not in asked_before, "E01 is a first question"
 
