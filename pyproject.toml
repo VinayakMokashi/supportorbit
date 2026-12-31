@@ -11,6 +11,7 @@ dependencies = [
     "anthropic>=2.25",
     "chromadb>=1.5.9",
     "fastembed>=0.10",
+    "gradio>=6.34.0",
     "numpy>=2.6.0",
     "python-dotenv>=1.1",
 ]
@@ -20,6 +21,7 @@ supportorbit = "supportorbit.cli:main"
 
 [dependency-groups]
 dev = [
+    "playwright>=1.66.1",
     "pydantic>=2.14",
     "pytest>=9.2",
     "pytest-xdist>=3",
@@ -35,3 +37,4 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q -m 'not live'"
 markers = ["live: talks to the real model, so it needs an API key and costs money"]
+filterwarnings = ["ignore::DeprecationWarning:gradio.queueing"]  # inside Gradio, nothing we can change
