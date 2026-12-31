@@ -195,6 +195,7 @@ def test_an_address_that_only_looks_like_the_one_of_a_customer_belongs_to_a_stra
     mail.reply("Any news?")
     assert first_message(desk).startswith(UNKNOWN_SENDER)
     assert mail.record.customer == f"unverified: {address}".replace("\ud83d", "?"), "the team has to see that it is another address"
+    assert mail.customer_id == mail.record.customer, "the tools get this one, and half an emoji would end the connection to them"
 
 
 def test_not_even_the_search_uses_what_a_stranger_wrote_before(desk, monkeypatch):
@@ -318,6 +319,17 @@ def test_a_message_that_could_not_be_saved_can_be_sent_again(desk, full_disk):
     assert chat.reply("Are you sure?").text == "No."
     [saved] = desk.memory.conversations(TOM, "live")
     assert [message.text for message in saved.messages] == ["Is it?", "Yes.", "Are you sure?", "No."]
+
+
+def test_a_message_that_could_not_be_saved_does_not_come_back_with_the_next_one(desk, full_disk):
+    desk.says(reply("Yes."), reply("Click New client."))
+    chat = desk.open("chat", "tom")
+    chat.reply("Is it?")
+    full_disk(0)
+    with pytest.raises(sqlite3.OperationalError):
+        chat.reply("Are you sure?")
+    chat.reply("How do I add a client?")
+    assert "Are you sure?" not in str(desk.model.requests[-1]["messages"]), "the record does not have it either"
 
 
 def test_the_model_knows_that_nobody_has_read_a_reply_that_could_not_be_saved(desk, full_disk):

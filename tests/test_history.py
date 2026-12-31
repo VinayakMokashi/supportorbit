@@ -32,7 +32,8 @@ def test_every_made_up_conversation_is_part_of_the_past(memory):
         assert [(message.sender, message.text) for message in record.messages] == [(m.sender, m.text) for m in talk.messages]
         assert (record.issue, record.tried) == (talk.note.issue, talk.note.tried)
         assert (record.summary, record.solved) == (talk.note.summary, talk.note.solved)
-        assert not any("our app failed" in line.lower() or "no note" in line for line in what_we_know(record, NOW))
+        assert record.noted == len(record.messages), "the note covers all of it"
+        assert not any("our app failed" in line.lower() for line in what_we_know(record, NOW))
         assert record.result == talk.result, "the rule and the data say different things"
         assert record.started <= record.messages[-1].sent == record.ended
         assert [ticket.id for ticket in record.tickets] == list(talk.tickets)

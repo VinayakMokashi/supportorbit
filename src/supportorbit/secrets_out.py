@@ -9,8 +9,8 @@ import re
 IS = "is|was|ist|war|lautet|heißt|es|era|est|était"
 QUOTED = "\"[^\"\n]+\"|'[^'\n]+'|“[^”\n]+”|„[^“\n]+“|«[^»\n]+»"
 # Six characters or more with a letter and a digit, or six digits. An order number has five. But no email address,
-# and no number of a ticket, an article or an invoice.
-LOOKS_SECRET = r"(?!\S+@\S+\.\w)(?!(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
+# and no number of a ticket, an article or an invoice, in brackets or not.
+LOOKS_SECRET = r"(?!\S+@\S+\.\w)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
 # "The password that I use here is ...", but not "I forgot my password, and my invoice is ..."
 WORDS_BETWEEN = r"(?:(?!\b(?:invoice|order|receipt|ticket|(?:and|but) (?:my|the|our))\b)[^.?!\n]){0,40}?"
 

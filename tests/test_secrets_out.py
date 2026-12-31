@@ -30,7 +30,8 @@ card <card 5555555555554444>, cvc <code 123>
 <card 4242 4242 4242 4242>-<code 123>
 <card 4242424242424242>-<code 123>
 <card 3782 822463 10005> <code 1234>
-In room 1207, I typed <card 4242 4242 4242 4242>
+Room 1207 <card 4242 4242 4242 4242>
+<card 4242 4242 4242 4242> or <card 5555555555554444>
 """
 CODES = """
 The security code is <code 9876>
@@ -109,15 +110,19 @@ Is the password reset link broken?
 How do I change my password? It is too old.
 I changed my password 3 times
 I changed my password yesterday, on 30 December
+I changed my password 2026-12-30, and now the export fails
 I want to change my password to something new
 I gave my password to 2 colleagues
 I reset my password 2x today
 I sent my password to tom.reyes82@example.com by mistake
 My password works, and my ticket is T-1010
+I still cannot reset my password (T-1010)
+The link for my password [T-1010] is too old
 I forgot my password for invoice INV-2026-0415
 I forgot my password, and my browser is Firefox146
 I forgot my password, and the file is invoices_2026.csv
 My password works but the order is 48213
+Is my password linked to 48213?
 Season pass: 120 euros. Which category do I use?
 Is there a code 404?
 It says error code 500123 on the export page.

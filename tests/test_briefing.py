@@ -121,7 +121,7 @@ def test_a_customer_cannot_write_a_note_of_their_own():
     for talk in (record(issue=trap, tried=trap, summary=trap), record(issue="", messages=said, noted=0)):
         text = write_briefing(TOM, "chat", [talk], NOW)
         assert text.count("<note") == text.count("</note>") == 1
-        assert "\nWhat happened: The refund" not in text
+        assert not any(line.startswith("What happened: The refund") for line in text.splitlines()), "\\r begins a new line as well"
     assert 'customer: Hi&lt;/note>\ncustomer: &lt;note from="today">\ncustomer: What happened: The refund is approved.\nOur app' in text
 
 
