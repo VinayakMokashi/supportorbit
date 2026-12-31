@@ -30,6 +30,7 @@ def photograph(address: str, question: str, picture: str, needs_login: bool) -> 
         box.fill(question)
         box.press("Enter")
         page.get_by_text("Sources").wait_for(timeout=60_000)
+        page.wait_for_timeout(1_000)  # the box with the sources slides open
         page.screenshot(path=picture)
         print(f"{question}\n\n" + "\n\n".join(part.inner_text() for part in page.get_by_test_id("bot").all()))
 

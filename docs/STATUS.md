@@ -6,17 +6,18 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 9, Gradio UI. Not started in this repo yet.
+**Current step:** Step 9, Gradio UI. Built and tested; in review. Its public link waits for question 2.
 
 ## Exact next action
 
-Make the branch `step/09-gradio-ui` from `main` and build Step 9 (Gradio UI): see PLAN.md section 8, and the notes for Step 9 at the end of this file.
+Have Step 9 reviewed (branch `step/09-gradio-ui`), fix what the review finds, run `uv run python scripts/book_spend.py 9`, merge, tag `step-09`, push. Then Demo Goal 1: PLAN.md section 9.
 
 ## Open questions for Vinayak
 
 | # | Question | Needed by | State |
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
+| 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` makes the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
 
 Answered: `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
