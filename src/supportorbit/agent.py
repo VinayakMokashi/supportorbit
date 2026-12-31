@@ -61,7 +61,7 @@ class Conversation:
     record: Record | None = None  # what the memory keeps of it
     briefing: str = ""  # what the model gets to know before the first message
     system: str = ""  # our instructions
-    day: date | None = None  # which day the model takes for today
+    day: date | None = None  # the date in them
     messages: list[dict] = field(default_factory=list)  # what the model has seen and written. We only ever add to it
     articles: dict[str, str] = field(default_factory=dict)  # those it was given so far: id -> title
     last_question: str = ""  # at first, what the conversation before this one was about
@@ -124,11 +124,11 @@ class Conversation:
         content = with_articles(question, hits, self.index)
         if not self.messages:
             # After the first answer, the instructions have to stay as they are, with the date in them. If anything
-            # changes in front of what the model has thought, the API can refuse the whole conversation.
+            # changes in front of what the model has thought, the API refuses the whole conversation.
             self.system, self.day = system_prompt(today), today
             content = f"{self.briefing}\n\n{content}"
-        elif today != self.day:
-            content = f"Today is {in_words(today)} now.\n\n{content}"
+        elif today != self.day:  # each time. If we say it only once, the model soon goes back to the old date
+            content = f"Today is {in_words(today)}.\n\n{content}"
         messages = [*self.messages, {"role": "user", "content": content}]
         calls, beside = [], []  # `beside`: what the model wrote beside its tool calls
         for number in range(1, ROUNDS + 1):
@@ -144,7 +144,7 @@ class Conversation:
                 messages += self._use_tools(answer.content, calls)
                 # Now, and not at the end: if the next call to the model fails, the ticket is open all the
                 # same. When the customer tries again, the agent has to know that.
-                self._remember(question, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}], today)
+                self._remember(question, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
                 self.memory.save(self.record)
             elif answer.stop_reason == "end_turn" and not text_of(answer):
                 # Once in a while, the model ends without a word. The same request again could end in the same way.
@@ -158,7 +158,7 @@ class Conversation:
         if text_of(answer):
             messages.append({"role": "assistant", "content": answer.content})
         self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
-        self._remember(question, hits, messages, today)
+        self._remember(question, hits, messages)
         return Reply(text, named_in(text, self.articles), hits, calls)
 
     def _search(self, question: str) -> list[Hit]:
@@ -193,11 +193,10 @@ class Conversation:
         if "status" in result:
             self.looked_up.append(result)
 
-    def _remember(self, question: str, hits: list[Hit], messages: list[dict], today: date) -> None:
+    def _remember(self, question: str, hits: list[Hit], messages: list[dict]) -> None:
         self.messages = [*messages]
         self.articles |= titles(hits)
         self.last_question = question
-        self.day = today
 
 
 def new_part(mail: str) -> str:

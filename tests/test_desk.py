@@ -190,11 +190,14 @@ def test_a_message_without_an_answer_is_not_lost(desk):
 
 
 def test_a_ticket_is_saved_even_if_the_model_fails_after_it(desk):
-    desk.says(wants("create_ticket"), RuntimeError("no internet"))
+    desk.says(reply("Yes."), wants("create_ticket"), RuntimeError("no internet"))
+    chat = desk.open("chat", "tom")
+    chat.reply("Is it?")
+    desk.clock.now += timedelta(hours=2)
     with pytest.raises(RuntimeError):
-        desk.open("chat", "tom").reply("The export is broken.")
+        chat.reply("The export is broken.")
     [saved] = desk.memory.conversations(TOM, "live")
-    assert saved.tickets == [Ticket("T-1011", "normal", START)]
+    assert saved.tickets == [Ticket("T-1011", "normal", desk.clock.now)], "the promised time counts from now"
 
 
 def test_a_ticket_that_could_not_be_opened_is_not_remembered(desk):

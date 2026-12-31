@@ -262,19 +262,20 @@ def test_an_empty_message_costs_nothing(talk):
 # --- the date -----------------------------------------------------------------
 
 
-def test_after_midnight_the_model_hears_of_the_new_day_and_its_instructions_stay(talk):
-    """If they changed, the API could refuse everything that the model has thought so far."""
-    chat, requests, _ = talk(reply("On 2 January."), RuntimeError("no internet"), reply("Today."), reply("Yes."))
+def test_after_midnight_every_message_says_which_day_it_is_and_the_instructions_stay(talk):
+    """If they changed, the API would refuse everything that the model has thought so far."""
+    chat, requests, _ = talk(reply("On 2 January."), RuntimeError("no internet"), *[reply("Yes.")] * 4)
     chat.reply("When does it arrive?")
     chat.clock.now += timedelta(hours=20)
     with pytest.raises(RuntimeError):
         chat.reply("And now?")
-    for question in ("And now?", "Really?"):
-        chat.reply(question)
+    for hours in (0, 1, 23):
+        chat.clock.now += timedelta(hours=hours)
+        chat.reply("And now?")
     assert {request["system"][0]["text"] for request in requests} == {system_prompt(TODAY)}
-    said = [request["messages"][-1]["content"] for request in requests]
-    new_day = "Today is Friday, 1 January 2027 now.\n\n"
-    assert [text.startswith(new_day) for text in said] == [False, True, True, False], "until it has arrived, and then no more"
+    first, *later = [request["messages"][-1]["content"].partition("\n\n")[0] for request in requests]
+    assert first.startswith("Tom Reyes is writing")
+    assert later == ["Today is Friday, 1 January 2027."] * 3 + ["Today is Saturday, 2 January 2027."]
 
 
 def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day(talk):

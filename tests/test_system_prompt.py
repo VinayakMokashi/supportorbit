@@ -96,7 +96,8 @@ def section(title: str) -> str:
 
 
 def test_todays_date_is_filled_in():
-    assert "Today is Wednesday, 30 December 2026." in PROMPT
+    after_midnight = "If a conversation goes on after midnight, our app writes the new date above each message."  # agent.py does
+    assert f"Today is Wednesday, 30 December 2026. {after_midnight}" in PROMPT
     assert "{" not in PROMPT
 
 
