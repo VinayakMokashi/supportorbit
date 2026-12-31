@@ -6,17 +6,18 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 9, Gradio UI. Not started in this repo yet.
+**Current step:** Demo Goal 1, after Step 9. The public link of Step 9 waits for question 2.
 
 ## Exact next action
 
-Make the branch `step/09-gradio-ui` from `main` and build Step 9 (Gradio UI): see PLAN.md section 8, and the notes for Step 9 at the end of this file.
+Demo Goal 1: PLAN.md section 9. Run the whole test suite (free, paid, browser), check the README in a fresh clone, write `docs/demo-goals/demo-goal-1.md`, tell Vinayak. Then Step 10, tool specs, on the branch `step/10-tool-specs`.
 
 ## Open questions for Vinayak
 
 | # | Question | Needed by | State |
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
+| 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` should make the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. Until then, one part of Step 9 and of Demo Goal 1 stays open: the page works, but nobody else can open it. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
 
 Answered: `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
@@ -26,7 +27,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $1.35 after Step 8 | $10.00 | $7.00 | $9.50 |
+| $1.56 after Step 9 (with trials for later steps) | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
@@ -42,7 +43,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | 6 | Ingestion | Done | `step-06` | [note](steps/06-ingestion.md) |
 | 7 | Retrieval | Done | `step-07` | [note](steps/07-retrieval.md) |
 | 8 | First prototype | Done | `step-08` | [note](steps/08-prototype.md) |
-| 9 to 33 | See PLAN.md section 8 | Not started | | |
+| 9 | Gradio UI | Done, except for the public link (question 2) | `step-09` | [note](steps/09-gradio-ui.md) |
+| 10 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
@@ -61,12 +63,13 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - The pretend company is **Tallybrindle**. The earlier name, TidyLedger, belongs to a real business: do not use it.
 - Newest package versions on 2026-12-30: anthropic 2.25, mcp 2.4, gradio 6.34, chromadb 1.5, fastembed 0.10, playwright 1.66, pytest 9.2.
 - Commit email is the GitHub no-reply address, set for this repo only.
+- Drafts for Steps 10 to 18, written while reviews were running, are in `var/drafts/drafts.bundle`, only on this computer. `git clone -b drafts3 var/drafts/drafts.bundle <folder>` unpacks them. The branch `drafts-notes` holds notes and helper scripts; start with `drafts/design-notes.md` there. They are drafts: each step still gets its own branch, tests and review.
 
 ## Notes for later steps
 
-- **Step 9.** The README has to say that the app must be restarted after `ingest`. Do one search before the app opens, because the search model takes seconds to load, and several first questions at once would each load it. `answer_from_kb` turns away empty and very long messages itself (`UnusableMessage`, its text is written for the customer). The page has to say what this version cannot do: every question stands alone, no order lookup, and nobody gets a message when the agent "passes something on". That note goes away in Step 16.
 - **Step 13.** `NO_LOOKUP` in `answer.py` goes away when the tools arrive. A follow-up such as "could she change things as well?" (E14) finds nothing useful by itself. Best in trials: search for the new message alone and add two more chunks from a search for "the message before + the new one". That found the right article for 20 of 20 follow-ups and 375 of 375 changes of subject. The new message alone: 14 and 372. Both glued together: 20 and 330. If a model call fails after a ticket was opened, the conversation must still know about the ticket, or the next try opens a second one.
 - **Step 15.** In emails, cut the lines that begin with ">" before searching: they repeat an older mail. A mail is plain text, so take out the `**` around the names of buttons.
+- **Step 16.** The page gets the full agent. The note at its top about what it cannot do goes away then. Keep from Step 9: `as_text` for everything that a model or a visitor wrote, the second lock in `head`, and the first search before the page opens. The visitor's own message still goes through Gradio unchanged, so `<company name>` disappears from it on the screen.
 - **Step 17.** Decided, add as examples to the policy: a wish to change the account (another plan, yearly payment, another email address, removing a user) goes to a person, together with the steps for doing it alone (P-07, P-19). "Please reset my password" is the only exception (P-21). "I want to send the scanner back" is P-19 (2 working days). "It arrived 40 days ago, can I still send it back?" and "take it back and give me my money back" are P-12 (1 working day).
 - **Step 18.** The model alone does not hand over reliably. "Cancel my plan please": 25 of 28. The group `new` in `evals/hard_messages.yaml`: 38 of 48, worst for another email address (0 of 4, no handover) and a return after 40 days (0 of 4, the wrong time). It also hands over when nobody is needed (P-21): for three questions that an article answers, such as "Why is my payment higher this month than it was before?", 11 of 15 answers. 1 of 297 answers hands over without saying when the reply comes. In another language, the time is translated ("2 Werktage"), so a check for the English words misses it. About one in four answers to a double charge is sorry that it happened, which nobody has checked. The rules in the code have to catch all of this. The rough check `promises_money` in the live tests also flags the article's own rule ("can be refunded if you ask within 14 days"). The real check must let general rules through.
 - **Step 20.** Take the KB version from the moment when the index was opened (`open_index` knows it), and not from the manifest with every question. A running app still searches the old articles, and its results must not be cached under the new version. When you make two questions equal for the cache, ignore capitals and repeated spaces, but keep new lines and punctuation, because the search cuts a message there. Without punctuation, it finds other articles for 40 of our 135 questions, and without the question mark at the end still for 20. An answer can depend on today's date, so the date belongs to the key as well.

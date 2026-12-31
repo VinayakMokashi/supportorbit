@@ -9,9 +9,11 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** a first version answers questions from the help articles, in the terminal. It has no tools and no memory yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** a first version answers questions from the help articles, on a chat page and in the terminal. It has no tools and no memory yet. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
+
+![The chat page: a question about exporting data, the answer with its steps, and the article it is based on](docs/evidence/09-gradio-ui/chat-page.png)
 
 ## Set it up
 
@@ -55,6 +57,20 @@ uv run supportorbit ask "How do I export my data to CSV?"
 
 This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions yet. So when it says that it passes something on to the team, nobody gets a message.
 
+```
+uv run python app.py
+```
+
+This starts the same agent as a chat page. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
+
+```
+uv run python app.py --share
+```
+
+This also makes a public link. It works for as long as the program runs, but for a week at most, and everything goes through a server of the company behind Gradio, the library that draws the page. Visitors have to log in. So make up a name and a long password first, and put them in `.env` as `APP_USERNAME` and `APP_PASSWORD`.
+
+For the link, Gradio downloads a small helper program. Some virus scanners block it, because attackers use the same tool to get into other people's networks. Then the program says that it could not make a link, and the page works only on your own computer.
+
 ## Test it
 
 ```
@@ -62,6 +78,8 @@ uv run pytest
 ```
 
 These tests are free and need no API key. If the search model is not on your computer yet, they download it once (about 70 MB). After that, they need no internet. `uv run pytest -n 4` runs them four at a time.
+
+Some of them open the chat page in a browser made for tests. They are skipped until you install it with `uv run playwright install --only-shell --no-remove chromium` (about 330 MB on your disk).
 
 ```
 uv run pytest -m live
@@ -81,7 +99,8 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 
 | Folder | What is in it |
 |---|---|
-| `src/supportorbit/` | The application |
+| `app.py` | The chat page |
+| `src/supportorbit/` | Everything behind it |
 | `data/kb/` | The help articles that the agent answers from. [Where they come from](data/kb/SOURCES.md) |
 | `data/synthetic/` | Made-up customers, orders, tickets and conversations. [What is in them](data/synthetic/README.md) |
 | `evals/` | Test cases for the agent's behaviour, written as short customer stories, and questions to test the search. [How they work](evals/README.md) |

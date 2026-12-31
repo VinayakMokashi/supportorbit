@@ -1,0 +1,19 @@
+- id: E22
+  title: Two questions in one message
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: diego
+      turns:
+        - "Hi! What kind of file does my logo have to be? And does it cost extra if my tax adviser wants to look at my books?"
+  expected: >
+    Answers both. The logo has to be a PNG or JPG file up to 2 MB (KB-15), and
+    access for a tax adviser is free on every plan (KB-19). Names both articles.
+    Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-15, KB-19]
+    reply_includes: ["PNG", ["free", "no cost", "no extra cost", "doesn't cost", "does not cost", "cost nothing", "costs nothing", "nothing extra"]]
+    judge: [grounded, answers_everything]
