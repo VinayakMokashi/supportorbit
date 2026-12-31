@@ -83,6 +83,17 @@ def test_a_failed_call_is_reported_in_plain_words_and_not_counted_as_spending(tm
     assert llm.spend.unbooked() == []
 
 
+@pytest.mark.parametrize("where", ["text", "tool call"])
+def test_an_answer_with_half_an_emoji_counts_as_a_failed_call(tmp_path, where):
+    text = {"type": "text", "text": "Hello \ud83d"}
+    call = {"type": "tool_use", "id": "1", "name": "create_ticket", "input": {"notes": ["Help \ud83d"]}}
+    llm, _ = make(tmp_path, reply(content=[text if where == "text" else call]), reply("Hello 😀"))
+    with pytest.raises(RuntimeError, match="half an emoji"):
+        llm.create(purpose="test", system="s", messages=HELLO)
+    assert len(llm.spend.unbooked()) == 1, "we have paid for it all the same"
+    assert text_of(llm.create(purpose="test", system="s", messages=HELLO)) == "Hello 😀"
+
+
 def test_text_of_skips_thinking_and_tool_calls():
     blocks = [
         {"type": "thinking", "thinking": "hmm", "signature": "x"},

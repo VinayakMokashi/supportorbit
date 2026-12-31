@@ -1,6 +1,7 @@
 """Our app's side of MCP: starts the server, asks which tools it has, and calls them."""
 
 import json
+import logging
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -9,7 +10,7 @@ from functools import partial
 from pathlib import Path
 
 from anyio.from_thread import BlockingPortal, start_blocking_portal
-from mcp import Client, MCPError, StdioServerParameters
+from mcp import Client, StdioServerParameters
 
 from supportorbit.config import SUPPORT_SYSTEM
 from supportorbit.tools import UNAVAILABLE
@@ -41,11 +42,18 @@ class ToolBox:
     def call(self, name: str, input: dict, customer_id: str, conversation_id: str | None = None) -> ToolCall:
         added = {"customer_id": customer_id, "conversation_id": conversation_id}
         try:
+            name, input, added = without_half_emojis([name, input, added])
             result = self._portal.call(partial(self._client.call_tool, name, input, LONGEST_WAIT, meta=added))
-        except MCPError:  # the server is gone or does not answer
+        except Exception:  # whatever it is, the model gets an answer, and the conversation goes on
+            logging.exception("The tool %s gave no answer", name)
             return ToolCall(name, input, json.dumps(UNAVAILABLE), failed=True)
         text = "\n".join(part.text for part in result.content if part.type == "text")
         return ToolCall(name, input, text, bool(result.is_error))
+
+
+def without_half_emojis(value):
+    """Nobody can send them. The library would end the connection, and the tools would be off for everybody."""
+    return json.loads(json.dumps(value, ensure_ascii=False).encode(errors="ignore"))
 
 
 @contextmanager
@@ -59,10 +67,13 @@ def open_tools(system: Path = SUPPORT_SYSTEM) -> Iterator[ToolBox]:
         try:
             client = connection.__enter__()
         except Exception as problem:
-            raise RuntimeError("The program with the tools does not start. It says why in its own message above.") from problem
+            raise RuntimeError("The program with the tools does not start. If it said why, that stands above.") from problem
         try:
             yield ToolBox(portal, client)
         finally:
             # A `with` would tell the library about an error in our own code. It would wrap that in a group of
             # errors, which no `except RuntimeError` catches.
-            connection.__exit__(None, None, None)
+            try:
+                connection.__exit__(None, None, None)
+            except Exception:  # it broke long before, and the calls have shown that. An error of our own matters more
+                logging.exception("The connection to the tools had broken")

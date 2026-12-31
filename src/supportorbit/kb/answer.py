@@ -1,6 +1,7 @@
 """From a question to an answer that names its sources."""
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
@@ -72,8 +73,9 @@ def with_articles(question: str, hits: list[Hit], index: Index) -> str:
     return "\n\n".join([*parts, f"<message>\n{message}\n</message>"])
 
 
-def finished_text(message: Message) -> str:
-    text = text_of(message)
+def finished_text(message: Message, before: Iterable[str] = ()) -> str:
+    """What the customer reads. `before` is what the model wrote earlier in its turn, beside the tool calls."""
+    text = "\n\n".join(filter(None, [*before, text_of(message)]))
     if message.stop_reason != "end_turn" or not text:
         raise RuntimeError(f"The model did not finish its answer (stop reason: {message.stop_reason}).")
     return text

@@ -11,6 +11,10 @@ from supportorbit.prompts import system_prompt
 
 ROUNDS = 6  # how often we ask the model for one reply. If it wants more, it is going in circles
 MORE_CHUNKS = 2  # from the search that includes the question before
+NOTHING_SAID = (
+    "Your last turn was empty. The customer has not noticed that. They read only what you write, and not what a tool "
+    "answers. Write what is still missing in your reply to them."
+)
 
 
 @dataclass(frozen=True)
@@ -38,7 +42,7 @@ class Conversation:
         question = cleaned(question)
         hits = self._search(question)
         messages = [*self.messages, {"role": "user", "content": with_articles(question, hits, self.index)}]
-        calls = []
+        calls, beside = [], []  # `beside`: what the model wrote beside its tool calls
         for number in range(1, ROUNDS + 1):
             answer = self.llm.create(
                 purpose="answer",
@@ -48,15 +52,21 @@ class Conversation:
                 tool_choice={"type": "auto" if number < ROUNDS else "none"},
             )
             if answer.stop_reason == "tool_use":
+                beside.append(text_of(answer))
                 messages += self._use_tools(answer.content, calls)
                 # Now, and not at the end: if the next call to the model fails, the ticket is open all the
                 # same. When the customer tries again, the agent has to know that.
                 self._remember(question, hits, messages)
-            elif answer.stop_reason != "end_turn" or text_of(answer):
+            elif answer.stop_reason == "end_turn" and not text_of(answer):
+                # Once in a while, the model ends without a word. The same request again could end in the same way.
+                messages.append({"role": "user", "content": NOTHING_SAID})
+            else:
                 break
-            # Once in a while, the model ends without a word. Then we leave that out and ask again.
-        text = finished_text(answer)
-        self._remember(question, hits, [*messages, {"role": "assistant", "content": answer.content}])
+        # The model takes for granted that the customer has read what stands beside a tool call. It does not say it again.
+        text = finished_text(answer, beside)
+        if text_of(answer):
+            messages.append({"role": "assistant", "content": answer.content})
+        self._remember(question, hits, messages)
         return Reply(text, named_in(text, self.articles), hits, calls)
 
     def _search(self, question: str) -> list[Hit]:

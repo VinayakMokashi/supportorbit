@@ -1,6 +1,7 @@
 """The two tools through MCP: a real server in a program of its own, and our client."""
 
 import json
+import logging
 import sqlite3
 import time
 from datetime import timedelta
@@ -10,9 +11,9 @@ import pytest
 from mcp import Client
 
 from supportorbit.mcp_client import LONGEST_WAIT, open_tools
-from supportorbit.mcp_server import CREATE_TICKET, LOOKUP_ORDER, answer, make_server
+from supportorbit.mcp_server import CREATE_TICKET, LOOKUP_ORDER, PRIORITY, SUMMARY, answer, make_server
 from supportorbit.support_system import refresh, today
-from supportorbit.tools import REPLY_WITHIN, lookup_order
+from supportorbit.tools import REPLY_WITHIN, UNAVAILABLE, lookup_order
 from tests.test_tools_doc import DOC, LOOKUP, TICKET, examples, table
 
 TOM, PRIYA = "C-101", "C-102"
@@ -41,7 +42,9 @@ def test_the_model_gets_to_know_two_tools_with_the_inputs_from_the_documentation
 
 def test_the_model_reads_what_each_tool_and_each_input_is_for(tools):
     assert [tool["description"] for tool in tools.descriptions] == [LOOKUP_ORDER, CREATE_TICKET]
-    assert all(input["description"] for tool in tools.descriptions for input in tool["input_schema"]["properties"].values())
+    lookup, ticket = [tool["input_schema"]["properties"] for tool in tools.descriptions]
+    assert lookup["order_id"]["description"] == "The order number: five digits"
+    assert [ticket[name]["description"] for name in ("summary", "priority")] == [SUMMARY, PRIORITY]
 
 
 def test_the_model_never_reads_about_the_customer_id(tools):
@@ -63,10 +66,12 @@ def test_a_lookup_gives_the_same_answer_as_the_function_behind_it(tools, system)
 def test_a_new_ticket_belongs_to_the_customer_and_the_conversation(tools, system):
     from tests.test_tools import tickets
 
+    before = len(tickets(system))
     call = tools.call("create_ticket", {"summary": "The export is empty.", "priority": "normal"}, PRIYA, "V-12")
     answer, saved = json.loads(call.output), tickets(system)[-1]
     assert answer == {"ticket_id": f"T-{saved['number']}", "priority": "normal", "reply_within": "2 working days"}
     assert (saved["customer"], saved["conversation"], saved["opened"]) == (PRIYA, "V-12", today().isoformat())
+    assert len(tickets(system)) == before + 1, "one call, one ticket"
 
 
 def test_an_order_that_is_not_there_is_an_answer_and_not_a_failure(tools):
@@ -123,6 +128,29 @@ def test_a_call_in_the_wrong_form_gets_an_error_from_the_page(tools, name, input
     assert "pydantic" not in call.output, "the library's own words show how the server is built"
 
 
+NESTED = [[]]
+for _ in range(200):
+    NESTED = [NESTED]
+
+
+@pytest.mark.parametrize(
+    ("name", "input", "customer"),
+    [
+        ("create_ticket", {"summary": "Half an emoji: \ud83d", "priority": "low"}, TOM),
+        ("create_ticket", {"summary": "Help.", "priority": "low"}, "unverified: ann\ud83d@example.com"),
+        ("look\ud83d", {}, TOM),
+        ("lookup_order", {"order_id": NESTED}, TOM),
+    ],
+    ids=["in the text", "in the address", "in the name", "nested"],
+)
+def test_no_message_can_turn_the_tools_off(tools, name, input, customer):
+    """Half an emoji cannot be sent. It used to end the connection to the server, and that for all customers."""
+    call = tools.call(name, input, customer)
+    assert call.failed == (name != "create_ticket") and json.loads(call.output)
+    call = tools.call("lookup_order", {"order_id": "48213"}, TOM)
+    assert json.loads(call.output)["status"] == "active"
+
+
 def test_the_dates_stay_right_when_the_server_runs_for_days(tmp_path, monkeypatch):
     file, dates = tmp_path / "system.db", []
     refresh(today(), file)
@@ -161,6 +189,25 @@ def test_if_the_new_dates_cannot_be_saved_the_next_call_tries_again(tmp_path, mo
     assert dates == [(today() + timedelta(days=days)).isoformat() for days in (3, 6)]
 
 
+def test_a_crash_is_logged_and_the_agent_hears_nothing_of_the_reason(tmp_path, monkeypatch, caplog):
+    def crash(*_):
+        raise ValueError("a secret part of our code")
+
+    file = tmp_path / "system.db"
+    refresh(today(), file)
+    server = make_server(file)
+    monkeypatch.setattr("supportorbit.tools.lookup_order", crash)
+
+    async def look_up():
+        async with Client(server) as client:
+            result = await client.call_tool("lookup_order", {"order_id": "48213"}, meta={"customer_id": TOM})
+            assert (json.loads(result.content[0].text), result.is_error) == (UNAVAILABLE, True)
+
+    with caplog.at_level(logging.ERROR):
+        anyio.run(look_up)
+    assert "The tool lookup_order crashed" in caplog.text and "a secret part of our code" in caplog.text
+
+
 OTHER_SERVER = """
 import os, sys, time
 from pathlib import Path
@@ -193,15 +240,40 @@ def test_a_server_that_cannot_start_says_so_in_plain_words(tmp_path):
         pass
 
 
+def test_a_server_that_hangs_at_the_start_does_not_stop_us_for_ever(tmp_path, monkeypatch):
+    start_instead(monkeypatch, "time.sleep(60)")
+    monkeypatch.setattr("mcp.client.session.DISCOVER_TIMEOUT_SECONDS", 1)
+    monkeypatch.setattr("supportorbit.mcp_client.LONGEST_START", 1)
+    with pytest.raises(RuntimeError, match="does not start"), open_tools(tmp_path / "system.db"):
+        pass
+
+
 def test_an_error_in_our_own_code_comes_out_as_it_is(tmp_path):
     """Whoever holds a conversation wants to catch a lost connection to the model, and not a group of errors."""
     with pytest.raises(RuntimeError, match="no internet"), open_tools(tmp_path / "system.db"):
         raise RuntimeError("no internet")
 
 
-@pytest.mark.parametrize("trouble", ["1 / 0", "os._exit(1)", "time.sleep(60)"], ids=["bug", "crash", "silence"])
-def test_whatever_goes_wrong_in_the_server_the_agent_hears_that_it_is_unavailable(tmp_path, monkeypatch, trouble):
-    start_instead(monkeypatch, f"tools.lookup_order = lambda *_: {trouble}")
+def test_a_broken_connection_does_not_hide_an_error_in_our_own_code(tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr("supportorbit.mcp_client.without_half_emojis", lambda value: value)
+    with pytest.raises(RuntimeError, match="no internet"), open_tools(tmp_path / "system.db") as tools:
+        call = tools.call("lookup_order", {"order_id": "\ud83d"}, TOM)
+        assert (json.loads(call.output)["error"], call.failed) == ("unavailable", True)
+        raise RuntimeError("no internet")
+    assert "The tool lookup_order gave no answer" in caplog.text and "had broken" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("trouble", "reached"),
+    [("1 / 0", 2), ("os._exit(1)", 1), ("time.sleep(60)", 2)],
+    ids=["bug", "crash", "silence"],
+)
+def test_whatever_goes_wrong_in_the_server_the_agent_hears_that_it_is_unavailable(
+    tmp_path, monkeypatch, trouble, reached
+):
+    log = tmp_path / "calls.txt"
+    count = f"open({str(log)!r}, 'a').write('x')"  # closed at once, because nothing holds on to it
+    start_instead(monkeypatch, f"tools.lookup_order = lambda *_: ({count}, {trouble})")
     monkeypatch.setattr("supportorbit.mcp_client.LONGEST_WAIT", 1.5)
     with open_tools(tmp_path / "system.db") as tools:
         for _ in range(2):
@@ -209,6 +281,7 @@ def test_whatever_goes_wrong_in_the_server_the_agent_hears_that_it_is_unavailabl
             call = tools.call("lookup_order", {"order_id": "48213"}, TOM)
             assert (json.loads(call.output)["error"], call.failed) == ("unavailable", True)
             assert time.monotonic() - start < 30
+    assert log.read_text() == "x" * reached, "a call is never repeated: it could open a second ticket"
 
 
 def test_the_page_names_the_longest_wait():

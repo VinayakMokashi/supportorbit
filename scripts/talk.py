@@ -10,6 +10,7 @@ import argparse
 import sys
 
 from supportorbit.agent import Conversation, Reply
+from supportorbit.kb.answer import UnusableMessage
 from supportorbit.kb.index import IndexNotReady, open_index
 from supportorbit.llm import LLM
 from supportorbit.mcp_client import open_tools
@@ -38,7 +39,7 @@ def main(argv: list[str] | None = None) -> None:
             for message in args.messages:
                 print(f"{customer.name}: {message}\n")
                 print(f"{as_text(chat.reply(message))}\n\n---\n")
-    except (IndexNotReady, RuntimeError) as problem:
+    except (IndexNotReady, UnusableMessage, RuntimeError) as problem:
         sys.exit(str(problem))
 
 

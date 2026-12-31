@@ -24,3 +24,4 @@
   checks:
     escalated: false
     tickets_created: 1
+    judge: [useful_ticket, clear_next_steps, grounded]
