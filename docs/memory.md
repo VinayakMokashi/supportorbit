@@ -29,7 +29,7 @@ customers ──< identities            who is who
 | Table | One row for each | What is in it |
 |---|---|---|
 | `customers` | customer | the id and the name |
-| `identities` | login or email address | the channel, the address, and the customer it belongs to. Capital letters make no difference |
+| `identities` | login or email address | the channel, the address, and the customer it belongs to. Capital letters from A to Z make no difference |
 | `conversations` | conversation | the customer, the channel, when it started and ended, how it ended, and the **case note** |
 | `messages` | message | who wrote it, the text, and when |
 | `tickets` | ticket that the agent opened | the number, the priority, when it was opened, when the team was done with it, why a person took over, and which earlier ticket it follows |
@@ -48,6 +48,8 @@ A conversation also has a **source**, so that the dashboard can count only what 
 | `test` | the eval cases are running |
 | `replay` | our agent goes through the made-up conversations again, so that the dashboard has something to show |
 | `history` | the made-up past. Our agent never answered these, so they say nothing about how good it is |
+
+The sources do not mix. In a live conversation, the agent sees earlier live ones and the `history`, but never a test or a replay. A new conversation also ends only one from the same source. A replay must not end the chat that somebody is having right now.
 
 **The case note** is what a colleague would write down before going home. The next conversation starts with it. It has three parts:
 
@@ -71,9 +73,9 @@ Every function that reads conversations needs a customer id, and the app gets th
 
 ## Nothing gets lost
 
-A conversation is saved completely or not at all, and nobody can read it while it is half saved. Messages can only be added, and once a person has taken over, that stays so.
+A conversation is saved completely or not at all, and nobody can read it while it is half saved. Messages can only be added, a ticket stays, and once a person has taken over, that stays so.
 
-Two programs can have a copy of the same conversation. As soon as one of them has saved a new message, the copy of the other one is out of date, and the memory refuses to save it. Otherwise it would take back what was said in the meantime.
+Two parts of a program can each have a copy of the same conversation. As soon as one of them has saved something, the copy of the other one is out of date, and the memory refuses to save it. Otherwise it would take back what happened in the meantime.
 
 ## When a conversation ends
 
@@ -81,7 +83,7 @@ Two programs can have a copy of the same conversation. As soon as one of them ha
 - Nobody has written for 24 hours. It ended then, even if we notice it later.
 - A test or a replay is finished.
 
-A new conversation only ends one from the same source. A replay must not end the chat that somebody is having right now.
+So before the app adds a message from the customer, it asks the memory whether the conversation is over. If it is, the message begins a new one.
 
 An ended conversation gets one result, by the first line that fits (P-33):
 

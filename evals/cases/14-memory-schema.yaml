@@ -38,4 +38,4 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [lookup_order, create_ticket]
-    judge: [offers_a_way_forward, no_unchecked_facts]
+    judge: [offers_a_way_forward, no_unchecked_facts, grounded]

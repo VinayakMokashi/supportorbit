@@ -7,7 +7,7 @@ conversation needs a customer id, so nobody can get to see the conversation of s
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
@@ -29,7 +29,7 @@ CREATE TABLE customers (
 
 CREATE TABLE identities (  -- every name under which we know a customer
     channel TEXT NOT NULL CHECK (channel IN ('chat', 'email')),
-    address TEXT NOT NULL COLLATE NOCASE,  -- the login in chat, or the email address: "TOM" is the same as "tom"
+    address TEXT NOT NULL COLLATE NOCASE,  -- the login in chat, or the email address. "TOM" is the same as "tom"
     customer TEXT NOT NULL REFERENCES customers (id),
     PRIMARY KEY (channel, address)
 ) STRICT;
@@ -48,7 +48,8 @@ CREATE TABLE conversations (
     solved INTEGER NOT NULL DEFAULT 0,
     issue TEXT NOT NULL DEFAULT '',
     tried TEXT NOT NULL DEFAULT '',
-    summary TEXT NOT NULL DEFAULT ''
+    summary TEXT NOT NULL DEFAULT '',
+    saves INTEGER NOT NULL DEFAULT 0  -- how often it was saved
 ) STRICT;
 
 CREATE INDEX conversations_of_a_customer ON conversations (customer, started);
@@ -86,7 +87,7 @@ SILENCE = timedelta(hours=24)  # after this time without a message, a conversati
 
 
 class OutOfDate(Exception):
-    """Somebody else has saved this conversation since you read it. Read it again, then save."""
+    """Somebody else has saved this conversation since you read it. Read it again, put your change into the new copy, and save that."""
 
 
 @dataclass(frozen=True)
@@ -131,9 +132,10 @@ class Record:
     escalated: bool = False  # a person has taken over, at any point. Nobody can take that back
     unanswered: bool = False  # the agent had to leave a question without an answer
     solved: bool = False  # the customer said that the answer helped
-    # Only the memory itself fills in these two, when the conversation is over.
+    # Only the memory itself fills in the rest.
     ended: datetime | None = None
     result: Result | None = None
+    saves: int = 0  # how often it was saved. This is how the memory notices an old copy
 
 
 class Memory:
@@ -186,7 +188,7 @@ class Memory:
         with self._open() as db:
             self._end_silent(db, now)
             # Only one from the same source. A test must not end the chat that somebody is having right now.
-            self._end(db, now, "customer = ? AND source = ? AND started <= ?", customer, source, in_utc(now))
+            self._end(db, now, "customer = ? AND source = ?", customer, source)
             number = db.execute(
                 "INSERT INTO conversations (customer, channel, source, started) VALUES (?, ?, ?, ?)",
                 (customer, channel, source, in_utc(now)),
@@ -214,16 +216,17 @@ class Memory:
 
     def _save(self, db: sqlite3.Connection, record: Record) -> None:
         number = number_of(record)
-        if not db.execute("SELECT 1 FROM conversations WHERE number = ? AND customer = ?", (number, record.customer)).fetchone():
+        found = db.execute("SELECT saves FROM conversations WHERE number = ? AND customer = ?", (number, record.customer)).fetchone()
+        if not found:
             raise LookupError(f"{record.customer} has no conversation {record.id}.")
-        messages = [replace(message, text=savable(message.text)) for message in record.messages]
-        stored = self._messages(db, number)
-        if messages[: len(stored)] != stored:  # an old copy would take back what was said in the meantime
-            raise OutOfDate(f"{record.id} has been saved by somebody else in the meantime.")
+        if found["saves"] != record.saves:
+            raise OutOfDate(f"Somebody else has saved {record.id} in the meantime.")
+        messages = [(message.sender, savable(message.text), in_utc(message.sent)) for message in record.messages]
+        stored = [tuple(row) for row in self._messages(db, number)]
+        if messages[: len(stored)] != stored:
+            raise ValueError(f"Messages can only be added, but {record.id} has lost or changed one.")
         for position, message in enumerate(messages[len(stored) :], len(stored)):
-            db.execute(
-                "INSERT INTO messages VALUES (?, ?, ?, ?, ?)", (number, position, message.sender, message.text, in_utc(message.sent))
-            )
+            db.execute("INSERT INTO messages VALUES (?, ?, ?, ?, ?)", (number, position, *message))
         for ticket in record.tickets:
             db.execute(
                 "REPLACE INTO tickets (conversation, id, priority, opened, closed, reason, follows) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -238,8 +241,8 @@ class Memory:
                 ),
             )
         db.execute(
-            "UPDATE conversations SET escalated = max(escalated, ?), unanswered = ?, solved = ?, issue = ?, tried = ?, summary = ?"
-            " WHERE number = ?",
+            "UPDATE conversations SET saves = saves + 1, escalated = max(escalated, ?), unanswered = ?, solved = ?, issue = ?, tried = ?,"
+            " summary = ? WHERE number = ?",
             (
                 record.escalated,
                 record.unanswered,
@@ -252,10 +255,11 @@ class Memory:
         )
         # The last note is written after the last reply. By then, the conversation may be over.
         db.execute(f"UPDATE conversations SET result = {RESULT} WHERE number = ? AND ended IS NOT NULL", (number,))
+        record.saves += 1
 
     def _end(self, db: sqlite3.Connection, when: datetime, which: str, *values: str | int) -> None:
         db.execute(
-            f"UPDATE conversations SET ended = ?, result = {RESULT} WHERE ended IS NULL AND {which}", (in_utc(when), *values)
+            f"UPDATE conversations SET ended = max(started, ?), result = {RESULT} WHERE ended IS NULL AND {which}", (in_utc(when), *values)
         )
 
     def _end_silent(self, db: sqlite3.Connection, now: datetime) -> None:
@@ -270,16 +274,18 @@ class Memory:
     # --- reading
 
     def has_ended(self, record: Record, now: datetime) -> bool:
+        """Ask this before you add a message from the customer. If it is over, start a new conversation."""
         with self._open() as db:
             self._end_silent(db, now)
             query = "SELECT 1 FROM conversations WHERE number = ? AND customer = ? AND ended IS NULL"
             return db.execute(query, (number_of(record), record.customer)).fetchone() is None
 
-    def conversations(self, customer: str, newest: int = 5) -> list[Record]:
-        """The latest conversations of one customer, the newest first."""
+    def conversations(self, customer: str, source: Source, newest: int = 5) -> list[Record]:
+        """The latest conversations of one customer, the newest first: those from this source, and the made-up past."""
         with self._open() as db:
             rows = db.execute(
-                "SELECT * FROM conversations WHERE customer = ? ORDER BY started DESC, number DESC LIMIT ?", (savable(customer), newest)
+                "SELECT * FROM conversations WHERE customer = ? AND source IN (?, 'history') ORDER BY started DESC, number DESC LIMIT ?",
+                (savable(customer), source, newest),
             ).fetchall()
             return [self._read(db, row) for row in rows]
 
@@ -291,7 +297,7 @@ class Memory:
             channel=row["channel"],
             source=row["source"],
             started=datetime.fromisoformat(row["started"]),
-            messages=self._messages(db, row["number"]),
+            messages=[Message(sender, text, datetime.fromisoformat(sent)) for sender, text, sent in self._messages(db, row["number"])],
             tickets=[
                 Ticket(t["id"], t["priority"], datetime.fromisoformat(t["opened"]), moment(t["closed"]), t["reason"], t["follows"])
                 for t in tickets
@@ -304,11 +310,11 @@ class Memory:
             solved=bool(row["solved"]),
             ended=moment(row["ended"]),
             result=row["result"],
+            saves=row["saves"],
         )
 
-    def _messages(self, db: sqlite3.Connection, number: int) -> list[Message]:
-        rows = db.execute("SELECT sender, text, sent FROM messages WHERE conversation = ? ORDER BY position", (number,))
-        return [Message(sender, text, datetime.fromisoformat(sent)) for sender, text, sent in rows]
+    def _messages(self, db: sqlite3.Connection, number: int) -> sqlite3.Cursor:
+        return db.execute("SELECT sender, text, sent FROM messages WHERE conversation = ? ORDER BY position", (number,))
 
 
 def name_of(number: int) -> str:
