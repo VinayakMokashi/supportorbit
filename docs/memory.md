@@ -65,9 +65,9 @@ Sometimes the model cannot be reached. Then three things still have to get throu
 
 - **What no note covers.** The agent gets everything that the customer wrote since the last note, word for word. Each line begins with "customer:", so nobody can make up a note of ours.
 - **What nobody answered.** The agent learns that the last message got no answer. A conversation without a single answer comes along, but it does not count as one of the five. Otherwise, a customer who tries five times would push out everything else.
-- **A ticket that the customer has not heard of,** because the reply with its number never arrived. It counts as unknown to them until a later reply has named it.
+- **A ticket that the customer has not heard of,** because the reply with its number never arrived.
 
-The model can also refuse a message. As long as it has to read those words, it refuses whatever comes after them, too. So the conversation is over then, and the next one begins without them. The agent only learns that the last message got no answer. The message itself stays in the memory.
+The model can also refuse a message. As long as it has to read those words, it refuses whatever comes after them, too. So the conversation is over then, and the next one begins without them. Nobody tells us which words it was. So everything goes that the model had from the customer word for word, even if it came from an earlier conversation without a note. The agent only learns that the last message got no answer. The messages themselves stay in the memory.
 
 We could hand the agent every old message instead. But long chats cost money and time in every reply, and the one thing that matters gets lost among greetings and thanks.
 
@@ -77,7 +77,9 @@ We could hand the agent every old message instead. But long chats cost money and
 
 The instructions for the note ask for this. A request to a model is not a guarantee, so our code looks again and takes out what it finds: the date and the status of every order that was looked up, and every amount of money. "The plan is active" becomes "The plan is [left out]". Our code knows the usual ways to write these things, but not every way. There is one exception. What the customer said may stay in the first two parts, because a note about a failed payment has to say that it failed. The exact date from a lookup has to go in any case.
 
-The messages are kept word for word, with every date in them. That does no harm, because in the next conversation the agent never gets to read its old answers again. If no note covers a part, it reads what the customer wrote there, and nothing else.
+The messages are kept word for word, with every date in them. That does no harm, because the memory never gives the agent its old answers again. If no note covers a part, it gives what the customer wrote there, and nothing else.
+
+Of an email, we keep only the new part. Most programs repeat the older mails below it, and we have those already. Our code recognises them if there is a ">" in front of each line. Outlook and a few others do it in another way. Then an old answer of ours can come back with the email, and the agent reads it again.
 
 **Secrets** stay out of everything: passwords, card numbers and security codes (P-29). The app takes them out of each message before anything else happens to it ([secrets_out.py](../src/supportorbit/secrets_out.py)). So they reach neither the model nor a ticket nor the memory. It knows the usual ways to write them, but not every way. The memory itself saves what it gets.
 

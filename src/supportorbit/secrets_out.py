@@ -10,9 +10,9 @@ IS = "is|was|are|were|ist|war|lautet|heißt|es|era|est|était"
 QUOTED = "|".join(
     [r'"[^"\n]+"', r"'[^\n]+?'(?!\w)", "`[^`\n]+`", "“[^”\n]+”", r"‘[^\n]+?’(?!\w)", "„[^“”\n]+[“”]", "«[^»\n]+»", "»[^«\n]+«"]
 )
-# Six characters or more with a letter and a digit, or six digits. An order number has five. But no email address,
-# and no number of a ticket, an article or an invoice, in brackets or not.
-LOOKS_SECRET = r"(?!\S+@\S+\.\w)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
+# Six characters or more with a letter and a digit, or six digits. An order number has five. But no email address, no
+# link, and no number of a ticket, an article or an invoice, in brackets or not.
+LOOKS_SECRET = r"(?![^\s@]+@\S+\.\w|https?://)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
 # "The password that I use here is ...", but not "I forgot my password, and my invoice is ..."
 SOMETHING_ELSE = r"(?:and|but) (?:my|the|our)\b(?! (?:(?:new|old|other|first|second|current|temporary) )?(?:one|password|number)\b)"
 WORDS_BETWEEN = rf"(?:(?!\b(?:{SOMETHING_ELSE}))[^.?!\n]){{0,40}}?"
@@ -50,8 +50,8 @@ OTHER_CODES = "".join(
 )
 QUOTE = "[\"'`“‘„«»]"
 CODES = [
-    rf"({CODE}(?:\s+(?:number|code))?(?:\s+(?:{IS}))?\s*[:=]?\s*{QUOTE}?)(?:\d{{3}}[ -]?\d{{3}}\b|\d{{3,8}}\b|{LOOKS_SECRET})",
-    rf"({CODE}{WORDS_BETWEEN}(?:\b(?:{IS})\s*:?|:)\s*{QUOTE}?)(?!\d{{5}}\b)\d{{3,8}}\b",  # "The PIN that I use is 4711"
+    rf"({CODE}(?:\s+(?:number|code))?(?:\s+(?:{IS}))?(?:\s*[:=])?\s*{QUOTE}?)(?:\d{{3}}[ -]?\d{{3}}\b|\d{{3,8}}\b|{LOOKS_SECRET})",
+    rf"({CODE}{WORDS_BETWEEN}(?:\b(?:{IS})(?:\s*:)?|:)\s*{QUOTE}?)(?!\d{{5}}\b)\d{{3,8}}\b",  # "The PIN that I use is 4711"
     rf"()(?<![\w-])\d{{3,8}}(?=\s+(?:is|was) (?:my|the) {CODE})",  # "4711 is my PIN"
     rf"\b(on the back\b{NO_ORDER_BETWEEN}\b)\d{{3,4}}\b",  # "The three digits on the back of my card are 123"
     # "The code you sent me is 482913": most codes for signing in have six digits. An error code stays, because the team needs it.
@@ -74,10 +74,10 @@ PASSWORDS = [
     # four words with hyphens between them.
     rf"({PASSWORD}\s+(?:{IS})(?:\s+now)?\s+)(?:{QUOTED}"
     rf"|{NO_SHORT_NUMBER}(?=\S*(?:\d|[@#$%^&*+=~|\\_§€£!]\w|(?-i:[a-z][A-Z])|(?:\w{{1,20}}-){{3}}\w))\S+)",
-    rf"({PASSWORD}[\s(>–-]+)(?:{QUOTED}|{LOOKS_SECRET})",
+    rf"({PASSWORD}[\s(>–-]{{1,99}})(?:{QUOTED}|{LOOKS_SECRET})",
     # "I changed my password from ... to ...". Twice, because there can be an old one and a new one.
     *[
-        rf"({PASSWORD}\b{WORDS_BETWEEN}(?:['’]s|\b(?:{IS}|be|from|to|as|von|zu|auf|a|en))\s*:?\s+)(?:{QUOTED}|{LOOKS_SECRET})"
+        rf"({PASSWORD}\b{WORDS_BETWEEN}(?:['’]s|\b(?:{IS}|be|from|to|as|von|zu|auf|a|en))(?:\s*:)?\s+)(?:{QUOTED}|{LOOKS_SECRET})"
     ]
     * 2,
     # "My password does not work: Red-Fox-20", but not what an error says

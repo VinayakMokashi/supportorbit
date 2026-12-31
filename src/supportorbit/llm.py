@@ -27,7 +27,7 @@ class LLM:
             key = secret("ANTHROPIC_API_KEY")
             if not key:
                 raise RuntimeError("No API key. Copy .env.example to .env and fill in ANTHROPIC_API_KEY.")
-            self._client = anthropic.Anthropic(api_key=key, timeout=60)
+            self._client = anthropic.Anthropic(api_key=key, timeout=90)  # the longest answer takes about 40 seconds
         return self._client
 
     def create(

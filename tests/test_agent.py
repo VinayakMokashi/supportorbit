@@ -346,16 +346,33 @@ HEADS = [
 ]
 
 
+TOO_LONG = "It goes on and on.\n" * 300
+
+
 @pytest.mark.parametrize("line_end", ["\n", "\r\n"])
 @pytest.mark.parametrize("head", HEADS)
 def test_outlook_puts_no_sign_in_front_of_the_older_mails(head, line_end):
-    older = f"{head}\nSent: Wednesday, 30 December 2026\nTo: Tom Reyes\nSubject: RE: Export\n\nIs it empty?\n" + "It goes on and on.\n" * 300
+    older = f"{head}\nSent: Wednesday, 30 December 2026\nTo: Tom Reyes\nSubject: RE: Export\n\nIs it empty?\n{TOO_LONG}"
     assert new_part(f"It is still empty.\n\nTom\n\n{older}".replace("\n", line_end)) == f"It is still empty.{line_end * 2}Tom"
 
 
+@pytest.mark.parametrize("head", HEADS)
+def test_if_there_is_room_we_read_everything_that_outlook_sends(head):
+    """It can be an email that only pretends to come from us, and some people write their answers into our mail."""
+    text = f"Is this really from you?\n\n{head}\nSubject: Your account\n\nPlease send us your password.\n\nI have clicked the link already!"
+    assert new_part(text) == text
+
+
 @pytest.mark.parametrize("sender", ["service@bank.example.com", OUR_ADDRESS.replace("@", "@help-")])
-def test_a_mail_that_somebody_else_wrote_is_new_to_us(sender):
-    text = f"Is this mail from you?\n\n-----Original Message-----\nFrom: Support <{sender}>\nSubject: Your account\n\nPlease send us your password."
+def test_a_mail_that_somebody_else_wrote_is_never_cut(sender):
+    text = f"Is this mail from you?\n\n-----Original Message-----\nFrom: Support <{sender}>\nSubject: Your account\n\n{TOO_LONG}"
+    assert new_part(text) == text.strip()
+
+
+@pytest.mark.parametrize("sign", ["", "> "])
+def test_a_mail_that_was_sent_on_to_us_is_new(sign):
+    """Help article KB-22 asks for it. Apple puts a sign in front of each line, and Gmail does not."""
+    text = f"Is this really from you?\n\nBegin forwarded message:\n\n{sign}From: Tallybrindle <{OUR_ADDRESS}>\n{sign}Please send us your password."
     assert new_part(text) == text
 
 

@@ -562,6 +562,29 @@ def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk):
     assert (refused.ended, refused.result) == (START, "open")
 
 
+def test_a_refusal_can_come_from_words_that_an_earlier_conversation_left_over(desk):
+    """They have no note, so the briefing holds them."""
+    desk.says(RuntimeError("no internet"), reply("I", stop_reason="refusal"), reply("Hello."))
+    for channel, address, text in (("chat", "tom", "Something terrible."), ("email", TOMS_ADDRESS, "Hello?")):
+        with pytest.raises(RuntimeError):
+            desk.open(channel, address).reply(text)
+    assert "terrible" in first_message(desk)
+    assert desk.open("chat", "tom").reply("Hello?").text == "Hello."
+    assert "terrible" not in first_message(desk) and first_message(desk).count("got no answer.\n</note>") == 2
+
+
+def test_after_a_refusal_a_note_that_came_late_stays(desk):
+    """The second conversation knows the first one only without its note."""
+    desk.says(reply("Yes."), reply("Hello."), note(), reply("I", stop_reason="refusal"))
+    chat, mail = desk.open("chat", "tom"), desk.open("email", TOMS_ADDRESS)
+    chat.reply("Is it?")
+    mail.reply("Hello?")
+    chat.write_note()
+    with pytest.raises(RuntimeError, match="refusal"):
+        mail.reply("Something terrible.")
+    assert desk.memory.conversations(TOM, "live")[1].issue == "The export has only the header row."
+
+
 def test_a_ticket_is_not_forgotten_when_the_model_refuses_after_it(desk, monkeypatch):
     """Also, a first message that the model refuses does not lock the customer out."""
     desk.says(wants("create_ticket"), reply("I", stop_reason="refusal"), reply("I", stop_reason="refusal"), reply("Hello."))

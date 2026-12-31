@@ -3,17 +3,18 @@
 import json
 import re
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from itertools import groupby
 from threading import RLock
 
-from supportorbit.briefing import subject, what_changed, write_briefing
-from supportorbit.kb.answer import CHUNKS, cleaned, finished_text, named_in, titles, with_articles
+from supportorbit.briefing import not_noted, subject, what_changed, write_briefing
+from supportorbit.kb.answer import CHUNKS, LONGEST, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, text_of
 from supportorbit.mcp_client import ToolBox, ToolCall
-from supportorbit.memory import Channel, Memory, Message, Person, Record, Source, Ticket
+from supportorbit.memory import Channel, Memory, Message, OutOfDate, Person, Record, Source, Ticket
 from supportorbit.notes import update_note
 from supportorbit.prompts import system_prompt
 from supportorbit.secrets_out import without_secrets
@@ -159,10 +160,7 @@ class Conversation:
             else:
                 break
         if answer.stop_reason == "refusal":
-            # As long as the model gets to read these words, it refuses whatever comes after them. So this conversation
-            # is over, and the next one begins without them. They stay in the memory.
-            self.record.noted = len(self.record.messages)
-            self.memory.end(self.record, self.clock())
+            self._end_after_refusal()
         # The model takes for granted that the customer has read what stands beside a tool call. It does not say it again.
         text = finished_text(answer, beside)
         if self.channel == "email":  # plain text, where stars do not make a word bold
@@ -172,6 +170,18 @@ class Conversation:
         self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
         self._remember(question, hits, messages)
         return Reply(text, named_in(text, self.articles), hits, calls)
+
+    def _end_after_refusal(self) -> None:
+        """As long as the model gets to read certain words, it refuses whatever comes after them.
+
+        So this conversation is over, and the next one begins without them. They stay in the memory.
+        """
+        self.record.noted = len(self.record.messages)
+        self.memory.end(self.record, self.clock())
+        for talk in filter(not_noted, self.earlier):  # we do not know which words it was, and it has read these, too
+            talk.noted = len(talk.messages)
+            with suppress(OutOfDate):  # then its note has been written since we read it
+                self.memory.save(talk)
 
     def _search(self, question: str) -> list[Hit]:
         """A follow-up such as "Could she change things as well?" finds nothing by itself.
@@ -220,7 +230,13 @@ def newest_answered(talks: list[Record], number: int) -> list[Record]:
 def new_part(mail: str) -> str:
     """Most email programs repeat the older mails below the new text. We know those already.
 
-    Many put a ">" in front of each line. Outlook does not: there, everything below the head of a mail from us is old.
+    Many put a ">" in front of each line. Outlook does not. There, an older mail looks just like one that the customer
+    wants to show us, and article KB-22 asks for suspicious emails. So those go only if the whole is too long to read.
     """
-    new = re.sub(rf"^(?:[-_]{{5}}.*\n\s*)?\*?(?:From|Von|De) ?:.*{re.escape(OUR_ADDRESS)}[\s\S]*", "", mail, flags=re.M | re.I)
-    return re.sub(r"^(?:>.*|On .+ wrote:\r?)$\n?", "", new, flags=re.M).strip() or mail
+    if "forwarded message" in mail.lower():
+        return mail
+    new = re.sub(r"^(?:>.*|On .+ wrote:\r?)$\n?", "", mail, flags=re.M).strip() or mail
+    if len(new) > LONGEST:
+        from_us = rf"^(?:[-_]{{5}}.*\n\s*)?\*?(?:From|Von|De) ?:.*{re.escape(OUR_ADDRESS)}"
+        new = re.sub(rf"{from_us}[\s\S]*", "", new, flags=re.M | re.I).strip() or new
+    return new

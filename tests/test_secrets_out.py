@@ -1,6 +1,7 @@
 """Passwords, card numbers and security codes never get past the door."""
 
 import re
+from time import process_time
 
 import pytest
 
@@ -130,6 +131,7 @@ Contraseña: ¿cómo la cambio?
 Is the password reset link broken?
 My password manager is 1Password and it does not fill in the form
 I cannot reset my password, the page says: Error500123
+My password reset link does not open: https://tallybrindle.example.com/help/kb-22
 How do I change my password? It is too old.
 I changed my password 3 times
 I changed my password yesterday, on 30 December
@@ -183,6 +185,15 @@ def test_every_kind_of_security_code_is_taken_out(kind):
 @pytest.mark.parametrize("message", HARMLESS.strip().splitlines())
 def test_everything_else_stays(message):
     assert without_secrets(message) == message
+
+
+@pytest.mark.parametrize("start", ["My password", "My password is", "I typed my password from", "My PIN", "My PIN is", "The code"])
+@pytest.mark.parametrize("sign", [" ", "-", "@"])
+def test_no_message_keeps_us_busy(start, sign):
+    """Meanwhile, nobody else would get an answer. My first patterns took seconds for a long gap."""
+    begin = process_time()
+    without_secrets(f"{start}{sign * 3980}x")
+    assert process_time() - begin < 0.15
 
 
 def test_a_secret_may_stand_on_its_own_line():
