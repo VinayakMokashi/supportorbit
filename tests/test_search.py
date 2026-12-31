@@ -70,7 +70,7 @@ def test_a_question_without_an_article_brings_in_its_own(monkeypatch):
         "Is it safe?": [0, 0, 0, 0.6, 0, 0],
         "Is it secure?": [0, 0, 0, 0.55, 0, 0],
         "We had a good summer.": [0, 0, 0, 0, 0.7, 0],
-        "Can I stop?": [0, 0, 0, 0, 0, 0.5],
+        "can I stop": [0, 0, 0, 0, 0, 0.5],  # not everybody types a question mark
     }
     message = " ".join(scores)
     monkeypatch.setattr("supportorbit.kb.index.embed", lambda texts: [scores.get(text, [0] * 6) for text in texts])
@@ -156,6 +156,7 @@ FOUND_LATE = {  # the right article is only the fourth or the fifth
 
 def test_the_real_questions_find_their_articles(index):
     results = ask_all(index)
+    assert {len(result.hits) for results in results.values() for result in results} == {measure_search.TOP}, "added chunks do not count"
     assert [len(results[name]) for name in ("blind", "details", "none")] == [49, 76, 10]
     answered = results["blind"] + results["details"]
     assert {result.wanted for result in answered} == {article.id for article in load_articles()}

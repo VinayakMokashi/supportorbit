@@ -46,6 +46,11 @@ OTHER_RULES = [
     ("P-10", "do not say whether they apply to this customer. Do not bring up these rules yourself"),
     ("P-11", "Do it in this reply, with what you already know. Ask the customer nothing"),
     ("P-07", "If a help article shows how customers can do it themselves, add those steps"),
+    ("P-08", "Do not advise them for or against a bank reversal or legal steps: that is their choice"),
+    ("P-09", "If the ticket tool fails, nobody has been told yet, so do not say that a person will take over or reply"),
+    ("P-09", "such as resetting a password: ours may be different"),
+    ("P-24", "Promise that time word for word, and never work out a date or an hour from it"),
+    ("P-28", "The app works out who is writing. Never ask for a name, an email address or account details"),
     ("P-20", "hand over once and promise the shortest time"),
     ("P-21", "Being annoyed is not a complaint"),
     ("P-21", "asks for news, or follows up on an earlier conversation, while the promised time has not passed"),
@@ -71,6 +76,8 @@ OTHER_RULES = [
 
 STYLE = [
     "Two to five sentences are enough",
+    "When someone is upset, open with one sincere sentence that names the problem and fits the feeling",
+    'Leave out internal words such as "escalate", "policy", "tool" or "knowledge base"',
     "Only the names of pages and buttons are bold",
     "keep these names in English when you write in another language",
     "Once per article is enough",

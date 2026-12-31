@@ -9,9 +9,9 @@ import pytest
 
 from supportorbit.cli import main
 from supportorbit.config import AGENT_MODEL
-from supportorbit.kb.answer import LONGEST, Answer, UnusableMessage, answer_from_kb
+from supportorbit.kb.answer import CHUNKS, LONGEST, Answer, UnusableMessage, answer_from_kb
 from supportorbit.kb.articles import load_articles
-from supportorbit.kb.index import IndexNotReady, build_index, open_index
+from supportorbit.kb.index import ADDED, IndexNotReady, build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.prompts import system_prompt
 from tests.fakes import FakeClient, reply
@@ -47,6 +47,15 @@ def test_the_model_gets_our_rules_whole_articles_and_the_question(ask, kb):
     articles = {article.id: article for article in load_articles(kb.folder)}
     assert given == [(id[:5], articles[id[:5]].title, articles[id[:5]].text) for id in found]
     assert turn["content"].endswith("</article>\n\n<message>\nHow do I export?\n</message>")
+
+
+def test_what_the_search_adds_for_other_questions_reaches_the_model_too(ask, kb):
+    for number in range(3, 20):
+        kb(number, f"Text {number}.")
+    answer, [request] = ask("How do I pay? Is it safe? Who are you? What now?", reply())
+    found = list(dict.fromkeys(hit.chunk.article for hit in answer.hits))
+    assert len(found) == CHUNKS + ADDED, "choose other questions"
+    assert re.findall(r'<article id="(.+?)"', request["messages"][0]["content"]) == found
 
 
 def test_the_model_is_told_what_it_can_rely_on(ask):

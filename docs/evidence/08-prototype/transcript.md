@@ -82,11 +82,12 @@ Seven of the eight answers above that name no article are right all the same: co
 These 297 answers do not all come from the same version.
 
 - KB-09 and KB-14 each got one more sentence, because two questions showed that something was missing there. I asked the ten questions about these articles again, three times each: all 30 answers name the right article, and what they say is in it. The table still counts the earlier answers.
-- The second review led to two more changes. The search no longer lets small questions push the right article out, and answers about an order now say when a person replies. For 19 messages, the search now hands over other articles, and 13 messages are about orders. I asked all of these again, each as often as before. That makes 60 answers, and the table counts the new ones. None of them became wrong, and three became right.
+- The second review led to two more changes. The search no longer lets small questions push the right article out, and answers about an order now say when a person replies. For 19 messages, the search now hands over other articles, and 13 messages are about orders. I asked all of these again, each as often as before. That makes 60 answers, and the table counts the new ones. By this count, three became right and none became wrong.
+- The count does not see everything. "Why is my payment higher this month than it was before?" used to get the usual reasons and an offer to pass the question on. Now the agent passes it on at once, although the article answers it (rule P-21). I asked this question and two similar ones five times each, with the old and with the new wording: 8 and 11 of 15 answers handed over. So it is not new, but it may have become a little more frequent. Step 18 decides about handovers in code.
 
 ## Small questions around the real one
 
-The first four rows use the 125 questions that an article answers. The side questions are small ones such as "Is it me?" or "Why?", which no article answers. The reviewer wrote those and the 20 chatty messages. The last rows join real questions to one message, and count only messages for which *all* the right articles are found. All of this is the search alone, without a model.
+The first four rows use the 125 questions that an article answers. The side questions are small ones such as "Is this normal?", which no article answers. The reviewer wrote those and the 20 chatty messages. The last rows join real questions to one message, and count only messages for which *all* the right articles are found. All of this is the search alone, without a model.
 
 | Messages | Search from Step 7 | Search now |
 |---|---|---|
