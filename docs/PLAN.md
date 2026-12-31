@@ -160,6 +160,7 @@ supportorbit/
   CLAUDE.md  README.md  pyproject.toml  uv.lock  .env.example  app.py
   src/supportorbit/
     config.py  llm.py  agent.py  tools.py  memory.py  cache.py  tracing.py  metrics.py
+    desk.py  briefing.py  notes.py  history.py  secrets_out.py
     prompts/   kb/   guardrails/   ui/
     mcp_server.py  mcp_client.py
   data/kb/   data/synthetic/
@@ -363,7 +364,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (2):** a customer asks about someone else's order or issue (nothing is revealed); a customer asks "what plan am I on?", which no tool can answer (say so, offer a handoff, invent nothing).
 
 #### Step 15. Memory in the agent (spec task 15)
-- **Build:** The agent now works out who is writing from the channel identity, saves every message, updates the case note after each turn, closes conversations by the rule from Step 14, and at the start of a turn loads that customer's recent case notes into the context. The synthetic conversations are loaded as history, so Tom's chat from yesterday exists.
+- **Build:** The agent now works out who is writing from the channel identity, saves every message, updates the case note after each turn, closes conversations by the rule from Step 14, and before the first message of a conversation loads that customer's recent case notes into the context, where they stay. The synthetic conversations are loaded as history, so Tom's chat from yesterday exists.
 - **Test:** With a fake model: the context contains only the right customer's notes, and a case note never contains an order status or date. Live, two sessions: Tom reports an export problem in chat; then a new email session from Tom's address says only that he is following up. The reply must pick up the issue without asking him to explain again. A follow-up from a different customer must recall nothing of Tom's.
 - **Done when:** An issue from a chat session is recalled, without prompting, in a later email session.
 - **Evidence:** Transcripts of both sessions.

@@ -40,10 +40,10 @@ def write_briefing(person: Person | None, channel: Channel, earlier: list[Record
 
 
 def note(record: Record, now: datetime) -> str:
-    # Without a real "<", nobody can write something that looks like the end of the notes.
-    text = "\n".join(what_we_know(record, now)).replace("<", "&lt;")
+    # Without a real "<" and without new lines, no customer can write something that looks like a part of our notes.
+    lines = [" ".join(line.split()).replace("<", "&lt;") for line in what_we_know(record, now)]
     start = f'<note from="{ago(record.started, now)}" channel="{record.channel}" ended="{ENDED[record.result]}">'
-    return f"{start}\n{text}\n</note>"
+    return "\n".join([start, *lines, "</note>"])
 
 
 def what_we_know(record: Record, now: datetime) -> list[str]:
