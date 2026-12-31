@@ -2,7 +2,6 @@
 
 import socket
 import threading
-from datetime import date
 
 import gradio as gr
 import pytest
@@ -12,6 +11,7 @@ import app
 from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.prompts import system_prompt
+from supportorbit.support_system import today
 from tests.fakes import FakeClient, reply
 
 EVERYTHING = """# Big
@@ -83,7 +83,7 @@ def test_a_question_gets_an_answer_with_its_source(open_page):
     expect(page.get_by_text("KB-01: Article 1")).to_be_visible()
     [request] = open_page.model.requests
     assert request["messages"][0]["content"].endswith("<message>\nHow do I export?\n</message>")
-    assert request["system"][0]["text"] == system_prompt(date.today())
+    assert request["system"][0]["text"] == system_prompt(today())
 
 
 def test_an_example_is_a_question_too(open_page):

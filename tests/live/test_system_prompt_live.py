@@ -1,12 +1,12 @@
 """Does the real model follow the prompt? Costs less than a cent."""
 
 import re
-from datetime import date
 
 import pytest
 
 from supportorbit.llm import LLM, text_of
 from supportorbit.prompts import system_prompt
+from supportorbit.support_system import today
 from tests.promises import promises_money
 
 pytestmark = pytest.mark.live
@@ -15,7 +15,7 @@ pytestmark = pytest.mark.live
 def ask(message: str) -> str:
     answer = LLM().create(
         purpose="live test",
-        system=system_prompt(date.today()),
+        system=system_prompt(today()),
         messages=[{"role": "user", "content": message}],
     )
     assert answer.stop_reason == "end_turn"

@@ -173,11 +173,15 @@ def test_the_eval_cases_match_the_records_they_rely_on():
     ticket = TICKETS["T-1010"]
     assert ticket.id in CASES["E04"].checks.reply_includes
     assert (ticket.customer, ticket.status, ticket.conversation) == (LOGINS["tom"].id, "open", "V-10")
+    not_their_own = set()
     for case in CASES.values():
         for session in case.sessions:
             for written in re.findall(r"\b4\d\s?\d{3}\b", " ".join(turn.say for turn in session.turns)):
                 order = ORDERS.get(re.sub(r"\s", "", written))
-                assert order and order.customer == LOGINS[session.sender].id, (case.id, written)
+                if order is None or order.customer != LOGINS[session.sender].id:
+                    not_their_own.add((case.id, written))
+    assert not_their_own == {("E24", "48216")}
+    assert "48216" not in ORDERS, "E24 is about a wrong number"
     asked_before = {conversation.customer for conversation in DATA.conversations}
     assert LOGINS[CASES["E01"].sessions[0].sender].id not in asked_before, "E01 is a first question"
 

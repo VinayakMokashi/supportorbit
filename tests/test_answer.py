@@ -14,6 +14,7 @@ from supportorbit.kb.articles import load_articles
 from supportorbit.kb.index import ADDED, IndexNotReady, build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.prompts import system_prompt
+from supportorbit.support_system import today
 from tests.fakes import FakeClient, reply
 
 TODAY = date(2026, 12, 31)
@@ -159,7 +160,7 @@ def test_the_command_prints_the_answer_and_its_sources(monkeypatch, capsys):
     monkeypatch.setattr("supportorbit.kb.index.open_index", lambda: None)
     monkeypatch.setattr("supportorbit.kb.answer.answer_from_kb", answer)
     assert main(["ask", "How do I export?"]) == 0
-    assert asked == [("How do I export?", date.today())]
+    assert asked == [("How do I export?", today())]
     assert capsys.readouterr().out == "Press **Export** [KB-01].\n\nSources:\nKB-01  Export your data\nKB-02  Fix an export\n"
 
 

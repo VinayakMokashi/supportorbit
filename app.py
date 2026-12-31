@@ -5,7 +5,6 @@ import re
 import string
 import sys
 import traceback
-from datetime import date
 
 import gradio as gr
 
@@ -13,6 +12,7 @@ from supportorbit.config import secret
 from supportorbit.kb.answer import UnusableMessage, answer_from_kb
 from supportorbit.kb.index import Index, IndexNotReady, open_index
 from supportorbit.llm import LLM
+from supportorbit.support_system import today
 
 ABOUT = (
     "An early version of our AI assistant. It answers from the help articles and shows which ones it used. "
@@ -35,7 +35,7 @@ OWN_MEDIA = """<meta http-equiv="Content-Security-Policy" content="img-src 'self
 def respond(message: str, index: Index, llm: LLM) -> list[gr.ChatMessage]:
     """The answer, and below it a box with the articles that the answer names."""
     try:
-        answer = answer_from_kb(message, index, llm, date.today())
+        answer = answer_from_kb(message, index, llm, today())
     except UnusableMessage as problem:
         return [gr.ChatMessage(str(problem))]
     except Exception:  # no internet, no budget, a mistake of ours: the customer gets an answer, and we get the reason

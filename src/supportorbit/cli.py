@@ -24,14 +24,14 @@ def ingest(_) -> None:
 
 
 def ask(args) -> None:
-    from datetime import date
 
     from supportorbit.kb.answer import UnusableMessage, answer_from_kb
     from supportorbit.kb.index import IndexNotReady, open_index
     from supportorbit.llm import LLM
+    from supportorbit.support_system import today
 
     try:
-        answer = answer_from_kb(args.question, open_index(), LLM(), date.today())
+        answer = answer_from_kb(args.question, open_index(), LLM(), today())
     except (UnusableMessage, IndexNotReady, RuntimeError) as problem:  # no question, index, API key, internet or budget
         sys.exit(str(problem))
     sys.stdout.reconfigure(errors="replace")  # some Windows consoles cannot show every character

@@ -7,13 +7,14 @@ Costs a fraction of a cent per run.
 
 import argparse
 import sys
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 
 from supportorbit.config import AGENT_EFFORT, AGENT_MODEL
 from supportorbit.llm import LLM, text_of
 from supportorbit.prompts import system_prompt
 from supportorbit.spend import Tokens, cost_of
+from supportorbit.support_system import today
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("message", help="what the customer writes")
@@ -23,7 +24,7 @@ args = parser.parse_args()
 
 message = LLM().create(
     purpose="try the system prompt",
-    system=system_prompt(date.today()),
+    system=system_prompt(today()),
     messages=[{"role": "user", "content": args.message}],
     effort=args.effort,
 )

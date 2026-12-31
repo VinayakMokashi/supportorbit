@@ -1,7 +1,6 @@
 """The script that counts right answers must not flatter the agent."""
 
 import json
-from datetime import date
 
 import pytest
 
@@ -10,6 +9,7 @@ from scripts.measure_answers import all_messages, is_right, report
 from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.prompts import system_prompt
+from supportorbit.support_system import today
 from tests.fakes import FakeClient, reply
 from tests.test_policy import TIMES
 
@@ -80,7 +80,7 @@ def test_all_answers_are_saved(two_answers, tmp_path, capsys):
     saved = json.loads(file.read_text(encoding="utf-8"))
     assert sorted(("answer" in row, "error" in row) for row in saved) == [(False, True), (True, False)]
     assert "1 of 1" in capsys.readouterr().out
-    assert two_answers.requests[0]["system"][0]["text"] == system_prompt(date.today())
+    assert two_answers.requests[0]["system"][0]["text"] == system_prompt(today())
 
 
 def test_answers_that_cost_money_are_saved_before_anything_else_can_fail(two_answers, monkeypatch, tmp_path):
