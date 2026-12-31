@@ -565,9 +565,10 @@ def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk, 
 
 def test_a_ticket_is_not_forgotten_when_the_model_refuses_after_it(desk, monkeypatch):
     """Also, a first message that the model refuses does not lock the customer out."""
-    desk.says(wants("create_ticket"), reply("I", stop_reason="refusal"), reply("Hello."))
-    with pytest.raises(RuntimeError):
-        desk.open("chat", "tom").reply("Something terrible.")
+    desk.says(wants("create_ticket"), reply("I", stop_reason="refusal"), reply("I", stop_reason="refusal"), reply("Hello."))
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            desk.open("chat", "tom").reply("Something terrible.")
     searched = []
     monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
     desk.open("chat", "tom").reply("Hello?")

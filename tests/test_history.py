@@ -39,7 +39,7 @@ def test_every_made_up_conversation_is_part_of_the_past(memory):
         assert [ticket.id for ticket in record.tickets] == list(talk.tickets)
         for ticket in record.tickets:
             assert (ticket.priority, ticket.opened.date()) == (tickets[ticket.id].priority, tickets[ticket.id].opened)
-            assert ticket.opened == record.messages[-1].sent, "the agent named it in its last message, so the customer knows about it"
+            assert ticket.opened == record.messages[-1].sent, "the data only knows the day, so we take the end of the conversation"
             assert (ticket.closed and ticket.closed.date()) == tickets[ticket.id].closed
 
 

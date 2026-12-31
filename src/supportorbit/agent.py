@@ -113,7 +113,7 @@ class Conversation:
             newest = self.memory.conversations(self.customer_id, self.source, 1 + LOOK_BACK)
             before = [talk for talk in newest if talk.ended and talk.id != record.id]
             self.earlier = newest_answered(before, EARLIER)
-            self.last_question = "\n".join(filter(None, map(subject, newest_answered(before, 1))))
+            self.last_question = "\n".join(subject(talk) for talk in newest_answered(before, 1)).strip()
         self.record = record
 
     def _save(self, sender: str, text: str) -> None:

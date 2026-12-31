@@ -65,7 +65,7 @@ Sometimes the model cannot be reached. Then three things still have to get throu
 
 - **What no note covers.** The agent gets everything that the customer wrote since the last note, word for word. Each line begins with "customer:", so nobody can make up a note of ours.
 - **What nobody answered.** The agent learns that the last message got no answer. A conversation without a single answer comes along, but it does not count as one of the five. Otherwise, a customer who tries five times would push out everything else.
-- **A ticket that the customer has not heard of,** because the reply with its number never arrived. The agent learns that, until a later reply has named the ticket.
+- **A ticket that the customer has not heard of,** because the reply with its number never arrived. It counts as unknown to them until a later reply has named it.
 
 The model can also refuse a message. As long as it has to read those words, it refuses whatever comes after them, too. So the conversation is over then, and the next one begins without them. The agent only learns that the last message got no answer. The message itself stays in the memory.
 

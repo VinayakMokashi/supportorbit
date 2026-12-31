@@ -39,6 +39,7 @@ CODES = """
 The security code is <code 9876>
 My PIN: <code 0000>
 My PIN is “<code 4711>”
+The CVC “<code 123>” does not work
 <code 4711> is my PIN
 PIN code <code 4711>
 The PIN code I got is <code 493021>
@@ -157,6 +158,7 @@ Our sort code is 200000 and the bank rejects it
 The promo code 202612 does not work
 My PIN works, order number is 48213
 The QR code on invoice 100234 does not work
+There is no code on invoice 100234
 Your code is wrong. My order is 48213 and I have 120000 invoices.
 I pressed the pin next to my 3 invoices
 The pin icon in 2026
