@@ -22,14 +22,14 @@ So this tool is the bridge between the agent and the people behind it, and three
 
 ## How it works
 
-`create_ticket(summary, priority)` checks its input first. There must be a customer, a summary of 1 to 2,000 characters, and one of the four priorities. Somebody whose email address we do not know counts as well: their address stands where the customer id would be, and the team sees at once that nobody has checked it. If something is wrong, it returns an error and saves nothing. Then it writes one row into the table `tickets`:
+`create_ticket(summary, priority)` checks its input first. There must be a customer, a summary of 1 to 2,000 characters, and one of the four priorities. Somebody whose email address we do not know counts as well: their address stands where the customer id would be, and the team sees at once that nobody has checked it. If something is wrong, or not even text, it returns an error and saves nothing. Then it writes one row into the table `tickets`:
 
 | Column | Where it comes from |
 |---|---|
 | number | The database counts up |
 | customer, conversation | Our app. The model does not know about them |
 | priority, summary | The model |
-| opened | Today's date |
+| opened | Today's date, in UTC |
 | status | "open" |
 
 **Two at once.** If two customers write at the same moment, both want the next number. SQLite lets only one program write at a time and makes the other wait a moment. A test opens 40 tickets from eight threads at once and gets 40 different numbers.
