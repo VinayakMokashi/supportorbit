@@ -19,16 +19,17 @@ SHAPE = {
     "additionalProperties": False,
 }
 LEFT_OUT = "[left out]"
-STATUS = {  # how else the help article about orders says it
-    "payment failed": "payment failed|failed payment|payment (?:did not|didn't) go through",
-    "cancelled": "cancell?ed",
-    "preparing": "preparing|being prepared|being packed",
-    "shipped": "shipped|on (?:its|the) way",
+STATUS = {  # every status of an order, and how else help article KB-11 or a note may say it
+    "active": "active|paid and running|plan is running",
+    "payment failed": "payment (?:has |had )?failed|failed payment|payment (?:did not|didn't) go through",
+    "cancelled": "cancell?ed|(?:will not|won't) renew",
+    "preparing": "preparing|being prepared|(?:being )?packed|packing",
+    "shipped": "shipped|on (?:its|the) way|left (?:our|the) warehouse",
     "delivered": "delivered|arrived",
-    "returned": "returned|sent back",
+    "returned": "returned|sent (?:it )?back",
 }
 NUMBER = r"\d(?:[\d.,]*\d)?"
-AMOUNT = rf"[$€£] ?{NUMBER}|\b{NUMBER} ?(?:[$€£]|(?:(?:US )?dollars?|euros?|pounds?|USD|EUR|GBP)\b)"
+AMOUNT = rf"(?:[$€£]|\b(?:USD|EUR|GBP)) ?{NUMBER}|\b{NUMBER} ?(?:[$€£]|(?:(?:US )?dollars?|euros?|pounds?|USD|EUR|GBP)\b)"
 SMALL_NUMBERS = ["zero", "one|a", *"two three four five six seven eight nine ten eleven twelve".split()]
 
 
@@ -36,13 +37,13 @@ def update_note(record: Record, looked_up: list[dict], llm: LLM) -> None:
     """Write the note anew from the whole conversation. If that fails, the old one stays.
 
     `looked_up` are the orders that the agent has seen. None of that may get into the note: tomorrow it
-    can be wrong. The prompt says so, and this function makes sure.
+    can be wrong. The prompt says so. If the model writes it all the same, we take out what we find.
     """
-    said = "\n\n".join(f"{message.sender.capitalize()}: {message.text}" for message in record.messages)
+    said = "\n".join(line for message in record.messages for line in message.lines())
     answer = llm.create(
         purpose="case note",
         system=case_note_prompt(),
-        messages=[{"role": "user", "content": f"<conversation>\n{said.replace('<', '&lt;')}\n</conversation>"}],
+        messages=[{"role": "user", "content": said}],
         effort="low",
         max_tokens=2048,
         output_config={"format": {"type": "json_schema", "schema": SHAPE}},
@@ -56,6 +57,7 @@ def update_note(record: Record, looked_up: list[dict], llm: LLM) -> None:
         setattr(record, name, without_facts(savable(note[name]), looked_up, today, may_repeat))
     for name in FLAGS:
         setattr(record, name, note[name])
+    record.noted = len(record.messages)
 
 
 def without_facts(text: str, looked_up: list[dict], today: date, by_customer: str = "") -> str:
@@ -66,7 +68,7 @@ def without_facts(text: str, looked_up: list[dict], today: date, by_customer: st
     for order in looked_up:
         day = date.fromisoformat(order["date"])
         text = replace(spellings(day), text)
-        for fact in (STATUS.get(order["status"], order["status"]), f"{day:%A}", from_today(day, today)):
+        for fact in (STATUS[order["status"]], f"{day:%A}", f"in (?:{day:%B}|{day:%b})", from_today(day, today)):
             if not re.search(rf"\b(?:{fact})\b", by_customer, re.I):
                 text = replace(fact, text)
     amounts = {value(amount) for amount in re.findall(AMOUNT, by_customer, re.I)}
@@ -95,10 +97,13 @@ def spellings(day: date) -> str:
 
 
 def from_today(day: date, today: date) -> str:
-    """Finds this day in forms such as "tomorrow", "in three days" and "2 weeks ago"."""
+    """Finds this day in forms such as "tomorrow", "in three days" and "2 weeks ago".
+
+    A note is read later, so our instructions ask for "the next day" instead of "tomorrow".
+    """
     days = (day - today).days
     if abs(days) <= 1:
-        return {-1: "yesterday", 0: "today", 1: "tomorrow"}[days]
+        return {-1: "yesterday|the (?:day before|previous day)", 0: "today|that day", 1: "tomorrow|the (?:next day|day after|following day)"}[days]
     return rf"(?:in )?(?:{how_many(abs(days))} days|{how_many(abs(days) // 7)} weeks?)(?: ago| from now)?"
 
 

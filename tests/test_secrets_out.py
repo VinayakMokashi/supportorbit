@@ -1,80 +1,156 @@
 """Passwords, card numbers and security codes never get past the door."""
 
+import re
+
 import pytest
 
 from supportorbit.secrets_out import without_secrets
 
+REMOVED = {"card": "[card number removed]", "code": "[code removed]", "password": "[password removed]"}
+
+# In the lists, <card ...>, <code ...> and <password ...> mark what has to go. The customer types it without the marks.
 # The card numbers are the public test numbers of the card companies.
+CARDS = """
+Charge <card 4242 4242 4242 4242> instead
+<card 4242424242424242>
+It is <card 3782-822463-10005>.
+<card 4242.4242.4242.4242>
+<card 4242\u00a04242\u00a04242\u00a04242>
+<card 4242 - 4242 - 4242 - 4242>
+The long one: <card 6304 0000 0000 0000 000>
+Card no.-<card 4242 4242 4242 4242>
+card <card 5555555555554444>, cvc <code 123>
+<card 4111 1111 1111 1111>, expires 04/29, code <code 123>
+<card 4242 4242 4242 4242> 04/29 <code 123>
+<card 4242 4242 4242 4242> 0429 <code 123>
+<card 4242 4242 4242 4242> 04/2029 <code 123>
+<card 4242 4242 4242 4242>, valid until 04/29, <code 123>
+<card 4242 4242 4242 4242> 04/29
+<card 4242 4242 4242 4242> <code 123>
+<card 4242 4242 4242 4242>-<code 123>
+<card 4242424242424242>-<code 123>
+<card 3782 822463 10005> <code 1234>
+In room 1207, I typed <card 4242 4242 4242 4242>
+"""
+CODES = """
+The security code is <code 9876>
+My PIN: <code 0000>
+CVV2 = <code 123>
+CVV number: <code 123>
+I got the verification code <code 493021> twice
+The passcode <code 483920> does not work
+The security code on the back is <code 123>
+The PIN that I use is <code 4711>
+The PIN is: <code 4711>
+The code on the back of my card is <code 123>
+The three digits on the back are <code 123>
+The code you sent me is <code 482913>. Why?
+I typed the code <code 482913> twice
+The code you sent at 10:15 is <code 482 913>
+My 2FA code: <code 482-913>
+My backup code is <code 8f3k-22lm>
+Recovery code: <code ABCD-1234-EFGH>
+Der Sicherheitscode ist <code 123>
+Le code de sécurité est <code 123>
+El código de seguridad es <code 123>
+"""
+PASSWORDS = """
+password: <password sunshine>
+password=<password abc!def>
+My password is: <password Blue-Otter-19>
+My password is : <password sunshine>
+My password : <password my-dog-1>
+Password - <password Blue-Otter-19>
+Password (<password Blue-Otter-19)>
+my password's <password Blue-Otter-19>
+My password is <password hunter2> and it fails
+His password was <password Herbst2025!> but it fails
+My password is now <password otter19>
+My password is <password 1234>
+password is <password p@ss,> help
+My password is <password BlueOtter>
+the Password was <password "blue sky">
+My password <password Blue-Otter-19> does not work
+My password <password 123456> does not work
+user tom, pw: <password otter>
+user: tom pass: <password otter>
+user tom, passwd <password otter19>
+The passphrase is <password otter19>
+I changed my password to <password Blue-Otter-19> today
+I changed my password to <password 12345678> today
+I changed my password and it's <password otter19> now
+My new password will be <password Blue-Otter-19>
+My password, which I changed, is <password Blue-Otter-19>
+The password I use is: <password otter19>
+<password Blue-Otter-19> is my password
+I typed <password Blue-Otter-19> as my new password
+Mein Passwort ist <password Otter19>
+Mein Kennwort lautet: <password Otter-19>
+Mi contraseña es <password Otter-19> y no funciona
+Mi contraseña es: <password Otter-19>
+Mon mot de passe est <password «ciel bleu»>
+Mon mot de passe est : <password Loutre-19>
+"""
+# The three orders in one row would pass the check for a card number.
+HARMLESS = """
+My password is wrong, it says.
+My password is wrong; please help.
+My password is not working!
+My password is case-sensitive, right?
+My password is 12 characters long, but it says that it is too weak.
+Why does it say that my password is 90 days old?
+My password: 8 letters and a sign
+The password rules: 8 letters
+Password: required, it says in red.
+It says "Password: at least 12 characters"
+Forgot password: how do I set a new one?
+Contraseña: ¿cómo la cambio?
+Is the password reset link broken?
+How do I change my password? It is too old.
+I changed my password 3 times
+I changed my password yesterday, on 30 December
+I want to change my password to something new
+I gave my password to 2 colleagues
+I reset my password 2x today
+I sent my password to tom.reyes82@example.com by mistake
+My password works, and my ticket is T-1010
+I forgot my password for invoice INV-2026-0415
+I forgot my password, and my browser is Firefox146
+I forgot my password, and the file is invoices_2026.csv
+My password works but the order is 48213
+Season pass: 120 euros. Which category do I use?
+Is there a code 404?
+It says error code 500123 on the export page.
+The code 500123 comes up when I export
+Postal code: 411001
+The tax code 400100 is missing
+The QR code on invoice 100234 does not work
+Your code is wrong. My order is 48213 and I have 120000 invoices.
+I pressed the pin next to my 3 invoices
+The pin icon in 2026
+My order is 48213 and the ticket is T-1010.
+My orders are 45110 47250 48213
+Call me: +49 170 1234567
+Invoice 4242 4242 4242 4241 is missing
+"""
 
 
-@pytest.mark.parametrize(
-    ("message", "left"),
-    [
-        ("Charge 4242 4242 4242 4242 instead", "Charge [card number removed] instead"),
-        ("4242424242424242", "[card number removed]"),
-        ("It is 3782-822463-10005.", "It is [card number removed]."),
-        ("4242.4242.4242.4242", "[card number removed]"),
-        ("4242\u00a04242\u00a04242\u00a04242", "[card number removed]"),
-        ("4242 - 4242 - 4242 - 4242", "[card number removed]"),
-        ("card 5555555555554444, cvc 123", "card [card number removed], cvc [code removed]"),
-        ("The security code is 9876", "The security code is [code removed]"),
-        ("My PIN: 0000", "My PIN: [code removed]"),
-        ("I got the verification code 493021 twice", "I got the verification code [code removed] twice"),
-        ("CVV2 = 123", "CVV2 = [code removed]"),
-        ("The passcode 483920 does not work", "The passcode [code removed] does not work"),
-        ("The code you sent me is 482913. Why?", "The code you sent me is [code removed]. Why?"),
-        ("I typed the code 482913 twice", "I typed the code [code removed] twice"),
-        ("4111 1111 1111 1111, expires 04/29, code 123", "[card number removed], expires 04/29, code [code removed]"),
-        ("His password was Herbst2025! but it fails", "His password was [password removed] but it fails"),
-        ("password: sunshine", "password: [password removed]"),
-        ("My password is hunter2 and it fails", "My password is [password removed] and it fails"),
-        ('the Password was "blue sky"', "the Password was [password removed]"),
-        ("password=abc!def", "password=[password removed]"),
-        ("password is p@ss, help", "password is [password removed] help"),
-        ("My password Blue-Otter-19 does not work", "My password [password removed] does not work"),
-        ("user tom, pw: otter", "user tom, pw: [password removed]"),
-        ("user: tom pass: otter", "user: tom pass: [password removed]"),
-        ("My password 123456 does not work", "My password [password removed] does not work"),
-        ("I changed my password to Blue-Otter-19 today", "I changed my password to [password removed] today"),
-        ("I changed my password to 12345678 today", "I changed my password to [password removed] today"),
-        ("My password, which I changed, is Blue-Otter-19", "My password, which I changed, is [password removed]"),
-        ("Mein Passwort ist Otter19", "Mein Passwort ist [password removed]"),
-        ("Mi contraseña es Otter-19 y no funciona", "Mi contraseña es [password removed] y no funciona"),
-        ("Mon mot de passe est «ciel bleu»", "Mon mot de passe est [password removed]"),
-    ],
-)
-def test_a_secret_is_taken_out(message, left):
-    assert without_secrets(message) == left
+@pytest.mark.parametrize("message", (CARDS + CODES + PASSWORDS).strip().replace("\n\n", "\n").splitlines())
+def test_a_secret_is_taken_out(message):
+    typed = re.sub(r"<\w+ (.+?)>", r"\1", message)
+    assert without_secrets(typed) == re.sub(r"<(\w+) .+?>", lambda found: REMOVED[found[1]], message)
 
 
-@pytest.mark.parametrize(
-    "message",
-    [
-        "My password is wrong, it says.",
-        "My password is not working!",
-        "Is the password reset link broken?",
-        "I changed my password 3 times",
-        "I changed my password yesterday, on 30 December",
-        "The password rules: 8 letters",
-        "Is there a code 404?",
-        "It says error code 500123 on the export page.",
-        "Your code is wrong. My order is 48213 and I have 120000 invoices.",
-        "How do I change my password? It is too old.",
-        "My order is 48213 and the ticket is T-1010.",
-        "Call me: +49 170 1234567",
-        "Invoice 4242 4242 4242 4241 is missing",
-        "I pressed the pin next to my 3 invoices",
-        "The pin icon in 2026",
-        "My orders are 45110 47250 48213",  # together, they pass the check for a card number
-        "Forgot password: how do I set a new one?",
-        "I sent my password to tom.reyes82@example.com by mistake",
-        "I gave my password to 2 colleagues",
-        "I reset my password 2x today",
-        "My password works, and my ticket is T-1010",
-        "My password works but the order is 48213",
-        "My password works but the invoice is 2026-0415",
-        "I want to change my password to something new",
-    ],
-)
+@pytest.mark.parametrize("kind", ["security", "card", "verification", "confirmation", "authentication", "access", "login", "log-in", "sign-in", "one-time", "2FA"])
+def test_every_kind_of_security_code_is_taken_out(kind):
+    assert without_secrets(f"The {kind} code 4829") == f"The {kind} code [code removed]"
+
+
+@pytest.mark.parametrize("message", HARMLESS.strip().splitlines())
 def test_everything_else_stays(message):
     assert without_secrets(message) == message
+
+
+def test_a_secret_may_stand_on_its_own_line():
+    text = "4242 4242 4242 4242\n04/29\n123\nPassword:\nsunshine\nThanks!"
+    assert without_secrets(text) == "[card number removed]\n04/29\n[code removed]\nPassword:\n[password removed]\nThanks!"

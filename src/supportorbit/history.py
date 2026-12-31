@@ -32,4 +32,5 @@ def as_record(talk: Conversation, tickets: list[MadeUpTicket]) -> Record:
         summary=talk.note.summary,
         escalated=talk.result == "escalated",
         solved=talk.note.solved,
+        noted=len(talk.messages),
     )

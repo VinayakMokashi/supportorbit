@@ -197,13 +197,18 @@ def test_a_long_conversation_is_never_cut(talk):
     assert len(requests[-1]["messages"]) == 13, "six questions, five answers, one tool call and its result"
 
 
-def test_the_model_does_not_see_a_message_that_got_no_answer(talk):
-    chat, requests, _ = talk(RuntimeError("no internet"), reply("Hi."))
-    with pytest.raises(RuntimeError):
-        chat.reply("Hello?")
-    chat.reply("Hello again?")
-    [message] = requests[1]["messages"]
-    assert "Hello?" not in message["content"] and message["content"].startswith("Tom Reyes is writing")
+def test_a_message_that_got_no_answer_reaches_the_model_with_the_next_one(talk):
+    chat, requests, _ = talk(*[RuntimeError("no internet")] * 3, reply("Yes."), reply("Bye."))
+    for text in ("My export is empty.", "My export is empty.", "Is anybody there?"):
+        with pytest.raises(RuntimeError):
+            chat.reply(text)
+    chat.reply("Did you get that?")
+    chat.reply("Thanks.")
+    *_, first, second = [request["messages"] for request in requests]
+    assert len(first) == 1 and first[0]["content"].startswith("Tom Reyes is writing")
+    said = "My export is empty.\n\nIs anybody there?\n\nDid you get that?"
+    assert first[0]["content"].endswith(f"<message>\n{said}\n</message>"), "each of them once"
+    assert second[-1]["content"].endswith("<message>\nThanks.\n</message>"), "and only until there is an answer"
 
 
 def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
@@ -213,7 +218,7 @@ def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
         chat.reply("The export is broken.")
     chat.reply("Hello? The export is broken.")
     question, asked, result, told, again = requests[2]["messages"]
-    assert "The export is broken." in question["content"] and again["content"].endswith("Hello? The export is broken.\n</message>")
+    assert "The export is broken." in question["content"] and again["content"].endswith("<message>\nHello? The export is broken.\n</message>")
     assert result["content"][0]["content"] == '{"number": 1}'
     assert told == {"role": "user", "content": NOTHING_ARRIVED}
     assert len(calls) == 1
@@ -293,10 +298,13 @@ def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day
 # --- emails -------------------------------------------------------------------
 
 
-def test_an_email_is_read_without_the_older_mails_below_it(talk):
+@pytest.mark.parametrize("line_end", ["\n", "\r\n"])
+def test_an_email_is_read_without_the_older_mails_below_it(talk, line_end):
+    older = "On 30 December, Tallybrindle wrote:\n> Is it empty?\n>\n> > Yes, it is.\n" + "> It goes on and on.\n" * 300
     mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")
-    mail.reply("It is still empty.\n\nOn 30 December, Tallybrindle wrote:\n> Is it empty?\n>\n> > Yes, it is.\n\nTom")
-    assert requests[0]["messages"][0]["content"].endswith("<message>\nIt is still empty.\n\n\nTom\n</message>")
+    mail.reply(f"It is still empty.\n\n{older}\nTom".replace("\n", line_end))
+    read = requests[0]["messages"][0]["content"].rpartition("<message>")[2]
+    assert read.split() == ["It", "is", "still", "empty.", "Tom", "</message>"]
 
 
 def test_a_chat_message_is_read_as_a_whole(talk):

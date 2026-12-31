@@ -16,6 +16,7 @@ from supportorbit.mcp_client import ToolBox, open_tools
 from supportorbit.memory import Channel, Memory, Source
 from supportorbit.support_system import today
 from supportorbit.synthetic import load
+from supportorbit.tools import savable
 
 
 class BadAddress(Exception):
@@ -36,7 +37,7 @@ class Desk:
 
         `address` is the login in chat, or the sender's email address.
         """
-        address = address.encode(errors="ignore").decode().strip().lower()  # half an emoji cannot be saved
+        address = savable(address).strip()  # no other change: somebody could make up an address that only looks like Tom's
         person = self.memory.who_is(channel, address)
         if person is None and channel == "chat":
             raise BadAddress(f"There is no login {address!r}.")

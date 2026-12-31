@@ -75,7 +75,7 @@
 
 - id: E33
   title: What was yesterday in the chat is six days ago now
-  policy: [P-04, P-24, P-26]
+  policy: [P-04, P-16, P-20, P-24, P-26]
   sessions:
     - channel: chat
       from: kenji

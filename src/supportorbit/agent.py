@@ -3,23 +3,24 @@
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import date, datetime
+from dataclasses import dataclass, field, replace
+from datetime import datetime
 from threading import RLock
 
-from supportorbit.briefing import subject, write_briefing
+from supportorbit.briefing import subject, what_changed, write_briefing
 from supportorbit.kb.answer import CHUNKS, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, text_of
 from supportorbit.mcp_client import ToolBox, ToolCall
 from supportorbit.memory import Channel, Memory, Message, Person, Record, Source, Ticket
 from supportorbit.notes import update_note
-from supportorbit.prompts import in_words, system_prompt
+from supportorbit.prompts import system_prompt
 from supportorbit.secrets_out import without_secrets
 
 ROUNDS = 6  # how often we ask the model for one reply. If it wants more, it is going in circles
 MORE_CHUNKS = 2  # from the search that includes the question before
 EARLIER = 5  # how many earlier conversations the agent gets to know
+LOOK_BACK = 20  # among how many we look for them. Some may be of no use, because our app failed and nobody answered
 NOTHING_SAID = (
     "Your last turn was empty. The customer has not noticed that. They read only what you write, and not what a tool "
     "answers. Write what is still missing in your reply to them."
@@ -59,21 +60,22 @@ class Conversation:
     memory: Memory
     clock: Callable[[], datetime]
     record: Record | None = None  # what the memory keeps of it
-    briefing: str = ""  # what the model gets to know before the first message
+    earlier: list[Record] = field(default_factory=list)  # the conversations before this one, the newest first
     system: str = ""  # our instructions
-    day: date | None = None  # the date in them
+    briefing: str = ""  # what the model gets to know before the first message
+    begun: datetime | None = None  # when it got them. They stay as they were at that moment
+    unread: list[str] = field(default_factory=list)  # what the customer wrote and the model does not know yet
     messages: list[dict] = field(default_factory=list)  # what the model has seen and written. We only ever add to it
     articles: dict[str, str] = field(default_factory=dict)  # those it was given so far: id -> title
     last_question: str = ""  # at first, what the conversation before this one was about
     looked_up: list[dict] = field(default_factory=list)  # every order it has seen. None of that may get into the note
-    noted: int = 0  # how many messages the note covers
     lock: RLock = field(default_factory=RLock)  # the next message can come while we write the note
 
     def reply(self, text: str) -> Reply:
         """Answers the next message of the customer."""
-        text = without_secrets(cleaned(text))
         if self.channel == "email":
-            text = new_part(text)
+            text = new_part(text)  # before we count the characters, because the older mails below it can be long
+        text = without_secrets(cleaned(text))
         with self.lock:
             if self.record is None:
                 self._begin(text)
@@ -81,15 +83,17 @@ class Conversation:
                 raise ConversationOver("This conversation is over. Please start a new one.")
             else:
                 self._save("customer", text)  # before the answer, because that may never come
-            return self._answer(text)
+            self.unread.append(text)
+            return self._answer("\n\n".join(dict.fromkeys(self.unread)))  # after an error, many send the same again
 
     def write_note(self) -> None:
         """What the next conversation has to know. This takes a second or two, so show the reply first."""
         with self.lock:
-            if self.record and self.noted < len(self.record.messages):
-                update_note(self.record, self.looked_up, self.llm)
-                self.memory.save(self.record)
-                self.noted = len(self.record.messages)
+            if self.record and self.record.noted < len(self.record.messages):
+                record = replace(self.record)  # a copy. If we cannot save the note, we have to write it again
+                update_note(record, self.looked_up, self.llm)
+                self.memory.save(record)
+                self.record = record
 
     def end(self) -> None:
         with self.lock:
@@ -101,14 +105,12 @@ class Conversation:
 
     def _begin(self, text: str) -> None:
         """Saves the first message, which ends the conversation before, and finds out what we know already."""
-        now = self.clock()
-        record = self.memory.start(self.customer_id, self.channel, self.source, text, now)
-        earlier = []
+        record = self.memory.start(self.customer_id, self.channel, self.source, text, self.clock())
         if self.person:  # nobody has checked who wrote from an unknown address the last time (P-28)
-            newest = self.memory.conversations(self.customer_id, self.source, 1 + EARLIER)
-            earlier = [talk for talk in newest if talk.ended and talk.id != record.id]
-        self.briefing = write_briefing(self.person, self.channel, earlier, now)
-        self.last_question = subject(earlier[0]) if earlier else ""
+            newest = self.memory.conversations(self.customer_id, self.source, 1 + LOOK_BACK)
+            before = [talk for talk in newest if talk.ended and talk.id != record.id]
+            self.earlier = newest_answered(before, EARLIER)
+            self.last_question = "\n".join(subject(talk) for talk in newest_answered(before, 1))
         self.record = record
 
     def _save(self, sender: str, text: str) -> None:
@@ -120,15 +122,17 @@ class Conversation:
             raise
 
     def _answer(self, question: str) -> Reply:
-        today, hits = self.clock().date(), self._search(question)
-        content = with_articles(question, hits, self.index)
+        now, hits = self.clock(), self._search(question)
         if not self.messages:
-            # After the first answer, the instructions have to stay as they are, with the date in them. If anything
-            # changes in front of what the model has thought, the API refuses the whole conversation.
-            self.system, self.day = system_prompt(today), today
-            content = f"{self.briefing}\n\n{content}"
-        elif today != self.day:  # each time. If we say it only once, the model soon goes back to the old date
-            content = f"Today is {in_words(today)}.\n\n{content}"
+            # After the first answer, both have to stay as they are, with the date in them. If anything changes in
+            # front of what the model has thought, the API refuses the whole conversation.
+            self.system, self.begun = system_prompt(now.date()), now
+            self.briefing = write_briefing(self.person, self.channel, self.earlier, now)
+            first = [self.briefing]
+        else:  # each time. If we say it only once, the model soon goes back to the old date
+            tickets = [ticket for talk in [*self.earlier, self.record] for ticket in talk.tickets]
+            first = what_changed(self.begun, now, tickets)
+        content = "\n\n".join([*first, with_articles(question, hits, self.index)])
         messages = [*self.messages, {"role": "user", "content": content}]
         calls, beside = [], []  # `beside`: what the model wrote beside its tool calls
         for number in range(1, ROUNDS + 1):
@@ -194,11 +198,17 @@ class Conversation:
             self.looked_up.append(result)
 
     def _remember(self, question: str, hits: list[Hit], messages: list[dict]) -> None:
-        self.messages = [*messages]
+        self.messages, self.unread = [*messages], []
         self.articles |= titles(hits)
         self.last_question = question
 
 
+def newest_answered(talks: list[Record], number: int) -> list[Record]:
+    """The newest ones, until this many had an answer. If our app failed, the customer may have tried several times."""
+    answered = [any(message.sender == "agent" for message in talk.messages) for talk in talks]
+    return [talk for place, talk in enumerate(talks) if sum(answered[:place]) < number]
+
+
 def new_part(mail: str) -> str:
     """Most email programs repeat the older mails below the new text. We know those already."""
-    return re.sub(r"^(?:>.*|On .+ wrote:)$\n?", "", mail, flags=re.M).strip() or mail
+    return re.sub(r"^(?:>.*|On .+ wrote:\r?)$\n?", "", mail, flags=re.M).strip() or mail

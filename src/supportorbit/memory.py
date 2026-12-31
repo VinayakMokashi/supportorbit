@@ -21,7 +21,7 @@ Channel = Literal["chat", "email"]
 Source = Literal["live", "test", "replay", "history"]
 Result = Literal["escalated", "open", "resolved"]
 
-VERSION = 1  # Raise it when you change the tables. A file with other tables is refused then
+VERSION = 2  # Raise it when you change the tables. A file with other tables is refused then
 TABLES = """
 CREATE TABLE customers (
     id TEXT PRIMARY KEY,
@@ -50,6 +50,7 @@ CREATE TABLE conversations (
     issue TEXT NOT NULL DEFAULT '',
     tried TEXT NOT NULL DEFAULT '',
     summary TEXT NOT NULL DEFAULT '',
+    noted INTEGER NOT NULL DEFAULT 0,  -- how many of the messages the case note covers
     saves INTEGER NOT NULL DEFAULT 0  -- how often it was saved
 ) STRICT;
 
@@ -103,6 +104,13 @@ class Message:
     text: str
     sent: datetime
 
+    def lines(self) -> list[str]:
+        """For a model to read. A customer can type anything, even an answer of ours. So each line says who wrote it.
+
+        We tried tags around the message, and JSON. When a customer typed the same signs, the model took them for ours.
+        """
+        return [f"{self.sender}: {line}" for line in self.text.splitlines() if line.strip()]
+
 
 @dataclass(frozen=True)
 class Ticket:
@@ -133,6 +141,7 @@ class Record:
     escalated: bool = False  # a person has taken over, at any point. Nobody can take that back
     unanswered: bool = False  # the agent had to leave a question without an answer
     solved: bool = False  # the customer said that the answer helped
+    noted: int = 0  # how many of the messages the case note covers. If the model fails, some are left
     # Only the memory itself fills in the rest.
     ended: datetime | None = None
     result: Result | None = None
@@ -263,7 +272,7 @@ class Memory:
             )
         db.execute(
             "UPDATE conversations SET saves = saves + 1, escalated = max(escalated, ?), unanswered = ?, solved = ?, issue = ?, tried = ?,"
-            " summary = ? WHERE number = ?",
+            " summary = ?, noted = ? WHERE number = ?",
             (
                 record.escalated,
                 record.unanswered,
@@ -271,6 +280,7 @@ class Memory:
                 savable(record.issue),
                 savable(record.tried),
                 savable(record.summary),
+                record.noted,
                 number,
             ),
         )
@@ -328,6 +338,7 @@ class Memory:
             escalated=bool(row["escalated"]),
             unanswered=bool(row["unanswered"]),
             solved=bool(row["solved"]),
+            noted=row["noted"],
             ended=moment(row["ended"]),
             result=row["result"],
             saves=row["saves"],

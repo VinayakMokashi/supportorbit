@@ -2,7 +2,8 @@
 
 from datetime import datetime, timedelta
 
-from supportorbit.memory import Channel, Person, Record, Ticket
+from supportorbit.memory import Channel, Message, Person, Record, Ticket
+from supportorbit.prompts import in_words
 from supportorbit.tools import REPLY_WITHIN
 
 UNKNOWN_SENDER = (
@@ -20,7 +21,8 @@ NOTES = (
     "them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which "
     "nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the "
     "customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see "
-    "now, and that you cannot see what they were told before."
+    "now, and that you cannot see what they were told before. You cannot see either what our team has done since then. "
+    "So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it."
 )
 ENDED = {
     "escalated": "a person took over",
@@ -42,26 +44,51 @@ def write_briefing(person: Person | None, channel: Channel, earlier: list[Record
 
 
 def note(record: Record, now: datetime) -> str:
-    # Without a real "<" and without new lines, no customer can write something that looks like a part of our notes.
+    # Nothing that a customer wrote can end the note or begin a new line in it.
     lines = [" ".join(line.split()).replace("<", "&lt;") for line in what_we_know(record, now)]
     start = f'<note from="{ago(record.started, now)}" channel="{record.channel}" ended="{ENDED[record.result]}">'
     return "\n".join([start, *lines, "</note>"])
 
 
 def what_we_know(record: Record, now: datetime) -> list[str]:
-    lines = [f"Wants: {subject(record)}"]
+    lines = [f"Wants: {record.issue}"] if record.issue else []
     if record.tried:
         lines.append(f"Tried: {record.tried}")
     if record.summary:
         lines.append(f"What happened: {record.summary}")
     if record.solved:
         lines.append("The customer said that this helped.")
-    return lines + [promise(ticket, now) for ticket in record.tickets]
+    if left := not_noted(record):
+        lines.append("This part is not in the notes yet. The customer's own words:")
+        lines += [line for message in left for line in message.lines()]
+        if record.messages[-1].sender == "customer":
+            lines.append("Our app failed, so the last message got no answer.")
+    for ticket in record.tickets:
+        lines.append(promise(ticket, now))
+        if not any(message.sender == "agent" and message.sent >= ticket.opened for message in record.messages):
+            lines.append("The customer does not know about this ticket: our app failed before it could tell them.")
+    return lines
+
+
+def not_noted(record: Record) -> list[Message]:
+    """What the customer wrote after the last note. Something is left only if the model could not be reached."""
+    return [message for message in record.messages[record.noted :] if message.sender == "customer"]
 
 
 def subject(record: Record) -> str:
-    """What the conversation was about. If there is no note, because the model failed, the first message has to do."""
-    return record.issue or record.messages[0].text
+    """What the conversation was about."""
+    return "\n".join(filter(None, [record.issue, *(message.text for message in not_noted(record))]))
+
+
+def what_changed(since: datetime, now: datetime, tickets: list[Ticket]) -> list[str]:
+    """What the model has to hear if a conversation goes on for a while: the new day, and promised times that have passed."""
+    news = [f"Today is {in_words(now.date())}."] if now.date() != since.date() else []
+    for ticket in tickets:
+        over = due(ticket.opened, ticket.priority)
+        # Once there is a newer ticket, the team knows. If we went on, the agent could open one more each time.
+        if not ticket.closed and since < over < now and not any(other.opened > over for other in tickets):
+            news.append(promise(ticket, now))
+    return news
 
 
 def promise(ticket: Ticket, now: datetime) -> str:

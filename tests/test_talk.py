@@ -1,5 +1,7 @@
 """The conversation in the terminal: a fake model, but the real MCP server and the real memory."""
 
+import sqlite3
+
 import pytest
 
 from scripts import talk
@@ -77,6 +79,7 @@ def test_the_next_command_goes_on_where_this_one_ended(say, capsys, tmp_path):
     ("answers", "sender", "message", "line"),
     [
         ([RuntimeError("The call to the model failed. No internet.")], "tom", "Hello?", "The call to the model failed. No internet."),
+        ([sqlite3.OperationalError("database is locked")], "tom", "Hello?", "database is locked"),
         ([], "nobody", "Hello?", "There is no login 'nobody'."),
         ([], "tom", "  ", "Please type your question."),
     ],

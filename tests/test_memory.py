@@ -55,6 +55,7 @@ def filled(record: Record) -> Record:
         escalated=True,
         unanswered=True,
         solved=True,
+        noted=2,
     )
 
 
@@ -447,7 +448,7 @@ def test_a_file_with_other_tables_is_refused_and_left_alone(file, version):
 
 def test_whoever_changes_the_tables_also_raises_the_version():
     """Then come back here and put in the new pair. It keeps an old file from being used as if it were new."""
-    assert (VERSION, hashlib.sha256(TABLES.encode()).hexdigest()[:8]) == (1, "89c5d17d")
+    assert (VERSION, hashlib.sha256(TABLES.encode()).hexdigest()[:8]) == (2, "f6792dd0")
 
 
 @pytest.mark.parametrize(("channel", "source"), [("fax", "live"), ("chat", "other")])

@@ -10,6 +10,7 @@ model, so an answer costs about a tenth of a cent.
 """
 
 import argparse
+import sqlite3
 import sys
 
 from supportorbit.agent import ConversationOver, Reply
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> None:
             talk.end()
             note = talk.record
             print(f"--- The note for the next time:\n\nissue: {note.issue}\ntried: {note.tried}\nsummary: {note.summary}")
-    except (BadAddress, ConversationOver, IndexNotReady, UnusableMessage, RuntimeError) as problem:
+    except (BadAddress, ConversationOver, IndexNotReady, UnusableMessage, RuntimeError, sqlite3.Error) as problem:
         sys.exit(str(problem))
 
 

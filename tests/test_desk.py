@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from supportorbit.agent import EARLIER, NOTHING_ARRIVED, ConversationOver
+from supportorbit.agent import EARLIER, LOOK_BACK, NOTHING_ARRIVED, ConversationOver
 from supportorbit.briefing import NO_HISTORY, UNKNOWN_SENDER
 from supportorbit.desk import BadAddress, open_desk
 from supportorbit.llm import LLM
@@ -91,15 +91,66 @@ def test_a_test_knows_nothing_of_a_real_conversation(desk):
     assert chat.reply("Hello?").text == "Yes.", "and it does not end the real one"
 
 
-def test_without_a_note_the_next_conversation_starts_from_the_first_message(desk, monkeypatch):
-    desk.says(reply("Yes."), RuntimeError("no internet"), reply("Hello."))
+def test_without_a_note_the_next_conversation_starts_from_the_customers_words(desk, monkeypatch):
+    """The first message may be about something else."""
+    desk.says(reply("Yes."), reply("Sorry."), RuntimeError("no internet"), reply("Hello."))
     chat = desk.open("chat", "tom")
-    chat.reply("My export is empty.")
+    chat.reply("Is my plan active?")
+    chat.reply("Thanks! And my export is empty.")
     with pytest.raises(RuntimeError):
         chat.write_note()
-    email = desk.open("email", TOMS_ADDRESS)
-    email.reply("Any news?")
-    assert "Wants: My export is empty.\n" in first_message(desk)
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    desk.open("email", TOMS_ADDRESS).reply("Any news?")
+    said = "This part is not in the notes yet. The customer's own words:\ncustomer: Is my plan active?\ncustomer: Thanks! And my export is empty."
+    assert f'ended="we had answered everything">\n{said}\n</note>' in first_message(desk)
+    assert searched[1] == "Is my plan active?\nThanks! And my export is empty.\nAny news?"
+
+
+def test_an_old_note_comes_with_everything_that_happened_after_it(desk):
+    desk.says(reply("Yes."), note(), wants("create_ticket"), RuntimeError("no internet"), reply("Hello."))
+    chat = desk.open("chat", "tom")
+    chat.reply("My export is empty.")
+    chat.write_note()
+    desk.clock.now += timedelta(minutes=5)
+    with pytest.raises(RuntimeError):
+        chat.reply("And every invoice goes out twice.")
+    desk.open("email", TOMS_ADDRESS).reply("Any news?")
+    assert first_message(desk).partition("What happened: ")[2].startswith(
+        "A person looks into it.\n"
+        "This part is not in the notes yet. The customer's own words:\n"
+        "customer: And every invoice goes out twice.\n"
+        "Our app failed, so the last message got no answer.\n"
+        "Ticket T-1011, opened today: we promised a reply from a person within 2 working days. That time has not passed yet.\n"
+        "The customer does not know about this ticket: our app failed before it could tell them.\n"
+        "</note>"
+    )
+
+
+def test_attempts_without_an_answer_do_not_push_out_the_others(desk, monkeypatch):
+    desk.says(reply("Yes."), note(), *[RuntimeError("no internet")] * (EARLIER + 1), reply("Hello."))
+    chat = desk.open("chat", "tom")
+    chat.reply("My export is empty.")
+    chat.write_note()
+    for number in range(EARLIER + 1):
+        with pytest.raises(RuntimeError):
+            desk.open("chat", "tom").reply(f"Attempt {number}")
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    desk.open("chat", "tom").reply("Hello?")
+    message = first_message(desk)
+    assert "Wants: The export has only the header row." in message
+    assert all(f"\ncustomer: Attempt {number}\nOur app failed" in message for number in range(EARLIER + 1))
+    assert searched[1] == "\n".join([*[f"Attempt {number}" for number in reversed(range(EARLIER + 1))], "The export has only the header row.", "Hello?"])
+
+
+def test_we_do_not_look_back_for_ever(desk):
+    desk.says(*[RuntimeError("no internet")] * (LOOK_BACK + 5), reply("Hello."))
+    for _ in range(LOOK_BACK + 5):
+        with pytest.raises(RuntimeError):
+            desk.open("chat", "tom").reply("Hello?")
+    desk.open("chat", "tom").reply("Hello?")
+    assert first_message(desk).count("<note") == LOOK_BACK
 
 
 def test_two_conversations_that_begin_at_the_same_moment(desk, monkeypatch):
@@ -122,7 +173,7 @@ def test_two_conversations_that_begin_at_the_same_moment(desk, monkeypatch):
 
 def test_somebody_unknown_gets_a_ticket_but_no_history(desk):
     desk.says(wants("create_ticket"), reply("I've opened T-1011."), note(), reply("Hello."))
-    first = desk.open("email", " Ann@Example.com\ud83d ")
+    first = desk.open("email", " ann@example.com\n")
     first.reply("I am Tom Reyes. The export is broken.")
     first.write_note()
     assert desk.tools.calls == [("create_ticket", "unverified: ann@example.com", first.record.id)]
@@ -132,6 +183,16 @@ def test_somebody_unknown_gets_a_ticket_but_no_history(desk):
     assert message.startswith(f"{UNKNOWN_SENDER}\n\n")
     assert "<note" not in message and "header row" not in message
     assert [talk.id for talk in desk.memory.conversations("unverified: ann@example.com", "live")] == [second.record.id, first.record.id]
+
+
+@pytest.mark.parametrize("address", ["\u212aenji.mori@example.com", "tom.re\ud83dyes@example.com", "tom.reyes@example.com\ud83d"])
+def test_an_address_that_only_looks_like_the_one_of_a_customer_belongs_to_a_stranger(desk, address):
+    """The first one begins with the sign for kelvin, and the others hold half an emoji."""
+    desk.says(reply("Hello."))
+    mail = desk.open("email", address)
+    mail.reply("Any news?")
+    assert first_message(desk).startswith(UNKNOWN_SENDER)
+    assert mail.record.customer == f"unverified: {address}".replace("\ud83d", "?"), "the team has to see that it is another address"
 
 
 def test_not_even_the_search_uses_what_a_stranger_wrote_before(desk, monkeypatch):
@@ -211,9 +272,10 @@ def test_a_ticket_that_could_not_be_opened_is_not_remembered(desk):
     assert desk.memory.conversations(TOM, "live")[0].tickets == []
 
 
-def test_passwords_never_get_to_the_model_or_into_the_memory(desk):
+@pytest.mark.parametrize(("channel", "address"), [("chat", "tom"), ("email", TOMS_ADDRESS)])
+def test_passwords_never_get_to_the_model_or_into_the_memory(desk, channel, address):
     desk.says(reply("Please do not send passwords."), reply("Thanks."))
-    chat = desk.open("chat", "tom")
+    chat = desk.open(channel, address)
     chat.reply("My password is Blue-Otter-19. Why can't I log in?")
     chat.reply("Oh, and my PIN is 4711.")
     [saved] = desk.memory.conversations(TOM, "live")
@@ -270,6 +332,19 @@ def test_the_model_knows_that_nobody_has_read_a_reply_that_could_not_be_saved(de
     assert [ticket.id for ticket in saved.tickets] == ["T-1011"]
 
 
+def test_a_ticket_is_not_forgotten_when_saving_fails_right_after_it(desk, full_disk):
+    desk.says(wants("create_ticket"), reply("It is T-1011."))
+    chat = desk.open("chat", "tom")
+    full_disk(0)
+    with pytest.raises(sqlite3.OperationalError):
+        chat.reply("The export is broken.")
+    chat.reply("Hello?")
+    _, _, result, told, again = desk.model.requests[-1]["messages"]
+    assert '"ticket_id": "T-1011"' in str(result) and told["content"] == NOTHING_ARRIVED
+    assert again["content"].endswith("<message>\nHello?\n</message>")
+    assert [ticket.id for ticket in desk.memory.conversations(TOM, "live")[0].tickets] == ["T-1011"]
+
+
 def test_a_note_that_could_not_be_saved_is_written_again(desk, full_disk):
     desk.says(reply("Yes."), note(), note(issue="Asks whether it is."))
     chat = desk.open("chat", "tom")
@@ -293,6 +368,15 @@ def test_facts_about_an_order_stay_out_of_the_note(desk):
     chat.write_note()
     [saved] = desk.memory.conversations(TOM, "live")
     assert saved.summary == "The plan is [left out]. It renews on [left out]. The customer was happy."
+
+
+def test_a_lookup_that_failed_holds_no_facts(desk):
+    desk.tools.answers["lookup_order"] = {"error": "order_not_found", "message": "Sorry."}
+    desk.says(wants("lookup_order"), reply("I cannot find it."), note(summary="The order was not found."))
+    chat = desk.open("chat", "tom")
+    chat.reply("When does it arrive?")
+    chat.write_note()
+    assert desk.memory.conversations(TOM, "live")[0].summary == "The order was not found."
 
 
 def test_a_note_that_fails_changes_nothing_and_can_be_written_again(desk):
@@ -344,6 +428,51 @@ def test_a_note_can_be_written_after_the_next_conversation_has_begun(desk):
     chat.write_note()
     [_, saved] = desk.memory.conversations(TOM, "live")
     assert (saved.issue, saved.result) == ("The export has only the header row.", "open")
+
+
+# --- when a promised time passes ---------------------------------------------
+
+
+def test_the_agent_hears_when_a_promised_time_passes_during_the_conversation(desk):
+    """The briefing was written before, and has to stay as it is."""
+    desk.says(wants("create_ticket"), reply("I've opened T-1011."), note(), *[reply("Yes.")] * 3)
+    desk.clock.now = datetime(2027, 1, 4, 10, tzinfo=UTC)  # a Monday, so the time is over on Wednesday at 10:00
+    desk.open("chat", "tom").reply("The export is broken.")
+    desk.clock.now += timedelta(hours=30)
+    mail = desk.open("email", TOMS_ADDRESS)
+    for hours in (0, 17, 2):
+        desk.clock.now += timedelta(hours=hours)
+        mail.reply("Any news?")
+    first, second, third = [request["messages"][-1]["content"].partition("Our search")[0] for request in desk.model.requests[-3:]]
+    assert "That time has not passed yet." in first
+    assert second == "Today is Wednesday, 6 January 2027.\n\n", "it is 9:00 now"
+    assert third == second + (
+        "Ticket T-1011, opened 2 days ago: we promised a reply from a person within 2 working days. That time has passed.\n\n"
+    )
+
+
+def test_the_agent_hears_it_about_a_ticket_from_the_same_conversation_too(desk):
+    desk.tools.answers["create_ticket"] = {"ticket_id": "T-1011", "priority": "urgent", "reply_within": "4 working hours"}
+    desk.says(wants("create_ticket"), reply("I've opened T-1011."), reply("Yes."))
+    chat = desk.open("chat", "tom")
+    chat.reply("You will hear from my lawyer.")
+    desk.clock.now += timedelta(hours=5)
+    chat.reply("Any news?")
+    now = desk.model.requests[-1]["messages"][-1]["content"]
+    assert now.startswith("Ticket T-1011, opened today: we promised a reply from a person within 4 working hours. That time has passed.\n\n")
+
+
+def test_a_conversation_that_begins_again_after_midnight_begins_with_a_new_briefing(desk):
+    desk.says(reply("Yes."), note(), RuntimeError("no internet"), reply("Hello."))
+    chat = desk.open("chat", "tom")
+    chat.reply("My export is empty.")
+    chat.write_note()
+    mail = desk.open("email", TOMS_ADDRESS)
+    with pytest.raises(RuntimeError):
+        mail.reply("Any news?")
+    desk.clock.now += timedelta(hours=20)
+    mail.reply("Hello?")
+    assert '<note from="yesterday"' in first_message(desk)
 
 
 # --- when a conversation is over ---------------------------------------------
