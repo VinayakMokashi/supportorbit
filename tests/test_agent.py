@@ -351,10 +351,15 @@ def test_the_older_mails_do_not_make_an_email_too_long(talk):
     assert mail.record.messages[0].text == "It is still empty.\n\nTom"
 
 
-def test_a_chat_message_is_read_as_a_whole(talk):
+def test_nothing_goes_from_a_chat_message(talk):
+    """What stands there, the customer has put in on purpose. If it is too long, they get to know it."""
     chat, requests, _ = talk(reply("Yes."))
-    chat.reply(f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Try again later\nHow much later?")
+    text = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Try again later\nHow much later?"
+    chat.reply(text)
     assert "\ncustomer: > Try again later\n" in requests[0]["messages"][0]["content"]
+    assert chat.record.messages[0].text == text
+    with pytest.raises(UnusableMessage, match="too long"):
+        chat.reply(text + "\n> It goes on and on." * 300)
 
 
 def test_an_email_has_no_stars_and_a_chat_does(talk):

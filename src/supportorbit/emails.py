@@ -20,7 +20,7 @@ def readable(mail: str) -> str:
     text = mail.strip()
     for most in (3000, 1000, 400, 150, 0):  # 150 is enough for the line that says who wrote it
         if len(text) > LONGEST:
-            text = new_part(mail, most)
+            text = shortened(mail, most)
     room = LONGEST - len(GAP)
     if len(text) > LONGEST and (older := re.search(OLDER, text[:room], flags=re.M | re.I)):
         # What is new stands above the older mail or below it. If it is too long itself, the customer has to hear it.
@@ -29,16 +29,27 @@ def readable(mail: str) -> str:
     return text
 
 
-def new_part(mail: str, most: int = 0) -> str:
-    """The email without the quotes of what we wrote, for the memory and for the search. `most` characters of each may stay.
+def new_part(mail: str) -> str:
+    """The email without what we wrote, for the memory and for the search.
+
+    If the customer has typed answers into it, it comes in several pieces. Then it stays, because an answer such as "No,
+    it has 14" says nothing without the question.
+    """
+    remark = GAP.strip()
+    text = mail.replace(remark, "")  # with it, the search finds less
+    in_pieces = shortened(text, 1).count(remark) > 1
+    return (text if in_pieces else shortened(text, 0)).strip() or mail.strip()
+
+
+def shortened(mail: str, most: int) -> str:
+    """The email with no more than so many characters of each quote of what we wrote.
 
     A quote has a ">" in front of each line, and the line above it says who wrote it. Everything else stays: it can be
     an answer inside the quote, an error message, or a mail from somebody else that the customer wants to show us.
     """
-    text = mail.replace(GAP.strip(), "")  # with our remark in the text, the search finds less
-    text = re.sub(rf"\r?\n(?=<?{re.escape(OUR_ADDRESS)}>)", " ", text)  # Gmail likes to begin a new line there
+    mail = re.sub(rf"\r?\n(?=<?{re.escape(OUR_ADDRESS)}>)", " ", mail)  # Gmail likes to begin a new line there
     kept, ours = [""], False
-    for quoted, block in groupby(text.splitlines(keepends=True), lambda line: line.startswith(">") or not line.strip()):
+    for quoted, block in groupby(mail.splitlines(keepends=True), lambda line: line.startswith(">") or not line.strip()):
         lines = list(block)
         quote = "".join(lines).lstrip()
         if quoted and quote:
@@ -51,7 +62,7 @@ def new_part(mail: str, most: int = 0) -> str:
             if ours and len(quote) > most:
                 lines = [quote[:most], GAP] if most else []
         kept += lines
-    return "".join(kept).strip() or mail.strip()
+    return "".join(kept).strip()
 
 
 def from_us(head: str) -> bool:

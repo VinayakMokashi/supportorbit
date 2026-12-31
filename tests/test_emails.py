@@ -44,9 +44,17 @@ def test_our_own_mail_goes(head, line_end):
         assert new_part(mail.replace("\n", line_end)) == "It is still empty."
 
 
-def test_answers_that_stand_inside_our_mail_stay():
-    mail = f"{HEADS[0]}\n> Hello Tom,\n>\n> Is it empty?\nYes, it is.\n> Which year?\n2025.\n\n> Tallybrindle Support\n\nTom"
-    assert new_part(mail) == "Yes, it is.\n2025.\nTom"
+@pytest.mark.parametrize(
+    "below",
+    [
+        "> Is it empty?\nYes.\n> Is that new?\nNo.\n\n> Tallybrindle Support\n\nTom",
+        "> Please try again.\n\nNow, the page says\n> Export failed (E-17).",
+    ],
+)
+def test_our_mail_stays_if_the_customer_has_typed_something_into_it(below):
+    """Without our questions, nobody knows what "No" means."""
+    mail = f"{HEADS[0]}\n> Hello Tom,\n>\n{below}"
+    assert new_part(mail) == mail
 
 
 def test_our_address_is_the_one_in_the_help_article():
@@ -112,12 +120,18 @@ def test_in_a_long_email_only_the_beginning_of_what_we_wrote_stays(quotes, stays
     long = "> " + "x" * 5000
     mail = "\n".join([HEADS[0], *[f"{long}\nAnswer {number}" for number in range(quotes)]])
     assert readable(mail) == "\n".join([HEADS[0], *[f"{long[:stays]}{GAP}Answer {number}" for number in range(quotes)]])
-    assert new_part(readable(mail)) == new_part(mail) == "\n".join(f"Answer {number}" for number in range(quotes))
 
 
-def test_a_short_quote_stays_complete():
-    short = "> Is it empty?"
-    assert readable(f"{HEADS[0]}\n{short}\nYes.\n{LONG_QUOTE}") == f"{HEADS[0]}\n{short}\nYes.\n{LONG_QUOTE[:3000]}{GAP}".strip()
+def test_the_memory_does_not_get_our_remark():
+    mail = f"It is still empty.\n\n{HEADS[0]}\n{LONG_QUOTE}"
+    assert GAP in readable(f"{mail}\nTom") and new_part(readable(f"{mail}\nTom")) == "It is still empty.\n\nTom"
+    beginning = LONG_QUOTE[:1000]
+    assert new_part(readable(f"{HEADS[0]}\n{LONG_QUOTE}No.\n{LONG_QUOTE}")) == f"{HEADS[0]}\n{beginning}\n\nNo.\n{beginning}".strip()
+
+
+def test_a_quote_that_is_not_longer_than_that_stays_complete():
+    short = "> Is it empty?".ljust(999, "?")  # and the end of the line
+    assert readable(f"{HEADS[0]}\n{short}\nYes.\n{LONG_QUOTE}") == f"{HEADS[0]}\n{short}\nYes.\n{LONG_QUOTE[:1000]}{GAP}".strip()
 
 
 def test_what_we_wrote_does_not_count():
@@ -162,8 +176,9 @@ def test_new_text_that_is_too_long_itself_stays_so(below):
     assert readable(TOO_LONG + below) == (TOO_LONG + below).strip()
 
 
-def test_a_mail_that_just_fits_stays_as_it_is():
-    mail = f"Is this from you?\n\nFrom: {US}\n\n".ljust(LONGEST, ".")
+@pytest.mark.parametrize("head", [f"From: {US}\n\n", f"{HEADS[0]}\n> "])
+def test_a_mail_that_just_fits_stays_as_it_is(head):
+    mail = f"Is this from you?\n\n{head}".ljust(LONGEST, ".")
     assert readable(mail) == mail
 
 
