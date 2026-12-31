@@ -9,7 +9,8 @@ def no_real_money(request, monkeypatch, tmp_path):
     if request.node.get_closest_marker("live"):
         return
     monkeypatch.setattr("supportorbit.spend.SPEND_DIR", tmp_path / "spend")
-    monkeypatch.setattr("supportorbit.llm.secret", lambda name: None)
+    monkeypatch.setattr("supportorbit.config.dotenv_values", lambda file: {})
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
 
 
 @pytest.fixture
