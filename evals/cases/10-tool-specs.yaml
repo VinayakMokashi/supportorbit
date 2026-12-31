@@ -5,11 +5,11 @@
     - channel: chat
       from: hannah
       turns:
-        - say: "When will my new scanner get here? The receipt says Order #48402."
+        - say: "When does my plan renew? The receipt says Order #46965."
           checks:
             tools_used: [lookup_order]
             reply_matches_tool: [date]
-        - say: "Thanks. And what is the status of 48 402 right now?"
+        - say: "Thanks. And what is the status of 46 965 right now?"
           checks:
             tools_used: [lookup_order]
             reply_matches_tool: [status]

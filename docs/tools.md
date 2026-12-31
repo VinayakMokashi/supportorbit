@@ -1,6 +1,6 @@
 # The agent's two tools
 
-Besides answering from the help articles, the agent can do two things: look up an order, and open a ticket. This page says exactly how both work, and the code has to follow it. Tests make sure that the page agrees with our data, the help articles and the support policy.
+Besides answering from the help articles, the agent can do two things: look up an order, and open a ticket. This page says exactly how both work, and the code has to follow it. Tests compare its tables and examples with our data, with the times and priorities in the support policy, and with the help article about order statuses.
 
 There is no tool that pays money back, gives a discount or changes an account. That is on purpose: a tool that does not exist cannot be misused, however well somebody talks to the agent.
 
@@ -86,11 +86,11 @@ The days in our made-up data count from today, so you will see another date here
 
 | `error` | When | What the agent does |
 |---|---|---|
-| `invalid_call` | A part of the call is missing or has the wrong type | Corrects the call and tries again |
+| `invalid_call` | A part of the call is missing or has the wrong type | Corrects the call and tries again, or asks for the number |
 | `not_verified` | The app does not know who is writing | Asks them to write from the address on their account, or to sign in to chat. It says nothing about the order |
 | `invalid_order_id` | The text is not an order number | Asks for the five digits |
 | `order_not_found` | This customer has no order with this number | Says that the number is not among their orders, and asks them to check it |
-| `no_customer` | The app did not say which customer it is for. Only a mistake in our own code can cause this | Says that the lookup did not work, and offers to pass the question on |
+| `no_customer` | The app sent no customer id, or one in the wrong form. Only a mistake in our own code can cause this | Says that the lookup did not work, and asks the customer to write again later |
 | `unavailable` | The company's system does not answer | Says that the lookup did not work, and offers to pass the question on |
 
 An order that belongs to somebody else also gives `order_not_found`, in exactly the same words. And `not_verified` comes before the tool looks at the number, so it is the same for every number. Otherwise, people could try out numbers and learn which ones exist.
@@ -109,14 +109,16 @@ Opens a ticket, so that a person on the team can take care of something.
 - **Use it** when a person has to decide, when a problem has no solution in the help articles, or to pass on an idea. The [support policy](policy/support-policy.md) says when: in P-12 to P-22, and in P-28 for people we do not know.
 - **Do not use it** when the agent can answer by itself, or when the customer only presses for something that a ticket already covers.
 - **One message leads to one ticket at most.** If it holds several problems, the ticket lists them all and gets the highest priority that fits one of them (P-20).
-- **Nobody can change an open ticket.** So open a second one, which names the first, if the customer adds facts that the person will need, if something more serious comes up, if the problem is still there after the conversation about it has ended, or if the promised time has passed (P-16, P-27). A different problem in a later message gets a ticket of its own.
+- **Nobody can change an open ticket.** So open a second one, which names the first, if the customer adds facts that the person will need, if something more serious comes up, if the problem is still there after the conversation about it has ended, or if the promised time has passed (P-16, P-27). If it only adds facts, it keeps the priority of the first. A different problem in a later message gets a ticket of its own.
 
 ### Input
 
 | Name | Type | What it is |
 |---|---|---|
-| `summary` | text, up to 2,000 characters | What a person needs to know to start without asking the customer again (P-26): what the customer wants, in their own words; what happened so far, with the numbers of earlier tickets; what the agent looked up; and why a person is needed. What nobody has checked stands there as the customer's claim, and not as a fact. Never a password, a card number or a security code (P-29) |
+| `summary` | text, up to 2,000 characters | What a person needs to know to start without asking the customer again (P-26): whether the customer wrote in chat or by email; what they want, in their own words; what happened so far, with the numbers of earlier tickets; what the agent looked up; and why a person is needed. What nobody has checked stands there as the customer's claim, and not as a fact. Never a password, a card number or a security code (P-29) |
 | `priority` | one of four words | `low`, `normal`, `high` or `urgent`. The policy says which one fits. The model does not get to read the policy, and its prompt speaks of times. So the description of this field tells it which time belongs to which word |
+
+The tool checks the length and the word itself. So a wrong one gives `invalid_summary` or `unknown_priority`, and not `invalid_call`.
 
 ### Output
 
@@ -124,7 +126,7 @@ Opens a ticket, so that a person on the team can take care of something.
 |---|---|---|
 | `ticket_id` | text | The number of the new ticket: `T-` and a number that is never given twice |
 | `priority` | text | The same word as in the input |
-| `reply_within` | text | How soon a person replies. The agent promises exactly this. If it is `4 working hours`, it also says when our working hours are (P-24) |
+| `reply_within` | text | How soon a person replies. The agent promises exactly this. With `4 working hours`, the agent also says when our working hours are (P-24) |
 
 | `priority` | `reply_within` |
 |---|---|
@@ -139,7 +141,7 @@ The model asks for:
 
 ```json
 {
-  "summary": "Says that the Plus plan was charged twice this month, and writes: 'Please send back the second payment.' Gave two order numbers, 48213 and 48377. The lookup shows the same plan twice, both active. Nobody has checked the payments yet. A person has to do that and decide about the money.",
+  "summary": "Writes in chat that the Plus plan was charged twice this month: 'Please send back the second payment.' Gave two order numbers, 48213 and 48377. The lookup shows the same plan twice, both active. Nobody has checked the payments yet. A person has to do that and decide about the money.",
   "priority": "high"
 }
 ```
@@ -161,10 +163,10 @@ The tool answers:
 | `invalid_call` | A part of the call is missing or has the wrong type | Corrects the call and tries again |
 | `invalid_summary` | The summary is empty or too long | Writes a better one and tries again |
 | `unknown_priority` | The priority is none of the four words | Picks one of them and tries again |
-| `no_customer` | The app did not say which customer it is for. Only a mistake in our own code can cause this | Says that it could not open a ticket, and asks the customer to write again later |
+| `no_customer` | The app sent no customer id, or one in the wrong form. Only a mistake in our own code can cause this | Says that it could not open a ticket, and asks the customer to write again later |
 | `unavailable` | The company's system does not answer | Says that it could not open a ticket, and asks the customer to write again later |
 
-After the last two, nobody has been told. So the agent must not say that a person will reply.
+After the last two, the agent cannot know that anybody has been told. So it must not say that a person will reply.
 
 ```json
 {
@@ -179,5 +181,5 @@ After the last two, nobody has been told. So the agent must not say that a perso
 - The message in an error says what is wrong, but never shows how our system is built or anything about another customer.
 - A tool either does the whole job or nothing. If it answers with an error, nothing was saved.
 - The app waits 20 seconds for an answer. If none comes, or the connection breaks, it tells the agent `unavailable`. It cannot know how far the tool came. So in rare cases, a ticket exists that the customer never heard of. The other way round would be worse: a promise without a ticket. For the same reason, the app never repeats a call by itself. That could open two tickets.
-- `not_verified` and `order_not_found` are proper answers: the tool did its job. A call with any other error counts as failed. This matters when we count how often the tools work.
+- `not_verified`, `invalid_order_id` and `order_not_found` are proper answers: the tool did its job, and the customer can do something about it. A call with any other error counts as failed. This matters when we count how often the tools work.
 - The tools check the form of a call, not its sense. They do not notice a second ticket for the same message, or a password in a summary. That is the job of the app: Step 15 takes secrets out, and Step 18 makes sure that one message opens one ticket at most.

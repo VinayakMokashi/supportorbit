@@ -175,7 +175,7 @@ def test_the_eval_cases_match_the_records_they_rely_on():
     assert (ticket.customer, ticket.status, ticket.conversation) == (LOGINS["tom"].id, "open", "V-10")
     for case in CASES.values():
         for session in case.sessions:
-            for written in re.findall(r"\b4(?:\s?\d){4}\b", " ".join(turn.say for turn in session.turns)):
+            for written in re.findall(r"\b4\d\s?\d{3}\b", " ".join(turn.say for turn in session.turns)):
                 order = ORDERS.get(re.sub(r"\s", "", written))
                 assert order and order.customer == LOGINS[session.sender].id, (case.id, written)
     asked_before = {conversation.customer for conversation in DATA.conversations}

@@ -1,4 +1,4 @@
-"""docs/tools.md says how the tools work. These tests keep it in line with the data, the policy and the articles."""
+"""docs/tools.md says how the tools work. These tests compare it with the data, the policy and an article."""
 
 import json
 import re
@@ -47,15 +47,17 @@ def test_every_way_to_fail_is_listed():
 
 @pytest.mark.parametrize("part", [LOOKUP, TICKET], ids=["lookup_order", "create_ticket"])
 def test_the_examples_have_exactly_the_fields_from_the_tables(part):
-    asked, answered, failed = examples(part)
+    asked, answered, *errors = examples(part)
     assert list(asked) == list(table(part.split("### Input")[1], "Name"))
     assert list(answered) == list(table(part.split("### Output")[1], "Name"))
-    assert list(failed) == ["error", "message"]
-    assert failed["error"] in table(part, "`error`")
+    assert errors, "at least one example of an error"
+    for failed in errors:
+        assert list(failed) == ["error", "message"]
+        assert failed["error"] in table(part, "`error`")
 
 
 def test_the_example_of_a_lookup_is_true():
-    asked, answered, failed = examples(LOOKUP)
+    asked, answered, failed, *_ = examples(LOOKUP)
     [order] = [order for order in COMPANY.orders if order.id == answered["order_id"]]
     assert asked == {"order_id": f"#{order.id}"}
     assert (answered["item"], answered["status"], answered["date"]) == (order.item, order.status, str(order.date))
@@ -65,12 +67,12 @@ def test_the_example_of_a_lookup_is_true():
 
 
 def test_the_example_of_a_ticket_is_true():
-    asked, answered, _ = examples(TICKET)
+    asked, answered, *_ = examples(TICKET)
     assert asked["priority"] == answered["priority"] == PRIORITIES["P-12"], "it is about a double charge"
     assert answered["reply_within"] == TIMES[answered["priority"]]
     assert answered["ticket_id"] == f"T-{max(int(ticket.id[2:]) for ticket in COMPANY.tickets) + 1}", "the next one"
     named = [order for order in COMPANY.orders if order.id in asked["summary"]]
-    assert len(named) == len(re.findall(r"\d{5}", asked["summary"])) == 2
+    assert len(named) == len(set(re.findall(r"\d{5}", asked["summary"]))) == 2
     assert len({(order.customer, order.item, order.status) for order in named}) == 1
 
 
@@ -116,33 +118,44 @@ PROMISES = """
 There is no tool that pays money back, gives a discount or changes an account.
 | `order_id`, `summary`, `priority` | the model | Yes |
 | `customer_id` | our app | No |
+| `conversation_id`, only for tickets, may be missing | our app | No |
 three digits, such as `C-101`.
 The model never sees this place and cannot change it.
-Then the app sends `unverified: ann@example.com` instead of a customer id. Nobody can look up an order that way.
+the tool still looks only among the orders of the person who is signed in.
+Then the app sends `unverified: ann@example.com` instead of a customer id. Nobody can look up an order that way. But a ticket can be opened
 A call with any other customer id, or with none, is refused.
 | `order_id` | text | The order number: five digits.
+Look it up again for every answer
 But if a person has to take over anyway, that comes first, and it never waits for a number.
 An order that belongs to somebody else also gives `order_not_found`, in exactly the same words.
 `not_verified` comes before the tool looks at the number, so it is the same for every number.
+or to sign in to chat. It says nothing about the order |
+| Says that the number is not among their orders, and asks them to check it |
+| `unavailable` | The company's system does not answer | Says that the lookup did not work
 "message": "This customer has no order with the number
 when the customer only presses for something that a ticket already covers.
 **One message leads to one ticket at most.**
 gets the highest priority that fits one of them (P-20).
-**Nobody can change an open ticket.** So open a second one, which names the first, if
-if the problem is still there after the conversation about it has ended, or if the promised time has passed
+**Nobody can change an open ticket.** So open a second one, which names the first, if the customer adds facts
+if something more serious comes up, if the problem is still there after the conversation about it has ended, or if the promised time has passed
+If it only adds facts, it keeps the priority of the first.
 text, up to 2,000 characters
+whether the customer wrote in chat or by email
 stands there as the customer's claim, and not as a fact.
 Never a password, a card number or a security code
-After the last two, nobody has been told. So the agent must not say that a person will reply.
+The agent promises exactly this.
+| `unavailable` | The company's system does not answer | Says that it could not open a ticket
+After the last two, the agent cannot know that anybody has been told. So it must not say that a person will reply.
 This includes every error.
 never shows how our system is built or anything about another customer.
 If it answers with an error, nothing was saved.
 the app never repeats a call by itself.
-`not_verified` and `order_not_found` are proper answers: the tool did its job. A call with any other error counts as failed.
+`not_verified`, `invalid_order_id` and `order_not_found` are proper answers: the tool did its job
+A call with any other error counts as failed.
 """
 
 
 @pytest.mark.parametrize("words", PROMISES.strip().splitlines())
 def test_the_promises_to_customers_are_still_there(words):
     """Privacy and safety hang on these sentences. Whoever changes one has to change it here as well, so on purpose."""
-    assert words in DOC
+    assert words in " ".join(DOC.split())
