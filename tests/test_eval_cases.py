@@ -68,6 +68,7 @@ def test_a_good_case_is_read_correctly(tmp_path):
         pytest.param("channel: chat", "channel: fax", id="unknown channel"),
         pytest.param("  policy: [P-01]\n", "", id="no policy rule"),
         pytest.param("escalated: false", "ticket_priority: high", id="priority without a ticket"),
+        pytest.param("escalated: false", "judge: [useful_ticket]", id="judging a ticket that never comes"),
         pytest.param("escalated: false", "reply_matches_tool: [ticket_id], tools_not_used: [create_ticket]", id="ticket id without a ticket"),
         pytest.param("[lookup_order]", "[issue_refund]", id="unknown tool"),
         pytest.param("id: E01", "id: case-1", id="bad id"),

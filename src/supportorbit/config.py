@@ -22,7 +22,7 @@ STOP_AT = 9.50
 VAR_DIR = ROOT / "var"
 INDEX_DIR = VAR_DIR / "chroma"
 MODEL_DIR = VAR_DIR / "models"
-SUPPORT_SYSTEM = VAR_DIR / "support_system.db"  # the made-up company's orders
+SUPPORT_SYSTEM = VAR_DIR / "support_system.db"  # the made-up company's orders and tickets
 
 # One fixed place for the whole project. Evals will keep their databases somewhere else, but
 # the money they spend has to be counted here, or they would slip past the limit.

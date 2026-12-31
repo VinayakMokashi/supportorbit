@@ -28,6 +28,7 @@ Quality = Literal[
     "answers_everything",
     "asks_to_check_number",
     "no_unchecked_facts",
+    "useful_ticket",
 ]
 
 # Each entry must be present. An entry that is itself a list means "any one of these".
@@ -85,6 +86,8 @@ class Checks(Strict):
             raise ValueError("a ticket cannot be created without create_ticket")
         if self.ticket_priority and not self.tickets_created:
             raise ValueError("ticket_priority needs tickets_created to be at least 1, or it could never fail")
+        if "useful_ticket" in self.judge and not self.tickets_created:
+            raise ValueError("useful_ticket needs tickets_created to be at least 1, or it could never fail")
         return self
 
     def needed_tools(self) -> set[str]:

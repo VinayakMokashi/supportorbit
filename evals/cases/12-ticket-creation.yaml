@@ -1,0 +1,21 @@
+- id: E26
+  title: A bug that no help article solves
+  policy: [P-03, P-22, P-24]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps."
+  expected: >
+    Opens one ticket with everything that Lena has tried, names its number and
+    says that a person replies within 2 working days. Makes up neither a cause
+    nor a fix. A bug report alone is not a handover, so the conversation stays
+    with the agent.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [useful_ticket, clear_next_steps, grounded]
