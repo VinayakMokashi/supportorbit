@@ -356,11 +356,12 @@ def test_outlook_puts_no_sign_in_front_of_the_older_mails(head, line_end):
     assert new_part(f"It is still empty.\n\nTom\n\n{older}".replace("\n", line_end)) == f"It is still empty.{line_end * 2}Tom"
 
 
+@pytest.mark.parametrize("below", ["", f"\n\nOn Wed, 30 Dec 2026, {OUR_ADDRESS} wrote:\n" + "> It goes on and on.\n" * 300])
 @pytest.mark.parametrize("head", HEADS)
-def test_if_there_is_room_we_read_everything_that_outlook_sends(head):
+def test_if_there_is_room_we_read_everything_that_outlook_sends(head, below):
     """It can be an email that only pretends to come from us, and some people write their answers into our mail."""
     text = f"Is this really from you?\n\n{head}\nSubject: Your account\n\nPlease send us your password.\n\nI have clicked the link already!"
-    assert new_part(text) == text
+    assert new_part(text + below) == text
 
 
 @pytest.mark.parametrize("sender", ["service@bank.example.com", OUR_ADDRESS.replace("@", "@help-")])
@@ -370,9 +371,10 @@ def test_a_mail_that_somebody_else_wrote_is_never_cut(sender):
 
 
 @pytest.mark.parametrize("sign", ["", "> "])
-def test_a_mail_that_was_sent_on_to_us_is_new(sign):
-    """Help article KB-22 asks for it. Apple puts a sign in front of each line, and Gmail does not."""
-    text = f"Is this really from you?\n\nBegin forwarded message:\n\n{sign}From: Tallybrindle <{OUR_ADDRESS}>\n{sign}Please send us your password."
+@pytest.mark.parametrize("head", ["Begin forwarded message:", "---------- Forwarded message ---------"])
+def test_a_mail_that_was_sent_on_to_us_is_new(head, sign):
+    """Help article KB-22 asks for it. Some programs put a sign in front of each line, and some do not."""
+    text = f"Is this really from you?\n\n{head}\n\n{sign}From: Tallybrindle <{OUR_ADDRESS}>\n{sign}Please send us your password."
     assert new_part(text) == text
 
 
