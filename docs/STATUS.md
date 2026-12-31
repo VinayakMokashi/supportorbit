@@ -6,11 +6,13 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 13, MCP and the agent loop. Step 12 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
+**Current step:** Step 13, MCP and the agent loop: built, tested and recorded with the real model, now in review. Step 12 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Build Step 13, the MCP server, the client and the agent loop, on the branch `step/13-mcp`. A first version of Steps 13 to 15 is ready in `var/drafts/next.bundle` (see "Facts a new session should know"). It still needs its own tests, review and step note, like every step.
+Finish Step 13 on the branch `step/13-mcp`: fix what the review finds, test again, close the step. Then Step 14, which needs no model. Steps 14 to 16 are prepared in `var/drafts/next.bundle` (see "Facts a new session should know"), and each still needs its own review.
+
+**The Claude API refuses all calls until 2027-01-01 00:00 UTC** (question 3). Everything that needs the real model waits until then: the evidence and the live tests of Steps 15 and 16, and all measurements. Go on with what needs no model, and do not close a step before its live part has really run.
 
 ## Open questions for Vinayak
 
@@ -18,6 +20,8 @@ Build Step 13, the MCP server, the client and the agent loop, on the branch `ste
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
 | 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` should make the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. Until then, one part of Step 9 and of Demo Goal 1 stays open: the page works, but nobody else can open it. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
+
+| 3 | Since the morning of 2026-12-31 (UTC), the Claude API refuses every call: "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." That is a limit in the Claude Console and not the one in our code: this project's own log says $2.02. To go on earlier, raise the limit there. Otherwise, do nothing. | Step 15 | Open. Solves itself on 2027-01-01 at 00:00 UTC, which is 5:30 in India. |
 
 Answered: `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
