@@ -37,7 +37,7 @@ WAIT_FOR_OTHERS = 5  # seconds, while another program is writing. Can happen twi
 
 
 def today() -> date:
-    """The company works in UTC. The date on this computer can be another one."""
+    """The company works in UTC, like the times in the memory. The date on this computer can be another one."""
     return datetime.now(UTC).date()
 
 

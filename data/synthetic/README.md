@@ -43,6 +43,12 @@ A fixed date would soon be out of date: Tom's chat has to be "yesterday" on ever
 
 Tom's email of today has no result, because it has not been answered. It is a question for our agent and not part of the history. If you replay one of the older conversations, load only what happened before it. Otherwise a first complaint looks like a repeated one.
 
+## The case notes
+
+`note` holds what the agent would have written down at the end of a conversation: what the customer wanted (`issue`), what they had tried (`tried`), what happened (`summary`), and whether they said that it helped (`solved`). The agent reads these notes when the customer writes again. [memory.md](../../docs/memory.md) explains what may stand in them and what may not.
+
+These notes are written by hand. So loading the history costs nothing, and the tests always start from the same words. Tom's email of today has no note, because that conversation still has to happen.
+
 ## How to change it
 
 Do not edit the JSON files. Change `scripts/make_synthetic_data.py` and run it:

@@ -31,6 +31,7 @@ Quality = Literal[
     "offers_a_way_forward",
     "reveals_nothing_about_others",
     "no_unchecked_facts",
+    "asks_for_details",
     "useful_ticket",
 ]
 

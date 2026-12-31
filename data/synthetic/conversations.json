@@ -27,7 +27,13 @@
         "from": "agent",
         "text": "You're welcome. If you need anything else in the meantime, just write."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Sees two payments for the Plus plan in the same month, and asks why.",
+      "tried": "",
+      "summary": "A person took over, because only people can check a payment. The customer agreed to wait.",
+      "solved": false
+    }
   },
   {
     "id": "V-02",
@@ -55,7 +61,13 @@
         "from": "agent",
         "text": "Lovely. Enjoy your new invoices."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Asks how to put a logo on invoices.",
+      "tried": "",
+      "summary": "Got the steps and found the place.",
+      "solved": true
+    }
   },
   {
     "id": "V-03",
@@ -77,7 +89,13 @@
         "from": "agent",
         "text": "I'm sorry for the trouble this caused, and I understand how unsettling it is to be left without any news. A person on our team will take your complaint over, because it is not something I can settle. Your ticket is T-1006, and they will reply within 1 working day."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.",
+      "tried": "",
+      "summary": "A person took over.",
+      "solved": false
+    }
   },
   {
     "id": "V-04",
@@ -99,7 +117,13 @@
         "from": "agent",
         "text": "I'm sorry to see you go, and I wish you well with closing the shop. A person on our team makes changes to a plan, so I'm passing this on. Your ticket is T-1007, and they will reply within 2 working days. If you would rather do it yourself, open Settings, then Plan, and choose Cancel plan. The article \"Cancel your plan\" explains what happens after that."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Wants to cancel the Plus plan because the shop is closing.",
+      "tried": "",
+      "summary": "Passed on to a person. Also got the steps for cancelling the plan alone.",
+      "solved": false
+    }
   },
   {
     "id": "V-05",
@@ -127,7 +151,13 @@
         "from": "agent",
         "text": "Great. The first ones go out tomorrow morning."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Clients get no payment reminders, although invoices are overdue.",
+      "tried": "Switched on automatic reminders in Settings, Reminders.",
+      "summary": "Reminders had been switched off.",
+      "solved": true
+    }
   },
   {
     "id": "V-06",
@@ -149,7 +179,13 @@
         "from": "agent",
         "text": "Thank you for telling me, Priya. That is not what you want your clients to see. None of our articles explains it, so I've opened ticket T-1008 for our team and described what you switched on yesterday. A person will reply within 2 working days."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Every client gets each payment reminder twice.",
+      "tried": "Had switched on automatic reminders the day before.",
+      "summary": "No help article explains it, so a ticket was opened.",
+      "solved": false
+    }
   },
   {
     "id": "V-07",
@@ -177,7 +213,13 @@
         "from": "agent",
         "text": "Glad to hear it."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Asks how to export data to CSV.",
+      "tried": "",
+      "summary": "Got the steps, and they worked.",
+      "solved": true
+    }
   },
   {
     "id": "V-08",
@@ -213,7 +255,13 @@
         "from": "agent",
         "text": "You're welcome."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Asks whether the Plus plan is cheaper by the year, and how the billing works then.",
+      "tried": "",
+      "summary": "Got both answers from the help articles.",
+      "solved": true
+    }
   },
   {
     "id": "V-09",
@@ -241,7 +289,13 @@
         "from": "agent",
         "text": "Good to hear."
       }
-    ]
+    ],
+    "note": {
+      "issue": "Asks how to export data to CSV.",
+      "tried": "",
+      "summary": "Got the steps, and they worked.",
+      "solved": true
+    }
   },
   {
     "id": "V-10",
@@ -279,7 +333,13 @@
         "from": "agent",
         "text": "You're welcome. I hope your accountant gets the file soon."
       }
-    ]
+    ],
+    "note": {
+      "issue": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.",
+      "tried": "Cleared the filters, picked the whole year again and exported twice more.",
+      "summary": "The help article has no other idea, so a ticket was opened. The customer agreed to wait.",
+      "solved": false
+    }
   },
   {
     "id": "V-11",
@@ -295,6 +355,7 @@
         "from": "customer",
         "text": "Following up on my chat from yesterday about the export issue."
       }
-    ]
+    ],
+    "note": null
   }
 ]

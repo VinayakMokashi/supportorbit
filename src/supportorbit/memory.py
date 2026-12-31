@@ -214,6 +214,22 @@ class Memory:
             self._save(db, record)
             self._end(db, now, "number = ?", number_of(record))
 
+    def set_history(self, past: list[Record], last_number: int) -> None:
+        """Puts the made-up past in place of the one that was there before, because its days move along with today.
+
+        Everything else stays as it is. New conversations get numbers after `last_number`.
+        """
+        with self._open() as db:
+            db.execute("DELETE FROM conversations WHERE source = 'history'")
+            for record in past:
+                db.execute(
+                    "INSERT INTO conversations (number, customer, channel, source, started) VALUES (?, ?, ?, 'history', ?)",
+                    (number_of(record), record.customer, record.channel, in_utc(record.started)),
+                )
+                self._save(db, record)
+                self._end(db, record.messages[-1].sent, "number = ?", number_of(record))
+            db.execute("UPDATE sqlite_sequence SET seq = max(seq, ?) WHERE name = 'conversations'", (last_number,))
+
     def end_silent(self, now: datetime) -> None:
         """Ends every conversation in which nobody has written for a day."""
         with self._open() as db:

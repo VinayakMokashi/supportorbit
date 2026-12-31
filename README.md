@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** a first version answers questions from the help articles, on a chat page and in the terminal. A newer one can also look up orders and open tickets, but so far only in the terminal. It forgets everything when a conversation ends. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** a first version answers questions from the help articles, on a chat page and in the terminal. A newer one can also look up orders, open tickets and remember a customer from chat to email, but so far only in the terminal. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -59,9 +59,12 @@ This is the first version of the agent. It searches the help articles, gives the
 
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
+uv run python scripts/talk.py tom.reyes@example.com "Any news about the invoices?"
 ```
 
-This is the newer version, which has the two tools. It holds a whole conversation: the first word says which made-up customer is writing, and everything after it is what they write. You see each tool call and what came back, and then the answer. The tickets are saved in `var/support_system.db`. It needs an API key, and an answer costs about a tenth of a cent. The names of all customers are in [customers.json](data/synthetic/customers.json), under `login`.
+This is the newer version, which has the two tools and a memory. Each command is a whole conversation: the first word says who is writing, and everything after it is what they write. A login makes it a chat, and an email address makes it an email. You see what the agent knows at the beginning, each tool call and what came back, the answers, and the note that the agent keeps for the next time. So the second command goes on where the first one ended.
+
+It needs an API key, and an answer costs about a tenth of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
 
 ```
 uv run python app.py
@@ -118,7 +121,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
 | `docs/demo-goals/` | A short report at each of the four milestones |
-| `var/` | What the programs write while they run: the search index, the search model, the orders and tickets of the made-up company and the record of costs. Not in git |
+| `var/` | What the programs write while they run: the search index, the search model, the orders and tickets of the made-up company, the agent's memory and the record of costs. Not in git |
 
 ## Branches
 

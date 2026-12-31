@@ -2,7 +2,20 @@
 
 import copy
 import hashlib
+import json
+from datetime import UTC, datetime
 from math import hypot
+
+START = datetime(2026, 12, 31, 9, 30, tzinfo=UTC)
+TICKET = {"ticket_id": "T-1011", "priority": "normal", "reply_within": "2 working days"}
+ORDER = {"order_id": "48213", "item": "Plus plan", "status": "active", "date": "2027-01-12", "date_meaning": "next renewal"}
+NOTE = {
+    "issue": "The export has only the header row.",
+    "tried": "Cleared the filters.",
+    "summary": "A person looks into it.",
+    "unanswered": False,
+    "solved": False,
+}
 
 
 def reply(text: str = "Hello", *, content=None, stop_reason="end_turn", fresh=100, output=20, read=0, write=0):
@@ -42,6 +55,42 @@ class FakeClient:
         if isinstance(answer, Exception):
             raise answer
         return answer
+
+
+def wants(tool: str, **input):
+    """The model asks for a tool."""
+    return reply(content=[{"type": "tool_use", "id": "1", "name": tool, "input": input}], stop_reason="tool_use")
+
+
+def note(**changes):
+    """The model writes a case note."""
+    return reply(json.dumps(NOTE | changes))
+
+
+class Clock:
+    """Shows the time that we set."""
+
+    def __init__(self, now: datetime):
+        self.now = now
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+class FakeTools:
+    """Stand-in for the MCP server. Change `answers` to let a tool say something else."""
+
+    descriptions = []
+
+    def __init__(self):
+        self.answers = {"create_ticket": TICKET, "lookup_order": ORDER}
+        self.calls = []
+
+    def call(self, name, input, customer_id, conversation_id):
+        from supportorbit.mcp_client import ToolCall
+
+        self.calls.append((name, customer_id, conversation_id))
+        return ToolCall(name, input, json.dumps(self.answers[name]), failed="error" in self.answers[name])
 
 
 def fake_embedding(text: str) -> list[float]:

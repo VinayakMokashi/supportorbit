@@ -5,5 +5,16 @@ from importlib.resources import files
 
 
 def system_prompt(today: date) -> str:
-    text = (files(__package__) / "system_prompt.md").read_text(encoding="utf-8")
-    return text.replace("{today}", f"{today:%A}, {today.day} {today:%B %Y}")
+    return read("system_prompt.md").replace("{today}", in_words(today))
+
+
+def case_note_prompt() -> str:
+    return read("case_note.md")
+
+
+def in_words(day: date) -> str:
+    return f"{day:%A}, {day.day} {day:%B %Y}"
+
+
+def read(name: str) -> str:
+    return (files(__package__) / name).read_text(encoding="utf-8")

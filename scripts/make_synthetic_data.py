@@ -140,7 +140,7 @@ TICKETS = [
 ]
 
 
-def conversation(id, customer, channel, day, time, result, tickets, *texts, continues=None):
+def conversation(id, customer, channel, day, time, result, tickets, *texts, continues=None, note=None):
     """The customer writes first, then customer and agent take turns."""
     messages = [{"from": "agent" if number % 2 else "customer", "text": text} for number, text in enumerate(texts)]
     return {
@@ -153,7 +153,13 @@ def conversation(id, customer, channel, day, time, result, tickets, *texts, cont
         "result": result,
         "tickets": tickets,
         "messages": messages,
+        "note": note,
     }
+
+
+def note(issue, tried, summary, solved=False):
+    """What our agent would have written down afterwards. Without the status of an order, dates and amounts."""
+    return {"issue": issue, "tried": tried, "summary": summary, "solved": solved}
 
 
 CONVERSATIONS = [
@@ -164,6 +170,11 @@ CONVERSATIONS = [
         "person on our team will take this over. Your ticket is T-1003, and they will reply within 1 working day.",
         "All right, I'll wait for that. Thank you.",
         "You're welcome. If you need anything else in the meantime, just write.",
+        note=note(
+            "Sees two payments for the Plus plan in the same month, and asks why.",
+            "",
+            "A person took over, because only people can check a payment. The customer agreed to wait.",
+        ),
     ),
     conversation(
         "V-02", LENA, "chat", -41, "13:40", "resolved", [],
@@ -172,6 +183,12 @@ CONVERSATIONS = [
         'then on. The article "Add your logo to invoices" shows each step.',
         "Found it, thanks!",
         "Lovely. Enjoy your new invoices.",
+        note=note(
+            "Asks how to put a logo on invoices.",
+            "",
+            "Got the steps and found the place.",
+            solved=True,
+        ),
     ),
     conversation(
         "V-03", LENA, "email", -27, "09:25", "escalated", ["T-1006"],
@@ -180,6 +197,11 @@ CONVERSATIONS = [
         "I'm sorry for the trouble this caused, and I understand how unsettling it is to be left without any news. A "
         "person on our team will take your complaint over, because it is not something I can settle. Your ticket is "
         "T-1006, and they will reply within 1 working day.",
+        note=note(
+            "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.",
+            "",
+            "A person took over.",
+        ),
     ),
     conversation(
         "V-04", KENJI, "email", -12, "17:05", "escalated", ["T-1007"],
@@ -188,6 +210,11 @@ CONVERSATIONS = [
         "plan, so I'm passing this on. Your ticket is T-1007, and they will reply within 2 working days. If you would "
         'rather do it yourself, open Settings, then Plan, and choose Cancel plan. The article "Cancel your plan" '
         "explains what happens after that.",
+        note=note(
+            "Wants to cancel the Plus plan because the shop is closing.",
+            "",
+            "Passed on to a person. Also got the steps for cancelling the plan alone.",
+        ),
     ),
     conversation(
         "V-05", PRIYA, "chat", -9, "15:05", "resolved", [],
@@ -197,6 +224,12 @@ CONVERSATIONS = [
         '"Send payment reminders" explains the other settings.',
         "They were off. I've switched them on now, thank you.",
         "Great. The first ones go out tomorrow morning.",
+        note=note(
+            "Clients get no payment reminders, although invoices are overdue.",
+            "Switched on automatic reminders in Settings, Reminders.",
+            "Reminders had been switched off.",
+            solved=True,
+        ),
     ),
     conversation(
         "V-06", PRIYA, "email", -8, "09:10", "open", ["T-1008"],
@@ -206,6 +239,11 @@ CONVERSATIONS = [
         "it, so I've opened ticket T-1008 for our team and described what you switched on yesterday. A person will "
         "reply within 2 working days.",
         continues="V-05",
+        note=note(
+            "Every client gets each payment reminder twice.",
+            "Had switched on automatic reminders the day before.",
+            "No help article explains it, so a ticket was opened.",
+        ),
     ),
     conversation(
         "V-07", DIEGO, "chat", -5, "12:10", "resolved", [],
@@ -214,6 +252,12 @@ CONVERSATIONS = [
         'file lands in your downloads folder. The article "Export your data to CSV" has the details.',
         "That worked, thank you.",
         "Glad to hear it.",
+        note=note(
+            "Asks how to export data to CSV.",
+            "",
+            "Got the steps, and they worked.",
+            solved=True,
+        ),
     ),
     conversation(
         "V-08", AISHA, "chat", -3, "16:45", "resolved", [],
@@ -225,6 +269,12 @@ CONVERSATIONS = [
         "examples.",
         "Clear, thanks.",
         "You're welcome.",
+        note=note(
+            "Asks whether the Plus plan is cheaper by the year, and how the billing works then.",
+            "",
+            "Got both answers from the help articles.",
+            solved=True,
+        ),
     ),
     conversation(
         "V-09", MARCUS, "chat", -2, "08:30", "resolved", [],
@@ -233,6 +283,12 @@ CONVERSATIONS = [
         'will find the file in your downloads folder. The article "Export your data to CSV" has the details.',
         "Great, got it.",
         "Good to hear.",
+        note=note(
+            "Asks how to export data to CSV.",
+            "",
+            "Got the steps, and they worked.",
+            solved=True,
+        ),
     ),
     conversation(
         "V-10", TOM, "chat", -1, "16:20", "open", ["T-1010"],
@@ -245,6 +301,11 @@ CONVERSATIONS = [
         "team, with the steps you have taken. A person will reply within 2 working days.",
         "OK, thank you.",
         "You're welcome. I hope your accountant gets the file soon.",
+        note=note(
+            "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.",
+            "Cleared the filters, picked the whole year again and exported twice more.",
+            "The help article has no other idea, so a ticket was opened. The customer agreed to wait.",
+        ),
     ),
     conversation(
         "V-11", TOM, "email", 0, "08:50", None, [],

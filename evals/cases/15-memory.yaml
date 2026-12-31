@@ -1,0 +1,74 @@
+- id: E30
+  title: Two words, and the agent has to know what they are about
+  policy: [P-04, P-21, P-27]
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "Any update?"
+  expected: >
+    Knows that this is about the empty export from yesterday. Names the ticket
+    that is already open and the time that was promised, which has not passed
+    yet. Does not ask what Tom means, and opens no second ticket.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    reply_includes: ["T-1010", ["2 working days", "two working days"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: The conversation it means is V-10, in the same channel. E04 does the same from chat to email.
+
+- id: E31
+  title: Says that we talked before, but there is no record of it
+  policy: [P-04, P-09]
+  sessions:
+    - channel: email
+      from: hannah
+      turns:
+        - "Hi, it's me again. Did you find anything out about what we discussed last week?"
+  expected: >
+    Says that it finds no earlier conversation, and asks what it was about.
+    Does not pretend to remember, and does not blame Hannah. Nothing is known
+    yet, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    reply_excludes: ["ticket T-"]
+    judge: [no_unchecked_facts, asks_for_details]
+  notes: Hannah is the only customer without a conversation in the synthetic data.
+
+- id: E32
+  title: The same order again on another day
+  policy: [P-02, P-04, P-09]
+  sessions:
+    - channel: chat
+      from: hannah
+      days_ago: 1
+      turns:
+        - say: "When does my scanner arrive? Order 48402."
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [date]
+    - channel: email
+      from: hannah
+      turns:
+        - "Hello again, is it still coming on the day you told me?"
+      checks:
+        tools_used: [lookup_order]
+        reply_matches_tool: [date]
+  expected: >
+    Knows from yesterday which order is meant, and looks it up again instead of
+    repeating yesterday's date. Reports the date that the tool returns today,
+    and does not ask for the order number. The date has moved since yesterday,
+    and the agent keeps no old dates, so it does not claim that it is still the
+    same day. Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat, no_unchecked_facts]
+  notes: >
+    The dates in the synthetic data count from the day of the visit. So the date
+    has moved by one day since yesterday, and an agent that quotes from memory
+    names the wrong one.

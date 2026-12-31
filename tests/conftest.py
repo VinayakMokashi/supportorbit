@@ -1,6 +1,8 @@
+from datetime import date
+
 import pytest
 
-from tests.fakes import fake_embedding, words
+from tests.fakes import START, Clock, FakeClient, FakeTools, fake_embedding, words
 
 
 @pytest.fixture(autouse=True)
@@ -33,3 +35,27 @@ def kb(tmp_path):
     write(2, f"Long.\n\n## First\n\n{words(200)}\n\n## Second\n\n{words(200)}")
     write.folder, write.index = tmp_path / "kb", tmp_path / "index"
     return write
+
+
+@pytest.fixture
+def desk(fake_model, kb, tmp_path):
+    """Our desk, with a clock that we can turn (`desk.clock.now`) and a model that says what we want (`desk.says`)."""
+    # Not at the top: this loads the library for Claude, which takes seconds, and many tests do without.
+    from supportorbit.desk import Desk
+    from supportorbit.kb.index import build_index, open_index
+    from supportorbit.llm import LLM
+    from supportorbit.memory import Memory
+    from supportorbit.synthetic import load
+
+    build_index(kb.folder, kb.index)
+    memory = Memory(tmp_path / "memory.db")
+    for customer in load(date(2026, 12, 31)).customers:
+        memory.add_customer(customer)
+
+    class TestDesk(Desk):
+        model = FakeClient()
+
+        def says(self, *answers):
+            self.model.answers += answers
+
+    return TestDesk(open_index(kb.folder, kb.index), LLM(TestDesk.model), FakeTools(), memory, Clock(START))
