@@ -6,11 +6,11 @@ Last updated: 2026-12-31
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 8, first prototype. Built and tested; in review.
+**Current step:** Step 9, Gradio UI. Not started in this repo yet.
 
 ## Exact next action
 
-Have Step 8 reviewed (branch `step/08-prototype`), fix what the review finds, run `uv run python scripts/book_spend.py 8`, merge, tag `step-08`, push. Then start Step 9 (Gradio UI): see PLAN.md section 8, and the notes for Step 9 at the end of this file.
+Make the branch `step/09-gradio-ui` from `main` and build Step 9 (Gradio UI): see PLAN.md section 8, and the notes for Step 9 at the end of this file.
 
 ## Open questions for Vinayak
 
@@ -26,7 +26,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $0.23 after Step 7 | $10.00 | $7.00 | $9.50 |
+| $1.35 after Step 8 | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
@@ -41,7 +41,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | 5 | Knowledge base | Done | `step-05` | [note](steps/05-knowledge-base.md) |
 | 6 | Ingestion | Done | `step-06` | [note](steps/06-ingestion.md) |
 | 7 | Retrieval | Done | `step-07` | [note](steps/07-retrieval.md) |
-| 8 to 33 | See PLAN.md section 8 | Not started | | |
+| 8 | First prototype | Done | `step-08` | [note](steps/08-prototype.md) |
+| 9 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
