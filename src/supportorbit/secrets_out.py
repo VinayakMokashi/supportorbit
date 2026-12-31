@@ -73,7 +73,7 @@ NO_SECRET = (
 )
 NO_SHORT_NUMBER = r"(?!(?:[^\s\w]*\d){1,3}[^\s\w]*(?!\S))"  # "My password is 12 characters long"
 PASSWORDS = [
-    rf"({PASSWORD}(?:\s+(?:{IS}))?\s*[:=]\s*)(?!¿?(?:{NO_SECRET})(?![\w-]))(?:{QUOTED}|{NO_SHORT_NUMBER}\S+)",
+    rf"({PASSWORD}(?:\s+(?:{IS}))?\s*[:=]>?\s*)(?!¿?(?:{NO_SECRET})(?![\w-]))(?:{QUOTED}|{NO_SHORT_NUMBER}\S+)",
     # "My password is wrong" holds no secret. So here it needs quotes, a digit, a sign, a capital letter in the middle, or
     # four words with hyphens between them.
     rf"({PASSWORD}\s+(?:{IS})(?:\s+now)?\s+)(?:{QUOTED}"
@@ -95,7 +95,7 @@ UNSEEN = "\x1f"  # a sign that counts as a space, and that nobody types
 
 def without_secrets(text: str) -> str:
     # In an email, each line of an older one begins with ">". The patterns would take that for the password.
-    text = re.sub("^[> \t]+", lambda signs: signs[0].replace(">", UNSEEN), text, flags=re.M)
+    text = re.sub("^[> ]+", lambda signs: signs[0].replace(">", UNSEEN), text, flags=re.M)
     if (without_card := without_cards(text)) != text:
         text = replace(CODES_OF_A_CARD, "[code removed]", without_card)
     text = replace(PASSWORDS, NO_PASSWORD, replace(CODES, "[code removed]", text))

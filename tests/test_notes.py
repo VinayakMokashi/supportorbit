@@ -153,6 +153,11 @@ def test_our_own_words_are_no_reason_to_keep_a_fact(said):
     assert talk.issue == "It costs [left out] and has [left out]."
 
 
+def test_what_the_customer_typed_below_our_words_is_theirs():
+    talk = written(record("> It costs $30.\nIn Settings > Billing, it says $24.", "I see."), [], issue="It costs $30 or $24.")
+    assert talk.issue == "It costs [left out] or $24."
+
+
 def test_the_day_from_a_lookup_goes_even_if_the_customer_repeats_it():
     assert without_facts("Is glad about 3 January.", [SHIPPED], TODAY, "Great, 3 January!") == "Is glad about [left out]."
 

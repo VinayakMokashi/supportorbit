@@ -70,6 +70,7 @@ El código de seguridad es <code 123>
 PASSWORDS = """
 password: <password sunshine>
 password=<password abc!def>
+Password => <password Blue-Otter-19>
 My password is: <password Blue-Otter-19>
 My password is : <password sunshine>
 My password : <password my-dog-1>
@@ -194,6 +195,10 @@ def test_a_secret_in_an_older_mail_is_found_just_as_well(message):
         for place in [None, *outside]:
             text = typed if place is None else f"{typed[:place]}\n{typed[place + 1 :]}"
             assert without_secrets(re.sub("^", signs, text, flags=re.M)) == re.sub("^", signs, without_secrets(text), flags=re.M)
+
+
+def test_a_sign_in_the_middle_of_a_line_belongs_to_the_password():
+    assert without_secrets("My password is Blue>Otter-19") == "My password is [password removed]"
 
 
 @pytest.mark.parametrize("kind", ["security", "card", "verification", "confirmation", "authentication", "access", "login", "log-in", "sign-in", "one-time", "2FA"])
