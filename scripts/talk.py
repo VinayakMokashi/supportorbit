@@ -19,7 +19,7 @@ from supportorbit.synthetic import load
 
 
 def as_text(reply: Reply) -> str:
-    """What happened, in the same order: the tools first, then the answer."""
+    """First every tool call with its result, then the whole reply."""
     lines = [f"  tool    {call.name} {call.input}\n  answer  {call.output}\n" for call in reply.calls]
     lines += [reply.text, f"\nSources: {', '.join(reply.sources) or 'none'}"]
     return "\n".join(lines)

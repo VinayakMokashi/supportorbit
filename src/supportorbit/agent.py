@@ -15,6 +15,10 @@ NOTHING_SAID = (
     "Your last turn was empty. The customer has not noticed that. They read only what you write, and not what a tool "
     "answers. Write what is still missing in your reply to them."
 )
+NOTHING_ARRIVED = (
+    "Our app failed before your reply was ready. The customer has read nothing of it, only an error message. What your "
+    "tool calls have done stays done."
+)
 
 
 @dataclass(frozen=True)
@@ -56,7 +60,7 @@ class Conversation:
                 messages += self._use_tools(answer.content, calls)
                 # Now, and not at the end: if the next call to the model fails, the ticket is open all the
                 # same. When the customer tries again, the agent has to know that.
-                self._remember(question, hits, messages)
+                self._remember(question, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
             elif answer.stop_reason == "end_turn" and not text_of(answer):
                 # Once in a while, the model ends without a word. The same request again could end in the same way.
                 messages.append({"role": "user", "content": NOTHING_SAID})

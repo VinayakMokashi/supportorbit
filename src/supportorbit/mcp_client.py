@@ -13,7 +13,7 @@ from anyio.from_thread import BlockingPortal, start_blocking_portal
 from mcp import Client, StdioServerParameters
 
 from supportorbit.config import SUPPORT_SYSTEM
-from supportorbit.tools import UNAVAILABLE
+from supportorbit.tools import UNAVAILABLE, savable
 
 SERVER = ["-m", "supportorbit.mcp_server"]
 LONGEST_WAIT = 20  # seconds for one call
@@ -53,7 +53,7 @@ class ToolBox:
 
 def without_half_emojis(value):
     """Nobody can send them. The library would end the connection, and the tools would be off for everybody."""
-    return json.loads(json.dumps(value, ensure_ascii=False).encode(errors="ignore"))
+    return json.loads(savable(json.dumps(value, ensure_ascii=False)))
 
 
 @contextmanager

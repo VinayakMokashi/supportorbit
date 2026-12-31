@@ -67,10 +67,11 @@ def test_a_new_ticket_belongs_to_the_customer_and_the_conversation(tools, system
     from tests.test_tools import tickets
 
     before = len(tickets(system))
-    call = tools.call("create_ticket", {"summary": "The export is empty.", "priority": "normal"}, PRIYA, "V-12")
+    call = tools.call("create_ticket", {"summary": "Für Käufer ist der Export leer 😀", "priority": "normal"}, PRIYA, "V-12")
     answer, saved = json.loads(call.output), tickets(system)[-1]
     assert answer == {"ticket_id": f"T-{saved['number']}", "priority": "normal", "reply_within": "2 working days"}
     assert (saved["customer"], saved["conversation"], saved["opened"]) == (PRIYA, "V-12", today().isoformat())
+    assert saved["summary"] == "Für Käufer ist der Export leer 😀"
     assert len(tickets(system)) == before + 1, "one call, one ticket"
 
 
@@ -150,6 +151,13 @@ def test_no_message_can_turn_the_tools_off(tools, name, input, customer, error):
     json.dumps([call.name, call.input, call.output], ensure_ascii=False).encode()  # nobody could save the other half
     call = tools.call("lookup_order", {"order_id": "48213"}, TOM)
     assert json.loads(call.output)["status"] == "active"
+
+
+def test_a_broken_address_does_not_turn_into_the_address_of_somebody_else(tools, system):
+    from tests.test_tools import tickets
+
+    tools.call("create_ticket", {"summary": "Help.", "priority": "low"}, "unverified: ann\ud83d@example.com")
+    assert tickets(system)[-1]["customer"] == "unverified: ann?@example.com"
 
 
 def test_the_dates_stay_right_when_the_server_runs_for_days(tmp_path, monkeypatch):

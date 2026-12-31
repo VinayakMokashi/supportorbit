@@ -5,7 +5,7 @@ from itertools import pairwise
 
 import pytest
 
-from supportorbit.agent import NOTHING_SAID, ROUNDS, Conversation
+from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS, Conversation
 from supportorbit.kb.answer import UnusableMessage
 from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
@@ -104,10 +104,16 @@ def test_several_tools_at_once_and_one_after_the_other(talk):
 
 def test_what_the_model_writes_beside_a_tool_call_belongs_to_the_reply(talk):
     """It never says it again. So the customer would miss a part, and the model would not know."""
-    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), wants("b"), reply("Your order is active."))
+    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), wants("b"), wants("c", text="It works."), reply("Your order is active."))
     answer = chat.reply("How do I export, and what about my order?")
-    assert answer.text == "Press **Export** [KB-01].\n\nYour order is active."
+    assert answer.text == "Press **Export** [KB-01].\n\nIt works.\n\nYour order is active."
     assert answer.sources == {"KB-01": "Article 1"}
+
+
+def test_words_beside_a_tool_call_do_not_make_up_for_an_answer_that_was_cut_off(talk):
+    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), reply("Your order is", stop_reason="max_tokens"))
+    with pytest.raises(RuntimeError, match="max_tokens"):
+        chat.reply("How do I export, and what about my order?")
 
 
 def test_a_model_that_goes_in_circles_has_to_answer_in_the_end(talk):
@@ -147,6 +153,7 @@ def test_if_the_model_says_no_more_the_customer_gets_what_it_said_before(talk):
     assert chat.reply("Really?").text == "Yes."
     assert len(calls) == 1
     assert requests[-1]["messages"][: len(requests[-2]["messages"])] == requests[-2]["messages"]
+    assert [message["role"] for message in requests[-1]["messages"]].count("assistant") == 1, "none of its empty turns"
 
 
 def test_a_model_that_never_says_a_word_is_an_error(talk):
@@ -189,14 +196,18 @@ def test_a_message_that_got_no_answer_leaves_no_trace(talk):
 
 
 def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
-    chat, requests, calls = talk(wants("create_ticket"), RuntimeError("no internet"), reply("Your ticket is open."))
+    """The customer has seen only an error, and the model has to know that, too."""
+    chat, requests, calls = talk(wants("create_ticket", text="Done."), RuntimeError("no internet"), reply("Your ticket is open."), reply("Yes."))
     with pytest.raises(RuntimeError):
         chat.reply("The export is broken.")
     chat.reply("Hello? The export is broken.")
-    question, asked, result, again = requests[2]["messages"]
+    question, asked, result, told, again = requests[2]["messages"]
     assert "The export is broken." in question["content"] and again["content"].endswith("Hello? The export is broken.\n</message>")
     assert result["content"][0]["content"] == '{"number": 1}'
+    assert told == {"role": "user", "content": NOTHING_ARRIVED}
     assert len(calls) == 1
+    chat.reply("Really?")
+    assert str(requests[3]["messages"]).count(NOTHING_ARRIVED) == 1, "the second reply has arrived"
 
 
 def test_an_article_from_an_earlier_message_still_counts_as_a_source(talk, monkeypatch):
