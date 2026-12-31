@@ -65,7 +65,7 @@ def test_a_question_that_needs_no_tool(talk):
     assert request["tools"] == FakeTools.descriptions and request["tool_choice"] == {"type": "auto"}
     [message] = request["messages"]
     assert message["content"].startswith("Tom Reyes is writing, in the chat. ") and f"{NO_HISTORY}\n\n" in message["content"]
-    assert '<article id="KB-01"' in message["content"] and message["content"].endswith("<message>\nHow do I export?\n</message>")
+    assert '<article id="KB-01"' in message["content"] and message["content"].endswith("<message>\ncustomer: How do I export?\n</message>")
     assert "cannot look up orders" not in message["content"], "this agent can"
     assert (answer.text, answer.sources, answer.calls) == ("Press **Export** [KB-01].", {"KB-01": "Article 1"}, [])
     assert calls == []
@@ -184,7 +184,7 @@ def test_the_model_gets_the_whole_conversation_back_unchanged(talk):
     assert now[:3] == before
     assert as_data(now[3]["content"]) == as_data(first.content), "with its thinking"
     assert [message["role"] for message in now] == ["user", "assistant", "user", "assistant", "user"]
-    assert now[4]["content"].endswith("<message>\nAre you sure?\n</message>")
+    assert now[4]["content"].endswith("<message>\ncustomer: Are you sure?\n</message>")
     assert "Tom Reyes" not in now[4]["content"], "once in a conversation is enough"
 
 
@@ -206,9 +206,9 @@ def test_a_message_that_got_no_answer_reaches_the_model_with_the_next_one(talk):
     chat.reply("Thanks.")
     *_, first, second = [request["messages"] for request in requests]
     assert len(first) == 1 and first[0]["content"].startswith("Tom Reyes is writing")
-    said = "My export is empty.\n\nIs anybody there?\n\nDid you get that?"
+    said = "customer: My export is empty.\ncustomer: Is anybody there?\ncustomer: Did you get that?"
     assert first[0]["content"].endswith(f"<message>\n{said}\n</message>"), "each of them once"
-    assert second[-1]["content"].endswith("<message>\nThanks.\n</message>"), "and only until there is an answer"
+    assert second[-1]["content"].endswith("<message>\ncustomer: Thanks.\n</message>"), "and only until there is an answer"
 
 
 def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
@@ -218,7 +218,7 @@ def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
         chat.reply("The export is broken.")
     chat.reply("Hello? The export is broken.")
     question, asked, result, told, again = requests[2]["messages"]
-    assert "The export is broken." in question["content"] and again["content"].endswith("<message>\nHello? The export is broken.\n</message>")
+    assert "The export is broken." in question["content"] and again["content"].endswith("<message>\ncustomer: Hello? The export is broken.\n</message>")
     assert result["content"][0]["content"] == '{"number": 1}'
     assert told == {"role": "user", "content": NOTHING_ARRIVED}
     assert len(calls) == 1
@@ -282,7 +282,8 @@ def test_after_midnight_every_message_says_which_day_it_is_and_the_instructions_
     first, second, *later = [request["messages"][-1]["content"] for request in requests]
     assert first.startswith("Tom Reyes is writing") and "Today is" not in second
     friday, saturday = "Today is Friday, 1 January 2027.", "Today is Saturday, 2 January 2027."
-    assert [message.partition("\n\n")[0] for message in later] == [friday, friday, friday, saturday]
+    above = [message.partition("\n\n")[0].removeprefix("From our app, not from the customer: ") for message in later]
+    assert above == [friday, friday, friday, saturday]
 
 
 def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day(talk):
@@ -304,13 +305,13 @@ def test_an_email_is_read_without_the_older_mails_below_it(talk, line_end):
     mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")
     mail.reply(f"It is still empty.\n\n{older}\nTom".replace("\n", line_end))
     read = requests[0]["messages"][0]["content"].rpartition("<message>")[2]
-    assert read.split() == ["It", "is", "still", "empty.", "Tom", "</message>"]
+    assert read == "\ncustomer: It is still empty.\ncustomer: Tom\n</message>"
 
 
 def test_a_chat_message_is_read_as_a_whole(talk):
     chat, requests, _ = talk(reply("Yes."))
     chat.reply("Your page says:\n> Try again later\nHow much later?")
-    assert "\n> Try again later\n" in requests[0]["messages"][0]["content"]
+    assert "\ncustomer: > Try again later\n" in requests[0]["messages"][0]["content"]
 
 
 @pytest.mark.parametrize("text", ["> 5 invoices are wrong", "5 > 3, or what?\nIt is > 3."])

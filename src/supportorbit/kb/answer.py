@@ -7,7 +7,7 @@ from datetime import date
 
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, Message, text_of
-from supportorbit.prompts import system_prompt
+from supportorbit.prompts import said_by, system_prompt
 
 CHUNKS = 5  # with three, one of two questions in the same message often goes without its article
 LONGEST = 4000  # characters. We search for each sentence on its own, so a very long text would take many seconds
@@ -68,8 +68,7 @@ def with_articles(question: str, hits: list[Hit], index: Index) -> str:
     for id, title in dict.fromkeys((hit.chunk.article, hit.chunk.title) for hit in hits):
         text = "\n\n".join(chunk.text for chunk in index.chunks if chunk.article == id)
         parts.append(f'<article id="{id}" title="{title}">\n{text}\n</article>')
-    # Without a real "<", a customer cannot write something that looks like one of our articles.
-    message = question.replace("<", "&lt;")
+    message = said_by("customer", question.replace("<", "&lt;"))
     return "\n\n".join([*parts, f"<message>\n{message}\n</message>"])
 
 

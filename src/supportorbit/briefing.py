@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 
 from supportorbit.memory import Channel, Message, Person, Record, Ticket
-from supportorbit.prompts import in_words
+from supportorbit.prompts import in_words, said_by
 from supportorbit.tools import REPLY_WITHIN
 
 UNKNOWN_SENDER = (
@@ -46,7 +46,7 @@ def write_briefing(person: Person | None, channel: Channel, earlier: list[Record
 def note(record: Record, now: datetime) -> str:
     # Nothing that a customer wrote can end the note or begin a new line in it.
     lines = [" ".join(line.split()).replace("<", "&lt;") for line in what_we_know(record, now)]
-    start = f'<note from="{ago(record.started, now)}" channel="{record.channel}" ended="{ENDED[record.result]}">'
+    start = f'<note from="{day_of(record.started, now)}" channel="{record.channel}" ended="{ENDED[record.result]}">'
     return "\n".join([start, *lines, "</note>"])
 
 
@@ -60,7 +60,7 @@ def what_we_know(record: Record, now: datetime) -> list[str]:
         lines.append("The customer said that this helped.")
     if left := not_noted(record):
         lines.append("This part is not in the notes yet. The customer's own words:")
-        lines += [line for message in left for line in message.lines()]
+        lines += [line for message in left for line in said_by("customer", message.text).split("\n")]
         if record.messages[-1].sender == "customer":
             lines.append("Our app failed, so the last message got no answer.")
     for ticket in record.tickets:
@@ -88,20 +88,23 @@ def what_changed(since: datetime, now: datetime, tickets: list[Ticket]) -> list[
         # Once there is a newer ticket, the team knows. If we went on, the agent could open one more each time.
         if not ticket.closed and since < over < now and not any(other.opened > over for other in tickets):
             news.append(promise(ticket, now))
-    return news
+    # If we do not say where this comes from, a ticket says "the customer claims that the time has passed".
+    return [f"From our app, not from the customer: {' '.join(news)}"] if news else []
 
 
 def promise(ticket: Ticket, now: datetime) -> str:
-    opened = f"Ticket {ticket.id}, opened {ago(ticket.opened, now)}"
+    opened = f"Ticket {ticket.id}, opened on {day_of(ticket.opened, now)}"
     if ticket.closed:
         return f"{opened}: the team has finished it."
     passed = "has passed" if due(ticket.opened, ticket.priority) < now else "has not passed yet"
     return f"{opened}: we promised a reply from a person within {REPLY_WITHIN[ticket.priority]}. That time {passed}."
 
 
-def ago(moment: datetime, now: datetime) -> str:
+def day_of(moment: datetime, now: datetime) -> str:
+    """With the date, because "yesterday" is wrong as soon as the conversation goes on after midnight."""
     days = (now.date() - moment.date()).days
-    return {0: "today", 1: "yesterday"}.get(days, f"{days} days ago")
+    ago = {0: "today", 1: "yesterday"}.get(days, f"{days} days ago")
+    return f"{in_words(moment.date())} ({ago})"
 
 
 def due(opened: datetime, priority: str) -> datetime:

@@ -8,7 +8,7 @@ from datetime import date
 from supportorbit.kb.answer import finished_text
 from supportorbit.llm import LLM
 from supportorbit.memory import Record
-from supportorbit.prompts import case_note_prompt
+from supportorbit.prompts import case_note_prompt, said_by
 from supportorbit.tools import savable
 
 TEXTS, FLAGS = ("issue", "tried", "summary"), ("unanswered", "solved")
@@ -39,7 +39,7 @@ def update_note(record: Record, looked_up: list[dict], llm: LLM) -> None:
     `looked_up` are the orders that the agent has seen. None of that may get into the note: tomorrow it
     can be wrong. The prompt says so. If the model writes it all the same, we take out what we find.
     """
-    said = "\n".join(line for message in record.messages for line in message.lines())
+    said = "\n".join(said_by(message.sender, message.text) for message in record.messages)
     answer = llm.create(
         purpose="case note",
         system=case_note_prompt(),

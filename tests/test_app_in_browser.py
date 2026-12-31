@@ -82,7 +82,7 @@ def test_a_question_gets_an_answer_with_its_source(open_page):
     expect(page.locator("strong", has_text="Reports")).to_be_visible()
     expect(page.get_by_text("KB-01: Article 1")).to_be_visible()
     [request] = open_page.model.requests
-    assert request["messages"][0]["content"].endswith("<message>\nHow do I export?\n</message>")
+    assert request["messages"][0]["content"].endswith("<message>\ncustomer: How do I export?\n</message>")
     assert request["system"][0]["text"] == system_prompt(today())
 
 

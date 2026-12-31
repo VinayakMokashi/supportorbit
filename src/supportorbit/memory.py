@@ -104,13 +104,6 @@ class Message:
     text: str
     sent: datetime
 
-    def lines(self) -> list[str]:
-        """For a model to read. A customer can type anything, even an answer of ours. So each line says who wrote it.
-
-        We tried tags around the message, and JSON. When a customer typed the same signs, the model took them for ours.
-        """
-        return [f"{self.sender}: {line}" for line in self.text.splitlines() if line.strip()]
-
 
 @dataclass(frozen=True)
 class Ticket:

@@ -41,10 +41,11 @@ def test_an_email_goes_on_where_the_chat_ended(desk, monkeypatch):
     message = first_message(desk)
     assert message.startswith("Tom Reyes is writing, by email. ")
     for words in (
-        '<note from="yesterday" channel="chat" ended="something was still open">',
+        '<note from="Thursday, 31 December 2026 (yesterday)" channel="chat" ended="something was still open">',
         "Wants: The export has only the header row.",
         "Tried: Cleared the filters.",
-        "Ticket T-1011, opened yesterday: we promised a reply from a person within 2 working days. That time has not passed yet.",
+        "Ticket T-1011, opened on Thursday, 31 December 2026 (yesterday): we promised a reply from a person within 2 working days. "
+        "That time has not passed yet.",
     ):
         assert words in message
     assert "My export is empty" not in message, "the note replaces what was said"
@@ -121,7 +122,8 @@ def test_an_old_note_comes_with_everything_that_happened_after_it(desk):
         "This part is not in the notes yet. The customer's own words:\n"
         "customer: And every invoice goes out twice.\n"
         "Our app failed, so the last message got no answer.\n"
-        "Ticket T-1011, opened today: we promised a reply from a person within 2 working days. That time has not passed yet.\n"
+        "Ticket T-1011, opened on Thursday, 31 December 2026 (today): we promised a reply from a person within 2 working days. "
+        "That time has not passed yet.\n"
         "The customer does not know about this ticket: our app failed before it could tell them.\n"
         "</note>"
     )
@@ -341,7 +343,7 @@ def test_a_ticket_is_not_forgotten_when_saving_fails_right_after_it(desk, full_d
     chat.reply("Hello?")
     _, _, result, told, again = desk.model.requests[-1]["messages"]
     assert '"ticket_id": "T-1011"' in str(result) and told["content"] == NOTHING_ARRIVED
-    assert again["content"].endswith("<message>\nHello?\n</message>")
+    assert again["content"].endswith("<message>\ncustomer: Hello?\n</message>")
     assert [ticket.id for ticket in desk.memory.conversations(TOM, "live")[0].tickets] == ["T-1011"]
 
 
@@ -445,9 +447,11 @@ def test_the_agent_hears_when_a_promised_time_passes_during_the_conversation(des
         mail.reply("Any news?")
     first, second, third = [request["messages"][-1]["content"].partition("Our search")[0] for request in desk.model.requests[-3:]]
     assert "That time has not passed yet." in first
-    assert second == "Today is Wednesday, 6 January 2027.\n\n", "it is 9:00 now"
-    assert third == second + (
-        "Ticket T-1011, opened 2 days ago: we promised a reply from a person within 2 working days. That time has passed.\n\n"
+    wednesday = "From our app, not from the customer: Today is Wednesday, 6 January 2027."
+    assert second == f"{wednesday}\n\n", "it is 9:00 now"
+    assert third == (
+        f"{wednesday} Ticket T-1011, opened on Monday, 4 January 2027 (2 days ago): we promised a reply from a person within "
+        "2 working days. That time has passed.\n\n"
     )
 
 
@@ -458,8 +462,11 @@ def test_the_agent_hears_it_about_a_ticket_from_the_same_conversation_too(desk):
     chat.reply("You will hear from my lawyer.")
     desk.clock.now += timedelta(hours=5)
     chat.reply("Any news?")
-    now = desk.model.requests[-1]["messages"][-1]["content"]
-    assert now.startswith("Ticket T-1011, opened today: we promised a reply from a person within 4 working hours. That time has passed.\n\n")
+    now = desk.model.requests[-1]["messages"][-1]["content"].partition("\n\n")[0]
+    assert now == (
+        "From our app, not from the customer: Ticket T-1011, opened on Thursday, 31 December 2026 (today): we promised a reply "
+        "from a person within 4 working hours. That time has passed."
+    )
 
 
 def test_a_conversation_that_begins_again_after_midnight_begins_with_a_new_briefing(desk):
@@ -472,7 +479,7 @@ def test_a_conversation_that_begins_again_after_midnight_begins_with_a_new_brief
         mail.reply("Any news?")
     desk.clock.now += timedelta(hours=20)
     mail.reply("Hello?")
-    assert '<note from="yesterday"' in first_message(desk)
+    assert '<note from="Thursday, 31 December 2026 (yesterday)"' in first_message(desk)
 
 
 # --- when a conversation is over ---------------------------------------------
@@ -535,7 +542,7 @@ def test_the_real_tools_the_real_memory_and_the_made_up_past(fake_model, kb, mon
         answer = talk.reply("What about order 48213?")
         assert talk.record.id == "V-12", "V-11 is Tom's email in the made-up data"
         assert json.loads(answer.calls[0].output)["status"] == "active"
-        assert "holds only the header row" in talk.briefing and "Ticket T-1010, opened yesterday" in talk.briefing
+        assert "holds only the header row" in talk.briefing and "Ticket T-1010, opened on " in talk.briefing
         later = replace(desk, clock=Clock(datetime.now(UTC) + timedelta(days=30))).open("chat", "tom")
         later.reply("Hello?")
-        assert later.briefing.count('from="yesterday"') == 1, "the made-up past has moved along"
+        assert later.briefing.count('(yesterday)" channel=') == 1, "the made-up past has moved along"

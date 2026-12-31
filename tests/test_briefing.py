@@ -65,12 +65,13 @@ def test_a_note_holds_everything_that_the_agent_needs_to_go_on():
         tickets=[Ticket("T-1011", "normal", NOW - timedelta(days=1))],
     )
     assert write_briefing(TOM, "email", [talk], NOW).split("\n\n")[1] == (
-        '<note from="yesterday" channel="chat" ended="something was still open">\n'
+        '<note from="Wednesday, 30 December 2026 (yesterday)" channel="chat" ended="something was still open">\n'
         "Wants: The export is empty.\n"
         "Tried: Cleared the filters.\n"
         "What happened: A person looks into it.\n"
         "The customer said that this helped.\n"
-        "Ticket T-1011, opened yesterday: we promised a reply from a person within 2 working days. That time has not passed yet.\n"
+        "Ticket T-1011, opened on Wednesday, 30 December 2026 (yesterday): we promised a reply from a person within 2 working "
+        "days. That time has not passed yet.\n"
         "</note>"
     )
 
@@ -88,7 +89,7 @@ def test_the_agent_knows_how_a_conversation_ended(result, words):
     [
         (Ticket("T-1", "high", NOW - timedelta(days=2)), "within 1 working day. That time has passed."),
         (Ticket("T-1", "low", NOW - timedelta(days=2)), "within 5 working days. That time has not passed yet."),
-        (Ticket("T-1", "high", NOW - timedelta(days=9), NOW - timedelta(days=8)), "opened 9 days ago: the team has finished it."),
+        (Ticket("T-1", "high", NOW - timedelta(days=9), NOW - timedelta(days=8)), "opened on Tuesday, 22 December 2026 (9 days ago): the team has finished it."),
     ],
 )
 def test_the_agent_knows_whether_a_promised_time_has_passed(ticket, says):
@@ -97,7 +98,7 @@ def test_the_agent_knows_whether_a_promised_time_has_passed(ticket, says):
 
 def test_several_notes_stay_in_order_and_empty_parts_are_left_out():
     text = write_briefing(TOM, "chat", [record(0, issue="B."), record(3, issue="A.", summary="Done.")], NOW)
-    assert text.index('from="today"') < text.index('from="3 days ago"')
+    assert text.index("(today)") < text.index("(3 days ago)")
     assert text.count("Tried:") == 0 and text.count("What happened:") == 1 and text.count("helped") == 0
 
 
@@ -139,24 +140,26 @@ def test_somebody_unknown_gets_no_history_even_if_there_is_one():
 
 # --- while the conversation goes on ------------------------------------------
 
-SHOWN = "Ticket T-1, opened today: we promised a reply from a person within 4 working hours. That time has passed."
+FRIDAY = "Today is Friday, 1 January 2027."
+LATE = "Ticket T-1, opened on Thursday, 31 December 2026 (today): we promised a reply from a person within 4 working hours. That time has passed."
 URGENT = Ticket("T-1", "urgent", NOW - timedelta(hours=2))  # over in two hours
 
 
 @pytest.mark.parametrize(
     ("hours", "tickets", "news"),
     [
-        (0, [URGENT], []),
-        (2, [URGENT], []),
-        (3, [], []),
-        (3, [URGENT], [SHOWN]),
-        (4, [URGENT, Ticket("T-2", "low", NOW)], [SHOWN]),
-        (4, [URGENT, Ticket("T-2", "urgent", NOW + timedelta(hours=3))], []),  # the team knows it by now
-        (4, [Ticket("T-1", "urgent", NOW - timedelta(hours=2), closed=NOW)], []),
-        (4, [Ticket("T-1", "urgent", NOW - timedelta(days=2))], []),  # the briefing said so
-        (12, [], ["Today is Friday, 1 January 2027."]),
-        (12, [URGENT], ["Today is Friday, 1 January 2027.", SHOWN.replace("today", "yesterday")]),
+        (0, [URGENT], ""),
+        (2, [URGENT], ""),
+        (3, [], ""),
+        (3, [URGENT], LATE),
+        (4, [URGENT, Ticket("T-2", "low", NOW)], LATE),
+        (4, [URGENT, Ticket("T-2", "urgent", NOW + timedelta(hours=3))], ""),  # the team knows it by now
+        (4, [Ticket("T-1", "urgent", NOW - timedelta(hours=2), closed=NOW)], ""),
+        (4, [Ticket("T-1", "urgent", NOW - timedelta(days=2))], ""),  # the briefing said so
+        (12, [], FRIDAY),
+        (12, [URGENT], f"{FRIDAY} {LATE.replace('today', 'yesterday')}"),
     ],
 )
 def test_what_the_agent_hears_while_the_conversation_goes_on(hours, tickets, news):
-    assert what_changed(NOW, NOW + timedelta(hours=hours), tickets) == news
+    """If it does not say where that comes from, the model takes it for the customer's words."""
+    assert what_changed(NOW, NOW + timedelta(hours=hours), tickets) == ([f"From our app, not from the customer: {news}"] if news else [])

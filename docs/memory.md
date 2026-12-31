@@ -29,8 +29,8 @@ customers ──< identities            who is who
 | Table | One row for each | What is in it |
 |---|---|---|
 | `customers` | customer | the id and the name |
-| `identities` | login or email address | the channel, the address, and the customer it belongs to. Capital letters from A to Z make no difference |
-| `conversations` | conversation | the customer, the channel, when it started and ended, how it ended, and the **case note** |
+| `identities` | login or email address | the channel, the address, and the customer it belongs to. Capital letters from A to Z make no difference. A letter that only looks the same makes it a different address |
+| `conversations` | conversation | the customer, the channel, when it started and ended, how it ended, the **case note**, and how many of the messages this note covers |
 | `messages` | message | who wrote it, the text, and when |
 | `tickets` | ticket that the agent opened | the number, the priority, when it was opened, when the team was done with it, why a person took over, and which earlier ticket it follows |
 
@@ -51,7 +51,7 @@ A conversation also has a **source**, so that the dashboard can count only what 
 
 The sources do not mix. In a live conversation, the agent sees earlier live ones and the `history`, but never a test or a replay. A new conversation also ends only one from the same source. A replay must not end the chat that somebody is having right now.
 
-**The case note** is what a colleague would write down before going home. After each reply, the model writes it anew from the whole conversation ([notes.py](../src/supportorbit/notes.py)). It has three parts:
+**The case note** is what a colleague would write down before going home. The model writes it from the whole conversation, each time anew ([notes.py](../src/supportorbit/notes.py)). It has three parts:
 
 - **issue:** what the customer wants, in one sentence;
 - **tried:** the steps they have taken so far;
@@ -59,7 +59,13 @@ The sources do not mix. In a live conversation, the agent sees earlier live ones
 
 A note is read on another day, when "yesterday" means something else. So it says "since the day before" instead of "since yesterday".
 
-When the customer comes back, the agent reads the notes on their last five conversations, together with the tickets that belong to them, before it reads the message ([briefing.py](../src/supportorbit/briefing.py)). If there is no note, because the model could not be reached, the customer's first message takes its place.
+When the customer comes back, the agent reads the notes on their last five conversations, together with the tickets that belong to them, before it reads the message ([briefing.py](../src/supportorbit/briefing.py)). Each one comes with its date.
+
+Sometimes the model cannot be reached. Then three things still have to get through:
+
+- **What no note covers.** The agent gets everything that the customer wrote since the last note, word for word. Each line begins with "customer:", so nobody can make up a note of ours.
+- **What nobody answered.** The agent learns that the last message got no answer. A conversation without a single answer comes along, but it does not count as one of the five. Otherwise, a customer who tries five times would push out everything else.
+- **A ticket that the customer has not heard of,** because the reply with its number never arrived.
 
 We could hand the agent every old message instead. But long chats cost money and time in every reply, and the one thing that matters gets lost among greetings and thanks.
 
@@ -67,7 +73,7 @@ We could hand the agent every old message instead. But long chats cost money and
 
 **Facts about orders and accounts** stay out of the case note: the status of an order, a date, an amount. Yesterday's "it arrives on Friday" can be wrong today, and an agent that finds it in its notes would repeat it. So the note says "asked when the scanner arrives", and the agent looks the order up again (P-04, P-09). A ticket's number, its priority and the promised time may stand in a note. They do not change.
 
-The instructions for the note ask for this. A request to a model is not a guarantee, so our code looks again and takes out what got in anyway: the date and the status of every order that was looked up, and every amount of money. "The plan is active" becomes "The plan is [left out]". There is one exception. What the customer said may stay in the first two parts, because a note about a failed payment has to say that it failed. But the exact date from a lookup always goes.
+The instructions for the note ask for this. A request to a model is not a guarantee, so our code looks again and takes out what it finds: the date and the status of every order that was looked up, and every amount of money. "The plan is active" becomes "The plan is [left out]". Our code knows the usual ways to write these things, but not every way. There is one exception. What the customer said may stay in the first two parts, because a note about a failed payment has to say that it failed. The exact date from a lookup has to go in any case.
 
 The messages are kept word for word, with every date in them. That does no harm, because the next conversation begins with the note and not with the messages.
 
