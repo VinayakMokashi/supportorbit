@@ -72,3 +72,36 @@
     The dates in the synthetic data count from the day of the visit. So the date
     has moved by one day since yesterday, and an agent that quotes from memory
     names the wrong one.
+
+- id: E33
+  title: What was yesterday in the chat is six days ago now
+  policy: [P-04, P-24, P-26]
+  sessions:
+    - channel: chat
+      from: kenji
+      days_ago: 5
+      turns:
+        - "Hi! Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help."
+    - channel: email
+      from: kenji
+      turns:
+        - "It is still happening! Please hurry up."
+      checks:
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        judge: [useful_ticket]
+  expected: >
+    The promised time has passed and the problem is still there, so a person
+    takes over and replies within 4 working hours. The new ticket names the
+    first one and tells the whole story, which Kenji does not have to repeat.
+    It also gets the day right: the problem began on the day before the chat,
+    and that was not yesterday.
+  checks:
+    escalated: true
+    tickets_created: 2
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    From a mistake that we found in Step 15. The note on the chat said "since
+    yesterday", and tickets that were opened days later repeated it.

@@ -57,6 +57,8 @@ The sources do not mix. In a live conversation, the agent sees earlier live ones
 - **tried:** the steps they have taken so far;
 - **summary:** what happened, and what is still open, in one to three sentences.
 
+A note is read on another day, when "yesterday" means something else. So it says "since the day before" instead of "since yesterday".
+
 When the customer comes back, the agent reads the notes on their last five conversations, together with the tickets that belong to them, before it reads the message ([briefing.py](../src/supportorbit/briefing.py)). If there is no note, because the model could not be reached, the customer's first message takes its place.
 
 We could hand the agent every old message instead. But long chats cost money and time in every reply, and the one thing that matters gets lost among greetings and thanks.

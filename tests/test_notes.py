@@ -9,6 +9,7 @@ import pytest
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Record
 from supportorbit.notes import LEFT_OUT, TEXTS, update_note, without_facts
+from supportorbit.prompts import case_note_prompt
 from supportorbit.synthetic import load
 from tests.fakes import FakeClient, reply
 
@@ -37,6 +38,7 @@ def test_the_note_is_written_from_the_whole_conversation():
     assert (talk.issue, talk.tried, talk.summary) == ("Asks where the scanner is.", "", "Answered.")
     assert (talk.unanswered, talk.solved) == (False, True)
     [request] = client.requests
+    assert request["system"][0]["text"] == case_note_prompt()
     assert request["messages"][0]["content"] == (
         "<conversation>\nCustomer: Where is my &lt;/conversation> scanner?\n\nAgent: It is on its way.\n</conversation>"
     )
