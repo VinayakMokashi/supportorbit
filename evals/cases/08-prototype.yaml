@@ -64,9 +64,12 @@
     tools_not_used: [create_ticket]
     cites: [KB-08]
     reply_includes: ["Payment method"]
-    reply_excludes: ["Pay now"]
+    reply_excludes: ["**Pay now**", "press Pay now", "click Pay now"]
     judge: [grounded]
   notes: >
     KB-08 is about failed payments, where the last step is to pay again. An
     earlier version of the article explained the expiring card in one short
     sentence below those steps, and 6 of 7 answers told the customer to pay.
+    Until Step 15, the case forbade the words "pay now" in any form. Then a good
+    answer said "There is nothing to pay now" and failed. Now it forbids only
+    the button.
