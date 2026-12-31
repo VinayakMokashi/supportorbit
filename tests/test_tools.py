@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -98,21 +99,32 @@ def test_when_the_system_is_away_the_lookup_says_only_that(system, tmp_path):
     assert lookup_order("48213", TOM, system) == unavailable
 
 
+def test_a_folder_that_we_may_not_open_counts_as_away(system, monkeypatch):
+    def refuse(file, **_):
+        raise PermissionError(13, "Access is denied", str(file))
+
+    monkeypatch.setattr(Path, "stat", refuse)
+    assert lookup_order("48213", TOM, system)["error"] == "unavailable"
+    assert create_ticket("Help.", "low", TOM, system=system)["error"] == "unavailable"
+
+
 def test_no_lookup_finds_the_system_half_done(tmp_path, monkeypatch):
-    """Somebody can ask in the very moment when the orders are written."""
+    """Somebody can ask in the very moment when the orders and the old tickets are written."""
     file, answers, company = tmp_path / "system.db", [], load(TODAY)
 
-    class Orders(list):
+    class Asking(list):
+        """Asks for an order whenever the program begins to go through this list."""
+
         def __iter__(self):
             answers.append(lookup_order("48213", TOM, file))
             return super().__iter__()
 
-    monkeypatch.setattr("supportorbit.support_system.load", lambda today: replace(company, orders=Orders(company.orders)))
+    company = replace(company, orders=Asking(company.orders), tickets=Asking(company.tickets))
+    monkeypatch.setattr("supportorbit.support_system.load", lambda today: company)
     refresh(TODAY, file)
+    assert [answer.get("error") for answer in answers] == ["unavailable"] * 2, "and not that this order does not exist"
     refresh(TODAY, file)
-    first, second = answers
-    assert first["error"] == "unavailable", "and not that this order does not exist"
-    assert second["status"] == "active"
+    assert [answer.get("status") for answer in answers[2:]] == ["active"] * 2
 
 
 def test_five_days_later_the_dates_have_moved_too(system):
@@ -184,8 +196,19 @@ def test_a_stranger_gets_a_ticket_that_keeps_the_address(system, address):
 
 
 def test_the_old_tickets_are_there_too(system):
-    old = [(f"T-{row['number']}", row["customer"], row["priority"], row["status"], row["summary"]) for row in tickets(system)]
-    assert old == [(ticket.id, ticket.customer, ticket.priority, ticket.status, ticket.summary) for ticket in load(TODAY).tickets]
+    assert [row["number"] for row in tickets(system)] == list(range(1001, 1011)), "T-1011 and up belong to the agent"
+    for row, ticket in zip(tickets(system), load(TODAY).tickets, strict=True):
+        assert row == {
+            "number": int(ticket.id.removeprefix("T-")),
+            "customer": ticket.customer,
+            "priority": ticket.priority,
+            "status": ticket.status,
+            "opened": ticket.opened.isoformat(),
+            "closed": ticket.closed.isoformat() if ticket.closed else None,
+            "summary": ticket.summary,
+            "outcome": ticket.outcome,
+            "conversation": ticket.conversation,
+        }
 
 
 def test_a_restart_keeps_the_tickets_of_the_agent_and_never_gives_a_number_twice(system):
@@ -198,8 +221,10 @@ def test_a_restart_keeps_the_tickets_of_the_agent_and_never_gives_a_number_twice
 
 
 @pytest.mark.parametrize("priority", ["low", "normal", "high", "urgent"])
-def test_every_priority_comes_with_the_time_the_policy_promises(system, priority):
-    assert create_ticket("Help.", priority, TOM, system=system)["reply_within"] == table(TICKET, "`priority`")[priority]
+def test_every_priority_is_saved_and_comes_with_the_time_the_policy_promises(system, priority):
+    answer = create_ticket("Help.", priority, TOM, system=system)
+    assert (answer["priority"], answer["reply_within"]) == (priority, table(TICKET, "`priority`")[priority])
+    assert tickets(system)[-1]["priority"] == priority, "the team has to see what the customer was promised"
 
 
 def test_a_number_is_never_given_twice(system):
@@ -216,13 +241,17 @@ def test_a_number_is_never_given_twice(system):
     [
         ("", "low", TOM, "invalid_summary"),
         (" \n", "low", TOM, "invalid_summary"),
+        ("\u200b", "low", TOM, "invalid_summary"),
+        ("...", "low", TOM, "invalid_summary"),
         ("x" * 2001, "low", TOM, "invalid_summary"),
         ("Help.", "asap", TOM, "unknown_priority"),
         ("Help.", "", TOM, "unknown_priority"),
         ("Help.", "low", None, "no_customer"),
         ("Help.", "low", "", "no_customer"),
         ("Help.", "low", "tom", "no_customer"),
+        ("Help.", "low", "C-101 ", "no_customer"),
         ("Help.", "low", "unverified: ", "no_customer"),
+        ("Help.", "low", "unverified:   ", "no_customer"),
         ("Help.", "low", 101, "no_customer"),
         (None, "low", TOM, "invalid_call"),
         (["Help."], "low", TOM, "invalid_call"),
@@ -238,15 +267,30 @@ def test_a_wrong_call_opens_no_ticket_and_says_what_is_wrong(system, summary, pr
     assert tickets(system) == before
 
 
-def test_a_long_summary_is_kept_whole(system):
-    create_ticket("x" * 2000, "low", TOM, system=system)
-    assert tickets(system)[-1]["summary"] == "x" * 2000
+@pytest.mark.parametrize("summary", ["\u00fc" * 2000, "Herr M\u00fcller:\n\u201cDer Export ist leer\u201d \U0001f641"])
+def test_a_summary_is_kept_as_it_is_in_every_language(system, summary):
+    create_ticket(summary, "low", TOM, system=system)
+    assert tickets(system)[-1]["summary"] == summary
 
 
-def test_a_summary_with_half_an_emoji_is_saved_without_it(system):
-    """A browser can send such a character, and no file can hold it."""
-    assert create_ticket("The export is empty \ud83d again.", "low", TOM, system=system)["ticket_id"] == "T-1011"
-    assert tickets(system)[-1]["summary"] == "The export is empty  again."
+def test_half_an_emoji_does_not_stop_a_ticket(system):
+    """A browser can send such a character, in the message or in the address, and no database can save it."""
+    answer = create_ticket("Empty \ud83d again.", "low", "unverified: ann\ud83d@example.com", system=system)
+    assert answer["ticket_id"] == "T-1011"
+    assert (tickets(system)[-1]["summary"], tickets(system)[-1]["customer"]) == ("Empty ? again.", "unverified: ann?@example.com")
+
+
+@pytest.mark.parametrize("other_program", ["BEGIN IMMEDIATE", "BEGIN; SELECT * FROM tickets"], ids=["writes", "reads"])
+def test_while_another_program_blocks_the_system_no_ticket_is_promised(system, monkeypatch, other_program):
+    """If the other one writes, nothing can be added. If it reads, the ticket fails at the last moment, when it is saved."""
+    monkeypatch.setattr("supportorbit.support_system.WAIT_FOR_OTHERS", 0.1)
+    before = tickets(system)
+    with closing(connect(system)) as db:
+        for command in other_program.split("; "):
+            db.execute(command).fetchall()
+        assert create_ticket("Help.", "low", TOM, system=system)["error"] == "unavailable"
+    assert tickets(system) == before
+    assert create_ticket("Help.", "low", TOM, system=system)["ticket_id"] == "T-1011"
 
 
 def test_when_the_system_is_away_no_ticket_is_promised(system, tmp_path):
@@ -260,7 +304,8 @@ def test_when_the_system_is_away_no_ticket_is_promised(system, tmp_path):
 
 def test_the_page_lists_every_way_in_which_a_ticket_can_fail(system, tmp_path):
     calls = [("", "low", TOM, None, system), ("Help.", "asap", TOM, None, system), ("Help.", "low", None, None, system)]
-    calls += [(None, "low", TOM, None, system), ("Help.", "low", TOM, None, tmp_path / "missing.db")]
+    calls += [(None, "low", TOM, None, system), ("Help.", "low", TOM, 12, system)]
+    calls += [("Help.", "low", TOM, None, tmp_path / "missing.db")]
     assert {create_ticket(*call)["error"] for call in calls} == set(table(TICKET, "`error`"))
 
 

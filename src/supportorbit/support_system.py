@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS tickets (
 """
 
 
+WAIT_FOR_OTHERS = 5  # seconds, while another program is writing. Can happen twice in a call, and the app waits for 20
+
+
 def today() -> date:
     """The company works in UTC. The date on this computer can be another one."""
     return datetime.now(UTC).date()
@@ -75,8 +78,10 @@ def refresh(today: date, file: Path = SUPPORT_SYSTEM) -> None:
 
 def connect(file: Path) -> sqlite3.Connection:
     """Fails if the file is missing. SQLite would otherwise make a new, empty one."""
-    if not file.exists():
-        raise sqlite3.OperationalError(f"{file} is missing")
-    db = sqlite3.connect(file)
+    try:
+        file.stat()
+    except OSError as problem:  # it is missing, or we may not look into the folder
+        raise sqlite3.OperationalError(str(problem)) from problem
+    db = sqlite3.connect(file, timeout=WAIT_FOR_OTHERS)
     db.row_factory = sqlite3.Row
     return db

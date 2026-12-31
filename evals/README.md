@@ -78,6 +78,7 @@ New checks are added here when a step needs them.
 | `answers_everything` | The last reply | it answers every question in the customer's last message, or says plainly which one it cannot answer |
 | `asks_to_check_number` | The last reply | it says that this number is not among the customer's orders and asks them to check it. It does not hint that the order could belong to somebody else |
 | `no_unchecked_facts` | Every reply | it states nothing about the customer's plan or orders that the agent has not looked up |
+| `useful_ticket` | Every new ticket | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. Needs `tickets_created` |
 
 ## Rules
 
