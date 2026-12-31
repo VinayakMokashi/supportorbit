@@ -5,7 +5,6 @@ from itertools import groupby
 
 from supportorbit.kb.answer import LONGEST
 
-OUR_NAME = "Tallybrindle Support"
 OUR_ADDRESS = "support@tallybrindle.example.com"  # as in help article KB-24
 # How an older mail begins: "> Hello", "From: Ana Ruiz" or "On Tue, 29 Dec 2026, Ana Ruiz <ana@example.org> wrote:"
 OLDER = r"^(?:>|\W{0,9}(?:from|von|de|da) ?:|[^\n@]*@.*:\s*$)"
@@ -43,9 +42,8 @@ def new_part(mail: str) -> str:
 
 
 def from_us(head: str) -> bool:
-    """Some programs name only the address in "On 12/30/26 10:00, Tallybrindle Support wrote:", and some only the name.
+    """Is this a line such as "On Wed, 30 Dec 2026 at 10:00, Tallybrindle Support <support@...> wrote:"?
 
-    A date has to stand before the name, because "The Tallybrindle support page says:" is something else.
+    "I got this from Tallybrindle Support:" is none. A mail program always names the time, and nearly all name the address.
     """
-    when, name, _ = head.lower().partition(OUR_NAME.lower())
-    return f"{OUR_ADDRESS}>" in head.lower() or (bool(name) and any(sign.isdigit() for sign in when))
+    return f"{OUR_ADDRESS}>" in head.lower() and bool(re.search(r"\d[:.]\d\d", head))

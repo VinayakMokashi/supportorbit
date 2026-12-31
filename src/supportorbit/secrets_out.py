@@ -14,7 +14,7 @@ QUOTED = "|".join(
 # link, and no number of a ticket, an article or an invoice, in brackets or not.
 LOOKS_SECRET = (
     r"(?![^\s@]{1,99}@\S+\.\w|https?://)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))"
-    r"(?:(?=\S{0,99}\d)(?=\S{0,99}[a-z])\S{6,}|\d{6}\S*)"
+    r"(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
 )
 # "The password that I use here is ...", but not "I forgot my password, and my invoice is ..."
 SOMETHING_ELSE = r"(?:and|but) (?:my|the|our)\b(?! (?:(?:new|old|other|first|second|current|temporary) )?(?:one|password|number)\b)"
@@ -78,7 +78,7 @@ PASSWORDS = [
     # four words with hyphens between them.
     rf"({PASSWORD}\s+(?:{IS})(?:\s+now)?\s+)(?:{QUOTED}"
     rf"|{NO_SHORT_NUMBER}(?=\S*(?:\d|[@#$%^&*+=~|\\_§€£!]\w|(?-i:[a-z][A-Z])|(?:\w{{1,20}}-){{3}}\w))\S+)",
-    rf"({PASSWORD}[\s(>–-]{{1,99}})(?:{QUOTED}|{LOOKS_SECRET})",
+    rf"({PASSWORD}[\s(>–-]+)(?:{QUOTED}|{LOOKS_SECRET})",
     # "I changed my password from ... to ...". Twice, because there can be an old one and a new one.
     *[
         rf"({PASSWORD}\b{WORDS_BETWEEN}(?:['’]s|\b(?:{IS}|be|from|to|as|von|zu|auf|a|en))(?:\s*:)?\s+)(?:{QUOTED}|{LOOKS_SECRET})"

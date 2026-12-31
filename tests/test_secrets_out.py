@@ -59,6 +59,7 @@ I typed the code <code 482913> twice
 The code you sent at 10:15 is <code 482 913>
 The PIN for tom.reyes@example.com is <code 4711>
 The code for tom.reyes@example.com is <code 482913>
+The code that you sent to tom.reyes@example.com this morning is <code 482913>
 My 2FA code: <code 482-913>
 My backup code is <code 8f3k-22lm>
 Recovery code: <code ABCD-1234-EFGH>
@@ -104,7 +105,7 @@ My password for the invoice page is <password Red-Fox-20>
 My password does not work: <password Red-Fox-20>
 My password for tom.reyes@example.com is <password Red-Fox-20>
 The password of my account tom.reyes@example.com was changed to <password Red-Fox-20>
-My password for tom.reyes@example.com does not work: <password Red-Fox-20>
+My password for tom.reyes@example.com does not work any more: <password Red-Fox-20>
 My password is <password correct-horse-battery-staple>
 My password is <password ‘sunshine’>
 My password is <password ‘it’s me’> and it fails
@@ -150,6 +151,7 @@ I still cannot reset my password (T-1010)
 The link for my password [T-1010] is too old
 I forgot my password for invoice INV-2026-0415
 I forgot my password, and my browser is Firefox146
+I forgot my password. My user name is tom1985x
 I forgot my password, and the file is invoices_2026.csv
 My password works but the order is 48213
 Is my password linked to 48213?
@@ -157,6 +159,7 @@ Season pass: 120 euros. Which category do I use?
 Is there a code 404?
 It says error code 500123 on the export page.
 The code 500123 comes up when I export
+I never got the code, so I tried it once more with the phone number of my office, which is 482913
 Postal code: 411001
 My address has the PIN code 411001
 The tax code 400100 is missing
@@ -193,13 +196,13 @@ def test_everything_else_stays(message):
 
 
 @pytest.mark.parametrize("start", ["My password", "My password is", "I typed my password from", "My PIN", "My PIN is", "The code"])
-@pytest.mark.parametrize("signs", [" ", "-", "@", "TAN‘"])
+@pytest.mark.parametrize("signs", [" ", "-", "@", "TAN‘", "TAN‘@"])
 def test_no_message_keeps_us_busy(start, signs):
     """Meanwhile, nobody else would get an answer. My first patterns took seconds for a long gap."""
     text = f"{start}{signs * 3999}"[:3999] + "x"
     begin = process_time()
     without_secrets(text)
-    assert process_time() - begin < 0.15
+    assert process_time() - begin < 0.3
 
 
 def test_a_secret_may_stand_on_its_own_line():

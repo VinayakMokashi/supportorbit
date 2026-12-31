@@ -79,7 +79,7 @@ The instructions for the note ask for this. A request to a model is not a guaran
 
 The messages are kept word for word, with every date in them. That does no harm, because the memory never gives the agent its old answers again. If no note covers a part, it gives what the customer wrote there, and nothing else.
 
-Of an email, we keep what is new ([emails.py](../src/supportorbit/emails.py)). Most programs repeat the older mails below it, with a ">" in front of each line. If the line above them says that we wrote this, it goes, because we have it already. Everything else stays: an answer that the customer typed into our mail, an error message, a mail from somebody else. Outlook and a few others use no sign. There, an old answer of ours stays in the email, and the agent reads it again.
+Of an email, we keep what is new ([emails.py](../src/supportorbit/emails.py)). Most programs repeat the older mails below it, with a ">" in front of each line. If the line above them names our address and a time, we wrote this, and it goes, because we have it already. Everything else stays: an answer that the customer typed into our mail, an error message, a mail from somebody else. Outlook uses no sign, and Thunderbird names only our name, which proves nothing. There, an old answer of ours stays in the email, and the agent reads it again.
 
 Our agent reads 4,000 characters at most. If an email with an older mail in it is longer, the middle goes, because what is new stands above the older mail or below it. If the new text alone is too long, the customer is asked for a shorter one.
 

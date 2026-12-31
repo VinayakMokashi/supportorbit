@@ -8,7 +8,7 @@ import pytest
 from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS
 from supportorbit.briefing import NO_HISTORY
 from supportorbit.desk import Desk
-from supportorbit.emails import OUR_NAME
+from supportorbit.emails import OUR_ADDRESS
 from supportorbit.kb.answer import UnusableMessage
 from supportorbit.llm import LLM
 from supportorbit.mcp_client import ToolCall
@@ -331,7 +331,7 @@ def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day
 
 def test_an_email_is_read_without_our_own_mail_below_it(talk):
     """It does not count for the length, either."""
-    ours = f"On 30 December 2026, {OUR_NAME} wrote:\n> Is it empty?\n" + "> It goes on and on.\n" * 300
+    ours = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Is it empty?\n" + "> It goes on and on.\n" * 300
     mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")
     mail.reply(f"It is still empty.\n\n{ours}\nTom")
     read = requests[0]["messages"][0]["content"].rpartition("<message>")[2]
@@ -341,7 +341,7 @@ def test_an_email_is_read_without_our_own_mail_below_it(talk):
 
 def test_a_chat_message_is_read_as_a_whole(talk):
     chat, requests, _ = talk(reply("Yes."))
-    chat.reply(f"On 30 December 2026, {OUR_NAME} wrote:\n> Try again later\nHow much later?")
+    chat.reply(f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Try again later\nHow much later?")
     assert "\ncustomer: > Try again later\n" in requests[0]["messages"][0]["content"]
 
 
