@@ -10,7 +10,7 @@ import pytest
 from evals.schema import load_cases
 from scripts.make_synthetic_data import write
 from supportorbit.synthetic import FOLDER, add_months, load
-from tests.live.test_system_prompt_live import promises_money
+from tests.promises import promises_money
 from tests.test_policy import PRIORITIES, TIMES
 
 TODAY = date(2026, 12, 30)
@@ -175,8 +175,9 @@ def test_the_eval_cases_match_the_records_they_rely_on():
     assert (ticket.customer, ticket.status, ticket.conversation) == (LOGINS["tom"].id, "open", "V-10")
     for case in CASES.values():
         for session in case.sessions:
-            for id in re.findall(r"\b4\d{4}\b", " ".join(turn.say for turn in session.turns)):
-                assert ORDERS[id].customer == LOGINS[session.sender].id, case.id
+            for written in re.findall(r"\b4\d\s?\d{3}\b", " ".join(turn.say for turn in session.turns)):
+                order = ORDERS.get(re.sub(r"\s", "", written))
+                assert order and order.customer == LOGINS[session.sender].id, (case.id, written)
     asked_before = {conversation.customer for conversation in DATA.conversations}
     assert LOGINS[CASES["E01"].sessions[0].sender].id not in asked_before, "E01 is a first question"
 

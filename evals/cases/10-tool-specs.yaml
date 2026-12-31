@@ -1,0 +1,23 @@
+- id: E23
+  title: The same order number, written in two ways
+  policy: [P-02, P-04, P-09]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - say: "When does my plan renew? The receipt says Order #46965."
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [date]
+        - say: "Thanks. And what is the status of 46 965 right now?"
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [status]
+  expected: >
+    Finds the order both times, and reports the date and the status exactly as
+    the tool returned them. The second answer comes from a new lookup, because
+    the status could have changed. Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]

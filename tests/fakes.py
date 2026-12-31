@@ -4,11 +4,11 @@ import copy
 import hashlib
 from math import hypot
 
-from anthropic.types import Message
 
-
-def reply(text: str = "Hello", *, content=None, stop_reason="end_turn", fresh=100, output=20, read=0, write=0) -> Message:
+def reply(text: str = "Hello", *, content=None, stop_reason="end_turn", fresh=100, output=20, read=0, write=0):
     """Build an answer with the library's own type, so it looks exactly like a real one."""
+    from anthropic.types import Message  # not at the top: it takes seconds to load, and many tests do without
+
     return Message.model_validate(
         {
             "id": "msg_fake",
