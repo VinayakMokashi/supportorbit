@@ -10,9 +10,7 @@ Last updated: 2026-12-31
 
 ## Exact next action
 
-Finish Step 13 on the branch `step/13-mcp`: fix what the review finds, test again, close the step. Then Step 14, which needs no model. Steps 14 to 16 are prepared in `var/drafts/next.bundle` (see "Facts a new session should know"), and each still needs its own review.
-
-**The Claude API refuses all calls until 2027-01-01 00:00 UTC** (question 3). Everything that needs the real model waits until then: the evidence and the live tests of Steps 15 and 16, and all measurements. Go on with what needs no model, and do not close a step before its live part has really run.
+Finish Step 13 on the branch `step/13-mcp`: run the live test on the final code, fix what the second look of the review finds, test again, close the step. Only then Step 14.
 
 ## Open questions for Vinayak
 
@@ -20,9 +18,8 @@ Finish Step 13 on the branch `step/13-mcp`: fix what the review finds, test agai
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
 | 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` should make the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. Until then, one part of Step 9 and of Demo Goal 1 stays open: the page works, but nobody else can open it. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
-| 3 | Since the morning of 2026-12-31 (UTC), the Claude API refuses every call: "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." That is a limit in the Claude Console and not the one in our code: this project's own log says $2.02. To go on earlier, raise the limit there. Otherwise, do nothing. | Step 15 | Open. Solves itself on 2027-01-01 at 00:00 UTC, which is 5:30 in India. |
 
-Answered: `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
+Answered: the monthly limit in the Claude Console stopped all calls on 2026-12-31, and Vinayak raised it the same day; `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
 ## Spend
 
@@ -70,8 +67,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - Newest package versions on 2026-12-30: anthropic 2.25, mcp 2.4, gradio 6.34, chromadb 1.5, fastembed 0.10, playwright 1.66, pytest 9.2.
 - Commit email is the GitHub no-reply address, set for this repo only.
 - Everything counts in UTC. "Today" is `today()` in `support_system.py`, never `date.today()`: in India, the local date is one day ahead between midnight and 5:30.
-- Steps 13 to 15 are prepared in `var/drafts/next.bundle`, one branch for each step (`step/13-mcp` and so on). `git clone var/drafts/next.bundle <folder>` unpacks them.
-- Drafts for Steps 16 to 18, written while reviews were running, are in `var/drafts/drafts.bundle`, only on this computer. `git clone -b drafts3 var/drafts/drafts.bundle <folder>` unpacks them. The branch `drafts-notes` holds notes and helper scripts; start with `drafts/design-notes.md` there. They are drafts: each step still gets its own branch, tests and review.
+- Drafts for Steps 14 to 18 are in `var/drafts/next.bundle`, only on this computer, one branch for each step (`step/14-memory-schema` and so on). `git clone -b step/14-memory-schema var/drafts/next.bundle <folder>` unpacks them. They were written too early, while Step 13 was still in review, and the rule is one step at a time ([CLAUDE.md](../CLAUDE.md)). So do not go on with them. When a step's turn comes, its draft is a starting point, and the step still goes through the whole loop. Older notes and helper scripts are in `var/drafts/drafts.bundle`, on the branch `drafts-notes`; start with `drafts/design-notes.md` there.
 
 ## Notes for later steps
 
