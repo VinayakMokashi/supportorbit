@@ -216,6 +216,15 @@ class Memory:
             self._save(db, record)
             self._end(db, now, "number = ?", number_of(record))
 
+    def leave_out(self, record: Record) -> None:
+        """What was said so far does not need a note any more. Then the next conversation gets nothing of it word for word.
+
+        This does not count as a save. So whoever has this conversation open right now can still save an answer or a note.
+        """
+        with self._open() as db:
+            count = "SELECT count(*) FROM messages WHERE conversation = number"
+            db.execute(f"UPDATE conversations SET noted = ({count}) WHERE number = ? AND customer = ?", (number_of(record), record.customer))
+
     def set_history(self, past: list[Record], last_number: int) -> None:
         """Puts the made-up past in place of the one that was there before, because its days move along with today.
 
@@ -265,7 +274,7 @@ class Memory:
             )
         db.execute(
             "UPDATE conversations SET saves = saves + 1, escalated = max(escalated, ?), unanswered = ?, solved = ?, issue = ?, tried = ?,"
-            " summary = ?, noted = ? WHERE number = ?",
+            " summary = ?, noted = max(noted, ?) WHERE number = ?",
             (
                 record.escalated,
                 record.unanswered,

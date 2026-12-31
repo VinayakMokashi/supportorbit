@@ -112,6 +112,17 @@ def test_an_old_copy_is_refused(memory, change):
     assert read(memory) == [again]
 
 
+def test_what_was_left_out_stays_out_and_stops_nobody(memory):
+    """Another part of the program can have the same conversation open, and save an answer to it a moment later."""
+    record, other = start(memory), start(memory, PRIYA)
+    memory.leave_out(replace(record))
+    memory.leave_out(replace(other, customer=TOM))  # nobody can touch the conversation of somebody else
+    assert (read(memory)[0].noted, read(memory, PRIYA)[0].noted) == (1, 0)
+    memory.save(replace(record, messages=[*record.messages, ANSWER], tickets=[TICKET]))
+    [found] = read(memory)
+    assert (found.noted, found.messages[1:], found.tickets) == (1, [ANSWER], [TICKET])
+
+
 def test_what_was_said_and_done_can_never_be_taken_back(memory):
     record = filled(start(memory))
     memory.save(record)

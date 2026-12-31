@@ -1,20 +1,20 @@
 """The agent: answers a customer, uses the tools when it needs them, and remembers what was said."""
 
 import json
-import re
 from collections.abc import Callable
-from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from itertools import groupby
 from threading import RLock
 
 from supportorbit.briefing import not_noted, subject, what_changed, write_briefing
-from supportorbit.kb.answer import CHUNKS, LONGEST, cleaned, finished_text, named_in, titles, with_articles
+from supportorbit.config import AGENT_EFFORT
+from supportorbit.emails import new_part
+from supportorbit.kb.answer import CHUNKS, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, text_of
 from supportorbit.mcp_client import ToolBox, ToolCall
-from supportorbit.memory import Channel, Memory, Message, OutOfDate, Person, Record, Source, Ticket
+from supportorbit.memory import Channel, Memory, Message, Person, Record, Source, Ticket
 from supportorbit.notes import update_note
 from supportorbit.prompts import system_prompt
 from supportorbit.secrets_out import without_secrets
@@ -23,7 +23,6 @@ ROUNDS = 6  # how often we ask the model for one reply. If it wants more, it is 
 MORE_CHUNKS = 2  # from the search that includes the question before
 EARLIER = 5  # how many earlier conversations the agent gets to know
 LOOK_BACK = 20  # among how many we look for them. Some may be of no use, because our app failed and nobody answered
-OUR_ADDRESS = "support@tallybrindle.example.com"  # as in help article KB-24
 NOTHING_SAID = (
     "Your last turn was empty. The customer has not noticed that. They read only what you write, and not what a tool "
     "answers. Write what is still missing in your reply to them."
@@ -138,7 +137,7 @@ class Conversation:
             first = what_changed(self.begun, now, tickets)
         content = "\n\n".join([*first, with_articles(question, hits, self.index)])
         messages = [*self.messages, {"role": "user", "content": content}]
-        calls, beside = [], []  # `beside`: what the model wrote beside its tool calls
+        calls, beside, effort = [], [], AGENT_EFFORT  # `beside`: what the model wrote beside its tool calls
         for number in range(1, ROUNDS + 1):
             answer = self.llm.create(
                 purpose="answer",
@@ -146,6 +145,7 @@ class Conversation:
                 messages=messages,
                 tools=self.tools.descriptions,
                 tool_choice={"type": "auto" if number < ROUNDS else "none"},
+                effort=effort,
             )
             if answer.stop_reason == "tool_use":
                 beside.append(text_of(answer))
@@ -154,6 +154,9 @@ class Conversation:
                 # same. When the customer tries again, the agent has to know that.
                 self._remember(question, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
                 self.memory.save(self.record)
+            elif answer.stop_reason == "max_tokens" and effort != "low":
+                # It has thought until there was no room left for the reply. A long email full of older mails can do that.
+                effort = "low"
             elif answer.stop_reason == "end_turn" and not text_of(answer):
                 # Once in a while, the model ends without a word. The same request again could end in the same way.
                 messages.append({"role": "user", "content": NOTHING_SAID})
@@ -179,9 +182,7 @@ class Conversation:
         self.record.noted = len(self.record.messages)
         self.memory.end(self.record, self.clock())
         for talk in filter(not_noted, self.earlier):  # we do not know which words it was, and it has read these, too
-            talk.noted = len(talk.messages)
-            with suppress(OutOfDate):  # then its note has been written since we read it
-                self.memory.save(talk)
+            self.memory.leave_out(talk)
 
     def _search(self, question: str) -> list[Hit]:
         """A follow-up such as "Could she change things as well?" finds nothing by itself.
@@ -225,18 +226,3 @@ def newest_answered(talks: list[Record], number: int) -> list[Record]:
     """The newest ones, until this many had an answer. If our app failed, the customer may have tried several times."""
     answered = [any(message.sender == "agent" for message in talk.messages) for talk in talks]
     return [talk for place, talk in enumerate(talks) if sum(answered[:place]) < number]
-
-
-def new_part(mail: str) -> str:
-    """Most email programs repeat the older mails below the new text. We know those already.
-
-    Many put a ">" in front of each line. Outlook does not. There, an older mail looks just like one that the customer
-    wants to show us, and article KB-22 asks for suspicious emails. So those go only if the whole is too long to read.
-    """
-    if "forwarded message" in mail.lower():
-        return mail
-    new = re.sub(r"^(?:>.*|On .+ wrote:\r?)$\n?", "", mail, flags=re.M).strip() or mail
-    if len(new) > LONGEST:
-        from_us = rf"^(?:[-_]{{5}}.*\n\s*)?\*?(?:From|Von|De) ?:.*{re.escape(OUR_ADDRESS)}"
-        new = re.sub(rf"{from_us}[\s\S]*", "", new, flags=re.M | re.I).strip() or new
-    return new

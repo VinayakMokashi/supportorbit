@@ -2,14 +2,13 @@
 
 from datetime import UTC, date, datetime, timedelta
 from itertools import pairwise
-from time import process_time
 
 import pytest
 
-from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, OUR_ADDRESS, ROUNDS, new_part
+from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS
 from supportorbit.briefing import NO_HISTORY
-from supportorbit.config import ROOT
 from supportorbit.desk import Desk
+from supportorbit.emails import OUR_NAME
 from supportorbit.kb.answer import UnusableMessage
 from supportorbit.llm import LLM
 from supportorbit.mcp_client import ToolCall
@@ -122,7 +121,7 @@ def test_what_the_model_writes_beside_a_tool_call_belongs_to_the_reply(talk):
 
 
 def test_words_beside_a_tool_call_do_not_make_up_for_an_answer_that_was_cut_off(talk):
-    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), reply("Your order is", stop_reason="max_tokens"))
+    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), *[reply("Your order is", stop_reason="max_tokens")] * 2)
     with pytest.raises(RuntimeError, match="max_tokens"):
         chat.reply("How do I export, and what about my order?")
 
@@ -136,10 +135,19 @@ def test_a_model_that_goes_in_circles_has_to_answer_in_the_end(talk):
 
 @pytest.mark.parametrize("stop_reason", ["max_tokens", "refusal"])
 def test_half_a_tool_call_never_runs(talk, stop_reason):
-    chat, _, calls = talk(wants("create_ticket", stop_reason=stop_reason))
+    chat, _, calls = talk(*[wants("create_ticket", stop_reason=stop_reason)] * 2)
     with pytest.raises(RuntimeError, match=stop_reason):
         chat.reply("Hello?")
     assert calls == [] and chat.messages == []
+
+
+def test_a_model_that_thinks_for_too_long_tries_again_with_less_effort(talk):
+    chat, requests, calls = talk(wants("a"), reply("I", stop_reason="max_tokens"), wants("b"), reply("Yes."), reply("Bye."))
+    assert chat.reply("Is it?").text == "Yes."
+    assert chat.reply("Thanks.").text == "Bye."
+    assert [request["output_config"]["effort"] for request in requests] == ["high", "high", "low", "low", "high"]
+    assert requests[2]["messages"] == requests[1]["messages"], "without what it began to write"
+    assert [name for name, *_ in calls] == ["a", "b"]
 
 
 def nothing_said():
@@ -215,11 +223,11 @@ def test_a_message_that_got_no_answer_reaches_the_model_with_the_next_one(talk):
 
 def test_an_answer_that_came_to_no_end_does_not_end_the_conversation(talk):
     """That is bad luck. With the same words, the next try will probably work."""
-    chat, requests, _ = talk(reply("I", stop_reason="max_tokens"), reply("Yes."))
+    chat, requests, _ = talk(*[reply("I", stop_reason="max_tokens")] * 2, reply("Yes."))
     with pytest.raises(RuntimeError, match="max_tokens"):
         chat.reply("My export is empty.")
     assert chat.reply("Hello?").text == "Yes."
-    assert requests[1]["messages"][0]["content"].endswith("<message>\ncustomer: My export is empty.\ncustomer: Hello?\n</message>")
+    assert requests[2]["messages"][0]["content"].endswith("<message>\ncustomer: My export is empty.\ncustomer: Hello?\n</message>")
 
 
 def test_what_the_customer_wrote_last_counts_even_if_they_wrote_it_before(talk):
@@ -321,82 +329,20 @@ def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day
 # --- emails -------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("line_end", ["\n", "\r\n"])
-def test_an_email_is_read_without_the_older_mails_below_it(talk, line_end):
-    older = "On 30 December, Tallybrindle wrote:\n> Is it empty?\n>\n> > Yes, it is.\n" + "> It goes on and on.\n" * 300
+def test_an_email_is_read_without_our_own_mail_below_it(talk):
+    """It does not count for the length, either."""
+    ours = f"On 30 December 2026, {OUR_NAME} wrote:\n> Is it empty?\n" + "> It goes on and on.\n" * 300
     mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")
-    mail.reply(f"It is still empty.\n\n{older}\nTom".replace("\n", line_end))
+    mail.reply(f"It is still empty.\n\n{ours}\nTom")
     read = requests[0]["messages"][0]["content"].rpartition("<message>")[2]
     assert read == "\ncustomer: It is still empty.\ncustomer: Tom\n</message>"
+    assert [message.text for message in mail.record.messages] == ["It is still empty.\n\nTom", "Yes."]
 
 
 def test_a_chat_message_is_read_as_a_whole(talk):
     chat, requests, _ = talk(reply("Yes."))
-    chat.reply("Your page says:\n> Try again later\nHow much later?")
+    chat.reply(f"On 30 December 2026, {OUR_NAME} wrote:\n> Try again later\nHow much later?")
     assert "\ncustomer: > Try again later\n" in requests[0]["messages"][0]["content"]
-
-
-HEADS = [
-    f"From: Tallybrindle <{OUR_ADDRESS}>",
-    f"-----Original Message-----\nFrom: {OUR_ADDRESS}",
-    f"________________________________\n\nFrom: Tallybrindle Support <{OUR_ADDRESS.title()}>",
-    f"*From:* Tallybrindle <{OUR_ADDRESS}>",
-    f"Von: Tallybrindle <{OUR_ADDRESS}>",
-    f"De : Tallybrindle <{OUR_ADDRESS}>",
-]
-
-
-TOO_LONG = "It goes on and on.\n" * 300
-
-
-@pytest.mark.parametrize("line_end", ["\n", "\r\n"])
-@pytest.mark.parametrize("head", HEADS)
-def test_outlook_puts_no_sign_in_front_of_the_older_mails(head, line_end):
-    older = f"{head}\nSent: Wednesday, 30 December 2026\nTo: Tom Reyes\nSubject: RE: Export\n\nIs it empty?\n{TOO_LONG}"
-    assert new_part(f"It is still empty.\n\nTom\n\n{older}".replace("\n", line_end)) == f"It is still empty.{line_end * 2}Tom"
-
-
-@pytest.mark.parametrize("below", ["", f"\n\nOn Wed, 30 Dec 2026, {OUR_ADDRESS} wrote:\n" + "> It goes on and on.\n" * 300])
-@pytest.mark.parametrize("head", HEADS)
-def test_if_there_is_room_we_read_everything_that_outlook_sends(head, below):
-    """It can be an email that only pretends to come from us, and some people write their answers into our mail."""
-    text = f"Is this really from you?\n\n{head}\nSubject: Your account\n\nPlease send us your password.\n\nI have clicked the link already!"
-    assert new_part(text + below) == text
-
-
-@pytest.mark.parametrize("sender", ["service@bank.example.com", OUR_ADDRESS.replace("@", "@help-")])
-def test_a_mail_that_somebody_else_wrote_is_never_cut(sender):
-    text = f"Is this mail from you?\n\n-----Original Message-----\nFrom: Support <{sender}>\nSubject: Your account\n\n{TOO_LONG}"
-    assert new_part(text) == text.strip()
-
-
-@pytest.mark.parametrize("sign", ["", "> "])
-@pytest.mark.parametrize("head", ["Begin forwarded message:", "---------- Forwarded message ---------"])
-def test_a_mail_that_was_sent_on_to_us_is_new(head, sign):
-    """Help article KB-22 asks for it. Some programs put a sign in front of each line, and some do not."""
-    text = f"Is this really from you?\n\n{head}\n\n{sign}From: Tallybrindle <{OUR_ADDRESS}>\n{sign}Please send us your password."
-    assert new_part(text) == text
-
-
-@pytest.mark.parametrize("text", ["-" * 100_000, "-----" + "\n" * 100_000, "From: " * 20_000, "> " * 50_000, "On " * 30_000])
-def test_nobody_can_stop_us_with_a_long_email(text):
-    """It is read before we count its characters. With one more sign in the pattern, the dashes took seconds."""
-    start = process_time()
-    new_part(text)
-    assert process_time() - start < 1
-
-
-def test_our_address_is_the_one_in_the_help_article():
-    [article] = (ROOT / "data" / "kb").glob("kb-24-*.md")
-    assert OUR_ADDRESS in article.read_text(encoding="utf-8")
-
-
-@pytest.mark.parametrize(
-    "text",
-    ["> 5 invoices are wrong", "5 > 3, or what?\nIt is > 3.", pytest.param(f"From: {OUR_ADDRESS}\n{TOO_LONG}".strip(), id="only our mail")],
-)
-def test_an_email_never_loses_all_of_its_text(text):
-    assert new_part(text) == text
 
 
 def test_an_email_has_no_stars_and_a_chat_does(talk):

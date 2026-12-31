@@ -57,6 +57,8 @@ The three digits on the back are <code 123>
 The code you sent me is <code 482913>. Why?
 I typed the code <code 482913> twice
 The code you sent at 10:15 is <code 482 913>
+The PIN for tom.reyes@example.com is <code 4711>
+The code for tom.reyes@example.com is <code 482913>
 My 2FA code: <code 482-913>
 My backup code is <code 8f3k-22lm>
 Recovery code: <code ABCD-1234-EFGH>
@@ -100,6 +102,9 @@ I changed my password, and the new one is <password Red-Fox-20>
 I changed my password from <password Blue-Otter-19> to <password Red-Fox-20>
 My password for the invoice page is <password Red-Fox-20>
 My password does not work: <password Red-Fox-20>
+My password for tom.reyes@example.com is <password Red-Fox-20>
+The password of my account tom.reyes@example.com was changed to <password Red-Fox-20>
+My password for tom.reyes@example.com does not work: <password Red-Fox-20>
 My password is <password correct-horse-battery-staple>
 My password is <password ‘sunshine’>
 My password is <password ‘it’s me’> and it fails
@@ -188,11 +193,12 @@ def test_everything_else_stays(message):
 
 
 @pytest.mark.parametrize("start", ["My password", "My password is", "I typed my password from", "My PIN", "My PIN is", "The code"])
-@pytest.mark.parametrize("sign", [" ", "-", "@"])
-def test_no_message_keeps_us_busy(start, sign):
+@pytest.mark.parametrize("signs", [" ", "-", "@", "TAN‘"])
+def test_no_message_keeps_us_busy(start, signs):
     """Meanwhile, nobody else would get an answer. My first patterns took seconds for a long gap."""
+    text = f"{start}{signs * 3999}"[:3999] + "x"
     begin = process_time()
-    without_secrets(f"{start}{sign * 3980}x")
+    without_secrets(text)
     assert process_time() - begin < 0.15
 
 

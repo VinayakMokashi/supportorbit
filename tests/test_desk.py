@@ -574,16 +574,22 @@ def test_a_refusal_can_come_from_words_that_earlier_conversations_left_over(desk
     assert first_message(desk).count("got no answer.\n</note>") == 3
 
 
-def test_after_a_refusal_a_note_that_came_late_stays(desk):
-    """The second conversation knows the first one only without its note."""
-    desk.says(reply("Yes."), reply("Hello."), note(), reply("I", stop_reason="refusal"))
+@pytest.mark.parametrize("late", [False, True])
+def test_a_refusal_does_not_touch_the_note_on_an_earlier_conversation(desk, late):
+    """It is written while the customer reads the answer, so it can come before the refusal in the next conversation or after it."""
+    refused = reply("I", stop_reason="refusal")
+    desk.says(reply("Yes."), reply("Hello."), *([refused, note()] if late else [note(), refused]), reply("Hello."))
     chat, mail = desk.open("chat", "tom"), desk.open("email", TOMS_ADDRESS)
     chat.reply("Is it?")
     mail.reply("Hello?")
-    chat.write_note()
+    if not late:
+        chat.write_note()
     with pytest.raises(RuntimeError, match="refusal"):
         mail.reply("Something terrible.")
-    assert desk.memory.conversations(TOM, "live")[1].issue == "The export has only the header row."
+    if late:
+        chat.write_note()
+    desk.open("chat", "tom").reply("Hello?")
+    assert "Wants: The export has only the header row." in first_message(desk) and "terrible" not in first_message(desk)
 
 
 def test_a_ticket_is_not_forgotten_when_the_model_refuses_after_it(desk, monkeypatch):

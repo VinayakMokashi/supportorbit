@@ -12,11 +12,15 @@ QUOTED = "|".join(
 )
 # Six characters or more with a letter and a digit, or six digits. An order number has five. But no email address, no
 # link, and no number of a ticket, an article or an invoice, in brackets or not.
-LOOKS_SECRET = r"(?![^\s@]+@\S+\.\w|https?://)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
+LOOKS_SECRET = (
+    r"(?![^\s@]{1,99}@\S+\.\w|https?://)(?![(\[]?(?-i:[A-Z]{1,4})-[\d-]*\d(?![\w-]))"
+    r"(?:(?=\S{0,99}\d)(?=\S{0,99}[a-z])\S{6,}|\d{6}\S*)"
+)
 # "The password that I use here is ...", but not "I forgot my password, and my invoice is ..."
 SOMETHING_ELSE = r"(?:and|but) (?:my|the|our)\b(?! (?:(?:new|old|other|first|second|current|temporary) )?(?:one|password|number)\b)"
-WORDS_BETWEEN = rf"(?:(?!\b(?:{SOMETHING_ELSE}))[^.?!\n]){{0,40}}?"
-NO_ORDER_BETWEEN = rf"(?:(?!\b(?:(?:invoice|order|receipt|ticket)\b|{SOMETHING_ELSE}))[^.?!\n]){{0,40}}?"
+SIGN = r"(?:[^.?!\n]|[.](?=\w))"  # up to the end of the sentence, but the point in an address is none
+WORDS_BETWEEN = rf"(?:(?!\b(?:{SOMETHING_ELSE})){SIGN}){{0,60}}?"
+NO_ORDER_BETWEEN = rf"(?:(?!\b(?:(?:invoice|order|receipt|ticket)\b|{SOMETHING_ELSE})){SIGN}){{0,60}}?"
 
 # --- cards
 
@@ -81,7 +85,7 @@ PASSWORDS = [
     ]
     * 2,
     # "My password does not work: Red-Fox-20", but not what an error says
-    rf"({PASSWORD}\b(?:(?!\b(?:error|code|message|says?|shows?)\b)[^.?!:\n]){{0,40}}?:\s+){LOOKS_SECRET}",
+    rf"({PASSWORD}\b(?:(?!:|\b(?:error|code|message|says?|shows?)\b){SIGN}){{0,60}}?:\s+){LOOKS_SECRET}",
     rf"()(?<!\S){LOOKS_SECRET}(?=\s+(?:is|was|as) (?:my|the) (?:new |old )?password)",  # "I typed Blue-Otter-19 as my password"
 ]
 

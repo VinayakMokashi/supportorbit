@@ -8,6 +8,7 @@ Date: 2026-12-31 and 2027-01-01. Spec task 15.
 - [briefing.py](../../src/supportorbit/briefing.py): what the model reads before the first message. It says who is writing and what happened in their earlier conversations.
 - [notes.py](../../src/supportorbit/notes.py): writes the case note, with the instructions in [case_note.md](../../src/supportorbit/prompts/case_note.md), and takes out what may not be in it.
 - [secrets_out.py](../../src/supportorbit/secrets_out.py): takes passwords, card numbers and security codes out of every message.
+- [emails.py](../../src/supportorbit/emails.py): finds what is new in an email.
 - [history.py](../../src/supportorbit/history.py): the made-up conversations from Step 4 have case notes now, and the agent starts with them as its past. So Tom's chat about the empty export was always yesterday.
 - [agent.py](../../src/supportorbit/agent.py) now saves every message and every ticket in the memory from Step 14. It also notices when a promised time has passed, and when a conversation is over.
 - [talk.py](../../scripts/talk.py) can write emails, too, and the next command can go on from the last one.
@@ -38,7 +39,7 @@ Our code works out the last sentence. "2 working days" depends on weekends and o
 
 The search for help articles uses the newest note, too. For "Any news?" alone, it finds five articles, but none of them fits well. Together with "the export holds only the header row", it finds the right one.
 
-**3. Who wrote what?** The model gets our notes, the help articles and the customer's words in one text. A customer can type anything, even something that looks like a note of ours. So each line that the customer wrote begins with `customer:`, and nobody can type that away. Many email programs repeat the older mails below the new text, with a `>` in front of each line. Our code leaves these lines out, because the model has our notes instead. Outlook uses no such sign. There, an older mail looks just like one that the customer wants to show us, and help article KB-22 asks for suspicious emails. So it stays, unless the whole email is too long for our agent.
+**3. Who wrote what?** The model gets our notes, the help articles and the customer's words in one text. A customer can type anything, even something that looks like a note of ours. So each line that the customer wrote begins with `customer:`, and nobody can type that away. Many email programs repeat the older mails below the new text, with a `>` in front of each line. If the line above them says that we wrote this, our code leaves it out, because the model has our notes instead. Outlook uses no such sign. There, an older mail looks just like one that the customer wants to show us, and help article KB-22 asks for suspicious emails. So it stays. If the email is too long for our agent then, the middle goes: what is new stands above the older mail or below it.
 
 **4. During the conversation,** each message is saved at once, the customer's even before there is an answer. If the model fails, the question is not lost: it goes to the model together with the next message. If the customer does not write again, the conversation counts as open. A ticket is saved in the moment when it is opened, even if something breaks before the reply is ready. When the customer writes again, the model knows that the ticket is open and that they have read nothing about it.
 
@@ -61,7 +62,7 @@ From our app, not from the customer: Today is Saturday, 2 January 2027. Ticket T
 ```
 uv run python scripts/talk.py kenji "Since yesterday, my clients get every invoice twice. I only press Send once."
 uv run python scripts/talk.py kenji.mori@example.com "Hello, I'm just following up. Any news?"
-uv run pytest tests/test_desk.py tests/test_briefing.py tests/test_notes.py tests/test_secrets_out.py tests/test_history.py tests/test_talk.py
+uv run pytest tests/test_desk.py tests/test_briefing.py tests/test_notes.py tests/test_secrets_out.py tests/test_emails.py tests/test_history.py tests/test_talk.py
 uv run pytest -m live tests/live/test_agent_live.py
 ```
 
@@ -71,7 +72,7 @@ The memory is the file `var/memory.db`. Delete it to make the agent forget what 
 
 ## What went wrong
 
-A fresh reviewer looked at this step three times and found flaws that I had missed: first twelve, then seven, then five. Many of the points below come from there.
+A fresh reviewer looked at this step four times and found flaws that I had missed: first twelve, then seven, then five, then four. Many of the points below come from there.
 
 ### Who said what
 
@@ -85,13 +86,13 @@ A fresh reviewer looked at this step three times and found flaws that I had miss
 - **Our app forgot what it could not answer.** If the model could not be reached, the customer's question was saved, but the model never got to see it. After "My export is empty" (an error) and "Did you get my message?", it read only the second one. And somebody who tried five times pushed all their earlier conversations out of the briefing. Now a question without an answer comes along with the next message, and such attempts do not count among the five.
 - **A repeated message can be the most important one.** After an error, many people send the same text again, so my code kept every text only once. But somebody can write "Please cancel my plan", then "No, wait. I want to keep it", and then "Please cancel my plan" again. The model would have read only the first two, and those say the opposite. Now a message is left out only if it comes twice in a row.
 - **One refused message would have locked a customer out.** The model can refuse to answer. After that, it refuses everything else as well, for as long as it has to read the same words. My code sent them again with every new message, and even put them into the next conversation. So this customer would have got nothing but errors. Now the conversation is over after a refusal, and the next one begins without those words. My first fix still had a gap: it did not think of words that an earlier conversation had left without a note. I know how refusals work from the documentation, and could only play them with a fake model, because the real one has never refused a message in this project.
-- **One answer was cut off.** The model could write 4,096 tokens for one answer, and what it thinks before that counts as well. In one of 5,708 answers, that was not enough, and the customer would have seen an error. A limit costs nothing as long as nobody reaches it, so now it is twice as high.
+- **One answer was cut off.** The model could write 4,096 tokens for one answer, and what it thinks before that counts as well. In one of 5,708 answers, that was not enough, and the customer would have seen an error. A limit costs nothing as long as nobody reaches it, so I made it twice as high. Then I tried an email with a long thread of older mails in it. The model needed 4,115 to 8,192 tokens in four tries, nearly all of them for thinking, and one try ended without an answer again. Now the agent asks a second time, with less effort. With that, the same email took 1,305 to 2,616 tokens. It is only the second choice, because one of these four answers forgot to open the urgent ticket.
 
 ### Secrets
 
 - **They got past the patterns, and harmless numbers did not.** A card number stayed if the date and the code stood right behind it, in 252 of 252 tries. "My password is: Blue-Otter-19" got through because of the colon. On the other hand, "My password is 12 characters long" lost its 12. All of these work now. But this is a list of the usual ways to write a secret, and "I log in with Blue-Otter-19" still gets past it. That is why the model is told as well to leave secrets out.
 - **My better filter was worse.** After the first look, I wrote the patterns anew, and all my examples worked. Then the reviewer gave the old and the new version the same 9,360 made-up messages with a password in them. The old one had cleaned 7,312 of them, and the new one only 5,886. My examples had shown only that the patterns work for my examples. Today, it is 7,101. What still gets through are mostly words without a digit, such as "sunshine" in the middle of a sentence, and things like ABC-1234, which could just as well be the number of an invoice.
-- **It has a price.** Only 5 of 37 harmless messages lose something now, and before it was 13. But I had these 37 in front of me while I worked on the patterns. The reviewer wrote 68 others to trip up the new rules, and 35 of those lose something. Before, it was 21. I left that: our agent can ask for a number again, but it cannot forget a password that it has read.
+- **The stricter filter has a price.** Only 5 of 37 harmless messages lose something now, and before it was 13. But I had these 37 in front of me while I worked on the patterns. The reviewer wrote 68 others to trip up the new rules, and 35 of those lose something. Before, it was 21. I left that: our agent can ask for a number again, but it cannot forget a password that it has read.
 
 ### Days and dates
 
@@ -103,7 +104,8 @@ A fresh reviewer looked at this step three times and found flaws that I had miss
 ### Notes and emails
 
 - **First too careful, then too careless.** In my first version, the code threw every sentence with a status, a date or an amount out of a note. The note on a failed payment could not even say what the problem was. So I let the words stay that the customer had used. That was too much: if somebody asked "Has it shipped?", and the agent said yes, the note kept "It has shipped". Now this exception holds for what the customer wants and has tried, but not for what we found out.
-- **My code threw away new text.** Outlook puts no sign in front of older mails, so a long thread was too long for our agent. My fix cut off everything from the line with our address on. With that went the answers that a customer had typed into our old mail. And of "I got this, is it real?" with a forged mail below it, only the question was left, although our help article asks for exactly such mails. Now this happens only if the email is too long otherwise.
+- **Two patches, two new holes.** An email holds new text and older mails, and my code has to tell them apart. At first, it left out every line with a `>`. Outlook has no such sign, so a long thread was too long for our agent. My first patch cut off everything from the line with our address on. With that went the answers that a customer had typed into our old mail. And of "I got this, is it real?" with a forged mail below it, only the question was left, although our help article asks for exactly such mails. My second patch cut only emails that were too long, and none with a "forwarded message" in it. But one such mail anywhere in a long thread, and the thread was too long again. All this time, the lines with a `>` went even if somebody else had written them. Then I stopped patching and asked what can go for sure. That is only what we wrote ourselves, and this is the whole rule now.
+- **The end can be the most important part.** If an email was still too long, I cut off the end and left a remark there. I tried this with a forged mail and the words "I have clicked the link already and typed in my password!" below it. The model gave general advice in 4 of 4 replies, and never said that something was missing. Now the middle goes instead of the end, and in the next 4 replies, the case went to our team as urgent, with the advice to change the password now.
 
 ### How I tested
 
@@ -113,6 +115,8 @@ A fresh reviewer looked at this step three times and found flaws that I had miss
 ### Not solved
 
 - **A new problem can look like an old one.** Last week, Priya's clients got every payment reminder twice, and our team took care of it. Today Priya reports that every invoice goes out twice. Now and then, the agent takes this for the old problem coming back and makes the ticket urgent. I have left it like that: a person reads the ticket in any case, only sooner than necessary.
+- **The agent cannot see what our team does.** If the promised time has passed and the customer writes "It is still happening! Please hurry up.", 2 of 13 replies say that our team has not answered yet. That may be wrong. Other words in the briefing did not help. In Step 18, a check of every reply will look for such claims.
+- **A forged mail that looks like a quote of ours.** If it has a `>` in front of each line and our name in the line above, our code takes it for our own mail and leaves it out.
 
 ## Key terms
 
