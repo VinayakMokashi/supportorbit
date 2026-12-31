@@ -109,6 +109,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/policy/` | The support policy that the agent follows |
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
+| `docs/demo-goals/` | A short report at each of the four milestones |
 | `var/` | What the app writes while it runs: the search index, the search model and the record of costs. Not in git |
 
 ## Branches
