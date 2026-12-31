@@ -4,7 +4,6 @@ Every call goes through `LLM.create`, so every call is checked against the budge
 written to the spend log. A test makes sure no other file uses the Anthropic library.
 """
 
-import json
 import time
 from typing import Literal
 
@@ -70,9 +69,9 @@ class LLM:
             milliseconds=round((time.perf_counter() - started) * 1000),
         )
         try:
-            json.dumps(message.model_dump(), ensure_ascii=False).encode()
-        except UnicodeEncodeError as problem:  # in the history of a conversation, it would make every later call fail
-            raise RuntimeError("The model wrote half an emoji, and nobody can send or save that.") from problem
+            message.model_dump_json()
+        except ValueError as problem:  # half an emoji, say. In a conversation, it would make every later call fail
+            raise RuntimeError("The model wrote something that nobody can send or save.") from problem
         return message
 
 

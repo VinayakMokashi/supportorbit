@@ -134,19 +134,20 @@ for _ in range(200):
 
 
 @pytest.mark.parametrize(
-    ("name", "input", "customer"),
+    ("name", "input", "customer", "error"),
     [
-        ("create_ticket", {"summary": "Half an emoji: \ud83d", "priority": "low"}, TOM),
-        ("create_ticket", {"summary": "Help.", "priority": "low"}, "unverified: ann\ud83d@example.com"),
-        ("look\ud83d", {}, TOM),
-        ("lookup_order", {"order_id": NESTED}, TOM),
+        ("create_ticket", {"summary": "Half an emoji: \ud83d", "priority": "low"}, TOM, None),
+        ("create_ticket", {"summary": "Help.", "priority": "low"}, "unverified: ann\ud83d@example.com", None),
+        ("look\ud83d", {}, TOM, "invalid_call"),
+        ("lookup_order", {"order_id": NESTED}, TOM, "unavailable"),
     ],
     ids=["in the text", "in the address", "in the name", "nested"],
 )
-def test_no_message_can_turn_the_tools_off(tools, name, input, customer):
+def test_no_message_can_turn_the_tools_off(tools, name, input, customer, error):
     """Half an emoji cannot be sent. It used to end the connection to the server, and that for all customers."""
     call = tools.call(name, input, customer)
-    assert call.failed == (name != "create_ticket") and json.loads(call.output)
+    assert (json.loads(call.output).get("error"), call.failed) == (error, bool(error))
+    json.dumps([call.name, call.input, call.output], ensure_ascii=False).encode()  # nobody could save the other half
     call = tools.call("lookup_order", {"order_id": "48213"}, TOM)
     assert json.loads(call.output)["status"] == "active"
 

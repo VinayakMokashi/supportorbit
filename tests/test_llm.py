@@ -1,3 +1,4 @@
+import json
 import re
 
 import anthropic
@@ -83,12 +84,18 @@ def test_a_failed_call_is_reported_in_plain_words_and_not_counted_as_spending(tm
     assert llm.spend.unbooked() == []
 
 
-@pytest.mark.parametrize("where", ["text", "tool call"])
-def test_an_answer_with_half_an_emoji_counts_as_a_failed_call(tmp_path, where):
-    text = {"type": "text", "text": "Hello \ud83d"}
-    call = {"type": "tool_use", "id": "1", "name": "create_ticket", "input": {"notes": ["Help \ud83d"]}}
-    llm, _ = make(tmp_path, reply(content=[text if where == "text" else call]), reply("Hello 😀"))
-    with pytest.raises(RuntimeError, match="half an emoji"):
+@pytest.mark.parametrize(
+    "block",
+    [
+        {"type": "text", "text": "Hello \ud83d"},
+        {"type": "tool_use", "id": "1", "name": "create_ticket", "input": {"notes": ["Help \ud83d"]}},
+        {"type": "tool_use", "id": "1", "name": "create_ticket", "input": {"notes": json.loads("[" * 100 + "]" * 100)}},
+    ],
+    ids=["half an emoji in the text", "half an emoji in a call", "a hundred lists in one another"],
+)
+def test_an_answer_that_nobody_can_send_back_counts_as_a_failed_call(tmp_path, block):
+    llm, _ = make(tmp_path, reply(content=[block]), reply("Hello 😀"))
+    with pytest.raises(RuntimeError, match="nobody can send or save"):
         llm.create(purpose="test", system="s", messages=HELLO)
     assert len(llm.spend.unbooked()) == 1, "we have paid for it all the same"
     assert text_of(llm.create(purpose="test", system="s", messages=HELLO)) == "Hello 😀"
