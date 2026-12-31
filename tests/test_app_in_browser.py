@@ -16,7 +16,9 @@ from tests.fakes import FakeClient, reply
 
 EVERYTHING = """# Big
 <img src="x" onerror="window.trapped = true"><script>window.trapped = true</script> <b>&lt;</b> &amp;
-![x](https://example.com/picture.png) ![x][1] [here](https://example.com/link) <https://example.com/address> www.example.com
+![x](https://example.com/picture.png) ![x][1] [here](https://example.com/link) <https://example.com/address> www.example.com www.tallybrindle.com∕login.example.com
+Big again
+---
 | a | b |
 |---|---|
 > 5 \\ 6 `code` $x$ ~~gone~~ a_b_c \\![x](https://example.com/escaped.png)
@@ -126,7 +128,7 @@ def test_two_visitors_are_answered_at_the_same_time(open_page):
 
 
 def test_the_page_shows_an_answer_exactly_as_the_model_wrote_it(open_page):
-    """Whatever it is: no picture is fetched, no program runs, and no link hides its address."""
+    """Whatever it is: no picture is fetched, no program runs, and there is no link that could hide where it leads."""
     page, fetched = open_page(EVERYTHING), []
     page.on("request", lambda request: fetched.append(request.url))
     send(page, "Hello?")
@@ -134,21 +136,25 @@ def test_the_page_shows_an_answer_exactly_as_the_model_wrote_it(open_page):
     expect(answer).to_contain_text("flowchart")
     page.wait_for_timeout(1_000)
     assert " ".join(answer.inner_text().split()) == " ".join(EVERYTHING.split())
-    assert answer.locator("img, table, code, h1, blockquote, .mermaid").count() == 0
-    [link] = answer.locator("a").all()
-    assert link.get_attribute("href") == f"http://{link.inner_text()}", "a link has to show where it leads"
+    assert answer.locator("a, img, table, code, h1, h2, blockquote, .mermaid").count() == 0
     assert page.evaluate("window.trapped") is None
     assert not [url for url in fetched if "example.com" in url]
 
 
-def test_a_picture_from_somewhere_else_is_never_loaded(open_page):
+@pytest.mark.parametrize(("tag", "rule"), [("img", "img-src"), ("video", "media-src"), ("audio", "media-src")])
+def test_a_picture_or_a_film_from_somewhere_else_is_never_loaded(open_page, tag, rule):
     """The second lock, for whatever gets past the first one."""
     page = open_page()
-    page.route("https://example.com/*", lambda route: route.abort())
-    expect(page.locator("textarea")).to_be_visible()
-    with page.expect_event("requestfailed") as failed:
-        page.evaluate("document.body.append(Object.assign(new Image(), {src: 'https://example.com/picture.png'}))")
-    assert failed.value.failure == "csp", "it is our rule that stops it, and nothing else"
+    expect(page.locator("textarea")).to_be_visible()  # until then, our rule is not there yet
+    stopped_by = page.evaluate(
+        """tag => new Promise(done => {
+            document.addEventListener("securitypolicyviolation", event => done(event.effectiveDirective))
+            setTimeout(() => done("nothing"), 5000)
+            document.body.append(Object.assign(document.createElement(tag), {src: "https://example.com/file"}))
+        })""",
+        tag,
+    )
+    assert stopped_by == rule
 
 
 def test_with_a_login_the_page_is_closed_to_strangers(open_page):

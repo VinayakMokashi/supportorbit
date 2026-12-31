@@ -1,5 +1,6 @@
 """The chat page: what it answers, and what it needs before it starts."""
 
+import string
 from datetime import date
 
 import gradio as gr
@@ -15,9 +16,8 @@ def ask(monkeypatch):
     """Send a message to the page. The agent behind it gives a prepared answer."""
 
     def ask(message, answer=Answer("Yes.", {}, [])):
-        def answer_from_kb(question, index, llm, today):
-            ask.questions.append(question)
-            assert (index, llm, today) == ("the index", "the model", date.today())
+        def answer_from_kb(*asked):
+            ask.calls.append(asked)
             if isinstance(answer, Exception):
                 raise answer
             return answer
@@ -25,22 +25,33 @@ def ask(monkeypatch):
         monkeypatch.setattr(app, "answer_from_kb", answer_from_kb)
         return app.respond(message, "the index", "the model")
 
-    ask.questions = []
+    ask.calls = []
     return ask
 
 
 def test_a_reply_is_the_answer_and_a_box_with_its_sources(ask):
     answer = Answer("Press **Export** [KB-01].", {"KB-01": "Export your data", "KB-02": "Fix an export"}, [])
     text, box = ask("How do I export?", answer)
-    assert ask.questions == ["How do I export?"]
-    assert (text.content, text.metadata) == (r"Press **Export** \[KB-01\].", {})
+    assert ask.calls == [("How do I export?", "the index", "the model", date.today())]
+    assert (text.content, text.metadata) == (r"Press **Export** \[KB\-01\]\.", {})
     assert box.content == "- KB-01: Export your data\n- KB-02: Fix an export"
     assert box.metadata == {"title": "Sources"}
 
 
 def test_without_sources_there_is_no_box(ask):
     [text] = ask("Is there an app?", Answer("I don't know.", {}, []))
-    assert text.content == r"I don\'t know."
+    assert text.content == r"I don\'t know\."
+
+
+@pytest.mark.parametrize("sign", string.punctuation.replace("*", ""))
+def test_a_sign_is_only_a_sign(sign):
+    assert app.as_text(f"a{sign}b") == f"a\\{sign}b"
+
+
+def test_bold_words_and_lists_stay_what_they_are():
+    for text in ("**Export**", "- one\n  - two\n* three", "1. Open it\n12. Press **Go**"):
+        assert app.as_text(text) == text
+    assert app.as_text("Big\n- \n-\n---\n1.") == "Big\n\\- \n\\-\n\\-\\-\\-\n1\\.", "without words behind it, it is no list"
 
 
 def test_a_message_that_cannot_be_answered_gets_the_reason(ask):

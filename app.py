@@ -1,6 +1,7 @@
 """The chat page. `uv run python app.py` starts it, and Ctrl+C stops it."""
 
 import argparse
+import re
 import string
 import sys
 import traceback
@@ -23,10 +24,12 @@ AT_ONCE = 4  # answers at the same time. Whoever comes fifth has to wait
 
 # The page turns signs into content: links, pictures, diagrams, HTML. A picture is fetched from its
 # address, and whoever talks the model into writing one could send themselves what else is in the
-# conversation. So every sign becomes plain text, except the ones for bold words and lists.
-AS_TEXT = str.maketrans({sign: f"\\{sign}" for sign in string.punctuation if sign not in "*-."})
-# In case something gets through all the same: the browser may only load pictures from this page.
-OWN_PICTURES = """<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:">"""
+# conversation. So every sign becomes plain text, except the stars around bold words and what
+# begins a line of a list. Even a dot can do harm: "www.example.com" would become a link.
+ALLOWED = r"^[ \t]*(?:[-*]|\d+\.)(?=[ \t]+\S)|\*"
+SIGN = re.compile(rf"({ALLOWED})|[{re.escape(string.punctuation)}]", re.MULTILINE)
+# In case something gets through all the same: the browser may load pictures and films only from this page.
+OWN_MEDIA = """<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; media-src 'self' data: blob:">"""
 
 
 def respond(message: str, index: Index, llm: LLM) -> list[gr.ChatMessage]:
@@ -38,11 +41,16 @@ def respond(message: str, index: Index, llm: LLM) -> list[gr.ChatMessage]:
     except Exception:  # no internet, no budget, a mistake of ours: the customer gets an answer, and we get the reason
         traceback.print_exc()
         return [gr.ChatMessage("Sorry, something went wrong on our side. Please try again in a minute.")]
-    reply = [gr.ChatMessage(answer.text.translate(AS_TEXT))]
+    reply = [gr.ChatMessage(as_text(answer.text))]
     if answer.sources:
         titles = "\n".join(f"- {id}: {title}" for id, title in answer.sources.items())
         reply.append(gr.ChatMessage(titles, metadata={"title": "Sources"}))
     return reply
+
+
+def as_text(answer: str) -> str:
+    """A backslash in front of a sign means: show it, and do nothing else with it."""
+    return SIGN.sub(lambda sign: sign[1] or f"\\{sign[0]}", answer)
 
 
 def start(index: Index, llm: LLM, login: tuple[str, str] | None = None, **options) -> tuple[str, str | None]:
@@ -59,7 +67,7 @@ def start(index: Index, llm: LLM, login: tuple[str, str] | None = None, **option
         api_visibility="private",
         analytics_enabled=False,
     )
-    options = {"head": OWN_PICTURES, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
+    options = {"head": OWN_MEDIA, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
     _, address, link = page.launch(auth=login, **options)
     return address, link
 
