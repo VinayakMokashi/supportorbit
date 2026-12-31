@@ -562,15 +562,16 @@ def test_after_a_refusal_the_next_conversation_begins_without_those_words(desk):
     assert (refused.ended, refused.result) == (START, "open")
 
 
-def test_a_refusal_can_come_from_words_that_an_earlier_conversation_left_over(desk):
-    """They have no note, so the briefing holds them."""
-    desk.says(RuntimeError("no internet"), reply("I", stop_reason="refusal"), reply("Hello."))
-    for channel, address, text in (("chat", "tom", "Something terrible."), ("email", TOMS_ADDRESS, "Hello?")):
+def test_a_refusal_can_come_from_words_that_earlier_conversations_left_over(desk):
+    """They have no notes, so the briefing holds them."""
+    desk.says(RuntimeError("no internet"), RuntimeError("no internet"), reply("I", stop_reason="refusal"), reply("Hello."))
+    for text in ("Something terrible.", "Something dreadful.", "Hello?"):
         with pytest.raises(RuntimeError):
-            desk.open(channel, address).reply(text)
-    assert "terrible" in first_message(desk)
-    assert desk.open("chat", "tom").reply("Hello?").text == "Hello."
-    assert "terrible" not in first_message(desk) and first_message(desk).count("got no answer.\n</note>") == 2
+            desk.open("chat", "tom").reply(text)
+    assert "terrible" in first_message(desk) and "dreadful" in first_message(desk)
+    assert desk.open("email", TOMS_ADDRESS).reply("Hello?").text == "Hello."
+    assert "terrible" not in first_message(desk) and "dreadful" not in first_message(desk)
+    assert first_message(desk).count("got no answer.\n</note>") == 3
 
 
 def test_after_a_refusal_a_note_that_came_late_stays(desk):

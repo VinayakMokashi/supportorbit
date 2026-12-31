@@ -391,7 +391,10 @@ def test_our_address_is_the_one_in_the_help_article():
     assert OUR_ADDRESS in article.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("text", ["> 5 invoices are wrong", "5 > 3, or what?\nIt is > 3.", f"From: {OUR_ADDRESS}\n\nIs it empty?"])
+@pytest.mark.parametrize(
+    "text",
+    ["> 5 invoices are wrong", "5 > 3, or what?\nIt is > 3.", pytest.param(f"From: {OUR_ADDRESS}\n{TOO_LONG}".strip(), id="only our mail")],
+)
 def test_an_email_never_loses_all_of_its_text(text):
     assert new_part(text) == text
 
