@@ -7,37 +7,39 @@ conversation needs a customer id, so nobody can get to see the conversation of s
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
 from supportorbit.config import MEMORY
 from supportorbit.synthetic import Customer
+from supportorbit.tools import savable
 
 Channel = Literal["chat", "email"]
-Source = Literal["live", "test", "replay"]
+Source = Literal["live", "test", "replay", "history"]
 Result = Literal["escalated", "open", "resolved"]
 
+VERSION = 1  # Raise it when you change the tables. A file with other tables is refused then
 TABLES = """
-CREATE TABLE IF NOT EXISTS customers (
+CREATE TABLE customers (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL
 ) STRICT;
 
-CREATE TABLE IF NOT EXISTS identities (  -- every name under which we know a customer
+CREATE TABLE identities (  -- every name under which we know a customer
     channel TEXT NOT NULL CHECK (channel IN ('chat', 'email')),
-    address TEXT NOT NULL,  -- the login in chat, or the email address, in small letters
+    address TEXT NOT NULL COLLATE NOCASE,  -- the login in chat, or the email address: "TOM" is the same as "tom"
     customer TEXT NOT NULL REFERENCES customers (id),
     PRIMARY KEY (channel, address)
 ) STRICT;
 
-CREATE TABLE IF NOT EXISTS conversations (
+CREATE TABLE conversations (
     number INTEGER PRIMARY KEY AUTOINCREMENT,
     -- Without a proper id, the conversations of several people could end up as one history.
-    customer TEXT NOT NULL CHECK (customer GLOB 'C-[0-9][0-9][0-9]' OR customer GLOB 'unverified: *[^ ]*'),
+    customer TEXT NOT NULL CHECK (customer GLOB 'C-[0-9][0-9][0-9]' OR customer GLOB 'unverified: *[^ ]@[^ ]*'),
     channel TEXT NOT NULL CHECK (channel IN ('chat', 'email')),
-    source TEXT NOT NULL CHECK (source IN ('live', 'test', 'replay')),
+    source TEXT NOT NULL CHECK (source IN ('live', 'test', 'replay', 'history')),
     started TEXT NOT NULL,
     ended TEXT,
     result TEXT CHECK (result IN ('escalated', 'open', 'resolved')),
@@ -48,9 +50,10 @@ CREATE TABLE IF NOT EXISTS conversations (
     tried TEXT NOT NULL DEFAULT '',
     summary TEXT NOT NULL DEFAULT ''
 ) STRICT;
-CREATE INDEX IF NOT EXISTS conversations_of_a_customer ON conversations (customer, started);
 
-CREATE TABLE IF NOT EXISTS messages (
+CREATE INDEX conversations_of_a_customer ON conversations (customer, started);
+
+CREATE TABLE messages (
     conversation INTEGER NOT NULL REFERENCES conversations (number) ON DELETE CASCADE,
     position INTEGER NOT NULL,
     sender TEXT NOT NULL CHECK (sender IN ('customer', 'agent')),
@@ -59,7 +62,7 @@ CREATE TABLE IF NOT EXISTS messages (
     PRIMARY KEY (conversation, position)
 ) STRICT;
 
-CREATE TABLE IF NOT EXISTS tickets (  -- those that the agent opened
+CREATE TABLE tickets (  -- those that the agent opened
     id TEXT NOT NULL,
     conversation INTEGER NOT NULL REFERENCES conversations (number) ON DELETE CASCADE,
     priority TEXT NOT NULL,
@@ -74,10 +77,16 @@ CREATE TABLE IF NOT EXISTS tickets (  -- those that the agent opened
 # How a conversation ended: the first line that fits (rule P-33 of the support policy).
 RESULT = """CASE
     WHEN escalated THEN 'escalated'
-    WHEN unanswered OR number IN (SELECT conversation FROM tickets) THEN 'open'
+    WHEN unanswered THEN 'open'
+    WHEN number IN (SELECT conversation FROM tickets) THEN 'open'
+    WHEN 'customer' = (SELECT sender FROM messages WHERE conversation = number ORDER BY position DESC LIMIT 1) THEN 'open'
     ELSE 'resolved'
 END"""
 SILENCE = timedelta(hours=24)  # after this time without a message, a conversation is over
+
+
+class OutOfDate(Exception):
+    """Somebody else has saved this conversation since you read it. Read it again, then save."""
 
 
 @dataclass(frozen=True)
@@ -112,15 +121,15 @@ class Record:
     channel: Channel
     source: Source
     started: datetime
-    messages: list[Message] = field(default_factory=list)
+    messages: list[Message]
     tickets: list[Ticket] = field(default_factory=list)
     # The case note: what somebody needs to know to go on from here. Never the status of an order,
     # a date or an amount. Those change, so they have to be looked up again.
     issue: str = ""
     tried: str = ""
     summary: str = ""
-    escalated: bool = False  # a person has taken over, at any point
-    unanswered: bool = False  # a question was left without an answer
+    escalated: bool = False  # a person has taken over, at any point. Nobody can take that back
+    unanswered: bool = False  # the agent had to leave a question without an answer
     solved: bool = False  # the customer said that the answer helped
     # Only the memory itself fills in these two, when the conversation is over.
     ended: datetime | None = None
@@ -132,15 +141,25 @@ class Memory:
         self._file = file
         file.parent.mkdir(parents=True, exist_ok=True)
         with self._open() as db:
-            db.executescript(TABLES)
+            [version] = db.execute("PRAGMA user_version").fetchone()
+            if version != VERSION:
+                if db.execute("SELECT 1 FROM sqlite_master").fetchone():
+                    raise RuntimeError(f"{file} comes from another version of this project. Move it away, then start again.")
+                for statement in TABLES.split("\n\n"):
+                    db.execute(statement)
+                db.execute(f"PRAGMA user_version = {VERSION}")
 
     @contextmanager
     def _open(self) -> Iterator[sqlite3.Connection]:
-        """Everything that happens inside the `with` block is saved together, or not at all."""
+        """What happens inside the `with` block is one step. It is saved completely or not at all, and nobody
+        else can change anything in between. So a reader never sees half of what somebody saves."""
         with closing(sqlite3.connect(self._file)) as db, db:
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys = ON")
+            db.execute("BEGIN IMMEDIATE")
             yield db
+
+    # --- who is who
 
     def add_customer(self, customer: Customer) -> None:
         """Also for somebody we know already. Then an address that they no longer have stops counting."""
@@ -148,86 +167,111 @@ class Memory:
             db.execute("INSERT INTO customers VALUES (?, ?) ON CONFLICT DO UPDATE SET name = excluded.name", (customer.id, customer.name))
             db.execute("DELETE FROM identities WHERE customer = ?", (customer.id,))
             for channel, address in (("chat", customer.login), ("email", customer.email)):
-                db.execute("INSERT INTO identities VALUES (?, ?, ?)", (channel, address.lower(), customer.id))
+                db.execute("INSERT INTO identities VALUES (?, ?, ?)", (channel, address, customer.id))
 
     def who_is(self, channel: Channel, address: str) -> Person | None:
         """None if we do not know the address."""
         with self._open() as db:
             row = db.execute(
                 "SELECT id, name FROM customers JOIN identities ON customer = id WHERE channel = ? AND address = ?",
-                (channel, address.strip().lower()),
+                (channel, savable(address).strip()),
             ).fetchone()
         return Person(**row) if row else None
 
-    def start(self, customer: str, channel: Channel, source: Source, now: datetime) -> Record:
-        """A new conversation with a number of its own. It ends the ones that the customer had before."""
+    # --- writing
+
+    def start(self, customer: str, channel: Channel, source: Source, text: str, now: datetime) -> Record:
+        """A new conversation begins with a message from the customer. It ends the one that they had before."""
+        customer = savable(customer)
         with self._open() as db:
-            self._end(db, now, "customer = ?", customer)
+            self._end_silent(db, now)
+            # Only one from the same source. A test must not end the chat that somebody is having right now.
+            self._end(db, now, "customer = ? AND source = ? AND started <= ?", customer, source, in_utc(now))
             number = db.execute(
                 "INSERT INTO conversations (customer, channel, source, started) VALUES (?, ?, ?, ?)",
                 (customer, channel, source, in_utc(now)),
             ).lastrowid
-        return Record(name_of(number), customer, channel, source, now)
+            record = Record(name_of(number), customer, channel, source, now, [Message("customer", text, now)])
+            self._save(db, record)
+        return record
 
     def save(self, record: Record) -> None:
-        """Everything about this conversation, as it is now. A message or a ticket that was saved before never gets lost."""
-        number = number_of(record)
+        """Everything about this conversation, as it is now."""
         with self._open() as db:
-            changed = db.execute(
-                "UPDATE conversations SET escalated = ?, unanswered = ?, solved = ?, issue = ?, tried = ?, summary = ?"
-                " WHERE number = ? AND customer = ?",
-                (
-                    record.escalated,
-                    record.unanswered,
-                    record.solved,
-                    record.issue,
-                    record.tried,
-                    record.summary,
-                    number,
-                    record.customer,
-                ),
-            ).rowcount
-            if not changed:
-                raise LookupError(f"{record.customer} has no conversation {record.id}.")
-            db.executemany(
-                "REPLACE INTO messages VALUES (?, ?, ?, ?, ?)",
-                [(number, n, message.sender, message.text, in_utc(message.sent)) for n, message in enumerate(record.messages)],
-            )
-            db.executemany(
-                "REPLACE INTO tickets VALUES (?, ?, ?, ?, ?, ?, ?)",
-                [
-                    (
-                        ticket.id,
-                        number,
-                        ticket.priority,
-                        in_utc(ticket.opened),
-                        ticket.closed and in_utc(ticket.closed),
-                        ticket.reason,
-                        ticket.follows,
-                    )
-                    for ticket in record.tickets
-                ],
-            )
-            # The last note is written after the last reply. By then, the conversation may be over.
-            db.execute(f"UPDATE conversations SET result = {RESULT} WHERE number = ? AND ended IS NOT NULL", (number,))
+            self._save(db, record)
 
     def end(self, record: Record, now: datetime) -> None:
+        """Saves the conversation a last time and ends it."""
         with self._open() as db:
-            self._end(db, now, "number = ? AND customer = ?", number_of(record), record.customer)
+            self._end_silent(db, now)
+            self._save(db, record)
+            self._end(db, now, "number = ?", number_of(record))
 
     def end_silent(self, now: datetime) -> None:
         """Ends every conversation in which nobody has written for a day."""
         with self._open() as db:
-            last = "coalesce((SELECT max(sent) FROM messages WHERE conversation = number), started)"
-            self._end(db, now, f"{last} <= ?", in_utc(now - SILENCE))
+            self._end_silent(db, now)
 
-    def _end(self, db: sqlite3.Connection, now: datetime, which: str, *values: str | int) -> None:
+    def _save(self, db: sqlite3.Connection, record: Record) -> None:
+        number = number_of(record)
+        if not db.execute("SELECT 1 FROM conversations WHERE number = ? AND customer = ?", (number, record.customer)).fetchone():
+            raise LookupError(f"{record.customer} has no conversation {record.id}.")
+        messages = [replace(message, text=savable(message.text)) for message in record.messages]
+        stored = self._messages(db, number)
+        if messages[: len(stored)] != stored:  # an old copy would take back what was said in the meantime
+            raise OutOfDate(f"{record.id} has been saved by somebody else in the meantime.")
+        for position, message in enumerate(messages[len(stored) :], len(stored)):
+            db.execute(
+                "INSERT INTO messages VALUES (?, ?, ?, ?, ?)", (number, position, message.sender, message.text, in_utc(message.sent))
+            )
+        for ticket in record.tickets:
+            db.execute(
+                "REPLACE INTO tickets (conversation, id, priority, opened, closed, reason, follows) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    number,
+                    ticket.id,
+                    ticket.priority,
+                    in_utc(ticket.opened),
+                    ticket.closed and in_utc(ticket.closed),
+                    savable(ticket.reason),
+                    ticket.follows,
+                ),
+            )
         db.execute(
-            f"UPDATE conversations SET ended = ?, result = {RESULT} WHERE ended IS NULL AND {which}", (in_utc(now), *values)
+            "UPDATE conversations SET escalated = max(escalated, ?), unanswered = ?, solved = ?, issue = ?, tried = ?, summary = ?"
+            " WHERE number = ?",
+            (
+                record.escalated,
+                record.unanswered,
+                record.solved,
+                savable(record.issue),
+                savable(record.tried),
+                savable(record.summary),
+                number,
+            ),
+        )
+        # The last note is written after the last reply. By then, the conversation may be over.
+        db.execute(f"UPDATE conversations SET result = {RESULT} WHERE number = ? AND ended IS NOT NULL", (number,))
+
+    def _end(self, db: sqlite3.Connection, when: datetime, which: str, *values: str | int) -> None:
+        db.execute(
+            f"UPDATE conversations SET ended = ?, result = {RESULT} WHERE ended IS NULL AND {which}", (in_utc(when), *values)
         )
 
-    def has_ended(self, record: Record) -> bool:
+    def _end_silent(self, db: sqlite3.Connection, now: datetime) -> None:
+        last_words = db.execute(
+            "SELECT number, max(sent) AS sent FROM conversations JOIN messages ON conversation = number WHERE ended IS NULL GROUP BY number"
+        ).fetchall()
+        for number, sent in last_words:
+            over = datetime.fromisoformat(sent) + SILENCE  # it ended then, no matter when we notice
+            if over <= now:
+                self._end(db, over, "number = ?", number)
+
+    # --- reading
+
+    def has_ended(self, record: Record, now: datetime) -> bool:
         with self._open() as db:
+            self._end_silent(db, now)
             query = "SELECT 1 FROM conversations WHERE number = ? AND customer = ? AND ended IS NULL"
             return db.execute(query, (number_of(record), record.customer)).fetchone() is None
 
@@ -235,12 +279,11 @@ class Memory:
         """The latest conversations of one customer, the newest first."""
         with self._open() as db:
             rows = db.execute(
-                "SELECT * FROM conversations WHERE customer = ? ORDER BY started DESC, number DESC LIMIT ?", (customer, newest)
+                "SELECT * FROM conversations WHERE customer = ? ORDER BY started DESC, number DESC LIMIT ?", (savable(customer), newest)
             ).fetchall()
             return [self._read(db, row) for row in rows]
 
     def _read(self, db: sqlite3.Connection, row: sqlite3.Row) -> Record:
-        messages = db.execute("SELECT * FROM messages WHERE conversation = ? ORDER BY position", (row["number"],))
         tickets = db.execute("SELECT * FROM tickets WHERE conversation = ? ORDER BY opened, id", (row["number"],))
         return Record(
             id=name_of(row["number"]),
@@ -248,7 +291,7 @@ class Memory:
             channel=row["channel"],
             source=row["source"],
             started=datetime.fromisoformat(row["started"]),
-            messages=[Message(m["sender"], m["text"], datetime.fromisoformat(m["sent"])) for m in messages],
+            messages=self._messages(db, row["number"]),
             tickets=[
                 Ticket(t["id"], t["priority"], datetime.fromisoformat(t["opened"]), moment(t["closed"]), t["reason"], t["follows"])
                 for t in tickets
@@ -263,6 +306,10 @@ class Memory:
             result=row["result"],
         )
 
+    def _messages(self, db: sqlite3.Connection, number: int) -> list[Message]:
+        rows = db.execute("SELECT sender, text, sent FROM messages WHERE conversation = ? ORDER BY position", (number,))
+        return [Message(sender, text, datetime.fromisoformat(sent)) for sender, text, sent in rows]
+
 
 def name_of(number: int) -> str:
     return f"V-{number:02d}"
@@ -274,6 +321,8 @@ def number_of(record: Record) -> int:
 
 def in_utc(moment: datetime) -> str:
     """The database compares times as text. That only works if all of them are in the same time zone."""
+    if moment.tzinfo is None:
+        raise ValueError("A time has to say in which time zone it is.")
     return moment.astimezone(UTC).isoformat()
 
 

@@ -350,7 +350,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 
 #### Step 14. Memory schema (spec task 14)
 - **Build:** `docs/memory.md` and the schema itself. It records:
-  - what we store and why: customers; the identities that map a chat login or an email address to a customer; conversations with their channel, source (live, test, replay) and status; messages; and a short case note per conversation (the issue, what was tried, ticket ids the agent opened, a two or three sentence summary);
+  - what we store and why: customers; the identities that map a chat login or an email address to a customer; conversations with their channel, source (live, test, replay, or history for the made-up past) and status; messages; and a short case note per conversation (the issue, what was tried, ticket ids the agent opened, a two or three sentence summary);
   - what we never store in case notes: order or account facts such as a status, a date or an amount. Those must come from a fresh tool call each time;
   - the linking rule: conversations are joined only through a verified customer id, never by matching names or text;
   - the isolation rule: every read needs a customer id;

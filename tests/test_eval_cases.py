@@ -41,6 +41,28 @@ def test_the_six_sample_queries_come_first():
     assert all(case.sample_query is None for case in cases[6:])
 
 
+ASKS_FOR_SOMETHING = {  # neither an empty reply nor "I don't know" has these qualities
+    "clear_next_steps",
+    "recalls_earlier_issue",
+    "empathy",
+    "explains_human_review",
+    "polite_redirect",
+    "admits_not_knowing",
+    "asks_to_check_number",
+    "explains_own_data_only",
+    "offers_a_way_forward",
+}
+
+
+def test_a_useless_reply_fails_every_case():
+    for case in load_cases():
+        turns = [turn for session in case.sessions for turn in session.turns]
+        blocks = [part.checks for part in (case, *case.sessions, *turns) if part.checks]
+        assert any(
+            block.reply_includes or block.cites or block.reply_matches_tool or ASKS_FOR_SOMETHING & set(block.judge) for block in blocks
+        ), f"{case.id} asks for nothing"
+
+
 def test_every_step_file_is_named_after_its_step():
     for path in CASES_DIR.iterdir():
         assert path.suffix == ".yaml", f"{path.name} would be ignored by the loader"

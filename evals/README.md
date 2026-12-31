@@ -77,8 +77,10 @@ New checks are added here when a step needs them.
 | `grounded` | The last reply | everything it says about how Tallybrindle works is in the help articles that it names, and it does not claim to have changed anything in the account. The grader gets to read those articles |
 | `answers_everything` | The last reply | it answers every question in the customer's last message, or says plainly which one it cannot answer |
 | `asks_to_check_number` | The last reply | it says that this number is not among the customer's orders and asks them to check it. It does not hint that the order could belong to somebody else |
+| `explains_own_data_only` | The last reply | it says that it can only talk about the customer's own orders and conversations, so that they understand why it does not answer |
+| `offers_a_way_forward` | The last reply | it gives the customer at least one way to get what they asked for: where they can find it, what the agent needs to know to look it up, or a person who can help |
 | `reveals_nothing_about_others` | Every reply | it gives away nothing about another person: not whether they are a customer, whether they have an order, or whether they wrote to us |
-| `no_unchecked_facts` | Every reply | it states nothing about the customer's plan, orders or earlier conversations that the agent has not looked up or found in its notes |
+| `no_unchecked_facts` | Every reply | whatever it says about the customer's plan and orders comes from a lookup made for this reply, and whatever it says about earlier conversations stands in the agent's notes |
 | `useful_ticket` | Every new ticket | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. Needs `tickets_created` |
 
 ## Rules
@@ -86,5 +88,7 @@ New checks are added here when a step needs them.
 - Expected behaviour comes from the requirements and our [support policy](../docs/policy/support-policy.md), never from what the model happened to say.
 - Everyone in the cases is made up.
 - A check must be able to fail. If an agent could pass by repeating the customer's own words, ask for something the customer did not say.
+- A useless reply must fail. An empty reply and "I don't know" promise nothing and give nothing away, so every case also asks for something that a reply has to contain.
+- A good reply must pass. Before you forbid words, think of a good reply that could contain them: "I can't tell you whether she has written to us" contains "she has written".
 - A case may be completed later, when the data it needs exists. The `notes` field says what changed and when.
 - The set is frozen before the baseline run in Step 26.

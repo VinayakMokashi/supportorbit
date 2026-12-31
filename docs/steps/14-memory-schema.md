@@ -25,7 +25,7 @@ This is also the place where a mistake does the most harm. If the agent forgets 
 
 An address counts only as long as it is on the account. If Tom changes it, the old one leads nowhere, and two customers can never have the same one.
 
-**A conversation always belongs to somebody.** An email from an unknown address is saved under that address, such as `unverified: ann@example.com`. The table refuses anything vaguer. Imagine an app that calls every stranger just "unverified": all of them would share one history, and one could read what the other wrote.
+**A conversation always belongs to somebody.** An email from an unknown address is saved under that address, such as `unverified: ann@example.com`. The table refuses an id without an address. Imagine an app that calls every stranger just "unverified": all of them would share one history, and one could read what the other wrote.
 
 **Every question needs a customer.** The function that reads conversations takes a customer id, and the database gives back only the rows with this id. There is no function that returns everything, so nobody can call it by accident. Saving works the same way: a conversation can only be changed together with the id of its owner.
 
@@ -35,7 +35,11 @@ An address counts only as long as it is on the account. If Tom changes it, the o
 
 **How a conversation ends.** The support policy gives each ended conversation one result: escalated, open or resolved. This rule stands in the code only once, as a piece of SQL, and every way of ending a conversation uses it. Later, the dashboard will count these results.
 
-**All or nothing.** Saving a conversation touches several tables. SQLite treats that as one step, a transaction. If something goes wrong in the middle, everything stays as it was before.
+**All or nothing.** Saving a conversation touches several tables. SQLite treats that as one step, a transaction. If something goes wrong in the middle, everything stays as it was before. Reading is one step, too. Otherwise somebody could get the new messages together with the old note.
+
+**An old copy is refused.** Two programs can work on the same conversation, each with its own copy. Before the memory saves a copy, it checks that the copy begins with all the messages that are stored already. If one is missing, the copy is out of date. The program then has to read the conversation again before it can save. This is called optimistic locking: nobody waits for anybody, and the check comes only when somebody saves.
+
+**The file has a version.** Later steps may need other tables. So the file holds a version number, and the code refuses a file with another number and says why. Without that, an old file would fail somewhere in the middle, or lose something without a word.
 
 ## How to run it
 
@@ -43,14 +47,21 @@ An address counts only as long as it is on the account. If Tom changes it, the o
 uv run pytest tests/test_memory.py
 ```
 
-To look into a memory file, open it with any SQLite viewer, for example [DB Browser for SQLite](https://sqlitebrowser.org/). The app writes its own to `var/memory.db`, starting with Step 15.
+From Step 15 on, the app keeps its memory in `var/memory.db`. Python can show you what is in it:
+
+```
+uv run python -m sqlite3 var/memory.db "SELECT * FROM conversations"
+```
 
 ## What went wrong
 
 - **At first, the caller had to say how a conversation ended.** A conversation can end in four ways: the customer closes it, starts a new one, says nothing for a day, or a test is over. With my first version, each of these places would have had to work out the result, and sooner or later one of them would have done it differently. Now they only say that it is over, and the rule stands in one place.
 - **A ticket could disappear from a conversation.** At first, the ticket number alone was the key of its table. The numbers come from the company's system, which is another file. If somebody deletes that file and keeps the memory, the numbers start again at T-1011. I tried it: when Priya's new T-1011 was saved, Tom's old one was gone from his conversation, without any error. Now the key is the conversation and the ticket together, and both are kept.
 - **I had repaired it, but nothing guarded the repair.** To see whether my tests notice mistakes, I broke the memory on purpose in 32 ways. Two breakages went unnoticed, and one of them was the ticket key that I had just corrected. Anybody could have changed it back without a warning. The other one made the database give the number of a deleted conversation to the next customer. Both have a test now.
-- **Two eval cases would have failed good answers.** In E28, Hannah asks whether her friend has written to us. My case forbade the words "she has written". But "I can't tell you whether she has written to us" is just what the agent should say. Now the case forbids only the number of the friend's ticket, which no good answer can contain. Whether a reply gives something away, a second model has to judge.
+- **An old copy could take back a handover.** The reviewer played through a normal moment. The note about the first message is still being written when the customer writes again, and a person takes over. Then the note is saved, together with an older copy of the conversation. The handover was gone, and the conversation counted as `open`. In the same way, two programs that wrote to one conversation lost 10 of 20 messages. There was no error, and a comment in my code even said that a saved message never gets lost. Now the memory compares before it saves.
+- **Some conversations counted as resolved although nobody had helped.** In one, the program stopped before the agent could answer. In another one, nobody had written a word. Both would have made the agent look better than it is. Now a conversation begins with a message, and if nobody answered the last one, the conversation counts as `open`.
+- **A replay could end a real chat.** A new conversation ended the customer's earlier ones, no matter where they came from. So going through the made-up conversations would have ended the chat that somebody was having at that moment. Now a conversation only ends one from the same source.
+- **The eval cases were wrong in both directions.** In E28, Hannah asks whether her friend has written to us. I had forbidden the words "she has written". But "I can't tell you whether she has written to us" is just what the agent should say. And a plain "I don't know." passed every check that a program can do, because it gives nothing away. Now both cases also ask for something that a good reply has to contain, and a test makes sure that every other case does, too.
 
 ## Key terms
 
@@ -58,6 +69,7 @@ To look into a memory file, open it with any SQLite viewer, for example [DB Brow
 - **Primary key:** what makes a row unique, such as the id of a customer.
 - **Foreign key:** a value that points to a row in another table. A message points to its conversation.
 - **Transaction:** several changes that happen together or not at all.
+- **Optimistic locking:** everybody may work on a copy, and only when somebody saves do we check that the copy is still up to date.
 - **Verified identity:** we know who it is because of a login or a known address, not because somebody says so.
 - **Isolation:** nobody can get to the data of somebody else.
 - **Case note:** a short summary of a conversation for whoever continues it.
