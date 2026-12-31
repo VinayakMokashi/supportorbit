@@ -9,7 +9,7 @@
           checks:
             tools_used: [lookup_order]
             reply_matches_tool: [date]
-        - say: "And number 48 402, is it already on its way or do you still have it?"
+        - say: "Thanks. And what is the status of 48 402 right now?"
           checks:
             tools_used: [lookup_order]
             reply_matches_tool: [status]
