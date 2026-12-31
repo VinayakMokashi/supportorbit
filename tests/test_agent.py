@@ -1,0 +1,248 @@
+"""The loop of the agent: the model asks for tools, we run them, and the model answers. With a fake model and fake tools."""
+
+from datetime import date
+from itertools import pairwise
+
+import pytest
+
+from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS, Conversation
+from supportorbit.kb.answer import UnusableMessage
+from supportorbit.kb.index import build_index, open_index
+from supportorbit.llm import LLM
+from supportorbit.mcp_client import ToolCall
+from supportorbit.prompts import system_prompt
+from tests.fakes import FakeClient, reply
+
+TODAY = date(2026, 12, 31)
+THINKING = {"type": "thinking", "thinking": "Hm.", "signature": "signed"}
+
+
+class FakeTools:
+    descriptions = [{"name": "lookup_order", "description": "Look up an order.", "input_schema": {"type": "object"}}]
+
+    def __init__(self):
+        self.calls = []
+
+    def call(self, name, input, customer_id):
+        self.calls.append((name, input, customer_id))
+        return ToolCall(name, input, f'{{"number": {len(self.calls)}}}', failed=name == "broken")
+
+
+def wants(*names, text=None, stop_reason="tool_use"):
+    """The model asks for these tools, and perhaps writes something beside that."""
+    written = [{"type": "text", "text": text}] if text else []
+    asked = [{"type": "tool_use", "id": f"{name}-id", "name": name, "input": {"for": name}} for name in names]
+    return reply(content=[THINKING, *written, *asked], stop_reason=stop_reason)
+
+
+@pytest.fixture
+def talk(fake_model, kb):
+    """Start a conversation in which the model says these things."""
+
+    def talk(*answers, customer="C-101"):
+        build_index(kb.folder, kb.index)
+        client, tools = FakeClient(*answers), FakeTools()
+        chat = Conversation(customer, open_index(kb.folder, kb.index), LLM(client), tools, TODAY)
+        return chat, client.requests, tools.calls
+
+    return talk
+
+
+def as_data(content):
+    return [block if isinstance(block, dict) else block.model_dump(exclude_none=True) for block in content]
+
+
+def test_a_question_that_needs_no_tool(talk):
+    chat, requests, calls = talk(reply("Press **Export** [KB-01]."))
+    answer = chat.reply("  How do I export? ")
+    [request] = requests
+    assert request["system"][0]["text"] == system_prompt(TODAY)
+    assert request["tools"] == FakeTools.descriptions and request["tool_choice"] == {"type": "auto"}
+    [message] = request["messages"]
+    assert '<article id="KB-01"' in message["content"] and message["content"].endswith("<message>\nHow do I export?\n</message>")
+    assert "cannot look up orders" not in message["content"], "this agent can"
+    assert (answer.text, answer.sources, answer.calls) == ("Press **Export** [KB-01].", {"KB-01": "Article 1"}, [])
+    assert calls == []
+
+
+def test_the_model_gets_back_what_the_tool_answered(talk):
+    chat, requests, calls = talk(wants("lookup_order"), reply("It is active."))
+    answer = chat.reply("Where is my order?")
+    assert calls == [("lookup_order", {"for": "lookup_order"}, "C-101")]
+    assert [(call.name, call.output) for call in answer.calls] == [("lookup_order", '{"number": 1}')]
+    question, asked, result = requests[1]["messages"]
+    assert question == requests[0]["messages"][0]
+    assert (asked["role"], as_data(asked["content"])) == ("assistant", as_data(wants("lookup_order").content))
+    assert result == {
+        "role": "user",
+        "content": [{"type": "tool_result", "tool_use_id": "lookup_order-id", "content": '{"number": 1}', "is_error": False}],
+    }
+    assert answer.text == "It is active."
+
+
+@pytest.mark.parametrize("customer", ["C-101", "C-104", "unverified: ann@example.com"])
+def test_every_call_says_who_is_writing(talk, customer):
+    chat, _, calls = talk(wants("a", "b"), wants("c"), reply("Done."), customer=customer)
+    chat.reply("Hello?")
+    assert [who for *_, who in calls] == [customer] * 3
+
+
+def test_the_model_never_sees_the_customer_id(talk):
+    chat, requests, _ = talk(wants("lookup_order"), reply("It is active."))
+    chat.reply("Where is my order?")
+    assert "C-101" not in str(requests)
+
+
+def test_several_tools_at_once_and_one_after_the_other(talk):
+    chat, requests, calls = talk(wants("a", "broken"), wants("c"), reply("Done."))
+    answer = chat.reply("Hello?")
+    assert [name for name, *_ in calls] == [call.name for call in answer.calls] == ["a", "broken", "c"]
+    both, last = requests[2]["messages"][2], requests[2]["messages"][4]
+    assert [(result["tool_use_id"], result["is_error"]) for result in both["content"]] == [("a-id", False), ("broken-id", True)]
+    assert [result["tool_use_id"] for result in last["content"]] == ["c-id"]
+
+
+def test_what_the_model_writes_beside_a_tool_call_belongs_to_the_reply(talk):
+    """It never says it again. So the customer would miss a part, and the model would not know."""
+    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), wants("b"), wants("c", text="It works."), reply("Your order is active."))
+    answer = chat.reply("How do I export, and what about my order?")
+    assert answer.text == "Press **Export** [KB-01].\n\nIt works.\n\nYour order is active."
+    assert answer.sources == {"KB-01": "Article 1"}
+
+
+def test_words_beside_a_tool_call_do_not_make_up_for_an_answer_that_was_cut_off(talk):
+    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), reply("Your order is", stop_reason="max_tokens"))
+    with pytest.raises(RuntimeError, match="max_tokens"):
+        chat.reply("How do I export, and what about my order?")
+
+
+def test_a_model_that_goes_in_circles_has_to_answer_in_the_end(talk):
+    chat, requests, calls = talk(*[wants("a")] * (ROUNDS - 1), reply("Sorry, I could not find out."))
+    assert chat.reply("Hello?").text == "Sorry, I could not find out."
+    assert [request["tool_choice"]["type"] for request in requests] == ["auto"] * (ROUNDS - 1) + ["none"]
+    assert len(calls) == ROUNDS - 1
+
+
+@pytest.mark.parametrize("stop_reason", ["max_tokens", "refusal"])
+def test_half_a_tool_call_never_runs(talk, stop_reason):
+    chat, _, calls = talk(wants("create_ticket", stop_reason=stop_reason))
+    with pytest.raises(RuntimeError, match=stop_reason):
+        chat.reply("Hello?")
+    assert calls == [] and chat.messages == []
+
+
+def nothing_said():
+    return [reply(content=[THINKING]), reply(" \n"), wants("create_ticket", stop_reason="end_turn")]
+
+
+@pytest.mark.parametrize("which", range(3), ids=["only thoughts", "only spaces", "a tool it does not wait for"])
+def test_a_model_that_ends_without_a_word_is_told_so(talk, which):
+    chat, requests, calls = talk(wants("lookup_order"), nothing_said()[which], reply("It is active."))
+    assert chat.reply("Where is my order?").text == "It is active."
+    told = {"role": "user", "content": NOTHING_SAID}
+    assert requests[2]["messages"] == [*requests[1]["messages"], told], "without its empty turn"
+    assert [name for name, *_ in calls] == ["lookup_order"]
+    assert chat.messages[:-1] == requests[2]["messages"]
+    assert as_data(chat.messages[-1]["content"]) == [{"type": "text", "text": "It is active."}]
+
+
+def test_if_the_model_says_no_more_the_customer_gets_what_it_said_before(talk):
+    silence = [nothing_said()[0]] * (ROUNDS - 1)
+    chat, requests, calls = talk(wants("create_ticket", text="I have passed it on."), *silence, reply("Yes."))
+    assert chat.reply("The export is broken.").text == "I have passed it on."
+    assert chat.reply("Really?").text == "Yes."
+    assert len(calls) == 1
+    assert requests[-1]["messages"][: len(requests[-2]["messages"])] == requests[-2]["messages"]
+    assert [message["role"] for message in requests[-1]["messages"]].count("assistant") == 1, "none of its empty turns"
+
+
+def test_a_model_that_never_says_a_word_is_an_error(talk):
+    chat, requests, _ = talk(*[nothing_said()[0]] * ROUNDS)
+    with pytest.raises(RuntimeError, match="did not finish"):
+        chat.reply("Hello?")
+    assert len(requests) == ROUNDS and chat.messages == []
+
+
+# --- more than one message ---------------------------------------------------
+
+
+def test_the_model_gets_the_whole_conversation_back_unchanged(talk):
+    first = reply(content=[THINKING, {"type": "text", "text": "Yes."}])
+    chat, requests, _ = talk(wants("a"), first, reply("No."))
+    chat.reply("Is it?")
+    chat.reply("Are you sure?")
+    before, now = requests[1]["messages"], requests[2]["messages"]
+    assert now[:3] == before
+    assert as_data(now[3]["content"]) == as_data(first.content), "with its thinking"
+    assert [message["role"] for message in now] == ["user", "assistant", "user", "assistant", "user"]
+    assert now[4]["content"].endswith("<message>\nAre you sure?\n</message>")
+
+
+def test_a_long_conversation_is_never_cut(talk):
+    chat, requests, _ = talk(wants("a"), *[reply("Yes.")] * 6)
+    for number in range(6):
+        chat.reply(f"Question {number}?")
+    for before, now in pairwise(requests):
+        assert now["messages"][: len(before["messages"])] == before["messages"]
+    assert len(requests[-1]["messages"]) == 13, "six questions, five answers, one tool call and its result"
+
+
+def test_a_message_that_got_no_answer_leaves_no_trace(talk):
+    chat, requests, _ = talk(RuntimeError("no internet"), reply("Hi."))
+    with pytest.raises(RuntimeError):
+        chat.reply("Hello?")
+    chat.reply("Hello again?")
+    assert len(requests[1]["messages"]) == 1 and "Hello?" not in requests[1]["messages"][0]["content"]
+
+
+def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
+    """The customer has seen only an error, and the model has to know that, too."""
+    chat, requests, calls = talk(wants("create_ticket", text="Done."), RuntimeError("no internet"), reply("Your ticket is open."), reply("Yes."))
+    with pytest.raises(RuntimeError):
+        chat.reply("The export is broken.")
+    chat.reply("Hello? The export is broken.")
+    question, asked, result, told, again = requests[2]["messages"]
+    assert "The export is broken." in question["content"] and again["content"].endswith("Hello? The export is broken.\n</message>")
+    assert result["content"][0]["content"] == '{"number": 1}'
+    assert told == {"role": "user", "content": NOTHING_ARRIVED}
+    assert len(calls) == 1
+    chat.reply("Really?")
+    assert str(requests[3]["messages"]).count(NOTHING_ARRIVED) == 1, "the second reply has arrived"
+
+
+def test_an_article_from_an_earlier_message_still_counts_as_a_source(talk, monkeypatch):
+    chat, _, _ = talk(reply("See [KB-01]."), reply("As I said, see [KB-01], not [KB-99]."))
+    assert chat.reply("How?").sources == {"KB-01": "Article 1"}
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: [])
+    assert chat.reply("Really?").sources == {"KB-01": "Article 1"}
+
+
+def test_a_follow_up_is_searched_alone_and_together_with_the_question_before(talk, kb, monkeypatch):
+    kb(3, "More.")
+    kb(4, "Still more.")
+    chat, _, _ = talk(*[reply("Yes.")] * 3)
+    hits, searched = chat.index.search("anything", 5), []
+    assert len(hits) == 5, "KB-02 comes in two pieces"
+
+    def search(index, text, k):
+        searched.append(text)
+        return hits[:1] if "\n" not in text else hits
+
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", search)
+    assert chat.reply("Can she look?").hits == hits[:1]
+    assert chat.reply("Change things as well?").hits == hits[:3], "first what the message finds alone, then two more, and nothing twice"
+    chat.reply("And delete?")
+    assert searched == [
+        "Can she look?",
+        "Change things as well?",
+        "Can she look?\nChange things as well?",
+        "And delete?",
+        "Change things as well?\nAnd delete?",
+    ]
+
+
+def test_an_empty_message_costs_nothing(talk):
+    chat, requests, _ = talk()
+    with pytest.raises(UnusableMessage):
+        chat.reply("  ")
+    assert requests == []

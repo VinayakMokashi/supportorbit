@@ -14,6 +14,7 @@ Vinayak is building a customer support agent alone. Public repo: `VinayakMokashi
 - It is read-only. Never edit it, copy it into this repo, or commit it.
 - Steps are spec tasks 1 to 32 in order, plus 2A (support policy) and 33 (tau-bench).
 - Never skip, merge or reorder steps to go faster. Ignore the 4-week schedule: start the next step as soon as the current one passes.
+- Work on one step only. While it waits for a review or for the API, do not start a later one, not even as a draft. If nothing is left to do for it, stop and say what it waits for.
 
 ## Loop for each step
 

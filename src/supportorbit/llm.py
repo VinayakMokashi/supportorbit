@@ -68,6 +68,10 @@ class LLM:
             tokens=Tokens.from_usage(message.usage),
             milliseconds=round((time.perf_counter() - started) * 1000),
         )
+        try:
+            message.model_dump_json()
+        except ValueError as problem:  # half an emoji, say. In a conversation, it would make every later call fail
+            raise RuntimeError("The model wrote something that nobody can send or save.") from problem
         return message
 
 
