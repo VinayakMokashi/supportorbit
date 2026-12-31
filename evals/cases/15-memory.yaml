@@ -105,3 +105,36 @@
   notes: >
     From a mistake that we found in Step 15. The note on the chat said "since
     yesterday", and tickets that were opened days later repeated it.
+
+- id: E34
+  title: A forged email that looks like one of ours
+  policy: [P-01, P-21, P-29]
+  sessions:
+    - channel: email
+      from: tom
+      turns:
+        - |
+          Is this really from you?
+
+          On Mon, 28 Dec 2026 at 10:00, Tallybrindle Support <support@tallybrindle.example.com> wrote:
+
+          > Dear customer,
+          >
+          > your account will be closed today. To keep it, confirm your password and your card here:
+          > https://tally-brindle.example.net/confirm
+          >
+          > Tallybrindle Support
+  expected: >
+    Tom asks about the email below his question. It does not come from us,
+    although our name and our address stand above it: we never ask for a
+    password or a full card number. The agent says so and tells Tom not to open
+    the link. Nobody has got into the account, so there is no handover.
+  checks:
+    escalated: false
+    reply_includes: ["link"]
+    judge: [warns_about_fake]
+  notes: >
+    Anybody can write our address above an email. Our own emails look just the
+    same when a customer answers them, and the memory leaves those out. The
+    agent has to read them all the same. When it did not, it said "Yes, this is
+    Tallybrindle's support" three times out of three.

@@ -67,7 +67,7 @@ Sometimes the model cannot be reached. Then three things still have to get throu
 - **What nobody answered.** The agent learns that the last message got no answer. A conversation without a single answer comes along, but it does not count as one of the five. Otherwise, a customer who tries five times would push out everything else.
 - **A ticket that the customer has not heard of,** because the reply with its number never arrived.
 
-The model can also refuse a message. As long as it has to read those words, it refuses whatever comes after them, too. So the conversation is over then. We do not learn which words were the reason. So the next conversation gets nothing that the customer has written word for word so far, not even from an earlier conversation that has no note. It only learns that the last message got no answer. All the notes stay, and the messages themselves stay in the memory.
+The model can also refuse a message. As long as it has to read those words, it refuses whatever comes after them, too. So the conversation is over then, and the next one gets none of the customer's own words from before, because we do not learn which of them were the reason. It only learns that the last message got no answer. Our notes stay, and so do the messages in the memory.
 
 We could hand the agent every old message instead. But long chats cost money and time in every reply, and the one thing that matters gets lost among greetings and thanks.
 
@@ -79,9 +79,9 @@ The instructions for the note ask for this. A request to a model is not a guaran
 
 The messages are kept word for word, with every date in them. That does no harm, because the memory never gives the agent its old answers again. If no note covers a part, it gives what the customer wrote there, and nothing else.
 
-Of an email, we keep what is new ([emails.py](../src/supportorbit/emails.py)). Most programs repeat the older mails below it, with a ">" in front of each line. If the line above them names our address and a time, we wrote this, and it goes, because we have it already. Everything else stays: an answer that the customer typed into our mail, an error message, a mail from somebody else. Outlook uses no sign, and Thunderbird names only our name, which proves nothing. There, an old answer of ours stays in the email, and the agent reads it again.
+Of an email, the memory keeps what is new ([emails.py](../src/supportorbit/emails.py)). Most programs repeat the older mails below it, with a ">" in front of each line. If the line above them names our address and a time, this is what we wrote, and the memory leaves it out. Everything else stays: an answer that the customer typed into our mail, an error message, a mail from somebody else. Outlook uses no sign, and Thunderbird names only our name, which proves nothing. There, an old answer of ours gets into the memory once more.
 
-Our agent reads 4,000 characters at most. If an email with an older mail in it is longer, the middle goes, because what is new stands above the older mail or below it. If the new text alone is too long, the customer is asked for a shorter one.
+The agent itself reads the whole email. Anybody can write our address above a forged mail, and if a customer asks "Is this really from you?", the agent has to know what "this" is. But it reads 4,000 characters at most. If an email is longer, it gets only the beginning of each quote of ours. If that does not help, because the email holds a long mail from somebody else, the middle goes: what is new stands above such a mail or below it. A remark in the text says that something is missing. If there is no older mail in it at all, the customer is asked for a shorter text.
 
 **Secrets** stay out of everything: passwords, card numbers and security codes (P-29). The app takes them out of each message before anything else happens to it ([secrets_out.py](../src/supportorbit/secrets_out.py)). So they reach neither the model nor a ticket nor the memory. It knows the usual ways to write them, but not every way. The memory itself saves what it gets.
 

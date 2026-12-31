@@ -1,4 +1,4 @@
-"""Finds what is new in an email. Most programs repeat the older mails of the conversation in every answer."""
+"""Reads an email. Most programs repeat the older mails of the conversation in every answer."""
 
 import re
 from itertools import groupby
@@ -11,15 +11,34 @@ OLDER = r"^(?:>|\W{0,9}(?:from|von|de|da) ?:|[^\n@]*@.*:\s*$)"
 GAP = "\n[This email is too long for us, so a part of it is missing here.]\n"
 
 
-def new_part(mail: str) -> str:
-    """The email without the quotes of what we wrote. We know that already.
+def readable(mail: str) -> str:
+    """The email as our agent reads it: all of it, if it is not too long. If it is, what we wrote gets shorter first.
+
+    It cannot simply go. Anybody can write our address above a forged mail, too. When the agent saw nothing of that one
+    and the customer asked "Is this really from you?", it said yes.
+    """
+    text = mail.strip()
+    for most in (3000, 1000, 400, 150, 0):  # 150 is enough for the line that says who wrote it
+        if len(text) > LONGEST:
+            text = new_part(mail, most)
+    room = LONGEST - len(GAP)
+    if len(text) > LONGEST and (older := re.search(OLDER, text[:room], flags=re.M | re.I)):
+        # What is new stands above the older mail or below it. If it is too long itself, the customer has to hear it.
+        above = max(room // 2, older.start())
+        text = text[:above] + GAP + text[len(text) - (room - above) :]
+    return text
+
+
+def new_part(mail: str, most: int = 0) -> str:
+    """The email without the quotes of what we wrote, for the memory and for the search. `most` characters of each may stay.
 
     A quote has a ">" in front of each line, and the line above it says who wrote it. Everything else stays: it can be
     an answer inside the quote, an error message, or a mail from somebody else that the customer wants to show us.
     """
-    mail = re.sub(rf"\r?\n(?=<?{re.escape(OUR_ADDRESS)}>)", " ", mail)  # Gmail likes to begin a new line there
+    text = mail.replace(GAP.strip(), "")  # with our remark in the text, the search finds less
+    text = re.sub(rf"\r?\n(?=<?{re.escape(OUR_ADDRESS)}>)", " ", text)  # Gmail likes to begin a new line there
     kept, ours = [""], False
-    for quoted, block in groupby(mail.splitlines(keepends=True), lambda line: line.startswith(">") or not line.strip()):
+    for quoted, block in groupby(text.splitlines(keepends=True), lambda line: line.startswith(">") or not line.strip()):
         lines = list(block)
         quote = "".join(lines).lstrip()
         if quoted and quote:
@@ -27,18 +46,12 @@ def new_part(mail: str) -> str:
             head = above if above.endswith(":") else first
             if head.endswith(":"):  # if not, an answer stands in the middle, and the quote from above goes on
                 ours = from_us(head)
-                if ours and head == above:
+                if ours and head == above and not most:
                     kept.pop()
-            if ours:
-                continue
+            if ours and len(quote) > most:
+                lines = [quote[:most], GAP] if most else []
         kept += lines
-    new = "".join(kept).strip() or mail.strip()
-    room = LONGEST - len(GAP)
-    if len(new) > LONGEST and (older := re.search(OLDER, new[:room], flags=re.M | re.I)):
-        # What is new stands above the older mail or below it. If it is too long itself, the customer has to hear it.
-        above = max(room // 2, older.start())
-        new = new[:above] + GAP + new[len(new) - (room - above) :]
-    return new
+    return "".join(kept).strip() or mail.strip()
 
 
 def from_us(head: str) -> bool:

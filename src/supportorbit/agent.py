@@ -9,7 +9,7 @@ from threading import RLock
 
 from supportorbit.briefing import not_noted, subject, what_changed, write_briefing
 from supportorbit.config import AGENT_EFFORT
-from supportorbit.emails import new_part
+from supportorbit.emails import new_part, readable
 from supportorbit.kb.answer import CHUNKS, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, text_of
@@ -77,15 +77,15 @@ class Conversation:
     def reply(self, text: str) -> Reply:
         """Answers the next message of the customer."""
         if self.channel == "email":
-            text = new_part(text)  # before we count the characters, because the older mails below it can be long
+            text = readable(text)  # before we count the characters, because the older mails below it can be long
         text = without_secrets(cleaned(text))
         with self.lock:
             if self.record is None:
-                self._begin(text)
+                self._begin(self._new(text))
             elif self.memory.has_ended(self.record, self.clock()):
                 raise ConversationOver("This conversation is over. Please start a new one.")
             else:
-                self._save("customer", text)  # before the answer, because that may never come
+                self._save("customer", self._new(text))  # before the answer, because that may never come
             self.unread.append(text)
             return self._answer("\n\n".join(text for text, _ in groupby(self.unread)))  # after an error, many send the same again
 
@@ -116,6 +116,10 @@ class Conversation:
             self.last_question = "\n".join(subject(talk) for talk in newest_answered(before, 1)).strip()
         self.record = record
 
+    def _new(self, text: str) -> str:
+        """What the memory keeps of a message, and what we search for."""
+        return new_part(text) if self.channel == "email" else text
+
     def _save(self, sender: str, text: str) -> None:
         self.record.messages.append(Message(sender, text, self.clock()))
         try:
@@ -125,7 +129,7 @@ class Conversation:
             raise
 
     def _answer(self, question: str) -> Reply:
-        now, hits = self.clock(), self._search(question)
+        now, hits = self.clock(), self._search(self._new(question))
         if not self.messages:
             # After the first answer, both have to stay as they are, with the date in them. If anything changes in
             # front of what the model has thought, the API refuses the whole conversation.
@@ -219,7 +223,7 @@ class Conversation:
     def _remember(self, question: str, hits: list[Hit], messages: list[dict]) -> None:
         self.messages, self.unread = [*messages], []
         self.articles |= titles(hits)
-        self.last_question = question
+        self.last_question = self._new(question)
 
 
 def newest_answered(talks: list[Record], number: int) -> list[Record]:

@@ -8,7 +8,7 @@ import pytest
 from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS
 from supportorbit.briefing import NO_HISTORY
 from supportorbit.desk import Desk
-from supportorbit.emails import OUR_ADDRESS
+from supportorbit.emails import GAP, OUR_ADDRESS
 from supportorbit.kb.answer import UnusableMessage
 from supportorbit.llm import LLM
 from supportorbit.mcp_client import ToolCall
@@ -329,14 +329,26 @@ def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day
 # --- emails -------------------------------------------------------------------
 
 
-def test_an_email_is_read_without_our_own_mail_below_it(talk):
-    """It does not count for the length, either."""
-    ours = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Is it empty?\n" + "> It goes on and on.\n" * 300
+def test_the_agent_reads_the_whole_email_and_only_what_is_new_goes_into_the_memory_and_the_search(talk, monkeypatch):
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    mail, requests, _ = talk(reply("No."), reply("Yes."), channel="email", address="tom.reyes@example.com")
+    quote = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Your account will be closed."
+    mail.reply(f"Is this from you?\n\n{quote}")
+    mail.reply(f"Sure?\n\n{quote}")
+    for request, question in zip(requests, ("Is this from you?", "Sure?"), strict=True):
+        read = request["messages"][-1]["content"].rpartition("<message>\n")[2].removesuffix("\n</message>")
+        assert read.replace("&lt;", "<").split("\n") == [f"customer: {line}" for line in [question, *quote.split("\n")]]
+    assert [message.text for message in mail.record.messages] == ["Is this from you?", "No.", "Sure?", "Yes."]
+    assert searched == ["Is this from you?", "Sure?", "Is this from you?\nSure?"]
+
+
+def test_the_older_mails_do_not_make_an_email_too_long(talk):
+    ours = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n" + "> It goes on and on.\n" * 300
     mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")
     mail.reply(f"It is still empty.\n\n{ours}\nTom")
-    read = requests[0]["messages"][0]["content"].rpartition("<message>")[2]
-    assert read == "\ncustomer: It is still empty.\ncustomer: Tom\n</message>"
-    assert [message.text for message in mail.record.messages] == ["It is still empty.\n\nTom", "Yes."]
+    assert requests[0]["messages"][0]["content"].endswith(f"\ncustomer: {GAP.strip()}\ncustomer: Tom\n</message>")
+    assert mail.record.messages[0].text == "It is still empty.\n\nTom"
 
 
 def test_a_chat_message_is_read_as_a_whole(talk):

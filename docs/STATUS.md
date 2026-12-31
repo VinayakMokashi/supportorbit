@@ -1,6 +1,6 @@
 # SupportOrbit status
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 ## Where we are
 
@@ -10,7 +10,7 @@ Last updated: 2026-12-31
 
 ## Exact next action
 
-Step 15 on a new branch `step/15-memory` from `main`. Start from its draft (see "Facts a new session should know"), read it again with fresh eyes against PLAN.md, and fit it to the memory as it is now: the review of Step 14 changed it. Then run all free tests and the live ones, record the transcripts, have it reviewed, fix, close. Only then Step 16.
+Step 15 is built and lies on the branch `step/15-memory`. A reviewer has looked at it five times, and the last look led to one more change: the agent reads a whole email, with the older mails in it, and only the memory and the search leave ours out. What is still to do: plant mistakes in the changed code and see whether the tests notice them, run all eval cases and the live tests once with the real model, have the changed parts reviewed, and close the step (points 7 to 9 in [CLAUDE.md](../CLAUDE.md)). Only then Step 16.
 
 ## Open questions for Vinayak
 

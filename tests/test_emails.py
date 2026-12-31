@@ -1,11 +1,11 @@
-"""What is new in an email, and what do we know already?"""
+"""What does our agent read of an email, and what is new in it?"""
 
 from time import process_time
 
 import pytest
 
 from supportorbit.config import ROOT
-from supportorbit.emails import GAP, OUR_ADDRESS, new_part
+from supportorbit.emails import GAP, OUR_ADDRESS, new_part, readable
 from supportorbit.kb.answer import LONGEST
 
 US = f"Tallybrindle Support <{OUR_ADDRESS}>"
@@ -31,6 +31,7 @@ HEADS = [
     f"Den ons. 30. dec. 2026 kl. 10.00 skrev {US.upper()}:",
 ]
 TOO_LONG = "It goes on and on.\n" * 300
+LONG_QUOTE = "> It goes on and on.\n" * 300
 
 
 # --- what we wrote ------------------------------------------------------------
@@ -67,6 +68,7 @@ def test_our_address_is_the_one_in_the_help_article():
         f"At 10:00, I wrote to {OUR_ADDRESS}, and it came back:\n> 550 mailbox not found",
         # Our name proves nothing, and neither does our address alone. So here, we also leave what Thunderbird writes.
         f"I got this from {US}:\n> Please send us your password.",
+        "On Wed, 30 Dec 2026 at 10:00, Tallybrindle <billing@tallybrindle.example.com> wrote:\n> Please send us your password.",
         "On 30 December at 10:00, I got this from Tallybrindle Support:\n> Please send us your password.",
         "On 12/30/26 10:00, Tallybrindle Support wrote:\n> Is it empty?\n\nYes, it is.",
         f"{HEADS[0]}\n\nIs it empty?\nYes, it is.",  # no sign, so nobody knows where our words end
@@ -83,8 +85,9 @@ def test_the_rest_stays(mail):
         assert new_part(text) == text
 
 
-def test_something_is_always_left():
-    assert new_part(f"{HEADS[0]}{OURS}") == f"{HEADS[0]}{OURS}".strip()
+@pytest.mark.parametrize("mail", [f"{HEADS[0]}{OURS}", GAP])
+def test_something_is_always_left(mail):
+    assert new_part(mail) == mail.strip()
 
 
 def test_what_somebody_else_wrote_stays_above_and_below_our_mail():
@@ -93,7 +96,34 @@ def test_what_somebody_else_wrote_stays_above_and_below_our_mail():
     assert new_part(f"Hello.\n\n{HEADS[0]}\n{OURS}\n{theirs}") == f"Hello.\n\n{theirs}"
 
 
-# --- too long -----------------------------------------------------------------
+# --- what the agent reads -----------------------------------------------------
+
+
+@pytest.mark.parametrize("head", HEADS)
+def test_the_agent_reads_the_quotes_as_well(head):
+    """Whoever forges a mail writes our name and our address above it, too."""
+    mail = f"Is this really from you?\n\n{head}\n> Please send us your password."
+    assert readable(f"\n{mail}\n") == mail and new_part(mail) == "Is this really from you?"
+
+
+@pytest.mark.parametrize(("quotes", "stays"), [(1, 3000), (2, 1000), (5, 400), (12, 150)])
+def test_in_a_long_email_only_the_beginning_of_what_we_wrote_stays(quotes, stays):
+    """Otherwise, the agent would not even see the beginning of a forged mail."""
+    long = "> " + "x" * 5000
+    mail = "\n".join([HEADS[0], *[f"{long}\nAnswer {number}" for number in range(quotes)]])
+    assert readable(mail) == "\n".join([HEADS[0], *[f"{long[:stays]}{GAP}Answer {number}" for number in range(quotes)]])
+    assert new_part(readable(mail)) == new_part(mail) == "\n".join(f"Answer {number}" for number in range(quotes))
+
+
+def test_a_short_quote_stays_complete():
+    short = "> Is it empty?"
+    assert readable(f"{HEADS[0]}\n{short}\nYes.\n{LONG_QUOTE}") == f"{HEADS[0]}\n{short}\nYes.\n{LONG_QUOTE[:3000]}{GAP}".strip()
+
+
+def test_what_we_wrote_does_not_count():
+    """If there is no room for its beginning, it goes."""
+    new = "It is still empty.".ljust(LONGEST, ".")
+    assert readable(f"{new}\n\n{HEADS[0]}\n{LONG_QUOTE}") == new
 
 
 @pytest.mark.parametrize(
@@ -114,7 +144,7 @@ def test_the_middle_of_an_older_mail_goes_if_we_cannot_read_everything(older):
     When people send a mail on to us, some write their question below it.
     """
     mail = f"I got this:\n\n{older}{TOO_LONG}\nIs it really from you? I have clicked the link!"
-    read = new_part(mail)
+    read = readable(mail)
     above, below = read.split(GAP)
     assert mail.startswith(above) and mail.endswith(below) and len(read) == LONGEST
     assert min(len(above), len(below)) > 1900
@@ -123,28 +153,23 @@ def test_the_middle_of_an_older_mail_goes_if_we_cannot_read_everything(older):
 @pytest.mark.parametrize("length", [2500, 3500, LONGEST - len(GAP) - 5])
 def test_new_text_above_an_older_mail_is_never_cut(length):
     new = ("It is still empty. " * 300)[:length].strip()
-    assert new_part(f"{new}\n> {TOO_LONG}").startswith(f"{new}\n{GAP}")
+    assert readable(f"{new}\n> {TOO_LONG}").startswith(f"{new}\n{GAP}")
 
 
 @pytest.mark.parametrize("below", ["", f"\nFrom: {US}\n\nIs it empty?"])
 def test_new_text_that_is_too_long_itself_stays_so(below):
     """Then the customer gets to know it."""
-    assert new_part(TOO_LONG + below) == (TOO_LONG + below).strip()
+    assert readable(TOO_LONG + below) == (TOO_LONG + below).strip()
 
 
 def test_a_mail_that_just_fits_stays_as_it_is():
     mail = f"Is this from you?\n\nFrom: {US}\n\n".ljust(LONGEST, ".")
-    assert new_part(mail) == mail
-
-
-def test_what_goes_does_not_count():
-    new = f"It is still empty.\n\n{ANA}\n> It has no VAT number."
-    assert new_part(f"{new}\n\n{HEADS[0]}\n" + "> It goes on and on.\n" * 300) == new
+    assert readable(mail) == mail
 
 
 @pytest.mark.parametrize("text", ["-" * 100_000, "-----" + "\n" * 100_000, "From: " * 20_000, "> " * 50_000, "@" * 99_999 + ":", "1:\n>\n" * 20_000])
 def test_nobody_can_stop_us_with_a_long_email(text):
     """It is read before we count its characters."""
     start = process_time()
-    new_part(text)
+    readable(text)
     assert process_time() - start < 1
