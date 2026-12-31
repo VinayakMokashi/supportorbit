@@ -62,7 +62,7 @@ def test_another_customer_gets_nothing_of_it(desk):
     assert "header row" not in message and "Tom" not in message
 
 
-def test_only_the_newest_conversations_come_along(desk):
+def test_only_the_newest_conversations_come_along(desk, monkeypatch):
     for number in range(EARLIER + 2):
         desk.says(reply("Yes."), note(issue=f"Question {number}."))
         chat = desk.open("chat", "tom")
@@ -70,18 +70,22 @@ def test_only_the_newest_conversations_come_along(desk):
         chat.write_note()
         desk.clock.now += timedelta(hours=1)
     desk.says(reply("Yes."))
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
     desk.open("chat", "tom").reply("Hello?")
     message = first_message(desk)
     found = [message.find(f"Question {number}.") for number in range(EARLIER + 2)]
     assert found[:2] == [-1, -1] and -1 not in found[2:]
     assert found[2:] == sorted(found[2:], reverse=True), "the newest first"
+    assert searched == ["Hello?", f"Question {EARLIER + 1}.\nHello?"], "the search goes on from the newest one"
 
 
 def test_a_test_knows_nothing_of_a_real_conversation(desk):
-    desk.says(reply("Yes."), note(), reply("Yes."), reply("Yes."))
-    chat = desk.open("chat", "tom")
-    chat.reply("My export is empty.")
-    chat.write_note()
+    desk.says(reply("Yes."), note(), *[reply("Yes.")] * 3)
+    over, chat = desk.open("chat", "tom"), desk.open("chat", "tom")
+    over.reply("My export is empty.")
+    over.end()
+    chat.reply("Hello?")
     desk.open("chat", "tom", source="test").reply("Hello?")
     assert "<note" not in first_message(desk)
     assert chat.reply("Hello?").text == "Yes.", "and it does not end the real one"
@@ -264,6 +268,17 @@ def test_the_model_knows_that_nobody_has_read_a_reply_that_could_not_be_saved(de
     [saved] = desk.memory.conversations(TOM, "live")
     assert [message.text for message in saved.messages] == ["The export is broken.", "Hello?", "It is T-1011."]
     assert [ticket.id for ticket in saved.tickets] == ["T-1011"]
+
+
+def test_a_note_that_could_not_be_saved_is_written_again(desk, full_disk):
+    desk.says(reply("Yes."), note(), note(issue="Asks whether it is."))
+    chat = desk.open("chat", "tom")
+    chat.reply("Is it?")
+    full_disk(0)
+    with pytest.raises(sqlite3.OperationalError):
+        chat.write_note()
+    chat.write_note()
+    assert desk.memory.conversations(TOM, "live")[0].issue == "Asks whether it is."
 
 
 # --- the note ----------------------------------------------------------------

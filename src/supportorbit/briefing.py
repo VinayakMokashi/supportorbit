@@ -66,7 +66,7 @@ def subject(record: Record) -> str:
 
 def promise(ticket: Ticket, now: datetime) -> str:
     opened = f"Ticket {ticket.id}, opened {ago(ticket.opened, now)}"
-    if ticket.closed and ticket.closed <= now:
+    if ticket.closed:
         return f"{opened}: the team has finished it."
     passed = "has passed" if due(ticket.opened, ticket.priority) < now else "has not passed yet"
     return f"{opened}: we promised a reply from a person within {REPLY_WITHIN[ticket.priority]}. That time {passed}."

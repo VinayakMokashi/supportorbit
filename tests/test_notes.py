@@ -70,6 +70,19 @@ def test_what_a_lookup_returned_does_not_get_into_the_note():
     assert talk.summary == "Looked up order 48390. It arrives on [left out], [left out]! The customer is happy."
 
 
+def test_the_facts_of_every_order_are_taken_out():
+    returned = SHIPPED | {"order_id": "47107", "status": "returned", "date": "2026-12-12"}
+    text = "One arrives on 3 January, the other was returned on 12 December."
+    assert without_facts(text, [SHIPPED, returned], TODAY) == "One arrives on [left out], the other was [left out] on [left out]."
+
+
+def test_tomorrow_counts_from_the_last_message():
+    """A conversation can go on after midnight."""
+    talk = record("Where is my scanner?", "It comes in three days.")
+    talk.messages.append(Message("customer", "And now?", NOW + timedelta(days=2)))
+    assert written(talk, [SHIPPED], summary="It comes tomorrow.").summary == "It comes [left out]."
+
+
 def test_what_no_lookup_returned_may_stay():
     text = "Exports the invoices from 1 to 31 October. The filter was active, and it worked on Monday."
     assert without_facts(text, [SHIPPED], TODAY) == text
@@ -87,6 +100,10 @@ def test_the_issue_may_say_what_the_customer_says():
     talk = written(record(said, "It says: payment failed, on Sunday. It was $24.00."), [failed], issue=issue, tried=issue, summary=issue)
     assert (talk.issue, talk.tried) == (issue, issue)
     assert talk.summary == "Says that the [left out]. Wants [left out] back before [left out].", "it tells what we found out"
+
+
+def test_capitals_make_no_difference():
+    assert without_facts("Says that it has shipped.", [SHIPPED], TODAY, "It says SHIPPED!") == "Says that it has shipped."
 
 
 def test_a_question_does_not_make_the_answer_true_for_ever():
@@ -118,7 +135,7 @@ def test_the_day_is_taken_out_in_every_usual_form(text):
 
 @pytest.mark.parametrize(
     ("days", "words"),
-    [(0, "today"), (1, "tomorrow"), (-1, "yesterday"), (7, "in a week"), (14, "in two weeks"), (-21, "3 weeks ago"), (-2, "two days ago"), (30, "in 30 days")],
+    [(0, "today"), (1, "tomorrow"), (-1, "yesterday"), (-2, "two days ago"), (30, "in 30 days"), (7, "in a week"), (10, "in a week"), (14, "in two weeks"), (-21, "3 weeks ago")],
 )
 def test_the_day_is_also_taken_out_when_it_is_counted_from_today(days, words):
     order = SHIPPED | {"date": (TODAY + timedelta(days=days)).isoformat()}

@@ -19,8 +19,9 @@ WORD = r"\b(?:password|passcode|passphrase|passwort|kennwort|contraseña|mot de 
 IS = "is|was|ist|war|es|era|est|était"
 QUOTED = "\"[^\"\n]+\"|'[^'\n]+'|“[^”\n]+”|„[^“\n]+“|«[^»\n]+»"
 QUESTION = "how|what|why|when|where|who|can|could|do|does|did|is|are|i|it|my|the|please|help|not|no"  # "Forgot password: how do I..."
-# Six characters or more, with a letter and a digit. But no email address, and no number of a ticket or an article.
-LOOKS_LIKE_ONE = r"(?!\S+@\S+\.\w)(?![A-Z]{1,2}-\d+\b)(?=\S*\d)(?=\S*[a-z])\S{6,}"
+# Six characters or more with a letter and a digit, or six digits. An order number has five. But no email address,
+# and no number of a ticket or an article.
+LOOKS_LIKE_ONE = r"(?!\S+@\S+\.\w)(?![A-Z]{1,2}-\d+\b)(?:(?=\S*\d)(?=\S*[a-z])\S{6,}|\d{6}\S*)"
 PASSWORDS = [
     rf"({WORD}\s*[:=]\s*)(?!(?:{QUESTION})\b)(?:{QUOTED}|\S+)",
     # "My password is wrong" holds no secret. So here it needs a digit or a sign, or it stands in quotes.

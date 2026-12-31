@@ -99,10 +99,7 @@ def from_today(day: date, today: date) -> str:
     days = (day - today).days
     if abs(days) <= 1:
         return {-1: "yesterday", 0: "today", 1: "tomorrow"}[days]
-    spans = [f"{how_many(abs(days))} days"]
-    if days % 7 == 0:
-        spans.append(f"{how_many(abs(days) // 7)} weeks?")
-    return rf"(?:in )?(?:{'|'.join(spans)})(?: ago| from now)?"
+    return rf"(?:in )?(?:{how_many(abs(days))} days|{how_many(abs(days) // 7)} weeks?)(?: ago| from now)?"
 
 
 def how_many(number: int) -> str:

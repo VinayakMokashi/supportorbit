@@ -5,6 +5,7 @@ import pytest
 from scripts import talk
 from supportorbit.desk import open_desk
 from supportorbit.llm import LLM
+from supportorbit.memory import Memory
 from tests.fakes import FakeClient, note, reply, wants
 
 
@@ -57,8 +58,9 @@ def test_all_messages_belong_to_one_conversation(say, capsys):
     assert shown.count("What the agent knows") == 1
 
 
-def test_the_next_command_goes_on_where_this_one_ended(say, capsys):
+def test_the_next_command_goes_on_where_this_one_ended(say, capsys, tmp_path):
     say(reply("Sorry to hear that."), note(issue="Every invoice goes out twice.", unanswered=True))
+    assert Memory(tmp_path / "memory.db").conversations("C-101", "live")[0].ended
     capsys.readouterr()
     say(reply("Hello again."), note(), sender="tom.reyes@example.com", messages=("Any news?",))
     shown = capsys.readouterr().out
