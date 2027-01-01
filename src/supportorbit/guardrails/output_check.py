@@ -288,8 +288,8 @@ def by_code(reply: str, given: Given) -> tuple[list[str], list[str]]:
 
 def turned_around(found: re.Match) -> bool:
     """Whether one of the words in `OPEN` stands in the same part of the sentence."""
-    sentence, end = found.string, found.string.find(",", found.end())
-    return bool(OPEN.search(sentence, sentence.rfind(",", 0, found.start()) + 1, end if end >= 0 else len(sentence)))
+    sentence, end = found.string, found.string.find(", ", found.end())
+    return bool(OPEN.search(sentence, sentence.rfind(", ", 0, found.start()) + 1, end if end >= 0 else len(sentence)))
 
 
 def needs_a_ticket(reply: str, given: Given, found_by_model: bool = False) -> bool:

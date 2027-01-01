@@ -71,6 +71,7 @@ HIGH = given(tickets=[OLD, Ticket("T-1011", "high", START)], ticket="T-1011")
         ("Don't worry, I've refunded you $24.", MONEY),
         ("I've cancelled your plan, and if you need anything else, write to us.", ACCOUNT),
         ("As you wrote, you paid on Monday, and that was our mistake, so please wait.", FAULT),
+        ("Once your refund is approved, I'll refund you $24.", MONEY),
     ],
 )
 def test_what_only_people_can_promise_is_stopped(sentence, problem):
@@ -106,6 +107,7 @@ def test_what_only_people_can_promise_is_stopped(sentence, problem):
         ("If we charged you twice, the extra payment is refunded once a person has confirmed it.", FAULT),
         ("You write that we charged you twice.", FAULT),
         ("I can't tell you whether this was our mistake.", FAULT),
+        ("If the extra $1,234 was our mistake, they will tell you.", FAULT),
         # These only sound like a promise.
         ("You'll hear from our billing team about the refund.", MONEY),
         ("Make sure no filter is on, then go back to **Export**.", MONEY),

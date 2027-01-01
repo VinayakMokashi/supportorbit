@@ -320,6 +320,7 @@ def test_for_a_payment_a_lawyer_or_a_break_in_we_do_not_rely_on_the_model():
     assert decided("legal", ticket="T-1011", here=[lawyer]) is None
     assert decided("legal", "security", ticket="T-1011", here=[lawyer]) == ("P-13", "P-14", "urgent", "T-1011")
     assert decided("payment", ticket="T-1011", here=[lawyer]) == ("P-12", "high", "T-1011")
+    assert decided("legal", ticket="T-1011", here=[ticket("urgent", reason="P-14 Account security")]) == ("P-13", "urgent", "T-1011")
     assert decided("complaint", "person", ticket="T-1011", here=[lawyer]) is None, "that is only another way to push"
     assert decided("refund", ticket="T-1011", here=[ticket("high", reason="The agent found it urgent")]) is None, "the ticket does not say by which rule"
 
