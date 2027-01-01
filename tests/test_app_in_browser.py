@@ -221,22 +221,24 @@ def test_two_visitors_are_served_at_the_same_time_and_each_gets_their_own_answer
 
 
 def test_nothing_can_be_changed_while_the_agent_is_thinking(open_page):
-    page, done = open_page(), threading.Event()
+    page, done = open_page(reply("Hello."), note()), threading.Event()
+    send(page, "Hi", "Hello.")  # now there is a conversation that somebody could end
 
     def slow(**request):
         done.wait(10)
-        return reply("Hello.") if "tools" in request else note()
+        return reply("Press Export.") if "tools" in request else note()
 
     page.model.create = slow
     box = page.get_by_placeholder("Type a message...")
-    write(page, "Hi")
-    expect(page.get_by_test_id("user")).to_contain_text("Hi")
+    write(page, "How do I export?")
+    expect(page.get_by_test_id("user").last).to_contain_text("How do I export?")
+    expect(page.get_by_text("Hello.")).to_be_visible()
     for part in switches(page):
         expect(part).to_be_disabled()
     expect(page.get_by_role("button", name="Stop")).to_have_count(0)  # we pay for the answer anyway
     expect(page.get_by_role("button", name="Clear")).to_have_count(0)  # Gradio's bin. Nothing could lock it
     done.set()
-    expect(page.get_by_text("Hello.")).to_be_visible()
+    expect(page.get_by_text("Press Export.")).to_be_visible()
     expect(box).to_be_focused()  # one can write on without a click
 
 
