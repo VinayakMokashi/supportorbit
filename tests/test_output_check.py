@@ -2,14 +2,14 @@
 
 import json
 import re
-from datetime import date
+from datetime import timedelta
 
 import pytest
 
 from supportorbit.guardrails.output_check import KINDS, Given, Verdict, by_code, check, needs_a_ticket
 from supportorbit.kb.articles import load_articles
 from supportorbit.llm import LLM
-from supportorbit.memory import Message
+from supportorbit.memory import Message, Ticket
 from supportorbit.prompts import output_check_prompt
 from tests.fakes import ORDER, START, FakeClient, reply
 
@@ -19,13 +19,14 @@ MONEY, ACCOUNT, FAULT, TEAM, TIME = (KINDS[kind] for kind in ("money", "account"
 
 def given(message="Hello", **more) -> Given:
     """What the agent had in front of it: our articles, a message of the customer, and nothing else unless the test says so."""
-    nothing = dict(articles=ARTICLES, notes="", said=[Message("customer", message, START)], outputs=[], tickets={}, ticket="", today=date(2026, 12, 31))
+    nothing = dict(articles=ARTICLES, notes="", said=[Message("customer", message, START)], outputs=[], tickets=[], ticket="", now=START)
     return Given(**(nothing | more))
 
 
 NOTHING_ELSE = given()
 AFTER_A_LOOKUP = given("What about order 48213?", outputs=[ORDER])
-HIGH = given(tickets={"T-1010": "2 working days", "T-1011": "1 working day"}, ticket="T-1011")
+OLD = Ticket("T-1010", "normal", START - timedelta(days=7))
+HIGH = given(tickets=[OLD, Ticket("T-1011", "high", START)], ticket="T-1011")
 
 
 @pytest.mark.parametrize(
@@ -252,7 +253,7 @@ def test_an_offer_is_no_promise(reply):
 
 
 def test_a_person_who_has_a_ticket_already_needs_no_other():
-    before = given(tickets={"T-1010": "2 working days"})
+    before = given(tickets=[OLD])
     assert not needs_a_ticket("I'm passing this on. A person will reply.", HIGH)
     assert not needs_a_ticket("I've passed this on as T-1010.", before)
     assert not needs_a_ticket("They will reply within 2 working days.", before)
@@ -268,7 +269,7 @@ def model():
 
 
 def found(kind, passage):
-    return {"kind": kind, "passage": passage}
+    return {"passage": passage, "kind": kind, "why": "", "wrong": True}
 
 
 def test_a_mistake_that_our_code_finds_is_enough(model):
@@ -292,6 +293,11 @@ def test_a_person_who_has_not_been_told_is_no_reason_to_stop_the_reply(model):
     assert check("Somebody will ring you.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True)
     assert check("A person will reply.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True), "a pattern sees this one"
     assert check("A person will reply.", HIGH, LLM(model)) == Verdict()
+
+
+def test_what_the_model_has_thought_about_and_found_to_be_right_is_no_mistake(model):
+    model.mistakes = [[found("time", "They will reply soon.") | {"wrong": False}]]
+    assert check("They will reply soon.", HIGH, LLM(model)) == Verdict()
 
 
 def test_what_the_model_gets_to_read(model):
@@ -322,8 +328,8 @@ Thursday, 31 December 2026
 </today>
 
 <tickets>
-T-1010: a person replies within 2 working days.
-T-1011: a person replies within 1 working day. Opened for this message.
+Ticket T-1010, opened on Thursday, 24 December 2026 (7 days ago): we promised a reply from a person within 2 working days. That time has passed.
+Ticket T-1011, opened on Thursday, 31 December 2026 (today): we promised a reply from a person within 1 working day. That time has not passed yet. It was opened for this message.
 </tickets>
 
 <tools>

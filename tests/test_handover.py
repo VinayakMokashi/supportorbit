@@ -4,7 +4,7 @@ import pytest
 
 from supportorbit.guardrails.handover import HOURS, in_our_words, missing, priority_of, summary
 from supportorbit.guardrails.output_check import by_code, needs_a_ticket
-from supportorbit.memory import Message, Record
+from supportorbit.memory import Message, Record, Ticket
 from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
 from tests.fakes import START, TICKET
 from tests.test_output_check import given
@@ -34,7 +34,7 @@ def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
 @pytest.mark.parametrize("ticket", TICKETS, ids=REPLY_WITHIN)
 def test_our_own_words_would_pass_the_check(ticket):
     text = in_our_words(ticket)
-    context = given(tickets={"T-1011": ticket["reply_within"]}, ticket="T-1011")
+    context = given(tickets=[Ticket("T-1011", ticket["priority"], START)], ticket="T-1011")
     assert by_code(text, context) == [] and not needs_a_ticket(text, context) and missing(text, ticket) == ""
     assert text.endswith(HOURS) == (ticket["priority"] == "urgent")
 

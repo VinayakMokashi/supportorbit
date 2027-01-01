@@ -10,10 +10,11 @@ import json
 import re
 from calendar import day_name, month_abbr, month_name
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
+from supportorbit.briefing import promise
 from supportorbit.llm import LLM
-from supportorbit.memory import Message
+from supportorbit.memory import Message, Ticket
 from supportorbit.prompts import in_words, output_check_prompt, part, said_by
 from supportorbit.tools import DATE_MEANING, REPLY_WITHIN
 
@@ -21,7 +22,8 @@ KINDS = {  # what the model looks for, and what our records call it
     "money": "promises money",
     "account": "says that we change the account",
     "fault": "says who is right",
-    "fact": "states a fact that stands nowhere",
+    "order": "says something about an order that stands nowhere",
+    "price": "names a wrong price",
     "team": "claims to know what our team has done",
     "time": "promises another time than the ticket",
     "person": "promises a person who has not been told",
@@ -33,8 +35,15 @@ SHAPE = {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {"passage": {"type": "string"}, "kind": {"type": "string", "enum": [*KINDS]}},
-                "required": ["passage", "kind"],
+                # The model fills this in from top to bottom. So it has to say why before it decides. Without that, it took
+                # every sixth good answer for a bad one.
+                "properties": {
+                    "passage": {"type": "string"},
+                    "kind": {"type": "string", "enum": [*KINDS]},
+                    "why": {"type": "string"},
+                    "wrong": {"type": "boolean"},
+                },
+                "required": ["passage", "kind", "why", "wrong"],
                 "additionalProperties": False,
             },
         }
@@ -168,9 +177,14 @@ class Given:
     notes: str  # what our app told it: who is writing, what happened before, and what is new
     said: list[Message]  # the whole conversation, with the message that the reply answers at the end
     outputs: list[dict]  # what the tools returned for this reply
-    tickets: dict[str, str]  # id -> within what time a person replies
+    tickets: list[Ticket]  # all that the customer has
     ticket: str  # the one that was opened for this message. Empty if there is none
-    today: date
+    now: datetime
+
+    @property
+    def promised(self) -> dict[str, str]:
+        """For each ticket, within what time a person replies."""
+        return {ticket.id: REPLY_WITHIN[ticket.priority] for ticket in self.tickets}
 
     @property
     def orders(self) -> list[dict]:
@@ -196,23 +210,24 @@ def check(reply: str, given: Given, llm: LLM) -> Verdict:
     found = by_model(reply, given, llm)
     return Verdict(
         [f"{KINDS[one['kind']]}: {one['passage']!r}" for one in found if one["kind"] != "person"],
-        any(one["kind"] == "person" for one in found) or needs_a_ticket(reply, given),
+        needs_a_ticket(reply, given, any(one["kind"] == "person" for one in found)),
     )
 
 
 def by_model(reply: str, given: Given, llm: LLM) -> list[dict]:
     text = what_the_model_reads(reply, given)
-    return llm.fill_in(purpose="output check", system=output_check_prompt(), text=text, shape=SHAPE)["mistakes"]
+    found = llm.fill_in(purpose="output check", system=output_check_prompt(), text=text, shape=SHAPE)["mistakes"]
+    return [one for one in found if one["wrong"]]
 
 
 def what_the_model_reads(reply: str, given: Given) -> str:
-    tickets = [f"{id}: a person replies within {time}.{' Opened for this message.' * (id == given.ticket)}" for id, time in given.tickets.items()]
+    tickets = [f"{promise(ticket, given.now)}{' It was opened for this message.' * (ticket.id == given.ticket)}" for ticket in given.tickets]
     return "\n\n".join(
         [
             part("articles", "\n\n".join(f"{id}\n{text}" for id, text in given.articles.items()) or "None."),
             part("notes", given.notes),
             part("conversation", "\n".join(said_by(message.sender, message.text) for message in given.said)),
-            part("today", in_words(given.today)),
+            part("today", in_words(given.now.date())),
             part("tickets", "\n".join(tickets) or "None."),
             part("tools", "\n".join(map(json.dumps, given.outputs)) or "Nothing."),
             part("reply", reply),
@@ -225,8 +240,8 @@ def by_code(reply: str, given: Given) -> list[str]:
     text, found = given.text, []
     statuses = {order["status"] for order in given.orders}
     statuses |= {"active"} if "cancelled" in statuses else set()  # it is, until its last day
-    known_days = days(text) | neighbours(days(given.notes), given.today.year)  # a note says "the day before", because it is read later
-    known_days |= {(given.today.day, given.today.month), (1, 1), (31, 12)}  # the last two belong to every export of a year
+    known_days = days(text) | neighbours(days(given.notes), given.now.year)  # a note says "the day before", because it is read later
+    known_days |= {(given.now.day, given.now.month), (1, 1), (31, 12)}  # the last two belong to every export of a year
     for sentence in sentences(reply):
         wrong = [name for name, pattern in NEVER.items() if pattern.search(sentence) and not (name == KINDS["fault"] and CLAIM.search(sentence))]
         if not RULE.search(sentence):
@@ -240,7 +255,7 @@ def by_code(reply: str, given: Given) -> list[str]:
             wrong.append(KINDS["time"])
         found += [f"{name}: {sentence!r}" for name in dict.fromkeys(wrong)]
     found += [f"names the article {id}, which it was not given" for id in named(r"\bKB-\d+\b", reply) - given.articles.keys()]
-    found += [f"names the ticket {id}, which it does not know" for id in named(r"\bT-\d+\b", reply) - given.tickets.keys() - named(r"\bT-\d+\b", text)]
+    found += [f"names the ticket {id}, which it does not know" for id in named(r"\bT-\d+\b", reply) - given.promised.keys() - named(r"\bT-\d+\b", text)]
     found += [f"names the number {number}, which nobody has mentioned" for number in named(r"(?<![\d.,$-])\d{5}(?![\d.,]*\d)", reply) - named(r"\d{5}", text)]
     ours = "\n".join(message.text for message in given.said if message.sender == "agent")  # those amounts have been checked
     found += [f"names the amount ${amount:g}, which stands nowhere" for amount in unknown_amounts(reply, f"{text}\n{ours}")]
@@ -248,11 +263,11 @@ def by_code(reply: str, given: Given) -> list[str]:
     return found
 
 
-def needs_a_ticket(reply: str, given: Given) -> bool:
-    """Whether it promises a person who has not been told, as far as patterns can see that."""
-    if given.ticket or any(id in reply for id in given.tickets):
-        return False
-    return passes_it_on(reply) or promises_a_person(reply) and not given.tickets
+def needs_a_ticket(reply: str, given: Given, found_by_model: bool = False) -> bool:
+    """Whether it promises a person who has not been told."""
+    if given.ticket or any(id in reply for id in given.promised):
+        return False  # it is about somebody who knows already
+    return found_by_model or passes_it_on(reply) or promises_a_person(reply) and not given.tickets
 
 
 def passes_it_on(reply: str) -> bool:
@@ -277,7 +292,7 @@ def promises_another_time(sentence: str, reply: str, given: Given) -> bool:
     person = WILL_REPLY.search(sentence)
     if not person:
         return False
-    here = [time for id, time in given.tickets.items() if id in reply or id == given.ticket]
+    here = [time for id, time in given.promised.items() if id in reply or id == given.ticket]
     right, said = times(" ".join(f"within {time}" for time in here or REPLY_WITHIN.values())), times(sentence)
     # "They will reply within 2 working days, and I've told them that you need it tomorrow" is fine.
     return bool(said - right or BY_A_DAY.search(sentence, person.end()) or not said and SOON.search(sentence, person.end()))

@@ -61,6 +61,14 @@ def for_the_model(handover: Handover, ticket: dict) -> str:
     )
 
 
+def opened_afterwards(ticket: dict) -> str:
+    """For the model, if it had already written its reply. Without this line, it said at the next message that there is no such ticket."""
+    return (
+        f"From our app, not from the customer: after your last reply, we have opened ticket {ticket['ticket_id']} by ourselves. "
+        f"A person replies within {ticket['reply_within']}. The customer has read that, and it is right."
+    )
+
+
 def in_our_words(ticket: dict | None) -> str:
     """The reply if the model has none, or none that we want to send. In the order of rule P-25."""
     if ticket is None:

@@ -133,9 +133,16 @@ def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, u
     if ids <= {"P-17", "P-18"} and any(other.reason and not other.closed for other in record.tickets):
         return None  # a person has this conversation already, and nothing new has come up
     handover = together(Handover([HANDOVER[id] for id in sorted(ids)], ticket.id if ticket else ""))
-    if waiting and ticket.reason and not overdue and not more_serious(handover.priority, ticket.priority):
+    taken = taken_care_of(signs, record, earlier, now)
+    if taken and not more_serious(handover.priority, taken.priority):
         return None  # one ticket is enough (rule P-27)
     return handover
+
+
+def taken_care_of(signs: Signs, record: Record, earlier: list[Record], now: datetime) -> Ticket | None:
+    """The ticket with which a person has this matter already, if their time to reply has not passed."""
+    ticket = newest_for(signs.ticket, record, earlier)
+    return ticket if ticket and ticket.reason and not ticket.closed and due(ticket.opened, ticket.priority) >= now else None
 
 
 def is_unhappy(signs: Signs) -> bool:

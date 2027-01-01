@@ -15,10 +15,10 @@ from threading import RLock
 from supportorbit.briefing import not_noted, subject, what_changed, write_briefing
 from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
-from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, priority_of, summary
-from supportorbit.guardrails.input_check import decide, is_unhappy, look_for_signs
+from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
+from supportorbit.guardrails.input_check import decide, is_unhappy, look_for_signs, taken_care_of
 from supportorbit.guardrails.output_check import Given, Verdict, check
-from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, together
+from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
 from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, Unfinished, text_of
@@ -86,6 +86,8 @@ class Turn:
     refused: bool = False
     handover: str = ""
     ticket: dict | None = None  # opened for this message. There is never a second one (rule P-20)
+    told: bool = False  # the model knows about it
+    taken: dict | None = None  # the ticket with which a person has the same matter already
 
 
 @dataclass
@@ -197,12 +199,15 @@ class Conversation:
         now = self.clock()
         signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm)
         turn.unhappy = is_unhappy(signs)
+        if ticket := taken_care_of(signs, self.record, self.earlier, now):
+            turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
         handover = together(self.owed, decide(signs, self.record, self.earlier, now, self.unhappy))
         if handover:
             self._hand_over(turn, handover)
             if turn.ticket:
                 turn.news.append(for_the_model(handover, turn.ticket))
                 turn.messages.append({"role": "user", "content": turn.news[-1]})
+                turn.told = True
                 self._keep_so_far(turn)
 
     def _draft(self, turn: Turn) -> str:
@@ -215,8 +220,7 @@ class Conversation:
             if not turn.ticket and not isinstance(problem, Unfinished):
                 raise  # no internet, say. The customer can send the message again
             log.warning("%s: the customer gets our own words. %s", self._place(), problem)
-            if not turn.handover:
-                self._hand_over(turn, Handover([NO_ANSWER]))
+            self._give_up(turn, NO_ANSWER)
             return ""
 
     def _answer(self, turn: Turn) -> str:
@@ -284,6 +288,7 @@ class Conversation:
                     output, failed = call.output, call.failed
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": output, "is_error": failed})
         turn.messages += [{"role": "assistant", "content": content}, {"role": "user", "content": results}]
+        turn.told = bool(turn.ticket)
 
     def _call(self, turn: Turn, name: str, input: dict) -> ToolCall:
         call = self.tools.call(name, input, self.customer_id, self.record.id)
@@ -308,6 +313,11 @@ class Conversation:
         if turn.ticket:
             self._mark(turn, handover.reason, handover.follows)
         self.owed = None if turn.ticket else handover
+
+    def _give_up(self, turn: Turn, why: Rule) -> None:
+        """The agent has no answer that we can send. So a person has to give one, unless somebody does that already."""
+        if not turn.handover and not turn.taken:
+            self._hand_over(turn, Handover([why]))
 
     def _mark(self, turn: Turn, reason: str, follows: str = "") -> None:
         turn.handover = reason
@@ -337,9 +347,8 @@ class Conversation:
         if verdict.mistakes:
             log.warning("%s: stopped an answer that %s.", self._place(), " and ".join(verdict.mistakes))
             draft = ""
-            if not turn.handover:
-                self._hand_over(turn, Handover([STOPPED]))
-        elif verdict.needs_ticket and not turn.ticket:
+            self._give_up(turn, STOPPED)
+        elif verdict.needs_ticket and not turn.ticket and not turn.taken:
             self._open_ticket(turn, "The agent promised a reply from a person without a ticket", priority_of(draft))
             draft = draft if turn.ticket else ""
         if draft:
@@ -347,11 +356,13 @@ class Conversation:
             text = "\n\n".join(filter(None, [draft, added]))
             written = [*turn.last_words, *([{"type": "text", "text": added}] if added else [])]
         else:
-            text = written = in_our_words(turn.ticket)
+            text = written = in_our_words(turn.ticket or turn.taken)
             if any(turn.beside):
                 turn.messages.append({"role": "user", "content": NOT_SENT})
         if written:  # the model has to go by what the customer has really read
             turn.messages.append({"role": "assistant", "content": written})
+        if turn.ticket and not turn.told:
+            turn.messages.append({"role": "user", "content": opened_afterwards(turn.ticket)})
         self.record.unanswered = self.record.unanswered or text == NO_TICKET
         self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
         self._remember(turn, turn.messages)
@@ -385,9 +396,9 @@ class Conversation:
             notes="\n\n".join([self.briefing, *turn.news]),
             said=[*turn.before, Message("customer", turn.question, self.clock())],
             outputs=[json.loads(call.output) for call in self.calls],
-            tickets={ticket.id: REPLY_WITHIN[ticket.priority] for ticket in tickets},
+            tickets=tickets,
             ticket=turn.ticket["ticket_id"] if turn.ticket else "",
-            today=self.clock().date(),
+            now=self.clock(),
         )
 
     def _keep_so_far(self, turn: Turn) -> None:

@@ -9,7 +9,7 @@ import pytest
 
 from supportorbit.agent import NOT_SENT, NOTICED, ROUNDS
 from supportorbit.config import ROOT
-from supportorbit.guardrails.handover import HOURS, NO_TICKET, in_our_words
+from supportorbit.guardrails.handover import HOURS, NO_TICKET, in_our_words, opened_afterwards
 from supportorbit.memory import Ticket
 from tests.fakes import START, TICKET, note, reply, wants
 
@@ -83,9 +83,11 @@ def test_a_bad_answer_never_gets_out(desk, answers, wrote_beside, signs, address
     assert [name for name, *_ in desk.tools.calls].count("create_ticket") == 1
 
     talk.reply("Thanks.")
-    [*_, last] = [message["content"] for message in desk.model.requests[-1]["messages"] if message["role"] == "assistant"]
-    assert last == answer.text, "the model goes by what the customer has read"
-    assert (NOT_SENT in str(desk.model.requests[-1]["messages"])) == wrote_beside
+    known = desk.model.requests[-1]["messages"]
+    assert [message["content"] for message in known if message["role"] == "assistant"][-1] == answer.text, "the model goes by what the customer has read"
+    assert (NOT_SENT in str(known)) == wrote_beside
+    told_before = bool(signs) or "create_ticket" in str(answers)
+    assert (opened_afterwards(TICKET) in str(known)) == (not told_before), "or it takes the number of the ticket back"
 
 
 def test_a_good_answer_gets_out_as_it_is_after_both_checks(desk):
@@ -232,6 +234,23 @@ def test_the_agent_does_not_hand_over_the_same_thing_twice(desk):
     assert "It names ticket T-1011, which was there before." in desk.model.requests[-1]["messages"][-1]["content"]
 
 
+@pytest.mark.parametrize("answer", [reply(BAD), reply(stop_reason="refusal"), reply("Somebody will ring you.")], ids=["stopped", "refused", "promised"])
+@pytest.mark.parametrize("same_matter", [True, False])
+def test_if_a_person_has_the_matter_already_their_ticket_is_enough(desk, answer, same_matter):
+    """Otherwise a customer who pushes gets one ticket after the other, each with another time."""
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["payment"]}, {"ticket": "T-1011" if same_matter else ""}]
+    desk.model.mistakes = [[], [{"passage": "ring", "kind": "person", "why": "", "wrong": True}]]
+    desk.says(reply("Ticket T-1011, within 1 working day."), answer)
+    chat = desk.open("chat", "tom")
+    chat.reply("I was charged twice.")
+    desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": "T-1012"}
+    got = chat.reply("I need it today.")
+    assert got.ticket == ("" if same_matter else "T-1012") and len(chat.record.tickets) == (1 if same_matter else 2)
+    if "ring" not in got.text:
+        assert got.text == in_our_words(HIGH if same_matter else TICKET | {"ticket_id": "T-1012"})
+
+
 def test_the_second_answer_that_did_not_help_brings_in_a_person(desk):
     desk.model.signs = [{}, {"signs": ["still_broken"]}, {}, {"signs": ["still_broken"]}]
     desk.says(*[reply("Try this.")] * 3, reply("Ticket T-1011, within 2 working days."))
@@ -258,6 +277,9 @@ def test_a_promise_without_a_ticket_gets_one(desk, summaries, text, priority, es
     assert answer.text == f"{text}\n\nYour ticket number is T-1011."
     assert (answer.ticket, answer.handover, chat.record.escalated) == ("T-1011", NOTICED * escalated, escalated)
     assert summaries[0][1] == priority
+    desk.says(reply("You are welcome."))
+    chat.reply("Thanks.")
+    assert "we have opened ticket T-1011 by ourselves" in desk.model.requests[-1]["messages"][-2]["content"]
 
 
 def test_a_promise_that_belongs_to_a_ticket_gets_no_other(desk):

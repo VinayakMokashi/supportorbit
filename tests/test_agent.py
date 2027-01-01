@@ -150,7 +150,7 @@ def test_half_a_tool_call_never_runs(talk, stop_reason):
     chat, _, calls = talk(*[wants("lookup_order", stop_reason=stop_reason)] * 2)
     assert chat.reply("Hello?").text == in_our_words(TICKET)
     assert [name for name, *_ in calls] == ["create_ticket"], "and that one comes from our code"
-    assert [message["role"] for message in chat.messages] == ["user", "assistant"], "the half one is not in there"
+    assert "tool_use" not in str(chat.messages), "the half one is not in there"
 
 
 def test_a_model_that_thinks_for_too_long_tries_again_with_less_effort(talk):
@@ -238,8 +238,9 @@ def test_an_answer_that_came_to_no_end_does_not_end_the_conversation(talk):
     chat, requests, _ = talk(*[reply("I", stop_reason="max_tokens")] * 2, reply("Yes."))
     assert chat.reply("My export is empty.").handover == "The agent could not answer"
     assert chat.reply("Hello?").text == "Yes."
-    _, ours, last = requests[2]["messages"]
+    _, ours, told, last = requests[2]["messages"]
     assert ours["content"] == in_our_words(TICKET), "the model goes by what the customer has read"
+    assert "we have opened ticket T-1011 by ourselves" in told["content"]
     assert last["content"].endswith("<message>\ncustomer: Hello?\n</message>")
 
 

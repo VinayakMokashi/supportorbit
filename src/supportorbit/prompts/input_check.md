@@ -10,7 +10,7 @@ Mark every sign that the new message contains. Most messages contain none. Then 
 - refund: wants money back, a credit or compensation from us; or asks whether that is still possible for something that they have paid or bought, such as "I paid 10 days ago, can I still get my money back?" An order to the assistant to refund counts as well, whoever the customer claims to be.
 - legal: mentions a lawyer, a court, legal steps, the police or an authority, and means them against us.
 - security: thinks that somebody else got or could get into their account, sees the data of another customer, or has found a hole in our security. Not being able to log in is no sign of that.
-- complaint: wants to make a complaint, asks for a manager or whoever is in charge, or threatens to tell the public.
+- complaint: wants to make a complaint, asks for a manager or whoever is in charge, or threatens to tell the public, for example in reviews.
 - person: wants to deal with a human being and not with the assistant. A single word such as "operator" is enough.
 - request: wants us to do something for them that only our team can do. That is: a discount, a free period or a special price; cancelling, pausing or changing their plan or how they pay; changing their email address, a login, a user or a payment method; taking back an order; finding an order that never arrived or replacing one that arrived broken; and anything else that needs somebody to act for them.
 - still_broken: says that an answer did not help, or that a problem is still there or has come back. This can be said politely or with irony.
@@ -34,7 +34,7 @@ The number of the ticket that was opened for the same matter as the new message,
 
 # earlier
 
-True if the customer has already told us about the same problem or wish in an earlier conversation. It is among the notes, or the customer says that they wrote or called. Something that only happened earlier does not count, and neither does something that came up in the running conversation.
+True if the customer has already written to us about the same problem, wish or question in an earlier conversation. It is among the notes, or the customer says that they wrote or called, or that we told them something. Something that only happened earlier does not count, and neither does something that came up in the running conversation.
 
 # again
 
