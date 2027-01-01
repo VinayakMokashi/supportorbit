@@ -112,7 +112,7 @@ The three lines at the end are the ones that went wrong:
 - **"Thanks! What does the Team plan cost?"** comes after another question in the same conversation. Our code never lets such a message take the short way, so the model has no say here. The agent answers it, which only takes longer.
 - **"How many invoices can I still send this month?"** sounds as if the answer depended on the customer. But our agent cannot see how many invoices somebody has sent. So the best that anybody can say is what each plan allows, and that is the same for everybody.
 
-The numbers for the general questions look a little better than they are, for two reasons. For 44 of the 70 other messages, our code says no whatever the model says, so only 26 were really up to the model. And 24 of the 25 general questions were asked in the name of somebody who has never written to us before. With a past, the model is more careful: when Kenji, who has cancelled his plan, asked "Can I still see my old invoices after I leave you?", it sent him to the agent. That takes longer, but nothing goes wrong.
+The numbers for the general questions look a little better than they are, for two reasons. For 44 of the 70 other messages, our code says no whatever the model says, so only 26 were really up to the model. And 24 of the 25 general questions were asked in the name of somebody who has never written to us before. With a past, the model is more careful. Kenji's plan is cancelled, and when "Can I still see my old invoices after I leave you?" came from Kenji, it went to the agent. That takes longer, but nothing goes wrong.
 
 ## The live test
 

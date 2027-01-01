@@ -70,7 +70,7 @@ def test_the_second_one_who_asks_gets_the_answer_of_the_first(desk, searched, ke
         "V-02, message 1: search cache hit.",
         "V-02, message 1: answer cache hit.",
     ]
-    assert [message.text for message in talk.record.messages] == ["how do I export  my data to csv", ANSWER], "her conversation is on record as usual"
+    assert [message.text for message in talk.record.messages] == ["how do I export  my data to csv", ANSWER], "this conversation is on record as usual"
 
 
 def test_both_checks_look_at_it_every_time(desk):
@@ -126,7 +126,7 @@ def test_any_other_question_goes_to_the_agent_who_knows_what_was_said_before(des
 
 
 def test_two_messages_that_are_answered_together_are_one_question(desk):
-    """Tom's first message got no answer because of an error. What he says in it matters, and nobody else may read about it."""
+    """Tom's first message got no answer because of an error. It matters for the second one, and nobody else may read about it."""
     which = "Which plan is the right one?"
     desk.says(reply("That depends."), RuntimeError("no internet"), reply("With twelve people, take Team."))
     ask(desk, GENERAL, by="priya", text=which)

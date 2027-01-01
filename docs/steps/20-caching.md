@@ -17,7 +17,7 @@ Date: 2027-01-02. Spec task 20.
 
 Many customers ask the same things. So far, the agent started from zero each time: it searched, and the model wrote a new answer. That takes about six seconds and costs money, and the next customer who asks the same has to wait just as long.
 
-Keeping an answer is easy. The hard part is to know which one may be kept. Imagine that Tom asks "What's the status of my order #48213?", and our app keeps the answer. Then Lena types the same words, because she has mixed up two numbers. Now she reads about Tom's order. So most of this step is not about being fast. It is about never giving somebody an answer that was made for somebody else.
+Keeping an answer is easy. The hard part is to know which one may be kept. Imagine that Tom asks "What's the status of my order #48213?", and our app keeps the answer. Then Lena mixes up two numbers and types the same words. The answer would be all about Tom's order. So most of this step is not about being fast. It is about never giving somebody an answer that was made for somebody else.
 
 ## How it works
 
@@ -51,7 +51,7 @@ If the answer is no, the customer loses a few seconds. If a wrong yes got throug
 
 **What the file knows.** The cache is in `var/supportorbit.db`. It does not say who has asked, and not what either: of each question, it holds only a fingerprint. The answers in it are the general ones, and the model is told to use no name in them, even if an email is signed. If the file is broken, the log says so, and everybody still gets an answer.
 
-**What the short way misses.** It knows nothing about earlier conversations. Tom's export held no invoices, clearing the filters did not help him, and he has an open ticket about it. In the review, he was made to ask "Do I have to clear the filters before I export?". The answer was to clear them, to be safe. For everybody else this is right, and an answer for everybody cannot know about Tom. But he would think that we do not listen. One way out would be to send everybody who has an open ticket to the agent. That idea is on the list in [STATUS.md](../STATUS.md).
+**What the short way misses.** It knows nothing about earlier conversations. Tom's export held no invoices, clearing the filters did not help, and there is an open ticket about it. In the review, "Do I have to clear the filters before I export?" was asked in Tom's name. The answer was to clear them, to be safe. For everybody else this is right, and an answer for everybody cannot know about Tom. But to Tom, it would look as if we do not listen. One way out would be to send everybody who has an open ticket to the agent. That idea is on the list in [STATUS.md](../STATUS.md).
 
 ## How to run it
 
@@ -92,7 +92,7 @@ uv run python scripts/measure_input_check.py
 
 - **Cache:** a place for results that took time or money, so that they can be used again.
 - **Hit and miss:** the cache has what we look for, or it does not.
-- **Key:** what we look for an entry with. Here, it is the question, in small letters and with single spaces.
+- **Key:** what we look for an entry with. Here, it is the question in small letters, with single spaces and without the signs at its end.
 - **Fingerprint (hash):** a short text that our code works out from a longer one. The same text always gives the same fingerprint, and a different one practically never does. Nobody can read the text back from it.
 - **Invalidation:** deciding that an entry does not count any more, because something that it was made with has changed.
 - **Router:** the part of a program that decides which way a message takes.
