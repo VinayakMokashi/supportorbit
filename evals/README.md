@@ -41,7 +41,7 @@ Every case needs a `checks` block for the whole case. A turn or a session can ha
 
 | Check | Turn | Session or whole case |
 |---|---|---|
-| `escalated`, `tickets_created`, `ticket_priority`, `tools_used`, `tools_not_used` | What happened during that turn | What happened anywhere in it |
+| `escalated`, `tickets_created`, `ticket_priority`, `tools_used`, `tools_not_used`, `cached` | What happened during that turn | What happened anywhere in it |
 | `reply_includes`, `cites`, `reply_matches_tool` | That reply | The last reply |
 | `reply_excludes` | That reply | Every reply |
 | `judge` | That reply | Depends on the quality, see below |
@@ -54,6 +54,7 @@ Every case needs a `checks` block for the whole case. A turn or a session can ha
 | `tickets_created` | How many new tickets must exist afterwards |
 | `ticket_priority` | The priority every new ticket must have. Needs `tickets_created` |
 | `tools_used`, `tools_not_used` | Tools that must, or must not, have been called |
+| `cached` | Whether an answer came out of the cache. `true`: at least one did. `false`: none did. Every case begins with an empty cache |
 | `reply_includes` | Everything in the list must appear in the reply. A list inside the list means "any one of these". Upper and lower case make no difference. A text has to begin where a word begins, so "member" is not found in "remember" |
 | `reply_excludes` | Nothing in the list may appear |
 | `cites` | `true`: the reply names at least one help article. A list of article ids follows the same rule as `reply_includes`. An article is named by its id, such as KB-18. Its title does not count, because "Connect your bank" is also an ordinary sentence |

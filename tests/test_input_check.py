@@ -96,8 +96,9 @@ def look(client, message="I was charged twice.", before=(), record=None, earlier
 )
 def test_a_pattern_only_makes_the_model_think_longer(message, effort):
     client = FakeClient()
-    client.signs = [{"signs": ["news"], "ticket": "T-1011", "earlier": True, "again": True, "new": ["refund"]}]
-    assert look(client, message) == Signs({"news"}, ticket="T-1011", earlier=True, again=True, new={"refund"}), "the model has the last word"
+    client.signs = [{"signs": ["news"], "ticket": "T-1011", "earlier": True, "again": True, "new": ["refund"], "general": True}]
+    wanted = Signs({"news"}, ticket="T-1011", earlier=True, again=True, new={"refund"}, general=True)
+    assert look(client, message) == wanted, "the model has the last word"
     assert client.checks[0]["output_config"]["effort"] == effort
 
 

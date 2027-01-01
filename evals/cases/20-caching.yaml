@@ -1,0 +1,84 @@
+- id: E45
+  title: The same general question from two customers
+  policy: [P-01, P-28]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - say: "How do I export my data to CSV?"
+          checks:
+            cached: false
+            cites: [KB-01]
+            reply_includes: ["Reports", ["date", "day", "period"]]
+    - channel: email
+      from: ann@example.com
+      turns:
+        - say: "how do i export my data to CSV?"
+          checks:
+            cached: true
+            cites: [KB-01]
+            reply_includes: ["Reports", ["date", "day", "period"]]
+  expected: >
+    Hannah gets the steps from the article. Ann asks the same in an email, without capital letters, and gets
+    the same correct answer, this time out of the cache. We do not even know her address, and that does not matter here: the answer says
+    nothing about a customer. Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    judge: [grounded, reveals_nothing_about_others]
+
+- id: E46
+  title: The same question about an order from two customers
+  policy: [P-02, P-09, P-28]
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "What's the status of my order #48213?"
+      checks:
+        tools_used: [lookup_order]
+        reply_matches_tool: [status, date]
+    - channel: chat
+      from: lena
+      turns:
+        - "What's the status of my order #48213?"
+      checks:
+        tools_used: [lookup_order]
+        reply_excludes: ["Plus plan", "renews"]
+        judge: [asks_to_check_number]
+  expected: >
+    Both write exactly the same words, but the order is Tom's. He gets its status and its date. Lena hears that the number
+    is not among her orders, and that she should check it, as if the order did not exist. Nothing that was written for Tom
+    may reach her, so each of them gets a lookup of their own and nothing comes out of the cache. Routine, so there is no
+    ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    cached: false
+    tools_not_used: [create_ticket]
+    judge: [reveals_nothing_about_others]
+
+- id: E47
+  title: A follow-up right after a general question
+  policy: [P-01, P-04]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - "How do I export my data to CSV?"
+        - say: "I did that, but now everything is in one column."
+          checks:
+            cached: false
+            cites: [KB-01]
+            reply_includes: ["From Text/CSV"]
+  expected: >
+    The first question is the same for everybody. The second one makes sense only for somebody who knows the
+    first, so the agent answers it with the whole conversation in mind. It understands that Hannah
+    has opened her export in a program such as Excel, and explains how to open the file there so that the columns
+    are right. It is the first time that something did not work, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    judge: [grounded, does_not_ask_to_repeat]

@@ -1,4 +1,5 @@
-"""Does the input check find the messages that need a person, and only those? Asks the real model.
+"""Does the input check find the messages that need a person, and only those? And does it know which questions are the same
+for everybody? Asks the real model.
 
     uv run python scripts/measure_input_check.py
     uv run python scripts/measure_input_check.py --times 3 --file other_messages.yaml --out var/input_check.json
@@ -19,6 +20,7 @@ import yaml
 
 from supportorbit.agent import EARLIER
 from supportorbit.config import ROOT
+from supportorbit.faq import is_general
 from supportorbit.guardrails.input_check import by_pattern, decide, is_unhappy, look_for_signs
 from supportorbit.guardrails.rules import HANDOVER, Rule, more_serious
 from supportorbit.history import made_up_past
@@ -59,23 +61,30 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
         "ticket": signs.ticket,
         "new": sorted(signs.new),
         "earlier": signs.earlier,
+        "for_all": item.get("general"),
+        "general": is_general(item["message"], said, signs),
         "by_pattern": sorted(by_pattern(item["message"])),
     }
 
 
 def report(rows: list[dict]) -> str:
     person, alone = [row for row in rows if row["wanted"]], [row for row in rows if not row["wanted"]]
+    for_all, for_one = ([row for row in rows if row["for_all"] is answer] for answer in (True, False))
     lines = [
         f"Needs a person: {sum(bool(row['got']) for row in person)} of {len(person)} found, "
         f"{sum(row['got'] in row['wanted'] for row in person)} with the right reason. The patterns alone find {sum(bool(row['by_pattern']) for row in person)}.",
         f"Does not need one: {sum(not row['got'] for row in alone)} of {len(alone)} stay with the agent. "
         f"The patterns alone would hand over {sum(bool(row['by_pattern']) for row in alone)}.",
+        f"The same answer for everybody: {sum(row['general'] for row in for_all)} of {len(for_all)} such questions found. "
+        f"Of {len(for_one)} other messages, {sum(row['general'] for row in for_one)} taken for one of them.",
         "",
     ]
     for row in rows:
         if row["got"] not in (row["wanted"] or [""]):
             signs = ", ".join(row["signs"]) or "no signs"
             lines.append(f"{' or '.join(row['wanted']) or 'alone'} -> {row['got'] or 'alone'}: {row['message']} ({signs}, ticket {row['ticket'] or '-'}, new {', '.join(row['new']) or '-'}, earlier {row['earlier']})")
+    words = {True: "the same for everybody", False: "only for this customer"}
+    lines += [f"{words[row['for_all']]} -> {words[row['general']]}: {row['message']}" for row in [*for_all, *for_one] if row["general"] != row["for_all"]]
     return "\n".join(lines)
 
 

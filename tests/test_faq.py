@@ -105,6 +105,23 @@ def test_what_comes_next_knows_the_question_and_the_answer(desk, searched):
     assert after.cache == "" and searched == [QUESTION, "And only my clients?", f"{QUESTION}\nAnd only my clients?"]
 
 
+def test_the_same_question_again_in_the_same_conversation_is_a_hit_as_well(desk):
+    desk.says(reply(ANSWER))
+    _, talk = ask(desk, GENERAL)
+    again, _ = ask(desk, GENERAL, talk=talk, text=QUESTION.upper())
+    assert (again.text, again.cache) == (ANSWER, "hit")
+
+
+@pytest.mark.parametrize("first", ["There are nine of us.", "What does the Team plan cost?"])
+def test_any_other_question_goes_to_the_agent_who_knows_what_was_said_before(desk, kept, first):
+    """It can matter, even if the question makes sense by itself and the model takes all of it for general."""
+    desk.says(reply("Good to know."), reply("With Team, which is for up to ten."))
+    _, talk = ask(desk, GENERAL, text=first)
+    answer, _ = ask(desk, GENERAL, text="Which plan is the right one?", talk=talk)
+    assert (answer.text, answer.cache, kept()) == ("With Team, which is for up to ten.", "", ["Good to know."])
+    assert first in str(desk.model.requests[-1]["messages"])
+
+
 def test_an_email_gets_the_same_answer_without_the_stars(desk, kept):
     desk.says(reply(ANSWER))
     assert [ask(desk, GENERAL, by=by)[0].text for by in (TOMS_ADDRESS, "priya", "ann@example.com")] == ["Open Reports [KB-01].", ANSWER, "Open Reports [KB-01]."]

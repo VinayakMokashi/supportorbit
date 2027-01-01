@@ -66,6 +66,7 @@ class Checks(Strict):
     ticket_priority: Literal["low", "normal", "high", "urgent"] | None = None
     tools_used: list[Tool] = []
     tools_not_used: list[Tool] = []
+    cached: bool | None = None
     reply_includes: AllOf = []
     reply_excludes: list[str] = []
     cites: Literal[True] | AllOf | None = None
@@ -143,8 +144,9 @@ class Case(Strict):
         turns = [turn for session in self.sessions for turn in session.turns]
         parts = [part.checks for part in [*self.sessions, *turns] if part.checks]
         needed = set().union(*(part.needed_tools() for part in [*parts, self.checks]))
-        if self.checks.escalated is False and any(part.escalated for part in parts):
-            raise ValueError("the case must not be escalated, but one of its checks needs it")
+        for name in ("escalated", "cached"):
+            if getattr(self.checks, name) is False and any(getattr(part, name) for part in parts):
+                raise ValueError(f"the case must not be {name}, but one of its checks needs it")
         tickets = self.checks.tickets_created
         if tickets is not None and any((part.tickets_created or 0) > tickets for part in parts):
             raise ValueError("one part of the case needs more tickets than the whole case allows")

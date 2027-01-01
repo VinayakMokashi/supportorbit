@@ -94,6 +94,18 @@ def test_the_trace_shows_the_notes_as_the_model_got_to_read_them(send):
     assert trace.metadata["log"] == "no tools, 2 earlier conversations"
 
 
+def test_an_answer_for_everybody_was_written_without_the_earlier_conversations(send, desk):
+    """So the trace must not say that the agent knew about them."""
+    first, _ = send("My export is empty.", reply("Sorry."), note())
+    first.end()
+    desk.model.signs = [{"general": True}] * 2
+    for answers in ([reply("Press **Export** [KB-01].")], []):  # new, and then from the cache
+        talk, [_, sources, trace] = send("How do I export?", *answers)
+        assert talk.earlier and sources.content == "- KB-01: Article 1"
+        assert trace.metadata["log"] == "no tools, a general question"
+        assert sections(trace)["Earlier conversations that it knew about"] == "None."
+
+
 def test_a_tool_call_is_in_the_trace_even_if_no_answer_came_after_it(send):
     talk, [text, trace] = send("Where is 48213?", wants("lookup_order", order_id="48213"), RuntimeError("no internet"))
     assert text.content == app.SORRY

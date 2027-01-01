@@ -6,7 +6,6 @@ output check. No reply gets out in any other way, not even one from the cache.
 
 import json
 import logging
-import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
@@ -18,9 +17,9 @@ from supportorbit.briefing import not_noted, subject, what_changed, write_briefi
 from supportorbit.cache import Cache, Kind, same
 from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
-from supportorbit.faq import general_answer, made_with
+from supportorbit.faq import general_answer, is_general, made_with
 from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
-from supportorbit.guardrails.input_check import Signs, decide, is_unhappy, look_for_signs, taken_care_of
+from supportorbit.guardrails.input_check import decide, is_unhappy, look_for_signs, taken_care_of
 from supportorbit.guardrails.output_check import Given, Verdict, check
 from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
 from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
@@ -53,7 +52,6 @@ NOT_SENT = (
 )
 PROMISED = "The agent promised a reply from a person without a ticket"
 NOTICED = "The agent found it urgent"  # why a person takes over if the model asks for one, and our check saw no reason
-NUMBER = re.compile(r"\d\d ?\d{3}|\bT-\d", re.I)  # of an order or a ticket
 
 
 class ConversationOver(Exception):
@@ -215,15 +213,10 @@ class Conversation:
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
         handover = together(self.owed, decide(signs, self.record, self.earlier, now, self.unhappy))
-        if not handover and self._is_general(turn, signs):
+        quotes_us = turn.question != turn.topic  # so this email goes on from an older one
+        if is_general(turn.topic, turn.before, signs) and not (handover or turn.news or self.calls or quotes_us):
             turn.cache = "miss"  # until we find its answer there
         return handover
-
-    def _is_general(self, turn: Turn, signs: Signs) -> bool:
-        """Only the model can tell. But our code knows things that speak against it, and then the model has no say."""
-        about_them = signs.found or signs.ticket or turn.news or self.calls or NUMBER.search(turn.question)
-        quotes_us = turn.question != turn.topic  # this email goes on from an older one
-        return signs.general and not about_them and not quotes_us
 
     def _add_articles(self, turn: Turn) -> None:
         """What the model gets for the message: the briefing or what has changed, the articles, and the message itself."""
