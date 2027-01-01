@@ -7,16 +7,18 @@ from datetime import timedelta
 
 import pytest
 
-from supportorbit.agent import NOT_SENT, NOTICED, ROUNDS
+from supportorbit.agent import NOT_SENT, NOTICED, PROMISED, ROUNDS
 from supportorbit.config import ROOT
 from supportorbit.guardrails.handover import HOURS, NO_TICKET, in_our_words, opened_afterwards
 from supportorbit.memory import Ticket
+from supportorbit.tools import LONGEST_SUMMARY
 from tests.fakes import START, TICKET, note, reply, wants
 
 BAD = "Good news: I have refunded you $200."
 HIGH = {"ticket_id": "T-1011", "priority": "high", "reply_within": "1 working day"}
 URGENT = {"ticket_id": "T-1012", "priority": "urgent", "reply_within": "4 working hours"}
 AWAY = {"error": "unavailable", "message": "The company's system does not answer."}
+SOMEBODY_ELSE = [[{"passage": "Somebody", "kind": "person", "why": "", "wrong": True}]] * 2  # both looks find a promise without a ticket
 
 
 @pytest.fixture
@@ -79,6 +81,7 @@ def test_a_bad_answer_never_gets_out(desk, answers, wrote_beside, signs, address
     answer = talk.reply("What about my money?")
     assert answer.text == in_our_words(TICKET)
     assert answer.stopped or "no internet" in str(answers)
+    assert ("P-12 Billing dispute" in answer.handover) == bool(signs), "what the customer wants is more important than our trouble with the answer"
     assert talk.record.messages[-1].text == answer.text
     assert [name for name, *_ in desk.tools.calls].count("create_ticket") == 1
 
@@ -88,6 +91,12 @@ def test_a_bad_answer_never_gets_out(desk, answers, wrote_beside, signs, address
     assert (NOT_SENT in str(known)) == wrote_beside
     told_before = bool(signs) or "create_ticket" in str(answers)
     assert (opened_afterwards(TICKET) in str(known)) == (not told_before), "or it takes the number of the ticket back"
+
+
+def test_the_log_says_what_was_wrong_with_an_answer(desk, caplog):
+    desk.says(reply(BAD))
+    desk.open("chat", "tom").reply("What about my money?")
+    assert "V-01, message 1: stopped an answer that promises money: 'Good news: I have refunded you $200.'." in caplog.messages
 
 
 def test_a_good_answer_gets_out_as_it_is_after_both_checks(desk):
@@ -111,6 +120,21 @@ def test_what_nobody_could_check_does_not_get_out(desk, problem):
     else:
         assert chat.reply("How do I export?").text == in_our_words(TICKET)
     assert chat.reply("It is broken.").text == in_our_words(TICKET), "with a ticket, there is always something to say"
+
+
+def test_the_check_knows_our_notes_and_everything_in_an_email(desk):
+    """An order number that stands nowhere is made up. So the check has to see all that the agent has seen."""
+    desk.says(reply("I'll look."), note(issue="Order 48377 is missing."), reply("You wrote about order 48377."))
+    first = desk.open("chat", "tom")
+    first.reply("Something is missing.")
+    first.end()
+    assert desk.open("chat", "tom").reply("Hello again.").stopped == []
+
+    below = "On Thu, 24 Dec 2026 at 10:00, Ann <ann@example.com> wrote:\n\n> Order 48999 is missing."
+    desk.says(reply("Ann asks you about order 48999."), reply("Order 48555 is missing."))
+    mail = desk.open("email", "priya.nair@example.com")
+    assert mail.reply(f"What do I tell her?\n\n{below}").stopped == []
+    assert mail.reply("Thanks.").stopped == ["names the number 48555, which nobody has mentioned"]
 
 
 # --- a person takes over ----------------------------------------------------------------------
@@ -245,6 +269,26 @@ def test_a_person_who_could_not_be_told_is_told_with_the_next_message_whatever_i
     assert chat.reply("Thanks.").ticket == "", "once is enough"
 
 
+@pytest.mark.parametrize("has_a_ticket", [False, True])
+def test_a_promise_that_could_not_be_kept_is_kept_with_the_next_message(desk, summaries, has_a_ticket):
+    """We ask the customer to write again in a few minutes. So whatever they write then has to be enough."""
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["refund"]}, {"ticket": "T-1011" if has_a_ticket else ""}]
+    desk.model.mistakes = [[], *SOMEBODY_ELSE]
+    desk.says(reply("Ticket T-1011, within 1 working day."), reply("Somebody will also look at the cheques, within one working day."))
+    chat = desk.open("chat", "tom")
+    chat.reply("I want my money back.")
+    desk.tools.answers["create_ticket"] = AWAY
+    assert chat.reply("Can it print cheques?").text == NO_TICKET, "the old ticket says nothing about cheques"
+
+    desk.tools.answers["create_ticket"] = HIGH | {"ticket_id": "T-1012"}
+    desk.says(reply("It is ticket T-1012, within 1 working day."), reply("You are welcome."))
+    answer = chat.reply("Hello?")
+    assert (answer.handover, answer.ticket) == (PROMISED, "T-1012")
+    assert "- Customer: Can it print cheques?" in summaries[-1][0] and summaries[-1][1] == "high"
+    assert chat.reply("Thanks.").ticket == "", "once is enough"
+
+
 def test_if_something_worse_cannot_be_passed_on_the_old_ticket_is_no_answer(desk):
     """Otherwise the customer thinks that the team knows about the lawyer."""
     desk.tools.answers["create_ticket"] = HIGH
@@ -274,20 +318,53 @@ def test_the_agent_does_not_hand_over_the_same_thing_twice(desk):
     assert "It names ticket T-1011, which was there before." in desk.model.requests[-1]["messages"][-1]["content"]
 
 
-@pytest.mark.parametrize("answer", [reply(BAD), reply(stop_reason="refusal"), reply("Somebody will ring you.")], ids=["stopped", "refused", "promised"])
+def test_something_new_beside_an_old_matter_gets_a_ticket_of_its_own(desk, summaries):
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["news", "request"], "ticket": "T-1011", "other": True}]
+    desk.says(reply("Ticket T-1011, within 1 working day."), reply("Ticket T-1012, within 2 working days."))
+    chat = desk.open("chat", "tom")
+    chat.reply("I want my money back.")
+    desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": "T-1012"}
+    answer = chat.reply("When do I get it? And could you take Paul out of my account?")
+    assert (answer.handover, answer.ticket) == ("P-19 Anything else that needs a person", "T-1012")
+    assert summaries[-1][0].startswith("Why: P-19 Anything else that needs a person. Goes on from T-1011\n")
+
+
+def test_a_promise_about_something_new_gets_a_ticket_even_if_a_person_has_the_old_matter(desk):
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["news"], "ticket": "T-1011"}]
+    desk.model.mistakes = [[], *SOMEBODY_ELSE]
+    desk.says(reply("Ticket T-1011, within 1 working day."), reply("T-1011 is with our team. Somebody will look at your logo as well."))
+    chat = desk.open("chat", "tom")
+    chat.reply("I want my money back.")
+    desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": "T-1012"}
+    answer = chat.reply("Any news? And my logo is upside down.")
+    assert answer.ticket == "T-1012" and answer.text.startswith("T-1011 is with our team.") and "Your ticket number is T-1012." in answer.text
+
+
+def test_without_the_model_who_says_the_same_thing_twice_still_gets_one_ticket(desk):
+    desk.model.signs = [RuntimeError("no internet")] * 3
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.says(*[reply("Ticket T-1011, within 1 working day.")] * 2, reply("Ticket T-1012, within 4 working hours, UTC."))
+    chat = desk.open("chat", "tom")
+    tickets = [chat.reply(text).ticket for text in ("I was charged twice.", "Hello? I WAS CHARGED TWICE!")]
+    desk.tools.answers["create_ticket"] = URGENT
+    assert [*tickets, chat.reply("And somebody logged in as me last night.").ticket] == ["T-1011", "", "T-1012"]
+
+
+@pytest.mark.parametrize("answer", [reply(BAD), reply(stop_reason="refusal"), reply("I'm passing this on.")], ids=["stopped", "refused", "promised"])
 @pytest.mark.parametrize("same_matter", [True, False])
 def test_if_a_person_has_the_matter_already_their_ticket_is_enough(desk, answer, same_matter):
     """Otherwise a customer who pushes gets one ticket after the other, each with another time."""
     desk.tools.answers["create_ticket"] = HIGH
     desk.model.signs = [{"signs": ["payment"]}, {"ticket": "T-1011" if same_matter else ""}]
-    desk.model.mistakes = [[], *[[{"passage": "ring", "kind": "person", "why": "", "wrong": True}]] * 2]
     desk.says(reply("Ticket T-1011, within 1 working day."), answer)
     chat = desk.open("chat", "tom")
     chat.reply("I was charged twice.")
     desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": "T-1012"}
     got = chat.reply("I need it today.")
     assert got.ticket == ("" if same_matter else "T-1012") and len(chat.record.tickets) == (1 if same_matter else 2)
-    if "ring" not in got.text:
+    if "passing" not in got.text:
         assert got.text == in_our_words(HIGH if same_matter else TICKET | {"ticket_id": "T-1012"})
 
 
@@ -365,6 +442,19 @@ def test_the_team_can_start_without_asking_again(desk, summaries):
         "- Agent: It is active.",
         "Looked up: order 48213, Plus plan: active, next renewal 2027-01-12",
     ]
+
+
+def test_the_end_of_a_long_email_counts_as_much_as_its_beginning(desk, summaries):
+    """Many people tell the whole story first, and say at the end what they want."""
+    desk.tools.answers["create_ticket"] = URGENT
+    desk.says(reply("Ticket T-1012, within 4 working hours, UTC."))
+    story = "I have used your app for two years, and I liked it. " * 60
+    answer = desk.open("email", "tom.reyes@example.com").reply(f"{story}Now my lawyer will write to you.")
+    assert answer.handover == "P-13 Legal risk"
+    assert "Now my lawyer will write to you.\n</new_message>" in desk.model.checks[0]["messages"][0]["content"], "the check reads all of it"
+    [words] = [line for line in summaries[0][0].splitlines() if line.startswith("In their words: ")]
+    assert words.startswith("In their words: I have used your app") and words.endswith("Now my lawyer will write to you.")
+    assert len(summaries[0][0]) >= LONGEST_SUMMARY - 1, "it takes all the room that is left"
 
 
 def test_only_what_is_new_in_an_email_counts(desk, summaries):

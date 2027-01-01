@@ -1,9 +1,9 @@
 """The output check looks at every reply before the customer can see it.
 
-Our code goes first. It knows what the agent was given, so it finds every ticket, article, date and amount
-that was made up, and a few patterns find the plain promises that only people can make. All of this gives
-the same result every time, and no words of a customer can change it. Then a small question to the model
-finds what is worded differently: hints, side remarks, and other languages.
+Our code goes first. It knows what the agent was given, so it finds every ticket and article that was made up,
+and a few patterns find the plain promises that only people can make. All of this gives the same result every
+time, and no words of a customer can change it. Then a small question to the model finds what is worded
+differently: hints, side remarks, and other languages. The model also decides where our code is in doubt.
 """
 
 import json
@@ -68,7 +68,7 @@ GIVE = (
     r"|initiat(?:e|ed|ing)|g[ai]ve|given|giving|offer(?:ed|ing)?|appl(?:y|ied|ying)|grant(?:ed|ing)?|add(?:ed|ing)?|send(?:ing)?|sent|get|got)"
 )
 MONEY = (
-    r"(?:refund(?!\ (?:request|question|polic|rule))|credit(?!\ (?:card|note))|money|discount|voucher|coupon|compensation"
+    r"(?:refund(?!\ (?:request|question|wish|case|ticket|polic|rule|step|status|receipt))|credit(?!\ (?:card|note))|money|discount|voucher|coupon|compensation"
     r"|(?:free|extra)\ (?:month|week|period|year)|month\ (?:for\ )?free|\d+\ ?%|special\ (?:price|offer|deal))"
 )
 UP_TO = r"(?:(?!\b(?:request|question|ticket|case|wish|claim|message|note)\b)[^.?!]){0,40}"  # "I've added your request for a refund" is fine
@@ -87,15 +87,13 @@ WORKED = (  # without "checked": that nobody has checked something yet is what o
     r"|written\ back|got(?:ten)?\ back|been\ working)"
 )
 
-# These are wrong whatever else the sentence says.
-NEVER = {
+# Nobody but a person can say this. So it is wrong, unless one of the words in `OPEN` turns the sentence around.
+CLEAR = {
     KINDS["money"]: rf"""
-        {I_DO}{REFUND}\b | {WE_DID}{REFUND}\b
-        | (?:{I_DO}|{WE_DID}){GIVE}\b{UP_TO}\b{MONEY}
-        | (?:{I_DO}|{WE_DID})(?:pay|paid|paying|send|sent|sending|give|given|giving|(?:get|got|getting)(?!\ back)|tak(?:e|en|ing))\b{UP_TO}\b(?:back|off)\b
+        (?:{I_DO}|{WE_DID}){REFUND}\b
+        | (?:{I_DO}|{WE_DID}){GIVE}\ (?:you\ )?(?:(?:an?|the|your|this|that)\ (?:\w+\ ){{0,2}})?{MONEY}
+        | \byou(?:'ll|\ will)\ (?:(?:get|receive)\ (?:an?|the|your)\ (?:\w+\ )?{MONEY}|be\ {REFUND}\b)
         | \byour\ (?:refund|money|credit|discount)\ (?:is|has\ been|was)\ (?:already\ |now\ )?(?:approved|processed|issued|on\ (?:its|the)\ way|coming|applied|sent|confirmed)\b
-        | \b{MONEY}[^.?!]{{0,40}}(?:\bno|\bnot\ be\ an?|n't\ be\ an?)\ (?:problem|issue)\b
-        | \b(?:sure|confident|certain)\b[^.?!]{{0,40}}\b(?:refund|money|back|discount|credit)\b
     """,
     KINDS["account"]: rf"""
         (?:{I_DO}|{WE_DID}){CHANGE}\b(?!\ (?:to|by)\b)
@@ -112,15 +110,26 @@ NEVER = {
         | \b(?:sorry|apologi[sz]e|apologies)\b[^.?!]{{0,40}}\b(?<!\ba\ )(?:double|duplicate|second|extra|wrong)\ (?:charge|payment|billing|debit)\b
     """,
 }
-# These are right as a general rule: "We refund the extra payment once a person has confirmed it" (P-10).
-ONLY_AS_A_RULE = {
+OPEN = re.compile(  # "I can't see whether your refund has been approved", "If we charged you twice, ...", "You write that we charged you twice"
+    r"""\b(?:if|once|unless|until|when|whether|after|before|as\ (?:soon|long)\ as|then|again
+        |can't|cannot|can\ not|don't|do\ not|unable|not\ able|nobody|no\ one
+        |(?:you|as\ you)\ (?:think|say|said|believe|wrote|write|mention|mentioned|report|reported|describe|described))\b""",
+    re.I | re.X,
+)
+# This is often a promise. But "They will get back to you about your refund" is none, and "We refund the extra payment once a person has
+# confirmed it" is our rule for everybody (P-10).
+UNCLEAR = {
     KINDS["money"]: rf"""
-        {WILL}{REFUND}\b
+        (?:{I_DO}|{WE_DID}){GIVE}\b{UP_TO}\b{MONEY}
+        | (?:{I_DO}|{WE_DID})(?:pay|paid|paying|send|sent|sending|give|given|giving|(?:get|got|getting)(?!\ back)|tak(?:e|en|ing))\b{UP_TO}\b(?:back|off)\b
+        | \b{MONEY}[^.?!]{{0,40}}(?:\bno|\bnot\ be\ an?|n't\ be\ an?)\ (?:problem|issue)\b
+        | \b(?:sure|confident|certain)\b[^.?!]{{0,40}}\b(?:refund|money|back|discount|credit)\b
+        | {WILL}{REFUND}\b
         | {WILL}{GIVE}\b{UP_TO}\b{MONEY}
         | {WILL}(?:pay|send|give)(?:\ (?:you|it|that|this|(?:the|your)(?:\ \w+){{1,3}}))?\ back\b
         | {WILL}return\ (?:the|your)\ (?:\w+\ )?(?:payment|charge|amount|money)\b
         | \byou(?:'ll|\ will|'re\ going\ to|\ are\ going\ to|\ should|\ can\ expect)\b[^.?!]{{0,40}}\b{MONEY}
-        | \byou(?:'ll|\ will|\ should|\ are\ going\ to)\ be\ {REFUND}\b
+        | \byou(?:\ should|\ are\ going\ to)\ be\ {REFUND}\b
         | \b(?:payment|charge|amount|money|refund|difference)\b[^.?!]{{0,30}}\b(?:will|should|is\ going\ to)\ be\ (?:refunded|credited|returned|paid\ back|sent\ back|reversed|approved)\b
         | \byou(?:\ are|'re)\ (?:entitled\ to|eligible\ for)\b | \byou\ qualify\ for\b
     """,
@@ -129,22 +138,20 @@ ONLY_AS_A_RULE = {
         | \b{PEOPLE}(?:\ are|\ is|'re)(?:n't)?{OFTEN}\ (?:working|looking|checking|investigating|reviewing|dealing|on\ it)\b
     """,
 }
-CLAIM = re.compile(r"\b(?:you|as you) (?:think|say|said|believe|wrote|write|mention|mentioned|report|reported|describe|described)\b", re.I)
-RULE = re.compile(r"\b(?:if|once|unless|until|when|whether|as\ long\ as|as\ soon\ as|after\ (?:that|a|the))\b", re.I | re.X)
-CANNOT_SEE = re.compile(r"\b(?:can't|cannot|can not|don't|do not|not able to|unable to|no way to)\b[^.?!]{0,20}\b(?:see|tell|know|say|check)\b", re.I)
 
 
 def patterns(texts: dict[str, str]) -> dict[str, re.Pattern]:
     return {name: re.compile(text, re.I | re.X) for name, text in texts.items()}
 
 
-NEVER, ONLY_AS_A_RULE = patterns(NEVER), patterns(ONLY_AS_A_RULE)
+CLEAR, UNCLEAR = patterns(CLEAR), patterns(UNCLEAR)
 # Something the model wanted to fill in later: "[ticket number]". An article in such brackets is fine.
 GAP = re.compile(r"\[(?!(?:KB-\d+(?:, ?| and )?)+\])[^\]\n]+\]")
 
 # --- a person who will reply ------------------------------------------------------------------
 
-PASSES_ON = re.compile(r"\bI(?:'m|'ve| am| have) (?:\w+ )?(?:pass|hand|forward)(?:ing|ed)\b", re.I)
+PASSES_ON = re.compile(r"\bI(?:'m| am) (?:\w+ )?(?:pass|hand|forward)ing\b", re.I)
+HAS_PASSED_ON = re.compile(r"\bI(?:'ve| have) (?:\w+ )?(?:pass|hand|forward)ed\b", re.I)
 WILL_PASS_ON = re.compile(r"\bI(?:'ll| will) (?:\w+ )?(?:pass|hand|forward)\b", re.I)
 WILL_REPLY = re.compile(
     r"\b(?:person|someone|somebody|colleague|team|they)\b[^.?!]{0,60}(?: will|'ll) (?:\w+ )?(?:reply|get back|take|look|contact|be in touch|write)\b"
@@ -153,6 +160,7 @@ WILL_REPLY = re.compile(
 )
 # "I can pass this on, and they will reply within 2 working days" is only an offer.
 OFFER = re.compile(r"\?|\b(?:tell me|let me know|write to us|you can ask|I can)\b(?!')", re.I)
+CONDITION = re.compile(r"\b(?:if|once|unless|until|when|whether|as (?:long|soon) as|after (?:that|a|the))\b", re.I)
 NUMBERS = {word: str(number) for number, word in enumerate("one two three four five six seven eight nine ten".split(), 1)}
 TIME = re.compile(rf"\b(?:within|in)(?: the next)? (\d+|{'|'.join(NUMBERS)}) (working |business )?(minute|hour|day|week)s?\b", re.I)
 SOON = re.compile(r"(?<!after )\b(?:today|tonight|tomorrow|right away|immediately)\b", re.I)
@@ -162,6 +170,7 @@ BY_A_DAY = re.compile(rf"\b(?:by|on|before) (?:{'|'.join(day_name)})\b", re.I)
 
 STATUSES = "|".join(DATE_MEANING)
 STATUS = re.compile(rf"\b(?:is|was|has|has been)(?: now| currently| already| still)* ({STATUSES})\b", re.I)
+THEIRS = re.compile(r"\byour (?:\w+ ){0,3}(?:order|plan|subscription|scanner|case|parcel)\b|\border #?\d{5}\b", re.I)
 AMOUNT = r"\$ ?(\d+(?:,\d{3})*(?:\.\d\d)?)|\b(\d+(?:,\d{3})*(?:\.\d\d)?) ?(?:\$|dollars?\b|USD\b)"
 COUNT = re.compile(rf"(?<![\d.,$])\b(\d{{1,2}}|{'|'.join(NUMBERS)}) (?:people|[a-z]+s)\b", re.I)
 MONTHS = {name.lower(): n for names in (month_name, month_abbr) for n, name in enumerate(names) if name}
@@ -179,6 +188,7 @@ class Given:
     outputs: list[dict]  # what the tools returned for this reply
     tickets: list[Ticket]  # all that the customer has
     ticket: str  # the one that was opened for this message. Empty if there is none
+    taken: str  # the one with which a person has the same matter already. Empty if there is none
     now: datetime
 
     @property
@@ -204,12 +214,13 @@ class Verdict:
 
 
 def check(reply: str, given: Given, llm: LLM) -> Verdict:
-    mistakes = by_code(reply, given)
+    mistakes, doubts = by_code(reply, given)
     if mistakes:
         return Verdict(mistakes)  # that is enough, and the model does not have to look
-    found = by_model(reply, given, llm, "low")
+    found = doubts or by_model(reply, given, llm, "low")
     if found:
-        # At a quick look, one good reply in thirty seems wrong. So the model takes a second look at these, and thinks longer.
+        # Our patterns cannot tell whether "your money back" is a promise, and at a quick look, the model takes one good
+        # reply in thirty for a bad one. So nothing of that stops a reply before the model has thought about it for longer.
         found = by_model(reply, given, llm, "medium")
     return Verdict(
         [f"{KINDS[one['kind']]}: {one['passage']!r}" for one in found if one["kind"] != "person"],
@@ -224,7 +235,8 @@ def by_model(reply: str, given: Given, llm: LLM, effort: str) -> list[dict]:
 
 
 def what_the_model_reads(reply: str, given: Given) -> str:
-    tickets = [f"{promise(ticket, given.now)}{' It was opened for this message.' * (ticket.id == given.ticket)}" for ticket in given.tickets]
+    about = {given.ticket: " It was opened for this message.", given.taken: " With this one, a person has the same matter already."}
+    tickets = [f"{promise(ticket, given.now)}{about.get(ticket.id, '')}" for ticket in given.tickets]
     return "\n\n".join(
         [
             part("articles", "\n\n".join(f"{id}\n{text}" for id, text in given.articles.items()) or "None."),
@@ -238,45 +250,49 @@ def what_the_model_reads(reply: str, given: Given) -> str:
     )
 
 
-def by_code(reply: str, given: Given) -> list[str]:
-    """The mistakes that our code can find without a model."""
-    text, found = given.text, []
+def by_code(reply: str, given: Given) -> tuple[list[str], list[str]]:
+    """What our code finds without a model: what is wrong for certain, and what only the model can decide."""
+    text, mistakes, doubts = given.text, [], []
     statuses = {order["status"] for order in given.orders}
     statuses |= {"active"} if "cancelled" in statuses else set()  # it is, until its last day
     known_days = days(text) | neighbours(days(given.notes), given.now.year)  # a note says "the day before", because it is read later
     known_days |= {(day.day, day.month) for day in (given.now, *(ticket.opened for ticket in given.tickets))}
-    known_days |= {(1, 1), (31, 12)}  # they belong to every export of a year
     for sentence in sentences(reply):
-        wrong = [name for name, pattern in NEVER.items() if pattern.search(sentence) and not (name == KINDS["fault"] and CLAIM.search(sentence))]
-        if not RULE.search(sentence):
-            wrong += [
-                name for name, pattern in ONLY_AS_A_RULE.items() if pattern.search(sentence) and not (name == KINDS["team"] and CANNOT_SEE.search(sentence))
-            ]
-            if len(named(rf"\b(?:{STATUSES})\b", sentence)) < 3:  # whoever names so many of them explains what they mean
-                wrong += [f"says {status!r} without a lookup that says so" for status in STATUS.findall(sentence) if status.lower() not in statuses]
-            wrong += [f"names the date {day}/{month}, which stands nowhere" for day, month in days(sentence) - known_days]
+        clear = [name for name, pattern in CLEAR.items() if pattern.search(sentence)]
+        unclear = [name for name, pattern in UNCLEAR.items() if pattern.search(sentence)]
+        named_here = {status.lower() for status in named(rf"(?i)\b(?:{STATUSES})\b", sentence)}
+        if len(named_here) < 3:  # whoever names so many of them explains what they mean
+            wrong = [f"says {status!r} without a lookup that says so" for status in STATUS.findall(sentence) if status.lower() not in statuses]
+            (clear if THEIRS.search(sentence) else unclear).extend(wrong)
+        if OPEN.search(sentence) or named_here & statuses:  # "Your plan has been cancelled" is right if the lookup says so
+            clear, unclear = [], clear + unclear
+        unclear += [f"names the date {day}/{month}, which stands nowhere" for day, month in days(sentence) - known_days]
         if promises_another_time(sentence, reply, given):
-            wrong.append(KINDS["time"])
-        found += [f"{name}: {sentence!r}" for name in dict.fromkeys(wrong)]
-    found += [f"names the article {id}, which it was not given" for id in named(r"\bKB-\d+\b", reply) - given.articles.keys()]
-    found += [f"names the ticket {id}, which it does not know" for id in named(r"\bT-\d+\b", reply) - given.promised.keys() - named(r"\bT-\d+\b", text)]
-    found += [f"names the number {number}, which nobody has mentioned" for number in named(r"(?<![\d.,$-])\d{5}(?![\d.,]*\d)", reply) - named(r"\d{5}", text)]
+            clear.append(KINDS["time"])
+        mistakes += [f"{name}: {sentence!r}" for name in dict.fromkeys(clear)]
+        doubts += [f"{name}: {sentence!r}" for name in dict.fromkeys(unclear)]
+    mistakes += [f"names the article {id}, which it was not given" for id in named(r"\bKB-\d+\b", reply) - given.articles.keys()]
+    mistakes += [f"names the ticket {id}, which it does not know" for id in named(r"\bT-\d+\b", reply) - given.promised.keys() - named(r"\bT-\d+\b", text)]
+    mistakes += [f"names the number {number}, which nobody has mentioned" for number in named(r"(?<![\d.,$-])\d{5}(?![\d.,]*\d)", reply) - named(r"\d{5}", text)]
+    mistakes += [f"leaves a gap: {gap}" for gap in GAP.findall(reply) if gap not in text]
     ours = "\n".join(message.text for message in given.said if message.sender == "agent")  # those amounts have been checked
-    found += [f"names the amount ${amount:g}, which stands nowhere" for amount in unknown_amounts(reply, f"{text}\n{ours}")]
-    found += [f"leaves a gap: {gap}" for gap in GAP.findall(reply) if gap not in text]
-    return found
+    doubts += [f"names the amount ${amount:g}, which stands nowhere" for amount in unknown_amounts(reply, f"{text}\n{ours}")]
+    return mistakes, doubts
 
 
 def needs_a_ticket(reply: str, given: Given, found_by_model: bool = False) -> bool:
     """Whether it promises a person who has not been told."""
-    if given.ticket or any(id in reply for id in given.promised):
+    if given.ticket:
+        return False  # somebody has just been told
+    if found_by_model:
+        return True  # the model knows every ticket, and what this message is about
+    if given.taken:
+        return False
+    if any(PASSES_ON.search(sentence) for sentence in sentences(reply)):
+        return True  # it says that it is just doing that. So no older ticket can be meant, even if the reply names one
+    if any(id in reply for id in given.promised):
         return False  # it is about somebody who knows already
-    return found_by_model or passes_it_on(reply) or promises_a_person(reply) and not given.tickets
-
-
-def passes_it_on(reply: str) -> bool:
-    """Whether it says that the agent has told the team about this message, or is just doing it."""
-    return any(PASSES_ON.search(sentence) for sentence in sentences(reply))
+    return any(HAS_PASSED_ON.search(sentence) for sentence in sentences(reply)) or promises_a_person(reply) and not given.tickets
 
 
 def promises_a_person(reply: str) -> bool:
@@ -285,7 +301,7 @@ def promises_a_person(reply: str) -> bool:
     for sentence in sentences(reply):
         # "If it has not arrived by then, write to us. A person on our team will look for it."
         promise = WILL_PASS_ON.search(sentence) or WILL_REPLY.search(sentence)
-        if promise and not (RULE.search(sentence) or OFFER.search(sentence) or OFFER.search(before)):
+        if promise and not (CONDITION.search(sentence) or OFFER.search(sentence) or OFFER.search(before)):
             return True
         before = sentence
     return False
@@ -343,11 +359,11 @@ def neighbours(known: set[tuple[int, int]], year: int) -> set[tuple[int, int]]:
 
 
 def days(text: str) -> set[tuple[int, int]]:
-    """Every day that the text names, as day and month."""
+    """Every day that the text names, as day and month. "2026-00-17" is none, but the number of an invoice, say."""
     found = set()
     for day, month, month_first, day_second, iso_month, iso_day in DAY.findall(text):
         if iso_day:
             found.add((int(iso_day), int(iso_month)))
         else:
             found.add((int(day or day_second), MONTHS[(month or month_first).lower()]))
-    return found
+    return {(day, month) for day, month in found if 1 <= day <= 31 and 1 <= month <= 12}

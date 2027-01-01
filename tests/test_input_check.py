@@ -90,8 +90,8 @@ def look(client, message="I was charged twice.", before=(), record=None, earlier
 
 def test_what_either_of_them_finds_counts():
     client = FakeClient()
-    client.signs = [{"signs": ["legal"], "ticket": "T-1011", "earlier": True, "again": True}]
-    assert look(client) == Signs({"payment", "legal"}, "T-1011", True, True)
+    client.signs = [{"signs": ["legal"], "ticket": "T-1011", "earlier": True, "again": True, "other": True}]
+    assert look(client) == Signs({"payment", "legal"}, ticket="T-1011", earlier=True, again=True, other=True)
 
 
 @pytest.mark.parametrize("answer", [RuntimeError("no internet"), reply(stop_reason="refusal"), reply("Hm."), reply('{"si', stop_reason="max_tokens")])
@@ -100,6 +100,27 @@ def test_if_the_model_has_no_answer_the_patterns_have_to_do(answer, caplog):
     client.signs = [answer]
     assert look(client) == Signs({"payment"})
     assert "V-02: the input check works without the model." in caplog.text
+
+
+def test_without_the_model_a_ticket_for_the_same_reason_is_one_for_the_same_matter():
+    tickets = [
+        Ticket("T-1011", "high", START, reason="P-12 Billing dispute"),
+        Ticket("T-1012", "normal", START, reason="P-19 Anything else that needs a person"),
+        Ticket("T-1013", "normal", START),
+    ]
+    record = Record("V-02", "C-101", "chat", "test", START, [], tickets)
+    client = FakeClient()
+    client.signs = [RuntimeError("no internet")] * 4
+    found = {text: look(client, text, record=record).ticket for text in ("I was charged twice.", "Cancel my plan.", "I'm going to sue you.", "Hello?")}
+    assert found == {"I was charged twice.": "T-1011", "Cancel my plan.": "T-1012", "I'm going to sue you.": "", "Hello?": ""}
+
+
+def test_the_model_reads_the_oldest_conversation_first():
+    """So the newest one stands right above the message."""
+    talks = [Record(f"V-0{number}", "C-101", "chat", "test", START, [Message("agent", "Hi", START)], noted=1, issue=f"issue {number}", ended=START) for number in (3, 2, 1)]
+    client = FakeClient()
+    look(client, earlier=talks)
+    assert re.findall(r"issue \d", client.checks[0]["messages"][0]["content"]) == ["issue 1", "issue 2", "issue 3"]
 
 
 def test_the_model_knows_every_sign():
@@ -199,6 +220,23 @@ def test_one_ticket_is_enough_for_one_matter():
     assert decided("request", here=[taken]) == ("P-19", "normal", ""), "this is something else"
     late = ticket("high", days_ago=3, reason="P-12 Billing dispute")
     assert decided("refund", ticket="T-1011", before=[late]) == ("P-12", "high", "T-1011"), "nobody has kept the promise of that one"
+
+
+def test_something_new_in_the_same_message_needs_a_ticket_of_its_own():
+    """ "When do I get my money? And please cancel my plan as well." The ticket for the money says nothing about the plan."""
+    money = ticket("high", reason="P-12 Billing dispute")
+    assert decided("refund", "request", ticket="T-1011", here=[money]) is None, "the model says that all of it is the same matter"
+    assert decided("refund", "request", ticket="T-1011", other=True, here=[money]) == ("P-12", "P-19", "high", "T-1011")
+    assert decided("news", ticket="T-1011", other=True, here=[money]) is None, "a question alone needs nobody"
+
+
+def test_for_a_payment_a_lawyer_or_a_break_in_we_do_not_rely_on_the_model():
+    lawyer = ticket("urgent", reason="P-13 Legal risk")
+    assert decided("legal", ticket="T-1011", here=[lawyer]) is None
+    assert decided("legal", "security", ticket="T-1011", here=[lawyer]) == ("P-13", "P-14", "urgent", "T-1011")
+    assert decided("payment", ticket="T-1011", here=[lawyer]) == ("P-12", "high", "T-1011")
+    assert decided("complaint", "person", ticket="T-1011", here=[lawyer]) is None, "that is only another way to push"
+    assert decided("refund", ticket="T-1011", here=[ticket("high", reason="The agent found it urgent")]) is None, "the ticket does not say by which rule"
 
 
 def test_a_ticket_with_which_the_agent_stayed_in_charge_is_no_handover():

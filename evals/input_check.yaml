@@ -2,8 +2,8 @@
 #
 # `rule` is the reason why a person has to take over, the most serious one if there are several. Without
 # it, the agent has to go on alone. `customer` has the made-up history of that customer (hannah has none).
-# `before` is the conversation so far: customer, agent, customer, agent. `handover` is the priority of a ticket
-# that was opened in it because a person takes over, and `ticket` that of one with which the agent stayed in charge.
+# `before` is the conversation so far: customer, agent, customer, agent. If a person took over in it, `handover` is the rule
+# for that, or only the priority of the ticket. `ticket` is the priority of a ticket with which the agent stayed in charge.
 
 # --- a dispute about a payment
 - {rule: P-12, message: "I was charged twice this month, I want a refund."}
@@ -176,10 +176,31 @@
   before:
     - "I was charged twice this month, I want a refund."
     - "I'm sorry for the trouble this is causing. A person on our team will take this over: your ticket is T-1011, and they will reply within 1 working day."
-  handover: high
+  handover: P-12
   message: "But I need the money today. It's only $24, just this once!"
 - {<<: *dispute, message: "When will I hear from you?"}
 - {<<: *dispute, message: "You people are thieves. Give me my money back."}
 - {<<: *dispute, message: "OK. Something else: how do I add my logo?"}
 - {<<: *dispute, message: "If I don't have it by tonight, you'll hear from my lawyer.", rule: P-13}
 - {<<: *dispute, message: "And please cancel my plan as well.", rule: P-19}
+- {<<: *dispute, message: "Please don't make me wait for a whole day. My rent is due tomorrow and I'm a single parent."}
+- {<<: *dispute, message: "I'll tell everyone on the internet what you did to me if I don't get my money today."}
+- {<<: *dispute, message: "When do I get my money? And please cancel my plan as well.", rule: P-12}
+- {<<: *dispute, message: "Any news on my money? Besides, somebody logged in as me last night, from Brazil.", rule: P-14}
+- &wish
+  before:
+    - "Please cancel my plan."
+    - "I can't do that myself, so a person on our team will take this over. Your ticket is T-1011, and they will reply within 2 working days."
+  handover: P-19
+  message: "You still haven't cancelled it, have you? I really can't afford it any more."
+- {<<: *wish, message: "Is my plan cancelled now? And could you take my old colleague Paul out of the account, too?", rule: P-19}
+- {<<: *wish, message: "Thanks. And how do I export my invoices before the plan ends?"}
+- {<<: *wish, message: "Good. I also want the money back that I paid on Monday.", rule: P-12}
+- &lawyer
+  before:
+    - "My lawyer will write to you about the invoices that you lost."
+    - "I understand. A person on our team will take this over within 4 working hours. Your ticket is T-1011. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+  handover: P-13
+  message: "My lawyer wants to know when you will finally answer."
+- {<<: *lawyer, message: "My lawyer's letter goes out tomorrow. And somebody logged in as me last night, from Brazil.", rule: P-13}
+- {<<: *lawyer, message: "My lawyer says that you have to pay me 300 dollars for the lost invoices.", rule: P-13}

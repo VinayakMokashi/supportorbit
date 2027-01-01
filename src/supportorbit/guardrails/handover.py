@@ -4,7 +4,8 @@ import re
 from datetime import datetime
 
 from supportorbit.briefing import day_of, subject
-from supportorbit.guardrails.rules import Handover
+from supportorbit.guardrails.output_check import times
+from supportorbit.guardrails.rules import MOST_SERIOUS_FIRST, Handover
 from supportorbit.memory import Message, Person, Record
 from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
 
@@ -29,24 +30,28 @@ def summary(
     """Everything that rule P-26 asks for, so that the customer does not have to begin again."""
     channel = "in the chat" if record.channel == "chat" else "by email"
     who = f"{person.name}, {channel}" if person else f"{record.customer}, {channel}. We do not know who this is."
-    parts = [f"Why: {why}", f"Who: {who}", f"In their words: {short(message, 700)}"]
+    first, more = [f"Why: {why}", f"Who: {who}"], []
     if before:
-        parts += ["Before that:", *(f"- {said.sender.capitalize()}: {short(said.text, 200)}" for said in before[-4:])]
+        more += ["Before that:", *(f"- {said.sender.capitalize()}: {short(said.text, 200)}" for said in before[-4:])]
     for order in looked_up:
-        parts.append(f"Looked up: order {order['order_id']}, {order['item']}: {order['status']}, {order['date_meaning']} {order['date']}")
+        more.append(f"Looked up: order {order['order_id']}, {order['item']}: {order['status']}, {order['date_meaning']} {order['date']}")
     if earlier:
-        parts.append("Earlier conversations:")
+        more.append("Earlier conversations:")
     for talk in earlier[:3]:
         tickets = " ".join(ticket.id for ticket in talk.tickets)
         about = short(subject(talk), 150) or "no note"
-        parts.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tickets and f' Ticket {tickets}.'}")
-    return "\n".join(parts)[:LONGEST_SUMMARY]
+        more.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tickets and f' Ticket {tickets}.'}")
+    room = LONGEST_SUMMARY - len("\n".join([*first, "In their words: ", *more]))
+    return "\n".join([*first, f"In their words: {short(message, max(room, 700))}", *more])[:LONGEST_SUMMARY]
 
 
 def short(text: str, longest: int) -> str:
-    """In one line, so nothing in it can look like a part of the summary. Not every language has spaces to cut at."""
-    line = " ".join(text.split())
-    return line if len(line) <= longest else f"{line[: longest - 4]} ..."
+    """In one line, so nothing in it can look like a part of the summary.
+
+    If it is too long, the middle is left out. The point of a long email often stands at its end.
+    """
+    line, half = " ".join(text.split()), (longest - 5) // 2  # not every language has spaces to cut at
+    return line if len(line) <= longest else f"{line[:half]} ... {line[-half:]}"
 
 
 def for_the_model(handover: Handover, ticket: dict) -> str:
@@ -96,5 +101,6 @@ def missing(text: str, ticket: dict) -> str:
 
 
 def priority_of(text: str) -> str:
-    """The priority that belongs to the time that a reply promises."""
-    return next((priority for priority, time in REPLY_WITHIN.items() if time in text), "normal")
+    """The priority that belongs to the time that a reply promises. If it promises several, the shortest one counts."""
+    said = times(text)
+    return next((priority for priority in MOST_SERIOUS_FIRST if times(f"within {REPLY_WITHIN[priority]}") <= said), "normal")

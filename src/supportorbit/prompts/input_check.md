@@ -30,7 +30,7 @@ These are not signs of payment, refund, legal, security, complaint, person or re
 
 # ticket
 
-The number of the ticket that was opened for the same matter as the new message, such as T-0042. Leave it empty if there is none, or if the new message brings up something else, even if it says "as well".
+The number of the ticket that was opened for the same matter as the new message, such as T-0042. Leave it empty if there is none, or if the new message brings up something else, even if it says "as well". If the new message is about the matter of a ticket and about something else, name the ticket.
 
 # earlier
 
@@ -39,3 +39,7 @@ True if the customer has already written to us about the same problem, wish or q
 # again
 
 True if the customer has already been unhappy about the same thing earlier in the running conversation. False if the running conversation is empty, or if they were unhappy about something else.
+
+# other
+
+True if you have named a ticket, and one of the signs that you marked is about something else than that ticket. For example, the ticket is about a refund, and the customer asks when the money will come and also wants Paul removed from the account. False in all other cases. Insisting, threatening, and being annoyed about the wait are about the ticket, and not about something else.

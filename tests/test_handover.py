@@ -8,7 +8,7 @@ import pytest
 from supportorbit.briefing import what_changed
 from supportorbit.guardrails.handover import HOURS, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
 from supportorbit.guardrails.output_check import by_code, needs_a_ticket
-from supportorbit.guardrails.rules import HANDOVER, Handover
+from supportorbit.guardrails.rules import HANDOVER, Handover, together
 from supportorbit.memory import Message, Record, Ticket
 from supportorbit.prompts import system_prompt
 from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
@@ -25,9 +25,18 @@ def written(message: str, before=(), earlier=(), orders=()) -> str:
 def test_a_long_message_is_cut_even_without_a_single_space():
     """Japanese has none. Python's own function for this would have left nothing of such a message."""
     for message in ("請求が二重です。" * 500, "I was charged twice. " * 500):
-        line = written(message).splitlines()[2]
-        assert line.startswith(f"In their words: {message[:600]}") and line.endswith(" ...")
-        assert len(line) == len("In their words: ") + 700
+        text = written(message)
+        line = text.splitlines()[2]
+        assert line.startswith(f"In their words: {message[:900]}") and line.endswith(message.strip()[-900:]) and " ... " in line
+        assert LONGEST_SUMMARY - 1 <= len(text) <= LONGEST_SUMMARY
+
+
+def test_the_team_gets_the_last_four_messages_and_the_newest_three_conversations():
+    said = [Message("customer", f"message {number}", START) for number in range(1, 7)]
+    talks = [Record(f"V-0{number}", "C-101", "chat", "test", START, [], issue=f"issue {number}", noted=0) for number in (8, 7, 6, 5)]
+    text = written("Hello?", said, talks)
+    assert re.findall(r"message \d", text) == ["message 3", "message 4", "message 5", "message 6"]
+    assert re.findall(r"issue \d", text) == ["issue 8", "issue 7", "issue 6"]
 
 
 def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
@@ -41,7 +50,7 @@ def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
 def test_our_own_words_would_pass_the_check(ticket):
     text = in_our_words(ticket)
     context = given(tickets=[Ticket("T-1011", ticket["priority"], START)], ticket="T-1011")
-    assert by_code(text, context) == [] and not needs_a_ticket(text, context) and missing(text, ticket) == ""
+    assert by_code(text, context) == ([], []) and not needs_a_ticket(text, context) and missing(text, ticket) == ""
     assert text.endswith(HOURS) == (ticket["priority"] == "urgent")
 
 
@@ -68,6 +77,11 @@ def test_every_line_of_ours_begins_in_the_way_that_the_instructions_announce():
     assert len(lines) == 3 and all(line.startswith(f"{begins} ") for line in lines)
 
 
+def test_the_model_hears_that_nobody_has_checked_what_the_customer_reports():
+    """Without this, it wrote "Sorry that we charged you twice", and the output check had to stop that."""
+    assert "Nobody has checked yet what the customer reports" in for_the_model(Handover([HANDOVER["P-12"]]), TICKET)
+
+
 def test_an_urgent_time_needs_our_working_hours():
     ticket = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
     assert missing("Your ticket is T-1011. They will reply within 4 working hours.", ticket) == HOURS
@@ -77,3 +91,10 @@ def test_a_promised_time_tells_the_priority():
     for priority, time in REPLY_WITHIN.items():
         assert priority_of(f"A person will reply within {time}.") == priority
     assert priority_of("A person will reply.") == "normal"
+    assert priority_of("They will reply within one working day.") == "high", "the time can stand there in words"
+    assert priority_of("About the payment, they will reply within 1 working day, and about your idea within 5 working days.") == "high"
+
+
+def test_two_reasons_become_one_handover_that_still_names_the_old_ticket():
+    both = together(Handover([HANDOVER["P-19"]]), None, Handover([HANDOVER["P-13"], HANDOVER["P-19"]], follows="T-1011"))
+    assert (both.reason, both.priority, both.follows) == ("P-13 Legal risk, P-19 Anything else that needs a person", "urgent", "T-1011")

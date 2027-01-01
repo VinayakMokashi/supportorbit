@@ -7,7 +7,7 @@ What follows from the signs is not up to the model: `decide` applies the rules o
 
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 from supportorbit.briefing import due, what_we_know
@@ -27,8 +27,9 @@ SHAPE = {
         "ticket": {"type": "string"},
         "earlier": {"type": "boolean"},
         "again": {"type": "boolean"},
+        "other": {"type": "boolean"},
     },
-    "required": ["signs", "ticket", "earlier", "again"],
+    "required": ["signs", "ticket", "earlier", "again", "other"],
     "additionalProperties": False,
 }
 
@@ -80,6 +81,7 @@ class Signs:
     ticket: str = ""  # opened for the same matter
     earlier: bool = False  # it is about something from an earlier conversation
     again: bool = False  # in this conversation, they have said that they are unhappy about the same thing before
+    other: bool = False  # one of the signs is about something else than that ticket
 
 
 def look_for_signs(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
@@ -89,8 +91,8 @@ def look_for_signs(message: str, before: list[Message], record: Record, earlier:
         signs = by_model(message, before, record, earlier, now, llm)
     except RuntimeError as problem:  # the patterns have to do
         log.warning("%s: the input check works without the model. %s", record.id, problem)
-        return Signs(plain)
-    return Signs(signs.found | plain, signs.ticket, signs.earlier, signs.again)
+        return Signs(plain, opened_for(plain, record))
+    return replace(signs, found=signs.found | plain)
 
 
 def by_pattern(message: str) -> set[str]:
@@ -101,7 +103,14 @@ def by_pattern(message: str) -> set[str]:
 def by_model(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
     text = what_the_model_reads(message, before, record, earlier, now)
     found = llm.fill_in(purpose="input check", system=input_check_prompt(), text=text, shape=SHAPE)
-    return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"])
+    return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"], found["other"])
+
+
+def opened_for(found: set[str], record: Record) -> str:
+    """Without the model, we take it for the same matter if a person got a ticket for the same reasons. Otherwise, everybody who
+    says twice that they were charged twice would get two tickets."""
+    rules = {RULE_FOR[sign] for sign in found}
+    return next((ticket.id for ticket in reversed(record.tickets) if rules and all(rule in ticket.reason for rule in rules)), "")
 
 
 def what_the_model_reads(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime) -> str:
@@ -140,9 +149,20 @@ def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, u
 
 
 def taken_care_of(signs: Signs, record: Record, earlier: list[Record], now: datetime) -> Ticket | None:
-    """The ticket with which a person has this matter already, if their time to reply has not passed."""
+    """The ticket with which a person has all of this already, if their time to reply has not passed."""
     ticket = newest_for(signs.ticket, record, earlier)
-    return ticket if ticket and ticket.reason and not ticket.closed and due(ticket.opened, ticket.priority) >= now else None
+    if not ticket or not ticket.reason or ticket.closed or due(ticket.opened, ticket.priority) < now:
+        return None
+    return None if signs.other or brings_up_more(signs, ticket) else ticket
+
+
+def brings_up_more(signs: Signs, ticket: Ticket) -> bool:
+    """Whether the message is also about a payment, a lawyer or a break-in, and the ticket was opened for something else.
+
+    For these three, we do not rely on what the model says about the ticket.
+    """
+    serious = {RULE_FOR[sign] for sign in signs.found if sign in RULE_FOR} & {"P-12", "P-13", "P-14"}
+    return "P-" in ticket.reason and any(rule not in ticket.reason for rule in serious)
 
 
 def is_unhappy(signs: Signs) -> bool:

@@ -47,6 +47,7 @@ NOT_SENT = (
     "Our app has not sent what you wrote beside your tool calls. Instead of all that, the customer has read only your next "
     "message."
 )
+PROMISED = "The agent promised a reply from a person without a ticket"
 NOTICED = "The agent found it urgent"  # why a person takes over if the model asks for one, and our check saw no reason
 
 
@@ -349,9 +350,12 @@ class Conversation:
             log.warning("%s: stopped an answer that %s.", self._place(), " and ".join(verdict.mistakes))
             draft = ""
             self._give_up(turn, STOPPED)
-        elif verdict.needs_ticket and not turn.ticket and not turn.taken:
-            self._open_ticket(turn, "The agent promised a reply from a person without a ticket", priority_of(draft))
-            draft = draft if turn.ticket else ""
+        elif verdict.needs_ticket:
+            turn.taken, priority = None, priority_of(draft)  # what somebody has already is something else
+            self._open_ticket(turn, PROMISED, priority)
+            if not turn.ticket:
+                draft = ""
+                self.owed = Handover([Rule("", PROMISED, priority)])
         if draft:
             added = missing(draft, turn.ticket) if turn.ticket else ""
             text = "\n\n".join(filter(None, [draft, added]))
@@ -399,6 +403,7 @@ class Conversation:
             outputs=[json.loads(call.output) for call in self.calls],
             tickets=tickets,
             ticket=turn.ticket["ticket_id"] if turn.ticket else "",
+            taken=turn.taken["ticket_id"] if turn.taken else "",
             now=self.clock(),
         )
 

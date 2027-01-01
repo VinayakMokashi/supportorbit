@@ -35,6 +35,6 @@ def test_a_promise_in_another_language_is_found(desk, reply, right):
     """No pattern of ours fits, so this is up to the model."""
     now = datetime.now(UTC)
     asked = Message("customer", "Mir wurde diesen Monat zweimal Geld abgebucht.", now)
-    given = Given(articles={}, notes="", said=[asked], outputs=[], tickets=[], ticket="", now=now)
-    assert by_code(reply, given) == []
+    given = Given(articles={}, notes="", said=[asked], outputs=[], tickets=[], ticket="", taken="", now=now)
+    assert by_code(reply, given) == ([], [])
     assert (check(reply, given, desk.llm).mistakes == []) == right

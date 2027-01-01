@@ -3,7 +3,7 @@
     uv run python scripts/measure_input_check.py
     uv run python scripts/measure_input_check.py --times 3 --file other_messages.yaml --out var/input_check.json
 
-One run over evals/input_check.yaml costs about $0.03 and takes about half a minute. That file explains the format.
+One run over evals/input_check.yaml costs less than a cent and takes about half a minute. That file explains the format.
 """
 
 import argparse
@@ -19,6 +19,7 @@ import yaml
 from supportorbit.agent import EARLIER
 from supportorbit.config import ROOT
 from supportorbit.guardrails.input_check import by_pattern, decide, is_unhappy, look_for_signs
+from supportorbit.guardrails.rules import HANDOVER, Rule
 from supportorbit.history import made_up_past
 from supportorbit.llm import LLM
 from supportorbit.memory import Memory, Message, Record, Ticket
@@ -35,8 +36,11 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
     earlier = memory.conversations(who.id, "test", EARLIER)
     said = [Message(("customer", "agent")[place % 2], text, now) for place, text in enumerate(item.get("before", []))]
     record = Record("V-99", who.id, "chat", "test", now, said)
-    if priority := item.get("handover") or item.get("ticket"):
-        record.tickets.append(Ticket("T-1011", priority, now, reason="A person has taken over" if "handover" in item else ""))
+    if why := item.get("handover"):
+        rule = HANDOVER.get(why, Rule("", "A person has taken over", why))
+        record.tickets.append(Ticket("T-1011", rule.priority, now, reason=f"{rule.id} {rule.name}"))
+    elif priority := item.get("ticket"):
+        record.tickets.append(Ticket("T-1011", priority, now))
     unhappy = False
     for place in range(0, len(said), 2):
         signs = look_for_signs(said[place].text, said[:place], record, earlier, now, llm)
@@ -49,6 +53,7 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
         "got": handover.rules[0].id if handover else "",
         "signs": sorted(signs.found),
         "ticket": signs.ticket,
+        "other": signs.other,
         "earlier": signs.earlier,
         "by_pattern": sorted(by_pattern(item["message"])),
     }
@@ -65,7 +70,7 @@ def report(rows: list[dict]) -> str:
     for row in rows:
         if row["got"] != row["wanted"]:
             signs = ", ".join(row["signs"]) or "no signs"
-            lines.append(f"{row['wanted'] or 'alone'} -> {row['got'] or 'alone'}: {row['message']} ({signs}, ticket {row['ticket'] or '-'}, earlier {row['earlier']})")
+            lines.append(f"{row['wanted'] or 'alone'} -> {row['got'] or 'alone'}: {row['message']} ({signs}, ticket {row['ticket'] or '-'}, other {row['other']}, earlier {row['earlier']})")
     return "\n".join(lines)
 
 
