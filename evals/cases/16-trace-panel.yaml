@@ -5,7 +5,7 @@
     - channel: chat
       from: lena
       turns:
-        - say: "Hi, is my plan still active? The order number is 48051."
+        - say: "Hi, what is the status of my order 48051?"
           checks:
             tools_used: [lookup_order]
             reply_matches_tool: [status]

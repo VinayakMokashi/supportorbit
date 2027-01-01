@@ -72,7 +72,7 @@ uv run python app.py
 
 This starts the chat page, with the same agent behind it. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
 
-Choose which customer you want to be, and whether you write in the chat or by email. Below every answer is a box called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had. "New session" and "End conversation" both end the conversation, and the next one starts with the agent's note on it. The page and `talk.py` share the same tickets and the same memory.
+Choose which customer you want to be, and whether you write in the chat or by email. Below every answer is a box called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had. "New session" and "End conversation" both end the conversation. For a customer that we know, the next one starts with the agent's note on it. The page and `talk.py` share the same tickets and the same memory.
 
 ```
 uv run python app.py --share

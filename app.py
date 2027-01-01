@@ -79,7 +79,7 @@ def page(desk: Desk) -> gr.Blocks:
     # --- the buttons ---
 
     def lock() -> list[dict]:
-        """First of all, because the end has to wait for the note. A message in between would get into the old conversation."""
+        """First of all, because the end has to wait for the note. Until then, nobody should write or change anything."""
         return switches(None, busy=True)
 
     def end(talk: Conversation | None, chat: list) -> tuple:
