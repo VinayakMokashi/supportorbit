@@ -1,5 +1,6 @@
 """Settings, in one place."""
 
+import logging
 import os
 from pathlib import Path
 
@@ -28,6 +29,12 @@ MEMORY = VAR_DIR / "memory.db"  # what the agent remembers
 # One fixed place for the whole project. Evals will keep their databases somewhere else, but
 # the money they spend has to be counted here, or they would slip past the limit.
 SPEND_DIR = VAR_DIR / "spend"
+
+
+def show_log() -> None:
+    """Whoever starts one of our programs gets to see when a person has to take over, and why."""
+    logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("supportorbit").setLevel(logging.INFO)  # not those of the libraries: they write a line for every call
 
 
 def secret(name: str) -> str | None:

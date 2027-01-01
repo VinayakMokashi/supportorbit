@@ -53,7 +53,7 @@ def note(record: Record, now: datetime, newer: list[Record]) -> str:
 
 def what_we_know(record: Record, now: datetime, newer: list[Record]) -> list[str]:
     """`newer` are the conversations between this one and now."""
-    lines = [f"Wants: {record.issue}"] if record.issue else []
+    lines = [f"About: {record.issue}"] if record.issue else []
     if record.tried:
         lines.append(f"Tried: {record.tried}")
     if record.summary:

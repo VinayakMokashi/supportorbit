@@ -1,12 +1,10 @@
 """The case note: what the next conversation has to know about this one."""
 
-import json
 import re
 from calendar import month_abbr, month_name
 from datetime import date
 
 from supportorbit.emails import shortened
-from supportorbit.kb.answer import finished_text
 from supportorbit.llm import LLM
 from supportorbit.memory import Record
 from supportorbit.prompts import case_note_prompt, said_by
@@ -41,15 +39,7 @@ def update_note(record: Record, looked_up: list[dict], llm: LLM) -> None:
     can be wrong. The prompt says so. If the model writes it all the same, we take out what we find.
     """
     said = "\n".join(said_by(message.sender, message.text) for message in record.messages)
-    answer = llm.create(
-        purpose="case note",
-        system=case_note_prompt(),
-        messages=[{"role": "user", "content": said}],
-        effort="low",
-        max_tokens=2048,
-        output_config={"format": {"type": "json_schema", "schema": SHAPE}},
-    )
-    note = json.loads(finished_text(answer))
+    note = llm.fill_in(purpose="case note", system=case_note_prompt(), text=said, shape=SHAPE)
     today = record.messages[-1].sent.date()
     # An email can quote us: "> It has shipped."
     by_customer = "\n".join(shortened(message.text, 0) for message in record.messages if message.sender == "customer")

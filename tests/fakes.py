@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 from datetime import UTC, datetime
+from itertools import pairwise
 from math import hypot
 
 START = datetime(2026, 12, 31, 9, 30, tzinfo=UTC)
@@ -41,20 +42,56 @@ def reply(text: str = "Hello", *, content=None, stop_reason="end_turn", fresh=10
     )
 
 
+NO_SIGNS = {"signs": [], "ticket": "", "earlier": False, "again": False}
+
+
 class FakeClient:
-    """Plays back prepared answers in order and remembers every request it got."""
+    """Plays back prepared answers in order and remembers every request it got.
+
+    The two checks get their answers from elsewhere. The input check finds nothing, unless `signs` holds something else for
+    the next message, and the output check finds nothing, unless `mistakes` holds something else for the next reply.
+    """
 
     def __init__(self, *answers):
         self.answers = list(answers)
         self.requests: list[dict] = []
+        self.signs: list[dict | Exception] = []
+        self.mistakes: list[list | Exception] = []
+        self.checks: list[dict] = []  # the requests of both checks
         self.messages = self
 
     def create(self, **request):
-        self.requests.append(copy.deepcopy(request))
-        answer = self.answers.pop(0)
+        form = request.get("output_config", {}).get("format", {}).get("schema", {}).get("properties", {})
+        if "signs" in form:
+            self.checks.append(copy.deepcopy(request))
+            answer = self.signs.pop(0) if self.signs else {}
+            answer = reply(json.dumps(NO_SIGNS | answer)) if isinstance(answer, dict) else answer
+        elif "mistakes" in form:
+            self.checks.append(copy.deepcopy(request))
+            answer = self.mistakes.pop(0) if self.mistakes else []
+            answer = reply(json.dumps({"mistakes": answer})) if isinstance(answer, list) else answer
+        else:
+            check_the_order(request["messages"])
+            self.requests.append(copy.deepcopy(request))
+            answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
         return answer
+
+
+def check_the_order(messages: list[dict]) -> None:
+    """The real API refuses a conversation in the wrong order, so the fake one does, too."""
+    roles = [message["role"] for message in messages]
+    assert roles[0] == roles[-1] == "user" and set(roles) <= {"user", "assistant"}, roles
+    for asked, answered in pairwise(messages):
+        if asked["role"] == "assistant":
+            wanted = [block["id"] for block in map(dict, blocks(asked)) if block["type"] == "tool_use"]
+            got = [block["tool_use_id"] for block in map(dict, blocks(answered)) if block["type"] == "tool_result"]
+            assert wanted == got, "every tool call needs its result, and right after it"
+
+
+def blocks(message: dict) -> list:
+    return [] if isinstance(message["content"], str) else message["content"]
 
 
 def wants(tool: str, **input):

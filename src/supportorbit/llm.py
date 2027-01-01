@@ -4,6 +4,7 @@ Every call goes through `LLM.create`, so every call is checked against the budge
 written to the spend log. A test makes sure no other file uses the Anthropic library.
 """
 
+import json
 import time
 from typing import Literal
 
@@ -14,6 +15,10 @@ from supportorbit.config import AGENT_EFFORT, AGENT_MODEL, secret
 from supportorbit.spend import SpendLog, Tokens
 
 Effort = Literal["low", "medium", "high"]
+
+
+class Unfinished(RuntimeError):
+    """The model refused, or it came to no end. Asking again with the same words would probably end in the same way."""
 
 
 class LLM:
@@ -74,6 +79,21 @@ class LLM:
         except ValueError as problem:  # half an emoji, say. In a conversation, it would make every later call fail
             raise RuntimeError("The model wrote something that nobody can send or save.") from problem
         return message
+
+    def fill_in(self, *, purpose: str, system: str, text: str, shape: dict) -> dict:
+        """A small question whose answer has a fixed form. `shape` is its JSON schema."""
+        answer = self.create(
+            purpose=purpose,
+            system=system,
+            messages=[{"role": "user", "content": text}],
+            effort="low",
+            max_tokens=4096,
+            output_config={"format": {"type": "json_schema", "schema": shape}},
+        )
+        try:
+            return json.loads(text_of(answer) if answer.stop_reason == "end_turn" else "")
+        except ValueError as problem:
+            raise Unfinished(f"The model did not fill in the form (stop reason: {answer.stop_reason}).") from problem
 
 
 def text_of(message: Message) -> str:

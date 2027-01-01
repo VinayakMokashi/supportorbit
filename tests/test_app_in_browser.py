@@ -130,7 +130,7 @@ def test_an_email_goes_on_where_the_chat_ended_and_the_trace_shows_why(open_page
     expect(page.get_by_role("textbox", name="From")).to_have_value("tom.reyes@example.com")
     send(page, "Just following up.", "Hello again.")
     trace = open_trace(page)
-    for words in ("(today), something was still open", "Wants: Invoices go out twice.", "Ticket T-1011, opened on", "Ticket T-1010, opened on"):
+    for words in ("(today), something was still open", "About: Invoices go out twice.", "Ticket T-1011, opened on", "Ticket T-1010, opened on"):
         expect(trace).to_contain_text(words)
 
 
@@ -347,7 +347,7 @@ def test_the_page_shows_every_text_exactly_as_it_was_written(open_page):
     assert trace.locator("pre").evaluate("box => box.scrollWidth <= box.clientWidth"), "nobody has to scroll sideways"
     start_again(page)
     send(page, "Hi", "Hello.")
-    expect(open_trace(page)).to_contain_text(f"Wants: {in_one_line(EVERYTHING)}")
+    expect(open_trace(page)).to_contain_text(f"About: {in_one_line(EVERYTHING)}")
     page.wait_for_timeout(1_000)
     assert page.locator("#chat").locator("a, img, table, h1, h2, blockquote, .mermaid").count() == 0
     assert page.evaluate("window.trapped") is None

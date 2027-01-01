@@ -70,7 +70,7 @@ def test_the_next_command_goes_on_where_this_one_ended(say, capsys, tmp_path):
         shown,
         "--- tom.reyes@example.com, by email:\n\nAny news?\n",
         "--- What the agent knows at the beginning of V-13:\n\nTom Reyes is writing, by email.",
-        'channel="chat" ended="something was still open">\nWants: Every invoice goes out twice.',
+        'channel="chat" ended="something was still open">\nAbout: Every invoice goes out twice.',
         "Hello again.",
     ), shown
 

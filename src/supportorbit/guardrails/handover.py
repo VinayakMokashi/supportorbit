@@ -1,0 +1,92 @@
+"""What happens when a person has to take over: the ticket for the team, and the words for the customer."""
+
+import re
+from datetime import datetime
+
+from supportorbit.briefing import day_of, subject
+from supportorbit.guardrails.rules import Handover
+from supportorbit.memory import Message, Person, Record
+from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
+
+HOURS = "Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+NO_TICKET = (
+    "I'm sorry, but I can't pass this on to our team right now, because our ticket system does not answer. "
+    "Please write to us again in a few minutes."
+)
+NUMBERS = {"1": "one", "2": "two", "4": "four", "5": "five"}
+
+
+def summary(
+    why: str,
+    message: str,
+    before: list[Message],
+    person: Person | None,
+    record: Record,
+    earlier: list[Record],
+    looked_up: list[dict],
+    now: datetime,
+) -> str:
+    """Everything that rule P-26 asks for, so that the customer does not have to begin again."""
+    channel = "in the chat" if record.channel == "chat" else "by email"
+    who = f"{person.name}, {channel}" if person else f"{record.customer}, {channel}. We do not know who this is."
+    parts = [f"Why: {why}", f"Who: {who}", f"In their words: {short(message, 700)}"]
+    if before:
+        parts += ["Before that:", *(f"- {said.sender.capitalize()}: {short(said.text, 200)}" for said in before[-4:])]
+    for order in looked_up:
+        parts.append(f"Looked up: order {order['order_id']}, {order['item']}: {order['status']}, {order['date_meaning']} {order['date']}")
+    if earlier:
+        parts.append("Earlier conversations:")
+    for talk in earlier[:3]:
+        tickets = " ".join(ticket.id for ticket in talk.tickets)
+        about = short(subject(talk), 150) or "no note"
+        parts.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tickets and f' Ticket {tickets}.'}")
+    return "\n".join(parts)[:LONGEST_SUMMARY]
+
+
+def short(text: str, longest: int) -> str:
+    """In one line, so nothing in it can look like a part of the summary. Not every language has spaces to cut at."""
+    line = " ".join(text.split())
+    return line if len(line) <= longest else f"{line[: longest - 4]} ..."
+
+
+def for_the_model(handover: Handover, ticket: dict) -> str:
+    """Our instructions announce such a line. A customer cannot write one, because we mark every line of theirs."""
+    why = ", ".join(rule.name.lower() for rule in handover.rules)
+    follows = f" It names ticket {handover.follows}, which was there before." if handover.follows else ""
+    return (
+        f"From our app, not from the customer: a person on our team has to take over this message ({why}). We have already "
+        f"opened ticket {ticket['ticket_id']} for it, so do not open one yourself.{follows} Answer the way you do when a "
+        f"person takes over: give the number {ticket['ticket_id']}, and say that a person replies within "
+        f"{ticket['reply_within']}. Nobody has checked yet what the customer reports, so do not write as if it were certain."
+    )
+
+
+def in_our_words(ticket: dict | None) -> str:
+    """The reply if the model has none, or none that we want to send. In the order of rule P-25."""
+    if ticket is None:
+        return NO_TICKET
+    text = (
+        "I understand, and I'm sorry for the trouble. I can't settle this myself, so a person on our team will take over. "
+        f"Your ticket number is {ticket['ticket_id']}, and they will reply within {ticket['reply_within']}."
+    )
+    return f"{text} {HOURS}" if ticket["priority"] == "urgent" else text
+
+
+def missing(text: str, ticket: dict) -> str:
+    """What a reply still has to say: which ticket it is, when a person replies, or when we work."""
+    amount, unit = ticket["reply_within"].split(" ", 1)
+    # In another language, the unit has another name. Then we have to trust the model, which has read the time.
+    english = re.search(r"\b(?:the|you|your|this|that|with|have|and|they|our|it)\b", text, re.I)
+    parts = []
+    if not re.search(rf"\b{ticket['ticket_id']}\b", text):
+        parts.append(f"Your ticket number is {ticket['ticket_id']}.")
+    if english and not re.search(rf"\b(?:{amount}|{NUMBERS[amount]}) {unit}\b", text, re.I):
+        parts.append(f"A person on our team will reply within {ticket['reply_within']}.")
+    if ticket["priority"] == "urgent" and "UTC" not in text:
+        parts.append(HOURS)
+    return " ".join(parts)
+
+
+def priority_of(text: str) -> str:
+    """The priority that belongs to the time that a reply promises."""
+    return next((priority for priority, time in REPLY_WITHIN.items() if time in text), "normal")

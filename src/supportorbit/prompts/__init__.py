@@ -12,6 +12,14 @@ def case_note_prompt() -> str:
     return read("case_note.md")
 
 
+def input_check_prompt() -> str:
+    return read("input_check.md")
+
+
+def output_check_prompt() -> str:
+    return read("output_check.md")
+
+
 def in_words(day: date) -> str:
     return f"{day:%A}, {day.day} {day:%B %Y}"
 
@@ -23,6 +31,11 @@ def said_by(sender: str, text: str) -> str:
     the model took them for ours.
     """
     return "\n".join(f"{sender}: {line}" for line in text.splitlines() if line.strip())
+
+
+def part(name: str, text: str) -> str:
+    """Text between tags. Without a real "<", nothing in it can look like the end of it."""
+    return f"<{name}>\n{text.replace('<', '&lt;')}\n</{name}>"
 
 
 def read(name: str) -> str:

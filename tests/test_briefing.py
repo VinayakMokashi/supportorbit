@@ -66,7 +66,7 @@ def test_a_note_holds_everything_that_the_agent_needs_to_go_on():
     )
     assert write_briefing(TOM, "email", [talk], NOW).split("\n\n")[1] == (
         '<note from="Wednesday, 30 December 2026 (yesterday)" channel="chat" ended="something was still open">\n'
-        "Wants: The export is empty.\n"
+        "About: The export is empty.\n"
         "Tried: Cleared the filters.\n"
         "What happened: A person looks into it.\n"
         "The customer said that this helped.\n"

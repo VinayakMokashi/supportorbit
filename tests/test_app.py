@@ -122,7 +122,7 @@ def test_a_tool_call_without_an_answer_is_in_the_trace_of_a_new_conversation_as_
 
 def test_the_trace_shows_what_the_model_heard_later_on(send, desk):
     """The notes stay as they were when the conversation began. By now, they can be wrong."""
-    title = "What has changed since this conversation began"
+    title = "What our app told it"
     desk.tools.answers["create_ticket"] = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
     talk, [_, trace] = send("My export is empty.", wants("create_ticket"), reply("Your ticket is T-1011."))
     assert title not in sections(trace)
