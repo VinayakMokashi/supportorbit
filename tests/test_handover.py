@@ -1,0 +1,65 @@
+"""A person takes over: what the team gets to read, and our own words for the customer."""
+
+import pytest
+
+from supportorbit.guardrails.handover import HOURS, in_our_words, missing, priority_of, summary
+from supportorbit.guardrails.output_check import by_code, needs_a_ticket
+from supportorbit.memory import Message, Record
+from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
+from tests.fakes import START, TICKET
+from tests.test_output_check import given
+
+TICKETS = [{"ticket_id": "T-1011", "priority": priority, "reply_within": time} for priority, time in REPLY_WITHIN.items()]
+
+
+def written(message: str, before=(), earlier=(), orders=()) -> str:
+    return summary("P-12 Billing dispute", message, list(before), None, Record("V-09", "C-101", "chat", "test", START, []), list(earlier), list(orders), START)
+
+
+def test_a_long_message_is_cut_even_without_a_single_space():
+    """Japanese has none. Python's own function for this would have left nothing of such a message."""
+    for message in ("請求が二重です。" * 500, "I was charged twice. " * 500):
+        line = written(message).splitlines()[2]
+        assert line.startswith(f"In their words: {message[:600]}") and line.endswith(" ...")
+        assert len(line) == len("In their words: ") + 700
+
+
+def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
+    talk = Record("V-01", "C-101", "chat", "test", START, [], issue="a" * 500)
+    said = [Message(sender, "b" * 500, START) for sender in ("customer", "agent")] * 5
+    order = {"order_id": "48213", "item": "c" * 500, "status": "active", "date": "2027-01-12", "date_meaning": "next renewal"}
+    assert len(written("d" * 5000, said, [talk] * 5, [order] * 5)) == LONGEST_SUMMARY
+
+
+@pytest.mark.parametrize("ticket", TICKETS, ids=REPLY_WITHIN)
+def test_our_own_words_would_pass_the_check(ticket):
+    text = in_our_words(ticket)
+    context = given(tickets={"T-1011": ticket["reply_within"]}, ticket="T-1011")
+    assert by_code(text, context) == [] and not needs_a_ticket(text, context) and missing(text, ticket) == ""
+    assert text.endswith(HOURS) == (ticket["priority"] == "urgent")
+
+
+@pytest.mark.parametrize(
+    ("text", "added"),
+    [
+        ("This is ticket T-1011. They will reply within 2 working days.", ""),
+        ("This is ticket T-1011. They will reply within two working days.", ""),
+        ("They will reply within 2 working days.", "Your ticket number is T-1011."),
+        ("This is ticket T-1011. They will be in touch.", "A person on our team will reply within 2 working days."),
+        ("You will hear from us.", "Your ticket number is T-1011. A person on our team will reply within 2 working days."),
+        ("Ihre Ticketnummer ist T-1011. Sie hören innerhalb von 2 Werktagen von uns.", ""),
+    ],
+)
+def test_what_a_reply_forgets_is_added(text, added):
+    assert missing(text, TICKET) == added
+
+
+def test_an_urgent_time_needs_our_working_hours():
+    ticket = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
+    assert missing("Your ticket is T-1011. They will reply within 4 working hours.", ticket) == HOURS
+
+
+def test_a_promised_time_tells_the_priority():
+    for priority, time in REPLY_WITHIN.items():
+        assert priority_of(f"A person will reply within {time}.") == priority
+    assert priority_of("A person will reply.") == "normal"

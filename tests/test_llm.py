@@ -5,7 +5,7 @@ import anthropic
 import pytest
 
 from supportorbit.config import ROOT
-from supportorbit.llm import LLM, text_of
+from supportorbit.llm import LLM, Unfinished, text_of
 from supportorbit.spend import BudgetExceeded, SpendLog
 from tests.fakes import FakeClient, reply
 
@@ -99,6 +99,26 @@ def test_an_answer_that_nobody_can_send_back_counts_as_a_failed_call(tmp_path, b
         llm.create(purpose="test", system="s", messages=HELLO)
     assert len(llm.spend.unbooked()) == 1, "we have paid for it all the same"
     assert text_of(llm.create(purpose="test", system="s", messages=HELLO)) == "Hello 😀"
+
+
+def test_a_small_question_is_answered_in_the_form_that_we_ask_for(tmp_path):
+    llm, client = make(tmp_path, reply('{"late": true}'))
+    shape = {"type": "object", "properties": {"late": {"type": "boolean"}}}
+    assert llm.fill_in(purpose="test", system="Is it late?", text="Yes", shape=shape) == {"late": True}
+    [request] = client.requests
+    assert request["output_config"] == {"effort": "low", "format": {"type": "json_schema", "schema": shape}}
+    assert request["messages"] == [{"role": "user", "content": "Yes"}]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [reply('{"late": true}', stop_reason="max_tokens"), reply('{"la', stop_reason="max_tokens"), reply(stop_reason="refusal"), reply("It is late.")],
+    ids=["perhaps not all of it", "cut off", "refused", "no form"],
+)
+def test_half_a_form_is_no_answer(tmp_path, answer):
+    llm, _ = make(tmp_path, answer)
+    with pytest.raises(Unfinished, match="did not fill in the form"):
+        llm.fill_in(purpose="test", system="s", text="Yes", shape={})
 
 
 def test_text_of_skips_thinking_and_tool_calls():

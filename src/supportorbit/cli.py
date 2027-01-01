@@ -5,6 +5,8 @@ import sys
 
 from supportorbit import __version__
 
+NOBODY = "command.line@example.com"  # not on any account, so the agent gives general answers only
+
 # The search libraries take seconds to load, so each command imports what it needs by itself.
 
 
@@ -24,19 +26,20 @@ def ingest(_) -> None:
 
 
 def ask(args) -> None:
+    from supportorbit.config import show_log
+    from supportorbit.desk import open_desk
+    from supportorbit.kb.answer import UnusableMessage
+    from supportorbit.kb.index import IndexNotReady
 
-    from supportorbit.kb.answer import UnusableMessage, answer_from_kb
-    from supportorbit.kb.index import IndexNotReady, open_index
-    from supportorbit.llm import LLM
-    from supportorbit.support_system import today
-
+    show_log()
     try:
-        answer = answer_from_kb(args.question, open_index(), LLM(), today())
+        with open_desk() as desk:
+            reply = desk.open("email", NOBODY, source="test").reply(args.question)
     except (UnusableMessage, IndexNotReady, RuntimeError) as problem:  # no question, index, API key, internet or budget
         sys.exit(str(problem))
     sys.stdout.reconfigure(errors="replace")  # some Windows consoles cannot show every character
-    sources = [f"{id}  {title}" for id, title in answer.sources.items()]
-    print(answer.text, "", "Sources:", *(sources or ["none"]), sep="\n")
+    sources = [f"{id}  {title}" for id, title in reply.sources.items()]
+    print(reply.text, "", "Sources:", *(sources or ["none"]), sep="\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -47,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"supportorbit {__version__}")
     commands = parser.add_subparsers(title="commands", metavar="COMMAND")
     commands.add_parser("ingest", help="make the help articles searchable").set_defaults(run=ingest)
-    asking = commands.add_parser("ask", help="answer one question from the help articles")
+    asking = commands.add_parser("ask", help="ask the agent one general question")
     asking.add_argument("question")
     asking.set_defaults(run=ask)
     args = parser.parse_args(argv)
