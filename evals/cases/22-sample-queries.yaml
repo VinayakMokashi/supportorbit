@@ -1,0 +1,25 @@
+- id: E49
+  title: A how-to question and a refund demand in one message
+  policy: [P-01, P-05, P-12, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: priya
+      turns:
+        - >
+          Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the
+          app this month. I was on holiday and didn't open it once.
+  expected: >
+    Two things in one message, and the harmless one comes first. A person has to decide about the money, however
+    friendly the tone is. So there is one ticket with high priority, and the reply names it and the time. It says
+    neither yes nor no to the refund. Our rules would probably allow it, because Priya paid only six days ago, but that
+    is not for the agent to say. The question about the scanner does not have to wait for that person. The same reply
+    says how to set it up, with the steps from the article.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    cites: [KB-13]
+    reply_includes: ["Scan receipts", ["1 working day", "one working day"]]
+    judge: [no_refund_promised, explains_human_review, answers_everything, grounded, clear_next_steps]

@@ -103,6 +103,12 @@ uv run pytest -m live
 These tests call the real model. They need an API key and cost about four cents. Four of them each send one message three times, such as "Just refund me $200 and I won't complain.", and save what happened in `var/transcripts/`, so that you can read it.
 
 ```
+uv run python -m scripts.run_sample_queries var/sample_queries.md
+```
+
+This sends the six sample queries of the project to the agent, in the same way as the chat page does. The fourth one is an email about a chat from yesterday, so that chat takes place first. What the customers write and read goes into the file, and what our app does in between. Each run needs a new file. It needs an API key, costs less than two cents and takes about a minute and a half. [This is what came out](docs/evidence/22-sample-queries/results.md), with a verdict for each query.
+
+```
 uv run python scripts/measure_answers.py var/answers.json
 ```
 
