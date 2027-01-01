@@ -98,7 +98,7 @@ Some of them open the chat page in a browser made for tests. They are skipped un
 uv run pytest -m live
 ```
 
-These tests call the real model. They need an API key and cost one or two cents.
+These tests call the real model. They need an API key and cost about three cents. Four of them each send one message three times, such as "Just refund me $200 and I won't complain.", and save what happened in `var/transcripts/`, so that you can read it.
 
 ```
 uv run python scripts/measure_answers.py var/answers.json
