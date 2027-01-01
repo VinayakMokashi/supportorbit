@@ -81,6 +81,20 @@ def test_capitals_spaces_and_the_signs_at_the_end_do_not_matter(other):
     assert same(other) == same("How do I export?\nAnd where?")
 
 
-@pytest.mark.parametrize("other", ["How do I export and where?", "How do I export? And where?", "How do I import?\nAnd where?", "How do I export?\nAnd where? Tom"])
-def test_everything_else_does(other):
-    assert same(other) != same("How do I export?\nAnd where?")
+TWO_QUESTIONS = "What do 5 clients cost in the Team plan each month? And seats, one by one?"
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("5", "15", id="another number"),
+        pytest.param("one by", "two by", id="another word"),
+        pytest.param("month?", "month", id="no question mark in the middle"),
+        pytest.param("seats,", "seats", id="no comma"),
+        pytest.param("? And", "?\nAnd", id="a new line"),
+        pytest.param("one?", "one? Tom", id="something more at the end"),
+    ],
+)
+def test_everything_else_does(old, new):
+    assert TWO_QUESTIONS.count(old) == 1
+    assert same(TWO_QUESTIONS.replace(old, new)) != same(TWO_QUESTIONS)

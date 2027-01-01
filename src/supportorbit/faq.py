@@ -1,16 +1,18 @@
 """The short way for a general question, such as "How do I export my data to CSV?".
 
 The model gets our instructions, the help articles and the question. It does not get to know who is asking or what was said
-before, and it has no tools. So nothing about a customer can be in the answer, and everybody who asks the same can get it.
+before, and it has no tools. So all that it can say stands in the articles or in the question itself, and everybody who asks
+the same can get it.
 """
 
 import re
 from datetime import date
+from pathlib import Path
 
 from supportorbit.cache import fingerprint, same
-from supportorbit.config import AGENT_EFFORT, AGENT_MODEL
+from supportorbit.emails import repeats_another
 from supportorbit.guardrails.input_check import Signs
-from supportorbit.kb.answer import CHUNKS, finished_text, with_articles
+from supportorbit.kb.answer import finished_text, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM
 from supportorbit.memory import Message
@@ -31,7 +33,7 @@ def is_general(question: str, before: list[Message], signs: Signs) -> bool:
     us" and then asks "Which plan is the right one?" does not want to hear the same as everybody.
     """
     said_more = any(line.sender == "customer" and same(line.text) != same(question) for line in before)
-    return signs.general and not (signs.found or signs.ticket or said_more or NUMBER.search(question))
+    return signs.general and not (signs.found or signs.ticket or said_more or NUMBER.search(question) or repeats_another(question))
 
 
 def general_answer(question: str, hits: list[Hit], index: Index, today: date, llm: LLM) -> str:
@@ -40,6 +42,18 @@ def general_answer(question: str, hits: list[Hit], index: Index, today: date, ll
     return finished_text(message)
 
 
+def code_in(folder: Path) -> str:
+    """Changes with every word in our code and in our prompts."""
+    return fingerprint(*(file.read_text(encoding="utf-8") for file in sorted(folder.rglob("*.*")) if file.suffix in (".py", ".md")))
+
+
+CODE = code_in(Path(__file__).parent)
+
+
 def made_with(index: Index, today: date) -> str:
-    """Everything beside the question that decides what an answer looks like. If any of it changes, the cache begins anew."""
-    return fingerprint(index.version, system_prompt(today), FOR_EVERYBODY, AGENT_MODEL, AGENT_EFFORT, CHUNKS)
+    """Everything beside the question that decides what we find and what we answer. If any of it changes, the cache begins anew.
+
+    That is all of our code, because there is always one more place that matters: the model and its settings, what it gets to
+    read above the articles, or how the search cuts a question.
+    """
+    return fingerprint(index.version, system_prompt(today), CODE)

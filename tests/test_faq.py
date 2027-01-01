@@ -1,14 +1,16 @@
 """The short way: a general question gets the same answer for everybody, and nothing else ever does."""
 
 import json
+import shutil
 import sqlite3
 from dataclasses import replace
 from datetime import timedelta
 
 import pytest
 
+from supportorbit.config import ROOT
 from supportorbit.emails import OUR_ADDRESS
-from supportorbit.faq import FOR_EVERYBODY
+from supportorbit.faq import CODE, FOR_EVERYBODY, code_in
 from supportorbit.guardrails.handover import in_our_words
 from supportorbit.prompts import system_prompt
 from tests.fakes import START, TICKET, note, reply, wants
@@ -17,6 +19,7 @@ QUESTION = "How do I export my data to CSV?"
 ANSWER = "Open **Reports** [KB-01]."
 GENERAL = {"general": True}
 TOMS_ADDRESS = "tom.reyes@example.com"
+PACKAGE = ROOT / "src" / "supportorbit"
 
 
 @pytest.fixture
@@ -122,6 +125,27 @@ def test_any_other_question_goes_to_the_agent_who_knows_what_was_said_before(des
     assert first in str(desk.model.requests[-1]["messages"])
 
 
+def test_two_messages_that_are_answered_together_are_one_question(desk):
+    """Tom's first message got no answer because of an error. What he says in it matters, and nobody else may read about it."""
+    which = "Which plan is the right one?"
+    desk.says(reply("That depends."), RuntimeError("no internet"), reply("With twelve people, take Team."))
+    ask(desk, GENERAL, by="priya", text=which)
+    talk = desk.open("chat", "tom")
+    with pytest.raises(RuntimeError):
+        ask(desk, {}, talk=talk, text="There are twelve of us.")
+    assert ask(desk, GENERAL, talk=talk, text=which)[0].text == "With twelve people, take Team."
+    assert ask(desk, GENERAL, by="lena", text=which)[0].text == "That depends."
+
+
+def test_the_search_does_not_look_at_the_conversation_before(desk, searched):
+    """Otherwise, what Tom asked yesterday would decide which articles everybody's answer is made of."""
+    desk.says(reply("Sorry."), note(), reply(ANSWER))
+    _, chat = ask(desk, text="My export is empty.")
+    chat.end()
+    ask(desk, GENERAL, by=TOMS_ADDRESS)
+    assert searched == ["My export is empty.", QUESTION]
+
+
 def test_an_email_gets_the_same_answer_without_the_stars(desk, kept):
     desk.says(reply(ANSWER))
     assert [ask(desk, GENERAL, by=by)[0].text for by in (TOMS_ADDRESS, "priya", "ann@example.com")] == ["Open Reports [KB-01].", ANSWER, "Open Reports [KB-01]."]
@@ -151,12 +175,22 @@ def test_a_new_article_makes_the_old_answers_invalid(desk, kb, kept):
     assert (after.text, after.cache, kept()) == ("New.", "miss", ["New."])
 
 
-@pytest.mark.parametrize("what", ["supportorbit.faq.FOR_EVERYBODY", "supportorbit.faq.AGENT_MODEL", "supportorbit.faq.AGENT_EFFORT"])
-def test_so_do_new_instructions_and_another_model(desk, monkeypatch, what):
+def test_so_does_any_change_in_our_code(desk, monkeypatch, searched):
     desk.says(reply("Old."), reply("New."))
     ask(desk, GENERAL)
-    monkeypatch.setattr(what, "something else")
+    monkeypatch.setattr("supportorbit.faq.CODE", "something else")
     assert ask(desk, GENERAL)[0].text == "New."
+    assert searched == [QUESTION, QUESTION], "what the search has found is too old as well"
+
+
+@pytest.mark.parametrize("file", ["config.py", "faq.py", "kb/answer.py", "kb/index.py", "prompts/system_prompt.md"])
+def test_every_file_of_ours_counts(tmp_path, file):
+    """The model and its settings, what stands above the articles, the search, and our instructions."""
+    copy = shutil.copytree(PACKAGE, tmp_path / "copy", ignore=shutil.ignore_patterns("__pycache__"))
+    assert code_in(copy) == CODE
+    with (copy / file).open("a", encoding="utf-8") as changed:
+        changed.write("# new")
+    assert code_in(copy) != CODE
 
 
 def test_so_does_a_new_system_prompt(desk, monkeypatch):
@@ -208,7 +242,7 @@ def test_a_handover_never_gets_in_there(desk, kept):
 def test_a_person_who_is_still_owed_an_answer_comes_first(desk, kept):
     """The ticket system was away. So the next message opens the ticket, even if it is a general question."""
     desk.tools.answers["create_ticket"] = {"error": "unavailable"}
-    _, talk = ask(desk, {"signs": ["payment"]}, text="I was charged twice.")
+    _, talk = ask(desk, {"signs": ["payment"]})
     desk.tools.answers["create_ticket"] = TICKET
     desk.says(reply("Your ticket is T-1011."))
     answer, _ = ask(desk, GENERAL, talk=talk)
@@ -218,7 +252,7 @@ def test_a_person_who_is_still_owed_an_answer_comes_first(desk, kept):
 def test_if_our_app_has_news_for_the_model_the_agent_answers(desk, kept):
     """A promised time has passed, say. Somebody who knows this customer has to write."""
     desk.says(wants("create_ticket"), reply("Your ticket is T-1011."), reply("Open Reports."))
-    _, talk = ask(desk, text="My export is empty.")
+    _, talk = ask(desk)
     desk.clock.now += timedelta(hours=20)
     answer, _ = ask(desk, GENERAL, talk=talk)
     assert answer.news and (answer.cache, kept()) == ("", [])
@@ -228,15 +262,22 @@ def test_if_a_tool_has_run_for_a_message_without_an_answer_the_agent_answers(des
     desk.says(wants("lookup_order"), RuntimeError("no internet"), reply("It is active."))
     talk = desk.open("chat", "tom")
     with pytest.raises(RuntimeError):
-        ask(desk, talk=talk, text="Is my plan active?")
+        ask(desk, talk=talk)
     answer, _ = ask(desk, GENERAL, talk=talk)
     assert [call.name for call in answer.calls] == ["lookup_order"] and (answer.cache, kept()) == ("", [])
 
 
-def test_an_email_that_quotes_us_goes_on_from_an_older_one(desk, kept):
+@pytest.mark.parametrize(
+    "older",
+    [
+        pytest.param(f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Open Reports.", id="Gmail"),
+        pytest.param(f"From: Tallybrindle <{OUR_ADDRESS}>\nSent: Wednesday, 30 December 2026 10:00\n\nOpen Reports.", id="Outlook"),
+        pytest.param("Von: Ana Ruiz <ana@example.org>\nAn: Tom\n\nTry Reports.", id="from somebody else"),
+    ],
+)
+def test_an_email_with_an_older_one_in_it_goes_to_the_agent(desk, kept, older):
     desk.says(reply("Yes."))
-    quote = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Open Reports."
-    answer, _ = ask(desk, GENERAL, by=TOMS_ADDRESS, text=f"How do I do that?\n\n{quote}")
+    answer, _ = ask(desk, GENERAL, by=TOMS_ADDRESS, text=f"How do I do that?\n\n{older}")
     assert (answer.cache, kept()) == ("", [])
 
 

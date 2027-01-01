@@ -213,8 +213,7 @@ class Conversation:
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
         handover = together(self.owed, decide(signs, self.record, self.earlier, now, self.unhappy))
-        quotes_us = turn.question != turn.topic  # so this email goes on from an older one
-        if is_general(turn.topic, turn.before, signs) and not (handover or turn.news or self.calls or quotes_us):
+        if is_general(turn.question, turn.before, signs) and not (handover or turn.news or self.calls):
             turn.cache = "miss"  # until we find its answer there
         return handover
 

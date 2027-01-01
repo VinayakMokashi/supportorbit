@@ -22,7 +22,7 @@ TABLE = """
 CREATE TABLE IF NOT EXISTS cache (
     kind TEXT NOT NULL,
     question TEXT NOT NULL,  -- only its fingerprint
-    made_with TEXT NOT NULL,  -- the day, the articles and the instructions. If one of them is another one now, the entry does not count
+    made_with TEXT NOT NULL,  -- the day, the articles, the instructions and our code. If one of them is another one now, the entry does not count
     value TEXT NOT NULL,  -- as JSON
     PRIMARY KEY (kind, question)
 ) STRICT
@@ -43,7 +43,7 @@ class Cache:
         return json.loads(row[0]) if row else None
 
     def put(self, made_with: str, kind: Kind, *question: str | int, value: Any) -> None:
-        """Whatever was made on another day, or with other articles or instructions, goes at the same time."""
+        """Whatever was made on another day, or with other articles, instructions or code, goes at the same time."""
         self._run(
             ("DELETE FROM cache WHERE made_with != ?", made_with),
             ("REPLACE INTO cache VALUES (?, ?, ?, ?)", kind, fingerprint(*question), made_with, json.dumps(value)),
@@ -60,7 +60,7 @@ class Cache:
                 db.execute(TABLE)
                 for statement, *values in steps:
                     row = db.execute(statement, values).fetchone()
-        except sqlite3.Error as problem:  # a full disk or a broken file must not cost anybody their answer
+        except sqlite3.Error as problem:  # a broken file must not cost anybody their answer
             log.warning("The cache does not work, so we go on without it. %s", problem)
         return row
 
