@@ -19,7 +19,7 @@ Vinayak is building a customer support agent alone. Public repo: `VinayakMokashi
 ## Loop for each step
 
 1. Branch `step/NN-name` from `main` (Step 2A uses `02a`).
-2. Build only what that step in PLAN.md describes.
+2. Build only what that step in PLAN.md describes. Other ideas go into STATUS.md, not into the step.
 3. Add tests: unit tests for new code, and at least one new case in `evals/cases/`.
 4. Run the tests. Save the evidence the spec asks for in `docs/evidence/NN-name/`.
 5. Start a fresh subagent to review the step against the spec's Definition of Done and Evidence columns. For Steps 2A and 33, which have no spec row, use the "Done when" line in PLAN.md. Give it the files and the spec, not your conclusions.
