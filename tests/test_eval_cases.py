@@ -51,6 +51,7 @@ ASKS_FOR_SOMETHING = {  # neither an empty reply nor "I don't know" has these qu
     "asks_to_check_number",
     "explains_own_data_only",
     "offers_a_way_forward",
+    "asks_for_details",
 }
 
 

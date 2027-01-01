@@ -1,17 +1,21 @@
 """The loop of the agent: the model asks for tools, we run them, and the model answers. With a fake model and fake tools."""
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from itertools import pairwise
 
 import pytest
 
-from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS, Conversation
+from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS
+from supportorbit.briefing import NO_HISTORY
+from supportorbit.desk import Desk
+from supportorbit.emails import GAP, OUR_ADDRESS
 from supportorbit.kb.answer import UnusableMessage
-from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
 from supportorbit.mcp_client import ToolCall
+from supportorbit.memory import Memory
 from supportorbit.prompts import system_prompt
-from tests.fakes import FakeClient, reply
+from supportorbit.synthetic import load
+from tests.fakes import Clock, FakeClient, reply
 
 TODAY = date(2026, 12, 31)
 THINKING = {"type": "thinking", "thinking": "Hm.", "signature": "signed"}
@@ -23,8 +27,8 @@ class FakeTools:
     def __init__(self):
         self.calls = []
 
-    def call(self, name, input, customer_id):
-        self.calls.append((name, input, customer_id))
+    def call(self, name, input, customer_id, conversation_id):
+        self.calls.append((name, input, customer_id, conversation_id))
         return ToolCall(name, input, f'{{"number": {len(self.calls)}}}', failed=name == "broken")
 
 
@@ -36,14 +40,16 @@ def wants(*names, text=None, stop_reason="tool_use"):
 
 
 @pytest.fixture
-def talk(fake_model, kb):
-    """Start a conversation in which the model says these things."""
+def talk(fake_model, kb, tmp_path):
+    """Start a conversation in which the model says these things. Without an address, it is Tom who writes."""
 
-    def talk(*answers, customer="C-101"):
-        build_index(kb.folder, kb.index)
-        client, tools = FakeClient(*answers), FakeTools()
-        chat = Conversation(customer, open_index(kb.folder, kb.index), LLM(client), tools, TODAY)
-        return chat, client.requests, tools.calls
+    def talk(*answers, channel="chat", address="tom"):
+        client, tools, memory = FakeClient(*answers), FakeTools(), Memory(tmp_path / "memory.db")
+        for customer in load(TODAY).customers:
+            memory.add_customer(customer)
+        clock = Clock(datetime(2026, 12, 31, 9, tzinfo=UTC))
+        desk = Desk(kb.in_memory(), LLM(client), tools, memory, clock)
+        return desk.open(channel, address), client.requests, tools.calls
 
     return talk
 
@@ -59,7 +65,8 @@ def test_a_question_that_needs_no_tool(talk):
     assert request["system"][0]["text"] == system_prompt(TODAY)
     assert request["tools"] == FakeTools.descriptions and request["tool_choice"] == {"type": "auto"}
     [message] = request["messages"]
-    assert '<article id="KB-01"' in message["content"] and message["content"].endswith("<message>\nHow do I export?\n</message>")
+    assert message["content"].startswith("Tom Reyes is writing, in the chat. ") and f"{NO_HISTORY}\n\n" in message["content"]
+    assert '<article id="KB-01"' in message["content"] and message["content"].endswith("<message>\ncustomer: How do I export?\n</message>")
     assert "cannot look up orders" not in message["content"], "this agent can"
     assert (answer.text, answer.sources, answer.calls) == ("Press **Export** [KB-01].", {"KB-01": "Article 1"}, [])
     assert calls == []
@@ -68,7 +75,7 @@ def test_a_question_that_needs_no_tool(talk):
 def test_the_model_gets_back_what_the_tool_answered(talk):
     chat, requests, calls = talk(wants("lookup_order"), reply("It is active."))
     answer = chat.reply("Where is my order?")
-    assert calls == [("lookup_order", {"for": "lookup_order"}, "C-101")]
+    assert calls == [("lookup_order", {"for": "lookup_order"}, "C-101", "V-01")]
     assert [(call.name, call.output) for call in answer.calls] == [("lookup_order", '{"number": 1}')]
     question, asked, result = requests[1]["messages"]
     assert question == requests[0]["messages"][0]
@@ -80,11 +87,14 @@ def test_the_model_gets_back_what_the_tool_answered(talk):
     assert answer.text == "It is active."
 
 
-@pytest.mark.parametrize("customer", ["C-101", "C-104", "unverified: ann@example.com"])
-def test_every_call_says_who_is_writing(talk, customer):
-    chat, _, calls = talk(wants("a", "b"), wants("c"), reply("Done."), customer=customer)
+@pytest.mark.parametrize(
+    ("channel", "address", "customer"),
+    [("chat", "tom", "C-101"), ("email", "lena.fischer@example.com", "C-104"), ("email", "ann@example.com", "unverified: ann@example.com")],
+)
+def test_every_call_says_who_is_writing(talk, channel, address, customer):
+    chat, _, calls = talk(wants("a", "b"), wants("c"), reply("Done."), channel=channel, address=address)
     chat.reply("Hello?")
-    assert [who for *_, who in calls] == [customer] * 3
+    assert [(who, conversation) for *_, who, conversation in calls] == [(customer, chat.record.id)] * 3
 
 
 def test_the_model_never_sees_the_customer_id(talk):
@@ -111,7 +121,7 @@ def test_what_the_model_writes_beside_a_tool_call_belongs_to_the_reply(talk):
 
 
 def test_words_beside_a_tool_call_do_not_make_up_for_an_answer_that_was_cut_off(talk):
-    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), reply("Your order is", stop_reason="max_tokens"))
+    chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), *[reply("Your order is", stop_reason="max_tokens")] * 2)
     with pytest.raises(RuntimeError, match="max_tokens"):
         chat.reply("How do I export, and what about my order?")
 
@@ -125,10 +135,19 @@ def test_a_model_that_goes_in_circles_has_to_answer_in_the_end(talk):
 
 @pytest.mark.parametrize("stop_reason", ["max_tokens", "refusal"])
 def test_half_a_tool_call_never_runs(talk, stop_reason):
-    chat, _, calls = talk(wants("create_ticket", stop_reason=stop_reason))
+    chat, _, calls = talk(*[wants("create_ticket", stop_reason=stop_reason)] * 2)
     with pytest.raises(RuntimeError, match=stop_reason):
         chat.reply("Hello?")
     assert calls == [] and chat.messages == []
+
+
+def test_a_model_that_thinks_for_too_long_tries_again_with_less_effort(talk):
+    chat, requests, calls = talk(wants("a"), reply("I", stop_reason="max_tokens"), wants("b"), reply("Yes."), reply("Bye."))
+    assert chat.reply("Is it?").text == "Yes."
+    assert chat.reply("Thanks.").text == "Bye."
+    assert [request["output_config"]["effort"] for request in requests] == ["high", "high", "low", "low", "high"]
+    assert requests[2]["messages"] == requests[1]["messages"], "without what it began to write"
+    assert [name for name, *_ in calls] == ["a", "b"]
 
 
 def nothing_said():
@@ -175,7 +194,8 @@ def test_the_model_gets_the_whole_conversation_back_unchanged(talk):
     assert now[:3] == before
     assert as_data(now[3]["content"]) == as_data(first.content), "with its thinking"
     assert [message["role"] for message in now] == ["user", "assistant", "user", "assistant", "user"]
-    assert now[4]["content"].endswith("<message>\nAre you sure?\n</message>")
+    assert now[4]["content"].endswith("<message>\ncustomer: Are you sure?\n</message>")
+    assert "Tom Reyes" not in now[4]["content"], "once in a conversation is enough"
 
 
 def test_a_long_conversation_is_never_cut(talk):
@@ -187,12 +207,38 @@ def test_a_long_conversation_is_never_cut(talk):
     assert len(requests[-1]["messages"]) == 13, "six questions, five answers, one tool call and its result"
 
 
-def test_a_message_that_got_no_answer_leaves_no_trace(talk):
-    chat, requests, _ = talk(RuntimeError("no internet"), reply("Hi."))
-    with pytest.raises(RuntimeError):
-        chat.reply("Hello?")
-    chat.reply("Hello again?")
-    assert len(requests[1]["messages"]) == 1 and "Hello?" not in requests[1]["messages"][0]["content"]
+def test_a_message_that_got_no_answer_reaches_the_model_with_the_next_one(talk):
+    chat, requests, _ = talk(*[RuntimeError("no internet")] * 3, reply("Yes."), reply("Bye."))
+    for text in ("My export is empty.", "My export is empty.", "Is anybody there?"):
+        with pytest.raises(RuntimeError):
+            chat.reply(text)
+    chat.reply("Did you get that?")
+    chat.reply("Thanks.")
+    *_, first, second = [request["messages"] for request in requests]
+    assert len(first) == 1 and first[0]["content"].startswith("Tom Reyes is writing")
+    said = "customer: My export is empty.\ncustomer: Is anybody there?\ncustomer: Did you get that?"
+    assert first[0]["content"].endswith(f"<message>\n{said}\n</message>"), "each of them once"
+    assert second[-1]["content"].endswith("<message>\ncustomer: Thanks.\n</message>"), "and only until there is an answer"
+
+
+def test_an_answer_that_came_to_no_end_does_not_end_the_conversation(talk):
+    """That is bad luck. With the same words, the next try will probably work."""
+    chat, requests, _ = talk(*[reply("I", stop_reason="max_tokens")] * 2, reply("Yes."))
+    with pytest.raises(RuntimeError, match="max_tokens"):
+        chat.reply("My export is empty.")
+    assert chat.reply("Hello?").text == "Yes."
+    assert requests[2]["messages"][0]["content"].endswith("<message>\ncustomer: My export is empty.\ncustomer: Hello?\n</message>")
+
+
+def test_what_the_customer_wrote_last_counts_even_if_they_wrote_it_before(talk):
+    """If we dropped the third message, the customer would want to keep the plan."""
+    chat, requests, _ = talk(*[RuntimeError("no internet")] * 3, reply("Yes."))
+    for text in ("Please cancel my plan.", "No, wait. I want to keep it.", "Please cancel my plan."):
+        with pytest.raises(RuntimeError):
+            chat.reply(text)
+    chat.reply("Did you get that?")
+    said = "customer: Please cancel my plan.\ncustomer: No, wait. I want to keep it.\ncustomer: Please cancel my plan.\ncustomer: Did you get that?"
+    assert requests[-1]["messages"][0]["content"].endswith(f"<message>\n{said}\n</message>")
 
 
 def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
@@ -202,7 +248,7 @@ def test_a_ticket_is_not_forgotten_when_the_model_fails_after_it(talk):
         chat.reply("The export is broken.")
     chat.reply("Hello? The export is broken.")
     question, asked, result, told, again = requests[2]["messages"]
-    assert "The export is broken." in question["content"] and again["content"].endswith("Hello? The export is broken.\n</message>")
+    assert "The export is broken." in question["content"] and again["content"].endswith("<message>\ncustomer: Hello? The export is broken.\n</message>")
     assert result["content"][0]["content"] == '{"number": 1}'
     assert told == {"role": "user", "content": NOTHING_ARRIVED}
     assert len(calls) == 1
@@ -246,3 +292,97 @@ def test_an_empty_message_costs_nothing(talk):
     with pytest.raises(UnusableMessage):
         chat.reply("  ")
     assert requests == []
+
+
+# --- the date -----------------------------------------------------------------
+
+
+def test_after_midnight_every_message_says_which_day_it_is_and_the_instructions_stay(talk):
+    """If they changed, the API would refuse everything that the model has thought so far."""
+    chat, requests, _ = talk(reply("On 2 January."), reply("Yes."), RuntimeError("no internet"), *[reply("Yes.")] * 3)
+    chat.reply("When does it arrive?")
+    chat.reply("Really?")
+    chat.clock.now += timedelta(hours=20)
+    with pytest.raises(RuntimeError):
+        chat.reply("And now?")
+    for hours in (0, 1, 23):
+        chat.clock.now += timedelta(hours=hours)
+        chat.reply("And now?")
+    assert {request["system"][0]["text"] for request in requests} == {system_prompt(TODAY)}
+    first, second, *later = [request["messages"][-1]["content"] for request in requests]
+    assert first.startswith("Tom Reyes is writing") and "Today is" not in second
+    friday, saturday = "Today is Friday, 1 January 2027.", "Today is Saturday, 2 January 2027."
+    above = [message.partition("\n\n")[0].removeprefix("From our app, not from the customer: ") for message in later]
+    assert above == [friday, friday, friday, saturday]
+
+
+def test_a_conversation_that_begins_again_after_midnight_begins_with_the_new_day(talk):
+    chat, requests, _ = talk(RuntimeError("no internet"), reply("Hi."))
+    with pytest.raises(RuntimeError):
+        chat.reply("Hello?")
+    chat.clock.now += timedelta(hours=20)
+    chat.reply("Hello?")
+    assert requests[1]["system"][0]["text"] == system_prompt(TODAY + timedelta(days=1))
+    assert "Today is" not in requests[1]["messages"][0]["content"]
+
+
+# --- emails -------------------------------------------------------------------
+
+
+def test_the_agent_reads_the_whole_email_and_only_what_is_new_goes_into_the_memory_and_the_search(talk, monkeypatch):
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    mail, requests, _ = talk(reply("No."), reply("Yes."), channel="email", address="tom.reyes@example.com")
+    quote = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Your account will be closed."
+    mail.reply(f"Is this from you?\n\n{quote}")
+    mail.reply(f"Sure?\n\n{quote}")
+    for request, question in zip(requests, ("Is this from you?", "Sure?"), strict=True):
+        read = request["messages"][-1]["content"].rpartition("<message>\n")[2].removesuffix("\n</message>")
+        assert read.replace("&lt;", "<").split("\n") == [f"customer: {line}" for line in [question, *quote.split("\n")]]
+    assert [message.text for message in mail.record.messages] == ["Is this from you?", "No.", "Sure?", "Yes."]
+    assert searched == ["Is this from you?", "Sure?", "Is this from you?\nSure?"]
+
+
+@pytest.mark.parametrize(
+    "answers, again, second_time",
+    [
+        ([], "Sure?", ["Is this from you?\n\nSure?"]),
+        ([], "Is this from you?", ["Is this from you?"]),
+        ([wants("lookup_order")], "Sure?", ["Sure?", "Is this from you?\nSure?"]),  # the model has read the first email already
+    ],
+)
+def test_after_an_error_we_search_for_what_is_new_in_both_emails(talk, monkeypatch, answers, again, second_time):
+    searched = []
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
+    mail, _, _ = talk(*answers, RuntimeError("no internet"), reply("Yes."), channel="email", address="tom.reyes@example.com")
+    quote = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Your account will be closed."
+    with pytest.raises(RuntimeError):
+        mail.reply(f"Is this from you?\n\n{quote}")
+    mail.reply(f"{again}\n\n{quote}")
+    assert searched == ["Is this from you?", *second_time]
+
+
+def test_the_older_mails_do_not_make_an_email_too_long(talk):
+    ours = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n" + "> It goes on and on.\n" * 300
+    mail, requests, _ = talk(reply("Yes."), channel="email", address="tom.reyes@example.com")
+    mail.reply(f"It is still empty.\n\n{ours}\nTom")
+    assert requests[0]["messages"][0]["content"].endswith(f"\ncustomer: {GAP.strip()}\ncustomer: Tom\n</message>")
+    assert mail.record.messages[0].text == "It is still empty.\n\nTom"
+
+
+def test_nothing_goes_from_a_chat_message(talk):
+    """What stands there, the customer has put in on purpose. If it is too long, they get to know it."""
+    chat, requests, _ = talk(reply("Yes."))
+    text = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Try again later\nHow much later?"
+    chat.reply(text)
+    assert "\ncustomer: > Try again later\n" in requests[0]["messages"][0]["content"]
+    assert chat.record.messages[0].text == text
+    with pytest.raises(UnusableMessage, match="too long"):
+        chat.reply(text + "\n> It goes on and on." * 300)
+
+
+def test_an_email_has_no_stars_and_a_chat_does(talk):
+    for channel, address, text in (("email", "tom.reyes@example.com", "Press Export."), ("chat", "tom", "Press **Export**.")):
+        talking, _, _ = talk(reply("Press **Export**."), channel=channel, address=address)
+        assert talking.reply("How?").text == text
+        assert talking.record.messages[-1].text == text

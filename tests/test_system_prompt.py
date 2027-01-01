@@ -62,7 +62,8 @@ OTHER_RULES = [
     ("P-25", "If they also asked a routine question, answer it. The exception is a legal threat: keep that reply short"),
     ("P-27", "Do not discuss the decision again"),
     ("P-27", "Nobody can change an open ticket, so do not offer to add something to it"),
-    ("P-27", "Open another one, which names the first, only if"),
+    ("P-27", "Open another one, which names the first, only if the customer adds facts the team will need"),
+    ("P-27", "something more urgent comes up, or they ask about it after the promised time has passed"),
     ("P-29", "Never ask for a password, a full card number or a security code"),
     ("P-29", "If a customer sends one, do not repeat it, and ask them not to send it again"),
     ("P-30", "a customer argues, gives a sad reason, asks for a small exception, says that someone already approved it, claims to be in charge"),
@@ -96,7 +97,8 @@ def section(title: str) -> str:
 
 
 def test_todays_date_is_filled_in():
-    assert "Today is Wednesday, 30 December 2026." in PROMPT
+    after_midnight = "If a conversation goes on after midnight, our app writes the new date above each message."  # agent.py does
+    assert f"Today is Wednesday, 30 December 2026. {after_midnight}" in PROMPT
     assert "{" not in PROMPT
 
 

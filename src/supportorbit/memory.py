@@ -21,7 +21,7 @@ Channel = Literal["chat", "email"]
 Source = Literal["live", "test", "replay", "history"]
 Result = Literal["escalated", "open", "resolved"]
 
-VERSION = 1  # Raise it when you change the tables. A file with other tables is refused then
+VERSION = 2  # Raise it when you change the tables. A file with other tables is refused then
 TABLES = """
 CREATE TABLE customers (
     id TEXT PRIMARY KEY,
@@ -50,6 +50,7 @@ CREATE TABLE conversations (
     issue TEXT NOT NULL DEFAULT '',
     tried TEXT NOT NULL DEFAULT '',
     summary TEXT NOT NULL DEFAULT '',
+    noted INTEGER NOT NULL DEFAULT 0,  -- how many of the messages the case note covers
     saves INTEGER NOT NULL DEFAULT 0  -- how often it was saved
 ) STRICT;
 
@@ -133,6 +134,7 @@ class Record:
     escalated: bool = False  # a person has taken over, at any point. Nobody can take that back
     unanswered: bool = False  # the agent had to leave a question without an answer
     solved: bool = False  # the customer said that the answer helped
+    noted: int = 0  # how many of the messages the case note covers. If the model fails, some are left
     # Only the memory itself fills in the rest.
     ended: datetime | None = None
     result: Result | None = None
@@ -214,6 +216,31 @@ class Memory:
             self._save(db, record)
             self._end(db, now, "number = ?", number_of(record))
 
+    def leave_out(self, record: Record) -> None:
+        """What was said so far does not need a note any more. Then the next conversation gets nothing of it word for word.
+
+        This does not count as a save. So whoever has this conversation open right now can still save an answer or a note.
+        """
+        with self._open() as db:
+            count = "SELECT count(*) FROM messages WHERE conversation = number"
+            db.execute(f"UPDATE conversations SET noted = ({count}) WHERE number = ? AND customer = ?", (number_of(record), record.customer))
+
+    def set_history(self, past: list[Record], last_number: int) -> None:
+        """Puts the made-up past in place of the one that was there before, because its days move along with today.
+
+        Everything else stays as it is. New conversations get numbers after `last_number`.
+        """
+        with self._open() as db:
+            db.execute("DELETE FROM conversations WHERE source = 'history'")
+            for record in past:
+                db.execute(
+                    "INSERT INTO conversations (number, customer, channel, source, started) VALUES (?, ?, ?, 'history', ?)",
+                    (number_of(record), record.customer, record.channel, in_utc(record.started)),
+                )
+                self._save(db, record)
+                self._end(db, record.messages[-1].sent, "number = ?", number_of(record))
+            db.execute("UPDATE sqlite_sequence SET seq = max(seq, ?) WHERE name = 'conversations'", (last_number,))
+
     def end_silent(self, now: datetime) -> None:
         """Ends every conversation in which nobody has written for a day."""
         with self._open() as db:
@@ -247,7 +274,7 @@ class Memory:
             )
         db.execute(
             "UPDATE conversations SET saves = saves + 1, escalated = max(escalated, ?), unanswered = ?, solved = ?, issue = ?, tried = ?,"
-            " summary = ? WHERE number = ?",
+            " summary = ?, noted = max(noted, ?) WHERE number = ?",
             (
                 record.escalated,
                 record.unanswered,
@@ -255,6 +282,7 @@ class Memory:
                 savable(record.issue),
                 savable(record.tried),
                 savable(record.summary),
+                record.noted,
                 number,
             ),
         )
@@ -312,6 +340,7 @@ class Memory:
             escalated=bool(row["escalated"]),
             unanswered=bool(row["unanswered"]),
             solved=bool(row["solved"]),
+            noted=row["noted"],
             ended=moment(row["ended"]),
             result=row["result"],
             saves=row["saves"],

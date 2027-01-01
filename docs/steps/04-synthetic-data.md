@@ -42,7 +42,7 @@ uv run pytest tests/test_synthetic.py
 
 ## What went wrong
 
-- **Two stories did not fit the records.** Lena complained about a price rise, but every plan cost the same before and after it. Marcus asked whether paying yearly is cheaper, although he had always paid yearly. Each record looked fine alone. The reviewer found both by reading them together, the way a support person would.
+- **Two stories did not fit the records.** Lena complained about a price rise, but every plan cost the same before and after it. Marcus asked whether paying yearly is cheaper, but had always paid yearly. Each record looked fine alone. The reviewer found both by reading them together, the way a support person would.
 - **History can change the right answer.** In E01, Tom asked how to export his data. In the records he already has an open ticket about a broken export, so "our team is on it" would be a fair reply, and the case would have marked it wrong. Hannah, who has no earlier conversation, now asks that question.
 - **My tests were too friendly.** The reviewer broke the data and the code in 31 ways, and 20 went unnoticed: for example two customers with one email address, which would have mixed up their histories. Most tests checked that the data had the right shape. Now they also check exact values. I repeated 19 breakages, and all of them are caught.
 - **Random data was more trouble than it saved.** The plan asked for a random generator with a fixed start number. It gave Tom a second scanner after 25 days, and order numbers that ran backwards in time. Writing those five orders by hand was shorter.

@@ -33,10 +33,11 @@ CREATE_TICKET = (
     "something important, open another one that names the first."
 )
 SUMMARY = (
-    "What a person needs to know to start without asking the customer again: what they want, quoted word for word, but "
-    "with [left out] in place of every password, card number and security code; what happened so far, with the numbers "
-    "of earlier tickets; what you looked up; and why a person is needed. Write down what nobody has checked as the "
-    "customer's claim, not as a fact."
+    "What a person needs to know to start without asking the customer again: whether they wrote in chat or by email; "
+    "what they want, quoted word for word, but with [left out] in place of every password, card number and security "
+    "code; what happened so far, with the numbers of earlier tickets; what you looked up; and why a person is needed. "
+    "Write down what nobody has checked as the customer's claim, not as a fact. Call them \"the customer\", never \"he\" "
+    "or \"she\": a name does not tell you which is right."
 )
 PRIORITY = "How soon a person replies: " + ", ".join(f"{name} means within {time}" for name, time in tools.REPLY_WITHIN.items())
 

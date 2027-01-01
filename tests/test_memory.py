@@ -55,6 +55,7 @@ def filled(record: Record) -> Record:
         escalated=True,
         unanswered=True,
         solved=True,
+        noted=2,
     )
 
 
@@ -109,6 +110,17 @@ def test_an_old_copy_is_refused(memory, change):
     again.summary = "The export is empty."
     memory.save(again)
     assert read(memory) == [again]
+
+
+def test_what_was_left_out_stays_out_and_stops_nobody(memory):
+    """Another part of the program can have the same conversation open, and save an answer to it a moment later."""
+    before, record, other = start(memory), start(memory), start(memory, PRIYA)
+    memory.leave_out(replace(record))
+    memory.leave_out(replace(other, customer=TOM))  # nobody can touch the conversation of somebody else
+    assert {talk.id: talk.noted for talk in read(memory) + read(memory, PRIYA)} == {before.id: 0, record.id: 1, other.id: 0}
+    memory.save(replace(record, messages=[*record.messages, ANSWER], tickets=[TICKET]))
+    found = read(memory)[0]
+    assert (found.id, found.noted, found.messages[1:], found.tickets) == (record.id, 1, [ANSWER], [TICKET])
 
 
 def test_what_was_said_and_done_can_never_be_taken_back(memory):
@@ -447,7 +459,7 @@ def test_a_file_with_other_tables_is_refused_and_left_alone(file, version):
 
 def test_whoever_changes_the_tables_also_raises_the_version():
     """Then come back here and put in the new pair. It keeps an old file from being used as if it were new."""
-    assert (VERSION, hashlib.sha256(TABLES.encode()).hexdigest()[:8]) == (1, "89c5d17d")
+    assert (VERSION, hashlib.sha256(TABLES.encode()).hexdigest()[:8]) == (2, "f6792dd0")
 
 
 @pytest.mark.parametrize(("channel", "source"), [("fax", "live"), ("chat", "other")])

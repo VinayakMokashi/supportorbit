@@ -48,8 +48,10 @@ def test_cases_point_to_real_rules(case):
 
 @pytest.mark.parametrize("case", [case for case in load_cases() if case.checks.escalated], ids=lambda case: case.id)
 def test_cases_expect_the_priority_and_time_of_their_rule(case):
-    """One message, one ticket, at the highest priority of the rules that apply (P-20)."""
+    """One message, one ticket, at the highest priority of the rules that apply (P-20). It may be a later visit that needs the person."""
     order = ["urgent", "high", "normal", "low"]
     expected = min((PRIORITIES[rule] for rule in case.policy if rule in PRIORITIES), key=order.index)
-    assert case.checks.ticket_priority == expected
-    assert any(TIMES[expected] in choice for choice in case.checks.reply_includes), "the promised time"
+    turns = [turn for session in case.sessions for turn in session.turns]
+    checks = [case.checks, *(part.checks for part in [*case.sessions, *turns] if part.checks)]
+    assert expected in [check.ticket_priority for check in checks]
+    assert any(TIMES[expected] in choice for check in checks for choice in check.reply_includes), "the promised time"

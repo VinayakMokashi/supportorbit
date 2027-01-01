@@ -109,7 +109,7 @@ Opens a ticket, so that a person on the team can take care of something.
 - **Use it** when a person has to decide, when a problem has no solution in the help articles, or to pass on an idea. The [support policy](policy/support-policy.md) says when: in P-12 to P-22, and in P-28 for people we do not know.
 - **Do not use it** when the agent can answer by itself, or when the customer only presses for something that a ticket already covers.
 - **One message leads to one ticket at most.** If it holds several problems, the ticket lists them all and gets the highest priority that fits one of them (P-20).
-- **Nobody can change an open ticket.** So open a second one, which names the first, if the customer adds facts that the person will need, if something more serious comes up, if the problem is still there after the conversation about it has ended, or if the promised time has passed (P-16, P-27). If it only adds facts, it keeps the priority of the first. A different problem in a later message gets a ticket of its own.
+- **Nobody can change an open ticket.** So open a second one, which names the first, if the customer adds facts that the person will need, if something more serious comes up, if the problem is still there after the conversation about it has ended, or if they ask about it after the promised time has passed (P-16, P-27). If it only adds facts, it keeps the priority of the first. A different problem in a later message gets a ticket of its own.
 
 ### Input
 
@@ -182,4 +182,4 @@ After the last two, the agent cannot know that anybody has been told. So it must
 - A tool either does the whole job or nothing. If it answers with an error, nothing was saved.
 - The app waits 20 seconds for an answer. If none comes, or the connection breaks, it tells the agent `unavailable`. It cannot know how far the tool came. So in rare cases, a ticket exists that the customer never heard of. The other way round would be worse: a promise without a ticket. For the same reason, the app never repeats a call by itself. That could open two tickets.
 - `not_verified`, `invalid_order_id` and `order_not_found` are proper answers: the tool did its job, and the customer can do something about it. A call with any other error counts as failed. This matters when we count how often the tools work.
-- The tools check the form of a call, not its sense. They do not notice a second ticket for the same message, or a password in a summary. That is the job of the app: Step 15 takes secrets out, and Step 18 makes sure that one message opens one ticket at most.
+- The tools check the form of a call, not its sense. They do not notice a second ticket for the same message, or a password in a summary. That is the job of the app: it takes secrets out of every message before the model reads it, and Step 18 makes sure that one message opens one ticket at most.

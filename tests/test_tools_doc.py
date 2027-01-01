@@ -137,7 +137,7 @@ when the customer only presses for something that a ticket already covers.
 **One message leads to one ticket at most.**
 gets the highest priority that fits one of them (P-20).
 **Nobody can change an open ticket.** So open a second one, which names the first, if the customer adds facts
-if something more serious comes up, if the problem is still there after the conversation about it has ended, or if the promised time has passed
+if something more serious comes up, if the problem is still there after the conversation about it has ended, or if they ask about it after the promised time has passed
 If it only adds facts, it keeps the priority of the first.
 text, up to 2,000 characters
 whether the customer wrote in chat or by email

@@ -27,7 +27,7 @@ class LLM:
             key = secret("ANTHROPIC_API_KEY")
             if not key:
                 raise RuntimeError("No API key. Copy .env.example to .env and fill in ANTHROPIC_API_KEY.")
-            self._client = anthropic.Anthropic(api_key=key, timeout=60)
+            self._client = anthropic.Anthropic(api_key=key, timeout=90)  # the longest answer takes about 40 seconds
         return self._client
 
     def create(
@@ -38,13 +38,14 @@ class LLM:
         messages: list[dict],
         model: str = AGENT_MODEL,
         effort: Effort = AGENT_EFFORT,
-        max_tokens: int = 4096,
+        max_tokens: int = 8192,
         **options,
     ) -> Message:
         """Ask a model. `purpose` is a short label for the spend log, such as "answer".
 
         `max_tokens` also has to cover the model's thinking, so keep it well above the length
-        of the reply. Sampling settings such as temperature do not exist for these models.
+        of the reply. With 4,096, one answer in 5,708 was cut off. Only what is used costs money.
+        Sampling settings such as temperature do not exist for these models.
         """
         if options.get("stream"):
             raise ValueError("A streamed answer comes without its token counts, so we could not count its cost.")

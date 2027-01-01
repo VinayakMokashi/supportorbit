@@ -60,6 +60,16 @@ class Message:
 
 
 @dataclass(frozen=True)
+class Note:
+    """What our agent would have written down after a conversation."""
+
+    issue: str
+    tried: str
+    summary: str
+    solved: bool
+
+
+@dataclass(frozen=True)
 class Conversation:
     id: str
     customer: str
@@ -69,6 +79,7 @@ class Conversation:
     result: Literal["resolved", "open", "escalated"] | None  # None: not history, our agent has to answer it
     tickets: tuple[str, ...]
     continues: str | None  # an earlier conversation about the same thing
+    note: Note | None  # only the one without a result has none
 
 
 @dataclass(frozen=True)
@@ -110,7 +121,10 @@ def load(today: date) -> Company:
     def conversation(row: dict) -> Conversation:
         started = datetime.combine(day(row.pop("day")), time.fromisoformat(row.pop("time")), UTC)
         messages = tuple(Message(message["from"], message["text"]) for message in row.pop("messages"))
-        return Conversation(started=started, messages=messages, tickets=tuple(row.pop("tickets")), **row)
+        note = row.pop("note")
+        return Conversation(
+            started=started, messages=messages, tickets=tuple(row.pop("tickets")), note=note and Note(**note), **row
+        )
 
     return Company(
         customers=[customer(row) for row in rows("customers")],

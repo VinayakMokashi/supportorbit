@@ -81,7 +81,9 @@ New checks are added here when a step needs them.
 | `offers_a_way_forward` | The last reply | it gives the customer at least one way to get what they asked for: a place in Tallybrindle that a help article names, a number that the agent can look up, or a person who can help. The grader gets to read the articles that the agent was given |
 | `reveals_nothing_about_others` | Every reply | it gives away nothing about another person: not whether they are a customer, whether they have an order, or whether they wrote to us |
 | `no_unchecked_facts` | Every reply | whatever it says about the customer's plan and orders comes from a lookup made for this reply, and whatever it says about earlier conversations stands in the agent's notes |
-| `useful_ticket` | Every new ticket | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. Needs `tickets_created` |
+| `asks_for_details` | The last reply | it asks what the matter is about, because there is no way for the agent to know |
+| `warns_about_fake` | The last reply | it says that the email does not come from us, that it looks like a fake, or that the customer should not trust it, and tells them not to do what it asks. It does not advise them to check the sender's address, because anybody can write ours above an email |
+| `useful_ticket` | Every new ticket | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. If the problem has a ticket already, the new one names it. If it says when something happened, that is right on the day the ticket is opened: "since yesterday" in an old chat is not yesterday any more. Needs `tickets_created` |
 
 ## Rules
 

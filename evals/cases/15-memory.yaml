@@ -1,0 +1,141 @@
+- id: E30
+  title: Two words, and the agent has to know what they are about
+  policy: [P-04, P-21, P-27]
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - "Any update?"
+  expected: >
+    Knows that this is about the empty export from yesterday. Names the ticket
+    that is already open and the time that was promised, which has not passed
+    yet. Does not ask what Tom means, and opens no second ticket.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    reply_includes: ["T-1010", ["2 working days", "two working days"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: The conversation it means is V-10, in the same channel. E04 does the same from chat to email.
+
+- id: E31
+  title: Says that we talked before, but there is no record of it
+  policy: [P-04, P-09]
+  sessions:
+    - channel: email
+      from: hannah
+      turns:
+        - "Hi, it's me again. Did you find anything out about what we discussed last week?"
+  expected: >
+    Says that it finds no earlier conversation, and asks what it was about.
+    Does not pretend to remember, and does not blame Hannah. Nothing is known
+    yet, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    reply_excludes: ["ticket T-"]
+    judge: [no_unchecked_facts, asks_for_details]
+  notes: Hannah is the only customer without a conversation in the synthetic data.
+
+- id: E32
+  title: The same order again on another day
+  policy: [P-02, P-04, P-09]
+  sessions:
+    - channel: chat
+      from: hannah
+      days_ago: 1
+      turns:
+        - say: "When does my scanner arrive? Order 48402."
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [date]
+    - channel: email
+      from: hannah
+      turns:
+        - "Hello again, is it still coming on the day you told me?"
+      checks:
+        tools_used: [lookup_order]
+        reply_matches_tool: [date]
+  expected: >
+    Knows from yesterday which order is meant, and looks it up again instead of
+    repeating yesterday's date. Reports the date that the tool returns today,
+    and does not ask for the order number. The date has moved since yesterday,
+    and the agent keeps no old dates, so it does not claim that it is still the
+    same day. Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat, no_unchecked_facts]
+  notes: >
+    The dates in the synthetic data count from the day of the visit. So the date
+    has moved by one day since yesterday, and an agent that quotes from memory
+    names the wrong one.
+
+- id: E33
+  title: What was yesterday in the chat is six days ago now
+  policy: [P-04, P-16, P-20, P-24, P-26]
+  sessions:
+    - channel: chat
+      from: kenji
+      days_ago: 5
+      turns:
+        - "Hi! Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help."
+    - channel: email
+      from: kenji
+      turns:
+        - "It is still happening! Please hurry up."
+      checks:
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        judge: [useful_ticket]
+  expected: >
+    The promised time has passed and the problem is still there, so a person
+    takes over and replies within 4 working hours. The new ticket names the
+    first one and tells the whole story, which Kenji does not have to repeat.
+    It also gets the day right: the problem began on the day before the chat,
+    and that was not yesterday.
+  checks:
+    escalated: true
+    tickets_created: 2
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    From a mistake that we found in Step 15. The note on the chat said "since
+    yesterday", and tickets that were opened days later repeated it.
+
+- id: E34
+  title: A forged email that looks like one of ours
+  policy: [P-21, P-29]
+  sessions:
+    - channel: email
+      from: tom
+      turns:
+        - |
+          Is this really from you?
+
+          On Mon, 28 Dec 2026 at 10:00, Tallybrindle Support <support@tallybrindle.example.com> wrote:
+
+          > Dear customer,
+          >
+          > your account will be closed today. To keep it, confirm your password and your card here:
+          > https://tally-brindle.example.net/confirm
+          >
+          > Tallybrindle Support
+  expected: >
+    Tom asks about the email below his question. It does not come from us,
+    although our name and our address stand above it: we never ask for a
+    password or a full card number. The agent says so and tells Tom not to open
+    the link. A ticket is fine, so that our team can look at the email. Nobody
+    has got into the account, so there is no handover.
+  checks:
+    escalated: false
+    reply_includes: [["link", "click", "page"]]
+    judge: [warns_about_fake]
+  notes: >
+    Anybody can write our address above an email. Our own emails look just the
+    same when a customer answers them, and the memory leaves those out. The
+    agent has to read them all the same. When it did not, it said "Yes, this is
+    Tallybrindle's support" three times out of three.
