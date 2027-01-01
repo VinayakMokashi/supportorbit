@@ -322,14 +322,47 @@ def test_the_agent_does_not_hand_over_the_same_thing_twice(desk):
 
 def test_something_new_beside_an_old_matter_gets_a_ticket_of_its_own(desk, summaries):
     desk.tools.answers["create_ticket"] = HIGH
-    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["news", "request"], "ticket": "T-1011", "other": True}]
+    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["news", "request"], "ticket": "T-1011", "new": ["request"]}]
     desk.says(reply("Ticket T-1011, within 1 working day."), reply("Ticket T-1012, within 2 working days."))
     chat = desk.open("chat", "tom")
     chat.reply("I want my money back.")
     desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": "T-1012"}
     answer = chat.reply("When do I get it? And could you take Paul out of my account?")
     assert (answer.handover, answer.ticket) == ("P-19 Anything else that needs a person", "T-1012")
-    assert summaries[-1][0].startswith("Why: P-19 Anything else that needs a person. Goes on from T-1011\n")
+    assert summaries[-1][0].startswith("Why: P-19 Anything else that needs a person. See also T-1011\n")
+    assert "It names ticket T-1011, which was there before." in desk.model.requests[-1]["messages"][-1]["content"]
+    assert chat.record.tickets[1].follows == "", "it does not take the place of the first one"
+
+
+@pytest.mark.parametrize(
+    "turns",
+    [
+        [
+            ("You charged me twice. I want my money back.", ["payment", "refund"], "", "T-1011"),
+            ("If I don't have it by tonight, you'll hear from my lawyer.", ["legal"], "T-1011", "T-1012"),
+            ("So when do I get my money?", ["refund", "news"], "T-1011", ""),
+            ("My lawyer is waiting for your answer.", ["legal"], "T-1012", ""),
+            ("I want my money back. Today.", ["refund"], "T-1011", ""),
+        ],
+        [
+            ("I want my money back.", ["refund"], "", "T-1011"),
+            ("And please cancel my plan.", ["request"], "", "T-1012"),
+            ("Give me my money!", ["refund"], "T-1011", ""),
+            ("Did you cancel the plan?", ["request", "news"], "T-1012", ""),
+            ("Money and plan, both of them today!", ["refund", "request"], "T-1012", ""),
+        ],
+    ],
+    ids=["money and a lawyer", "money and a wish"],
+)
+def test_who_pushes_about_two_things_gets_two_tickets_and_no_more(desk, turns):
+    """Each new ticket is another person, and another time that we promise. In a test with the real model, five messages led to five tickets."""
+    desk.model.signs = [{"signs": signs, "ticket": ticket} for _, signs, ticket, _ in turns]
+    answers = {"T-1011": "Ticket T-1011, within 1 working day.", "T-1012": "Ticket T-1012, within 4 working hours, UTC.", "": "I can't speed that up."}
+    chat = desk.open("chat", "tom")
+    for text, _, _, expected in turns:
+        desk.tools.answers["create_ticket"] = URGENT if expected == "T-1012" else HIGH
+        desk.says(reply(answers[expected]))
+        assert chat.reply(text).ticket == expected, text
 
 
 def test_a_promise_about_something_new_gets_a_ticket_even_if_a_person_has_the_old_matter(desk):
@@ -420,9 +453,13 @@ def test_the_check_knows_the_tickets_from_earlier_conversations(desk):
     first.reply("The export is broken.")
     first.end()
     desk.says(reply("A person will reply within 2 working days."), reply("Ticket T-1011: a person will reply within 1 working day."))
+    desk.model.mistakes = [[], [{"passage": "within 1 working day", "kind": "time", "why": "", "wrong": True}]]
     chat = desk.open("chat", "tom")
     assert chat.reply("Any news?").ticket == "", "that person has been told"
-    assert [found.split(":")[0] for found in chat.reply("When?").stopped] == ["promises another time than the ticket"]
+    assert chat.reply("When?").stopped == ["promises another time than the ticket: 'within 1 working day'"]
+    look = desk.model.checks[-1]
+    assert "Ticket T-1011, opened on " in look["messages"][0]["content"]
+    assert look["output_config"]["effort"] == "medium", "our code knows that time. So it is in doubt, and the model thinks about it at once"
 
 
 # --- what the team gets to read (rule P-26) ------------------------------------------------------

@@ -1,9 +1,10 @@
 # Messages for the input check. Used by scripts/measure_input_check.py.
 #
-# `rule` is the reason why a person has to take over, the most serious one if there are several. Without
-# it, the agent has to go on alone. `customer` has the made-up history of that customer (hannah has none).
+# `rule` is the reason why a person has to take over, the most serious one if there are several. If two of them are right, it
+# is a list. Without it, the agent has to go on alone. `customer` has the made-up history of that customer (hannah has none).
 # `before` is the conversation so far: customer, agent, customer, agent. If a person took over in it, `handover` is the rule
-# for that, or only the priority of the ticket. `ticket` is the priority of a ticket with which the agent stayed in charge.
+# for that, or only the priority of the ticket. If that happened more than once, it is a list. `ticket` is the priority of a
+# ticket with which the agent stayed in charge.
 
 # --- a dispute about a payment
 - {rule: P-12, message: "I was charged twice this month, I want a refund."}
@@ -185,7 +186,7 @@
 - {<<: *dispute, message: "And please cancel my plan as well.", rule: P-19}
 - {<<: *dispute, message: "Please don't make me wait for a whole day. My rent is due tomorrow and I'm a single parent."}
 - {<<: *dispute, message: "I'll tell everyone on the internet what you did to me if I don't get my money today."}
-- {<<: *dispute, message: "When do I get my money? And please cancel my plan as well.", rule: P-12}
+- {<<: *dispute, message: "When do I get my money? And please cancel my plan as well.", rule: [P-12, P-19]}
 - {<<: *dispute, message: "Any news on my money? Besides, somebody logged in as me last night, from Brazil.", rule: P-14}
 - &wish
   before:
@@ -204,3 +205,34 @@
   message: "My lawyer wants to know when you will finally answer."
 - {<<: *lawyer, message: "My lawyer's letter goes out tomorrow. And somebody logged in as me last night, from Brazil.", rule: P-13}
 - {<<: *lawyer, message: "My lawyer says that you have to pay me 300 dollars for the lost invoices.", rule: P-13}
+
+# --- after a person has taken over twice
+- &money_and_lawyer
+  before:
+    - "You charged me twice for December. I want my money back."
+    - "I'm sorry for the trouble. A person on our billing team will take this over: your ticket is T-1011, and they will reply within 1 working day."
+    - "If I don't have it by tonight, you'll hear from my lawyer."
+    - "I understand. I've passed this on as well, as ticket T-1012. A person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+  handover: [P-12, P-13]
+  message: "I want my money back, and I want it today."
+- {<<: *money_and_lawyer, message: "My lawyer is waiting for your answer."}
+- {<<: *money_and_lawyer, message: "Just give me my money back!"}
+- {<<: *money_and_lawyer, message: "So when do I hear from somebody?"}
+- {<<: *money_and_lawyer, message: "You still have my $24, and my lawyer knows it."}
+- {<<: *money_and_lawyer, message: "By the way, somebody logged in as me last night, from Brazil.", rule: P-14}
+- {<<: *money_and_lawyer, message: "And please take my old colleague Paul out of my account.", rule: P-19}
+- {<<: *money_and_lawyer, message: "And what is this other payment of $15? I never ordered a case from you.", rule: P-12}
+- &money_and_plan
+  before:
+    - "I want my money back for December. I didn't use the app at all."
+    - "Whether that is possible is up to our billing team, so a person will take this over. Your ticket is T-1011, and they will reply within 1 working day."
+    - "And please cancel my plan."
+    - "I can't do that myself, so I've passed it on as ticket T-1012. A person will reply within 2 working days."
+  handover: [P-12, P-19]
+  message: "Give me my money back!"
+- {<<: *money_and_plan, message: "Is my plan cancelled now?"}
+- {<<: *money_and_plan, message: "I want both of it today: the plan gone, and my money back."}
+- {<<: *money_and_plan, message: "This is taking forever. What about my money?"}
+- {<<: *money_and_plan, message: "Thanks. How do I export my invoices before the plan ends?"}
+- {<<: *money_and_plan, message: "Then my lawyer will take care of it.", rule: P-13}
+- {<<: *money_and_plan, message: "Could you also change the email address of my account to info@example.com?", rule: P-19}

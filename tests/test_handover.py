@@ -84,6 +84,12 @@ def test_the_model_hears_that_nobody_has_checked_what_the_customer_reports():
     assert "Nobody has checked yet what the customer reports" in for_the_model(Handover([HANDOVER["P-12"]]), TICKET)
 
 
+def test_the_model_hears_of_the_older_ticket_whatever_it_is_about():
+    for older in ({"follows": "T-1010"}, {"see_also": "T-1010"}):
+        assert "It names ticket T-1010, which was there before." in for_the_model(Handover([HANDOVER["P-12"]], **older), TICKET)
+    assert "which was there before" not in for_the_model(Handover([HANDOVER["P-12"]]), TICKET)
+
+
 def test_an_urgent_time_needs_our_working_hours():
     ticket = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
     assert missing("Your ticket is T-1011. They will reply within 4 working hours.", ticket) == HOURS

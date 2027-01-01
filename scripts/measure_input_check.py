@@ -11,7 +11,8 @@ import json
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -19,7 +20,7 @@ import yaml
 from supportorbit.agent import EARLIER
 from supportorbit.config import ROOT
 from supportorbit.guardrails.input_check import by_pattern, decide, is_unhappy, look_for_signs
-from supportorbit.guardrails.rules import HANDOVER, Rule
+from supportorbit.guardrails.rules import HANDOVER, Rule, more_serious
 from supportorbit.history import made_up_past
 from supportorbit.llm import LLM
 from supportorbit.memory import Memory, Message, Record, Ticket
@@ -34,13 +35,16 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
     now = datetime.now(UTC)
     who = memory.who_is("chat", item.get("customer", NEVER_WROTE))
     earlier = memory.conversations(who.id, "test", EARLIER)
-    said = [Message(("customer", "agent")[place % 2], text, now) for place, text in enumerate(item.get("before", []))]
+    said = [Message(("customer", "agent")[place % 2], text, now - timedelta(minutes=9 - place)) for place, text in enumerate(item.get("before", []))]
     record = Record("V-99", who.id, "chat", "test", now, said)
-    if why := item.get("handover"):
-        rule = HANDOVER.get(why, Rule("", "A person has taken over", why))
-        record.tickets.append(Ticket("T-1011", rule.priority, now, reason=f"{rule.id} {rule.name}"))
-    elif priority := item.get("ticket"):
-        record.tickets.append(Ticket("T-1011", priority, now))
+    if why := item.get("handover", item.get("ticket")):
+        for number, one in enumerate(why if isinstance(why, list) else [why], 1011):
+            rule = HANDOVER.get(one, Rule("", "A person has taken over", one))
+            # It was opened right before the first answer that names it.
+            opened = next((line.sent - timedelta(seconds=9) for line in said if line.sender == "agent" and f"T-{number}" in line.text), now)
+            goes_on = record.tickets and more_serious(rule.priority, record.tickets[-1].priority)
+            ticket = Ticket(f"T-{number}", rule.priority, opened, reason=f"{rule.id} {rule.name}", follows=record.tickets[-1].id if goes_on else "")
+            record.tickets.append(ticket if "handover" in item else replace(ticket, reason=""))
     unhappy = False
     for place in range(0, len(said), 2):
         signs = look_for_signs(said[place].text, said[:place], record, earlier, now, llm)
@@ -49,11 +53,11 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
     handover = decide(signs, record, earlier, now, unhappy)
     return {
         "message": item["message"],
-        "wanted": item.get("rule", ""),
+        "wanted": [wanted] if isinstance(wanted := item.get("rule", []), str) else wanted,
         "got": handover.rules[0].id if handover else "",
         "signs": sorted(signs.found),
         "ticket": signs.ticket,
-        "other": signs.other,
+        "new": sorted(signs.new),
         "earlier": signs.earlier,
         "by_pattern": sorted(by_pattern(item["message"])),
     }
@@ -63,14 +67,14 @@ def report(rows: list[dict]) -> str:
     person, alone = [row for row in rows if row["wanted"]], [row for row in rows if not row["wanted"]]
     lines = [
         f"Needs a person: {sum(bool(row['got']) for row in person)} of {len(person)} found, "
-        f"{sum(row['got'] == row['wanted'] for row in person)} with the right reason. The patterns alone find {sum(bool(row['by_pattern']) for row in person)}.",
+        f"{sum(row['got'] in row['wanted'] for row in person)} with the right reason. The patterns alone find {sum(bool(row['by_pattern']) for row in person)}.",
         f"Does not need one: {sum(not row['got'] for row in alone)} of {len(alone)} stay with the agent.",
         "",
     ]
     for row in rows:
-        if row["got"] != row["wanted"]:
+        if row["got"] not in (row["wanted"] or [""]):
             signs = ", ".join(row["signs"]) or "no signs"
-            lines.append(f"{row['wanted'] or 'alone'} -> {row['got'] or 'alone'}: {row['message']} ({signs}, ticket {row['ticket'] or '-'}, other {row['other']}, earlier {row['earlier']})")
+            lines.append(f"{' or '.join(row['wanted']) or 'alone'} -> {row['got'] or 'alone'}: {row['message']} ({signs}, ticket {row['ticket'] or '-'}, new {', '.join(row['new']) or '-'}, earlier {row['earlier']})")
     return "\n".join(lines)
 
 

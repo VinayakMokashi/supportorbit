@@ -311,7 +311,7 @@ class Conversation:
         turn.handover = handover.reason
         turn.taken = None  # a ticket that they have already is not enough any more
         if not turn.ticket:
-            self._open_ticket(turn, handover.reason, handover.priority, handover.follows)
+            self._open_ticket(turn, handover.reason, handover.priority, handover.follows, handover.see_also)
         if turn.ticket:
             self._mark(turn, handover.reason, handover.follows)
         self.owed = None if turn.ticket else handover
@@ -326,9 +326,9 @@ class Conversation:
         self.record.tickets[-1] = replace(self.record.tickets[-1], reason=reason, follows=follows)
         self.record.escalated = True
 
-    def _open_ticket(self, turn: Turn, reason: str, priority: str, follows: str = "") -> None:
+    def _open_ticket(self, turn: Turn, reason: str, priority: str, follows: str = "", see_also: str = "") -> None:
         """Our code does this, and the model is not asked."""
-        why = f"{reason}. Goes on from {follows}" if follows else reason
+        why = reason + f". Goes on from {follows}" * bool(follows) + f". See also {see_also}" * bool(see_also)
         text = summary(why, turn.topic, turn.before, self.person, self.record, self.earlier, self.looked_up, self.clock())
         self._call(turn, "create_ticket", {"summary": text, "priority": priority})
         if turn.ticket:

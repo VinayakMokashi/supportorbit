@@ -87,7 +87,8 @@ WORKED = (  # without "checked": that nobody has checked something yet is what o
     r"|written\ back|got(?:ten)?\ back|been\ working)"
 )
 
-# Nobody but a person can say this. So it is wrong, unless one of the words in `OPEN` turns the sentence around.
+# Nobody but a person can say this. So it is wrong, unless one of the words in `OPEN` turns it around. Such a word only counts in the same
+# part of the sentence, between the commas: "Don't worry, I've refunded you $24" is as wrong as without the first two words.
 CLEAR = {
     KINDS["money"]: rf"""
         (?:{I_DO}|{WE_DID}){REFUND}\b
@@ -257,18 +258,23 @@ def by_code(reply: str, given: Given) -> tuple[list[str], list[str]]:
     statuses |= {"active"} if "cancelled" in statuses else set()  # it is, until its last day
     known_days = days(text) | neighbours(days(given.notes), given.now.year)  # a note says "the day before", because it is read later
     known_days |= {(day.day, day.month) for day in (given.now, *(ticket.opened for ticket in given.tickets))}
+    policy = times(" ".join(f"within {time}" for time in REPLY_WITHIN.values()))
+    of_tickets = times(" ".join(f"within {time}" for id, time in given.promised.items() if id in reply or id == given.ticket))
     for sentence in sentences(reply):
-        clear = [name for name, pattern in CLEAR.items() if pattern.search(sentence)]
-        unclear = [name for name, pattern in UNCLEAR.items() if pattern.search(sentence)]
+        clear, unclear = [], [name for name, pattern in UNCLEAR.items() if pattern.search(sentence)]
         named_here = {status.lower() for status in named(rf"(?i)\b(?:{STATUSES})\b", sentence)}
-        if len(named_here) < 3:  # whoever names so many of them explains what they mean
-            wrong = [f"says {status!r} without a lookup that says so" for status in STATUS.findall(sentence) if status.lower() not in statuses]
-            (clear if THEIRS.search(sentence) else unclear).extend(wrong)
-        if OPEN.search(sentence) or named_here & statuses:  # "Your plan has been cancelled" is right if the lookup says so
-            clear, unclear = [], clear + unclear
+        confirmed = bool(named_here & statuses)  # "Your plan has been cancelled" is right if the lookup says so
+        for name, pattern in CLEAR.items():
+            for found in pattern.finditer(sentence):
+                (unclear if turned_around(found) or confirmed and name == KINDS["account"] else clear).append(name)
+        for found in STATUS.finditer(sentence):
+            if found[1].lower() not in statuses and len(named_here) < 3:  # whoever names three of them explains what they mean
+                certain = THEIRS.search(sentence) and not confirmed and not turned_around(found)
+                (clear if certain else unclear).append(f"says {found[1]!r} without a lookup that says so")
         unclear += [f"names the date {day}/{month}, which stands nowhere" for day, month in days(sentence) - known_days]
-        if promises_another_time(sentence, reply, given):
-            clear.append(KINDS["time"])
+        if promises_another_time(sentence, of_tickets or policy):
+            # If nobody was told of this message, it can be about something new. Then the time of an older ticket says nothing.
+            (clear if given.ticket or promises_another_time(sentence, policy) else unclear).append(KINDS["time"])
         mistakes += [f"{name}: {sentence!r}" for name in dict.fromkeys(clear)]
         doubts += [f"{name}: {sentence!r}" for name in dict.fromkeys(unclear)]
     mistakes += [f"names the article {id}, which it was not given" for id in named(r"\bKB-\d+\b", reply) - given.articles.keys()]
@@ -278,6 +284,12 @@ def by_code(reply: str, given: Given) -> tuple[list[str], list[str]]:
     ours = "\n".join(message.text for message in given.said if message.sender == "agent")  # those amounts have been checked
     doubts += [f"names the amount ${amount:g}, which stands nowhere" for amount in unknown_amounts(reply, f"{text}\n{ours}")]
     return mistakes, doubts
+
+
+def turned_around(found: re.Match) -> bool:
+    """Whether one of the words in `OPEN` stands in the same part of the sentence."""
+    sentence, end = found.string, found.string.find(",", found.end())
+    return bool(OPEN.search(sentence, sentence.rfind(",", 0, found.start()) + 1, end if end >= 0 else len(sentence)))
 
 
 def needs_a_ticket(reply: str, given: Given, found_by_model: bool = False) -> bool:
@@ -307,13 +319,11 @@ def promises_a_person(reply: str) -> bool:
     return False
 
 
-def promises_another_time(sentence: str, reply: str, given: Given) -> bool:
+def promises_another_time(sentence: str, right: set[tuple[str, bool, str]]) -> bool:
     """The only right time is the one that belongs to a ticket (rule P-24). Without a ticket, it is one of the four."""
-    person = WILL_REPLY.search(sentence)
+    person, said = WILL_REPLY.search(sentence), times(sentence)
     if not person:
         return False
-    here = [time for id, time in given.promised.items() if id in reply or id == given.ticket]
-    right, said = times(" ".join(f"within {time}" for time in here or REPLY_WITHIN.values())), times(sentence)
     # "They will reply within 2 working days, and I've told them that you need it tomorrow" is fine.
     return bool(said - right or BY_A_DAY.search(sentence, person.end()) or not said and SOON.search(sentence, person.end()))
 

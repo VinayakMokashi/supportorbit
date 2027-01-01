@@ -10,7 +10,7 @@ Last updated: 2027-01-01
 
 ## Exact next action
 
-Step 18 (PLAN.md section 8), on the branch `step/18-guardrail-layer`: everything is built, measured and written down. What is left: the review by a fresh subagent (the brief is in `var/drafts/tools/step18/review18.md`, only on this computer), its findings, the last measurement with the messages and replies that nobody has seen yet (`var/drafts/HANDOVER.md` says which), the whole test suite, and the closing.
+Step 18 (PLAN.md section 8), on the branch `step/18-guardrail-layer`. The review has found five serious points, and all of them are repaired. The second look at the repairs has found one more: somebody with two open tickets got another one for every message. That is repaired as well (the input check now says which signs have no ticket yet, and our code compares with everything that people were told in this conversation). What is left, in this order: plant mistakes in the new code, the whole test suite, a third look at the repaired parts only, the last measurement with the messages and replies that nobody has seen yet (`var/drafts/HANDOVER.md` says which), the numbers in the step note, and the closing. If the third look still finds something serious, Vinayak has to decide (three rounds are the limit).
 
 ## Open questions for Vinayak
 

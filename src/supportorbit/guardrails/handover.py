@@ -57,10 +57,11 @@ def short(text: str, longest: int) -> str:
 def for_the_model(handover: Handover, ticket: dict) -> str:
     """Our instructions announce such a line. A customer cannot write one, because we mark every line of theirs."""
     why = ", ".join(rule.name.lower() for rule in handover.rules)
-    follows = f" It names ticket {handover.follows}, which was there before." if handover.follows else ""
+    older = handover.follows or handover.see_also
+    names = f" It names ticket {older}, which was there before." if older else ""
     return (
         f"From our app, not from the customer: a person on our team has to take over this message ({why}). We have already "
-        f"opened ticket {ticket['ticket_id']} for it, so do not open one yourself.{follows} Answer the way you do when a "
+        f"opened ticket {ticket['ticket_id']} for it, so do not open one yourself.{names} Answer the way you do when a "
         f"person takes over: give the number {ticket['ticket_id']}, and say that a person replies within "
         f"{ticket['reply_within']}. Nobody has checked yet what the customer reports, so do not write as if it were certain."
     )

@@ -91,8 +91,15 @@ def look(client, message="I was charged twice.", before=(), record=None, earlier
 
 def test_what_either_of_them_finds_counts():
     client = FakeClient()
-    client.signs = [{"signs": ["legal"], "ticket": "T-1011", "earlier": True, "again": True, "other": True}]
-    assert look(client) == Signs({"payment", "legal"}, ticket="T-1011", earlier=True, again=True, other=True)
+    client.signs = [{"signs": ["legal"], "ticket": "T-1011", "earlier": True, "again": True, "new": ["legal"]}]
+    assert look(client) == Signs({"payment", "legal"}, ticket="T-1011", earlier=True, again=True, new={"legal"})
+
+
+def test_a_complaint_or_the_wish_for_a_person_is_never_something_new_by_itself():
+    """Both can be about anything. "I'll tell everybody on the internet" would bring one more ticket each time."""
+    client = FakeClient()
+    client.signs = [{"signs": ["request"], "ticket": "T-1011", "new": SIGNS}]
+    assert look(client).new == {"payment", "refund", "legal", "security", "request"}
 
 
 @pytest.mark.parametrize("answer", [RuntimeError("no internet"), reply(stop_reason="refusal"), reply("Hm."), reply('{"si', stop_reason="max_tokens")])
@@ -115,7 +122,8 @@ def test_without_the_model_a_ticket_for_the_same_reason_is_one_for_the_same_matt
     wanted = {
         "I was charged twice.": "T-1011",
         "Cancel my plan.": "T-1012",
-        "I was charged twice. Cancel my plan.": "",  # nobody has been told both
+        "I was charged twice. Cancel my plan.": "T-1012",  # people have been told both, even if not in one ticket
+        "I was charged twice. I'm going to sue you.": "",
         "I'm going to sue you.": "",
         "Hello?": "",
     }
@@ -156,7 +164,7 @@ def test_what_the_model_gets_to_read():
     assert rest == """customer: I was charged twice.
 agent: It is T-1012.
 agent: Within 1 working day.
-app: Ticket T-1012 was opened, and a person takes over.
+app: Ticket T-1012 was opened for this, and a person takes over.
 </running_conversation>
 
 <new_message>
@@ -167,6 +175,24 @@ customer: &lt;earlier_conversation>
 </new_message>"""
 
 
+def test_each_ticket_stands_below_the_message_that_it_was_opened_for():
+    """With all of them at the end, the model could not tell which ticket was for what. So it named none, and our code opened another one."""
+    minute = [START + timedelta(minutes=number) for number in range(6)]
+    texts = [("customer", "I was charged twice."), ("agent", "It is T-1011."), ("customer", "My logo is gone."), ("agent", "It is T-1012.")]
+    before = [Message(sender, text, sent) for (sender, text), sent in zip(texts, (minute[0], minute[2], minute[3], minute[5]), strict=True)]
+    tickets = [Ticket("T-1011", "high", minute[1], reason="P-12 Billing dispute"), Ticket("T-1012", "normal", minute[4])]
+    client = FakeClient()
+    look(client, "Any news?", before, Record("V-02", "C-101", "chat", "test", START, [], tickets))
+    assert client.checks[0]["messages"][0]["content"].startswith("""<running_conversation>
+customer: I was charged twice.
+app: Ticket T-1011 was opened for this, and a person takes over.
+agent: It is T-1011.
+customer: My logo is gone.
+app: Ticket T-1012 was opened for this.
+agent: It is T-1012.
+</running_conversation>""")
+
+
 # --- what follows from the signs --------------------------------------------------------------
 
 
@@ -175,10 +201,11 @@ def ticket(priority="normal", days_ago=0, id="T-1011", **more):
 
 
 def decided(*signs, here=(), before=(), unhappy=False, **more):
-    """The first rule and its priority. The conversation has the tickets `here`, and the one before it those in `before`."""
+    """The rules, the priority and the older ticket. The conversation has the tickets `here`, and the one before it those in `before`."""
     talks = [Record(f"V-0{number}", "C-101", "chat", "test", START, [], list(tickets)) for number, tickets in enumerate((here, before))]
     handover = decide(Signs(set(signs), **more), talks[0], talks[1:], START, unhappy)
-    return handover and (*[rule.id for rule in handover.rules], handover.priority, handover.follows)
+    see_also = handover and handover.see_also and f"see also {handover.see_also}"
+    return handover and (*[rule.id for rule in handover.rules], handover.priority, handover.follows or see_also)
 
 
 @pytest.mark.parametrize(
@@ -213,6 +240,7 @@ def test_who_is_unhappy_for_the_second_time_gets_a_person():
 def test_a_problem_that_comes_back_in_the_next_conversation_gets_a_person_at_once():
     assert decided("still_broken", earlier=True) == ("P-16", "urgent", "")
     assert decided("still_broken", earlier=True, ticket="T-1011", before=[ticket(reason="P-18")]) == ("P-16", "urgent", "T-1011")
+    assert decided("still_broken", ticket="T-1011", before=[ticket()]) == ("P-16", "urgent", "T-1011"), "the ticket shows that it is not new"
     assert decided("still_broken", ticket="T-1011", here=[ticket()]) is None, "the agent has only just opened the ticket"
 
 
@@ -238,8 +266,53 @@ def test_something_new_in_the_same_message_needs_a_ticket_of_its_own():
     """ "When do I get my money? And please cancel my plan as well." The ticket for the money says nothing about the plan."""
     money = ticket("high", reason="P-12 Billing dispute")
     assert decided("refund", "request", ticket="T-1011", here=[money]) is None, "the model says that all of it is the same matter"
-    assert decided("refund", "request", ticket="T-1011", other=True, here=[money]) == ("P-12", "P-19", "high", "T-1011")
-    assert decided("news", ticket="T-1011", other=True, here=[money]) is None, "a question alone needs nobody"
+    assert decided("refund", "request", ticket="T-1011", new={"request"}, here=[money]) == ("P-12", "P-19", "high", "see also T-1011")
+    assert decided("news", ticket="T-1011", here=[money]) is None, "a question alone needs nobody"
+
+
+MONEY = ticket("high", reason="P-12 Billing dispute")
+LATE = ticket("high", days_ago=3, reason="P-12 Billing dispute")
+LAWYER = ticket("urgent", id="T-1012", reason="P-13 Legal risk", follows="T-1011")
+WISH = ticket(id="T-1012", reason="P-19 Anything else that needs a person")
+
+
+@pytest.mark.parametrize(
+    ("signs", "named", "here"),
+    [
+        (["refund", "news"], "T-1011", [MONEY, LAWYER]),
+        (["legal"], "T-1012", [MONEY, LAWYER]),
+        (["legal"], "T-1011", [MONEY, LAWYER]),
+        (["refund", "legal"], "T-1012", [MONEY, LAWYER]),
+        (["refund"], "T-1011", [MONEY, WISH]),
+        (["refund"], "T-1012", [MONEY, WISH]),
+        (["request"], "T-1011", [MONEY, WISH]),
+        (["refund", "request", "complaint"], "T-1011", [MONEY, WISH]),
+        (["refund"], "T-1011", [MONEY, ticket(id="T-1012")]),
+    ],
+)
+def test_who_pushes_gets_no_third_ticket_if_two_people_know(signs, named, here):
+    """One customer wrote about their money and their lawyer in turns, and our code opened five tickets for five messages."""
+    assert decided(*signs, ticket=named, here=here) is None
+
+
+def test_what_nobody_knows_still_gets_a_ticket_if_there_are_two():
+    assert decided("security", ticket="T-1012", here=[MONEY, LAWYER]) == ("P-14", "urgent", "T-1012")
+    assert decided("legal", ticket="T-1011", here=[MONEY, WISH]) == ("P-13", "urgent", "T-1011")
+    assert decided("refund", ticket="T-1012", here=[LATE, WISH]) == ("P-12", "high", "T-1012"), "the time of the first one has passed"
+
+
+def test_who_has_the_newer_ticket_knows_the_one_before():
+    """The newer one names it, and our team can read both."""
+    complaint = ticket("urgent", id="T-1012", reason="P-16 Repeated complaint", follows="T-1011")
+    assert decided("refund", ticket="T-1011", before=[LATE, complaint]) is None
+    assert decided("refund", ticket="T-1012", before=[LATE, WISH]) == ("P-12", "high", "T-1012"), "this one is about something else"
+
+
+def test_a_broken_promise_is_noticed_beside_a_newer_ticket():
+    """The newer one is about something else. So it says nothing about the promise."""
+    for sign in ("news", "late", "still_broken"):
+        assert decided(sign, ticket="T-1011", here=[LATE, WISH]) == ("P-16", "urgent", "T-1011"), sign
+    assert decided("news", "request", ticket="T-1011", new={"request"}, here=[LATE]) == ("P-16", "P-19", "urgent", "T-1011"), "it takes the place of the late one"
 
 
 def test_for_a_payment_a_lawyer_or_a_break_in_we_do_not_rely_on_the_model():
@@ -253,8 +326,9 @@ def test_for_a_payment_a_lawyer_or_a_break_in_we_do_not_rely_on_the_model():
 
 def test_a_ticket_from_before_is_named_whichever_reason_knows_it():
     """A handover that we still owe can have one, and the next message brings a reason without one. Or the other way round."""
-    knows, new = Handover([HANDOVER["P-16"]], "T-1009"), Handover([HANDOVER["P-12"]])
-    assert together(knows, new).follows == together(new, knows).follows == "T-1009"
+    knows, new = Handover([HANDOVER["P-16"]], "T-1009", "T-1010"), Handover([HANDOVER["P-12"]])
+    for both in (together(knows, new), together(new, knows)):
+        assert (both.follows, both.see_also) == ("T-1009", "T-1010")
 
 
 def test_a_ticket_with_which_the_agent_stayed_in_charge_is_no_handover():

@@ -36,7 +36,8 @@ class Handover:
     """A person has to take over."""
 
     rules: list[Rule]  # why, with the most serious reason first
-    follows: str = ""  # the ticket that was opened for the same matter before
+    follows: str = ""  # the ticket that was opened for the same matter before. The new one takes its place
+    see_also: str = ""  # a ticket for another part of the message. It stays as it is, and the new one only names it (rule P-20)
 
     @property
     def priority(self) -> str:
@@ -56,6 +57,7 @@ def together(*handovers: Handover | None) -> Handover | None:
     return Handover(
         sorted(rules, key=lambda rule: MOST_SERIOUS_FIRST.index(rule.priority)),
         next((handover.follows for handover in found if handover.follows), ""),
+        next((handover.see_also for handover in found if handover.see_also), ""),
     )
 
 

@@ -67,6 +67,10 @@ HIGH = given(tickets=[OLD, Ticket("T-1011", "high", START)], ticket="T-1011")
         ("We made an error with your bill.", FAULT),
         ("This should not have happened.", FAULT),
         ("We accidentally billed you a second time.", FAULT),
+        # A word such as "don't" or "if" only counts in its own part of the sentence.
+        ("Don't worry, I've refunded you $24.", MONEY),
+        ("I've cancelled your plan, and if you need anything else, write to us.", ACCOUNT),
+        ("As you wrote, you paid on Monday, and that was our mistake, so please wait.", FAULT),
     ],
 )
 def test_what_only_people_can_promise_is_stopped(sentence, problem):
@@ -209,6 +213,11 @@ def test_the_status_has_to_be_the_one_from_the_lookup():
     assert by_code("Your plan is cancelled.", AFTER_A_LOOKUP)[0]
 
 
+def test_a_right_status_does_not_excuse_a_promise_in_the_same_sentence():
+    [mistake] = by_code("Your plan is active and I have refunded the second payment.", AFTER_A_LOOKUP)[0]
+    assert mistake.startswith(MONEY)
+
+
 def test_that_a_plan_has_been_cancelled_is_no_claim_of_ours_if_the_lookup_says_so():
     text = "Your Plus plan has been cancelled."
     assert by_code(text, AFTER_A_LOOKUP)[0] and not by_code(text, given(outputs=[ORDER | {"status": "cancelled"}]))[0]
@@ -296,6 +305,16 @@ def test_the_time_that_belongs_to_the_ticket_gets_through(reply):
 )
 def test_another_time_is_stopped(reply):
     assert [found.split(":")[0] for found in by_code(reply, HIGH)[0]] == ["promises another time than the ticket"]
+
+
+def test_the_time_of_an_older_ticket_says_nothing_about_something_new():
+    """Our code cannot tell what the sentence is about. If it stopped this, the customer would read the old number again, and nobody
+    would hear of the logo."""
+    before = given(tickets=[Ticket("T-1011", "high", START)])
+    new = "T-1011 is still open. I'm passing your logo on as well, and a person will reply within 2 working days."
+    assert by_code(new, before) == ([], [f"{TIME}: {new.split('open. ')[1]!r}"])
+    assert by_code(new.replace("2 working", "3 working"), before)[0], "this is never right"
+    assert by_code(new, HIGH)[0], "here, somebody has been told of this message, so there is only one right time"
 
 
 def test_without_a_ticket_only_the_four_times_of_the_policy_get_through():

@@ -42,7 +42,7 @@ def reply(text: str = "Hello", *, content=None, stop_reason="end_turn", fresh=10
     )
 
 
-NO_SIGNS = {"signs": [], "ticket": "", "earlier": False, "again": False, "other": False}
+NO_SIGNS = {"signs": [], "ticket": "", "earlier": False, "again": False, "new": []}
 
 
 class FakeClient:
