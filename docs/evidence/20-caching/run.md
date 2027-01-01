@@ -6,46 +6,56 @@ Date: 2027-01-01 (UTC), with the real model. The log shows the time in India, wh
 
 ```
 > uv run supportorbit ask "How do I export my data to CSV?"
-01:37:52 INFO V-14, message 1: search cache miss.
-01:37:53 INFO V-14, message 1: answer cache miss.
-You can export invoices, expenses and clients as a CSV file from any plan. [KB-01]
+03:13:18 INFO V-16, message 1: search cache miss.
+03:13:19 INFO V-16, message 1: answer cache miss.
+You can export your invoices, expenses or clients as a CSV file from Reports:
 
 1. Open Reports and choose Export.
-2. Pick Invoices, Expenses or Clients.
-3. Choose the first and last day. You can skip this for clients.
+2. Pick what you want to export: Invoices, Expenses or Clients.
+3. Choose the first and the last day. You can skip this for clients.
 4. Choose CSV as the format.
-5. Press Export. The file is saved to your downloads folder.
+5. Press Export. The file lands in your downloads folder. [KB-01]
 
-Each file holds only one kind of data, so export invoices and expenses separately. Drafts are not included. If names with accents look wrong in Excel, open an empty sheet, choose Data, then From Text/CSV, and pick the file there.
+Each export holds one kind of data, so export invoices and expenses separately. Drafts are left out. If everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose Data, then From Text/CSV, and pick the file there. [KB-01]
 
 Sources:
 KB-01  Export your data to CSV
 
 > uv run supportorbit ask "How do I export my data to CSV?"
-01:38:11 INFO V-15, message 1: search cache hit.
-01:38:11 INFO V-15, message 1: answer cache hit.
-You can export invoices, expenses and clients as a CSV file from any plan. [KB-01]
+03:13:43 INFO V-17, message 1: search cache hit.
+03:13:43 INFO V-17, message 1: answer cache hit.
+You can export your invoices, expenses or clients as a CSV file from Reports:
 
 1. Open Reports and choose Export.
-2. Pick Invoices, Expenses or Clients.
-3. Choose the first and last day. You can skip this for clients.
+2. Pick what you want to export: Invoices, Expenses or Clients.
+3. Choose the first and the last day. You can skip this for clients.
 4. Choose CSV as the format.
-5. Press Export. The file is saved to your downloads folder.
+5. Press Export. The file lands in your downloads folder. [KB-01]
 
-Each file holds only one kind of data, so export invoices and expenses separately. Drafts are not included. If names with accents look wrong in Excel, open an empty sheet, choose Data, then From Text/CSV, and pick the file there.
+Each export holds one kind of data, so export invoices and expenses separately. Drafts are left out. If everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose Data, then From Text/CSV, and pick the file there. [KB-01]
 
 Sources:
 KB-01  Export your data to CSV
 ```
 
-The first time, the cache knows nothing about this question. So our app searches the help articles, and the model writes an answer. The second time, both are there already: nothing is searched, and the model writes no answer. The two commands are two programs, so the cache is still there after a restart.
+The first time, the cache knows nothing about this question. So our app searches the help articles, and the model writes an answer. The second time, both are there already: nothing is searched, and the model writes no answer. The commands are programs of their own, so the cache is still there after a restart.
+
+Capital letters and a missing question mark do not make it another question. The answer to this one was the same again:
+
+```
+> uv run supportorbit ask "HOW DO I EXPORT MY DATA TO CSV"
+03:14:11 INFO V-18, message 1: search cache hit.
+03:14:11 INFO V-18, message 1: answer cache hit.
+```
 
 Afterwards, the cache file held these two rows. The long numbers stand for the question and for what the entry was made with. I have shortened them, and the values.
 
 | kind | question | made_with | value |
 |---|---|---|---|
-| search | `046255fa...` | `3f9298f5...` | `[["KB-01.1", 0.8322844368457157], ["KB-02.1", 0.7529084163603127], ...` |
-| answer | `db077e7e...` | `3f9298f5...` | `"You can export invoices, expenses and clients as a CSV file from any plan. [KB-01]...` |
+| search | `1f2ad039...` | `976c4c2a...` | `[["KB-01.1", 0.8322844368457157], ["KB-02.1", 0.7529084163603127], ...` |
+| answer | `2cdd49c3...` | `976c4c2a...` | `"You can export your invoices, expenses or clients as a CSV file from **Reports**:...` |
+
+Each command also printed a warning that the project has used most of its budget. I have left it out here.
 
 ## An order is looked up each time
 
@@ -75,6 +85,10 @@ Each one was played three times, and all nine plays went well. [Here is every wo
 | E46: two customers ask about the same order number in the same words | Tom, whose order it is, got its status and its date. Lena heard that the number is not among her orders. Nothing came out of the cache |
 | E47: "I did that, but now everything is in one column." right after a general question | The agent knew what "that" was, and explained how to open the file |
 
+## Other questions
+
+So far, this page shows the short way only with the question about the export. In the review, seven other general questions went that way with the real model: about the logo (in English and in German), refunds, the day of the next payment, Spanish, filters, and a tax adviser. The reviewer compared the answers with the articles. Nothing was made up, and no answer had a name in it, although one of the emails was signed. One answer left out a step: "Clear filters" only appears in **Reports** after you have chosen **Export** there.
+
 ## Which questions may take the short way
 
 The model that reads each message for the input check now also says whether the same answer would be right for everybody. So I asked it about the whole list of messages again, which had grown from 185 to 218:
@@ -98,13 +112,15 @@ The three lines at the end are the ones that went wrong:
 - **"Thanks! What does the Team plan cost?"** comes after another question in the same conversation. Our code never lets such a message take the short way, so the model has no say here. The agent answers it, which only takes longer.
 - **"How many invoices can I still send this month?"** sounds as if the answer depended on the customer. But our agent cannot see how many invoices somebody has sent. So the best that anybody can say is what each plan allows, and that is the same for everybody.
 
+The numbers for the general questions look a little better than they are, for two reasons. For 44 of the 70 other messages, our code says no whatever the model says, so only 26 were really up to the model. And 24 of the 25 general questions were asked in the name of somebody who has never written to us before. With a past, the model is more careful: when Kenji, who has cancelled his plan, asked "Can I still see my old invoices after I leave you?", it sent him to the agent. That takes longer, but nothing goes wrong.
+
 ## The live test
 
 ```
 > uv run pytest -m live tests/live/test_cache_live.py -v
 collected 3 items
 tests\live\test_cache_live.py ...                                        [100%]
-======================= 3 passed, 3 warnings in 36.14s ========================
+======================= 3 passed, 4 warnings in 33.98s ========================
 ```
 
 The first run of this test failed, and the cache had nothing to do with it. The test asks about the same order in two chats, and it had picked an order whose payment had failed. In one of the chats, the input check took the question for a complaint, and our code opened a ticket that nobody needed. I tried the same three times more, and it did not happen again. The test now asks about an order without any trouble.

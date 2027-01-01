@@ -247,6 +247,7 @@ def test_a_person_who_is_still_owed_an_answer_comes_first(desk, kept):
     desk.says(reply("Your ticket is T-1011."))
     answer, _ = ask(desk, GENERAL, talk=talk)
     assert answer.ticket == "T-1011" and (answer.cache, kept()) == ("", [])
+    assert "T-1011" in str(desk.model.requests[-1]["messages"]), "the agent has written it, because it knows about the ticket"
 
 
 def test_if_our_app_has_news_for_the_model_the_agent_answers(desk, kept):

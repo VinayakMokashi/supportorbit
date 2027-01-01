@@ -57,7 +57,7 @@ uv run supportorbit ask "How do I export my data to CSV?"
 
 This asks the agent one question and prints the answer with the articles it is based on. The agent does not know who you are, so it gives general answers only. It needs an API key, and an answer costs about a tenth of a cent.
 
-Ask the same again, and the answer comes faster. The lines of the log above it say why: `search cache hit` and `answer cache hit`. Our app keeps what it has found for a question, and for a question that is the same for everybody, it also keeps the answer. All of that is in `var/supportorbit.db`, and it counts until midnight (UTC).
+Ask the same again, and the answer comes faster. The lines of the log above it say why: `search cache hit` and `answer cache hit`. Our app keeps what it has found for a question, and for a question that is the same for everybody, it also keeps the answer. All of that is in `var/supportorbit.db`, and it counts until midnight (UTC), or until an article or our code changes.
 
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
