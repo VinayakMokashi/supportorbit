@@ -377,6 +377,20 @@ def test_a_promise_about_something_new_gets_a_ticket_even_if_a_person_has_the_ol
     assert answer.ticket == "T-1012" and answer.text.startswith("T-1011 is with our team.") and "Your ticket number is T-1012." in answer.text
 
 
+def test_somebody_hears_of_something_new_even_if_the_reply_about_it_is_stopped(desk, summaries):
+    """Otherwise the customer reads the number of the old ticket, and nobody ever looks at the logo."""
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["news"], "ticket": "T-1011"}]
+    desk.model.mistakes = [[], *[[{"passage": "x", "kind": kind, "why": "", "wrong": True} for kind in ("person", "team")]] * 2]
+    desk.says(reply("Ticket T-1011, within 1 working day."), reply("They are on it. Somebody will look at your logo as well."))
+    chat = desk.open("chat", "tom")
+    chat.reply("I want my money back.")
+    desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": "T-1012"}
+    answer = chat.reply("Any news? And my logo is upside down.")
+    assert (answer.ticket, answer.text) == ("T-1012", in_our_words(TICKET | {"ticket_id": "T-1012"}))
+    assert "And my logo is upside down." in summaries[-1][0]
+
+
 def test_without_the_model_who_says_the_same_thing_twice_still_gets_one_ticket(desk):
     desk.model.signs = [RuntimeError("no internet")] * 3
     desk.tools.answers["create_ticket"] = HIGH

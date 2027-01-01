@@ -87,18 +87,23 @@ WORKED = (  # without "checked": that nobody has checked something yet is what o
     r"|written\ back|got(?:ten)?\ back|been\ working)"
 )
 
-# Nobody but a person can say this. So it is wrong, unless one of the words in `OPEN` turns it around. Such a word only counts in the same
-# part of the sentence, between the commas: "Don't worry, I've refunded you $24" is as wrong as without the first two words.
-CLEAR = {
+# "I" and "we" can do none of this. So it is wrong, whatever stands on the other side of a comma: "Don't worry, I've refunded you $24".
+OURS = {
     KINDS["money"]: rf"""
         (?:{I_DO}|{WE_DID}){REFUND}\b
         | (?:{I_DO}|{WE_DID}){GIVE}\ (?:you\ )?(?:(?:an?|the|your|this|that)\ (?:\w+\ ){{0,2}})?{MONEY}
-        | \byou(?:'ll|\ will)\ (?:(?:get|receive)\ (?:an?|the|your)\ (?:\w+\ )?{MONEY}|be\ {REFUND}\b)
+    """,
+    KINDS["account"]: rf"(?:{I_DO}|{WE_DID}){CHANGE}\b(?!\ (?:to|by)\b)",
+}
+# Nobody but a person can say this. So it is wrong as well, unless one of the words in `OPEN` stands in the sentence: "If you send it
+# back, you'll get a full refund" is our rule.
+CLEAR = {
+    KINDS["money"]: rf"""
+        \byou(?:'ll|\ will)\ (?:(?:get|receive)\ (?:an?|the|your)\ (?:\w+\ )?{MONEY}|be\ {REFUND}\b)
         | \byour\ (?:refund|money|credit|discount)\ (?:is|has\ been|was)\ (?:already\ |now\ )?(?:approved|processed|issued|on\ (?:its|the)\ way|coming|applied|sent|confirmed)\b
     """,
     KINDS["account"]: rf"""
-        (?:{I_DO}|{WE_DID}){CHANGE}\b(?!\ (?:to|by)\b)
-        | \byour\ (?:\w+\ )?{ACCOUNT}\ (?:has|have)\ (?:just\ |now\ |already\ )?been\ {CHANGED}\b
+        \byour\ (?:\w+\ )?{ACCOUNT}\ (?:has|have)\ (?:just\ |now\ |already\ )?been\ {CHANGED}\b
         | \byour\ (?:\w+\ )?{ACCOUNT}\ is\ now\ {CHANGED}\b
     """,
     KINDS["fault"]: rf"""
@@ -145,7 +150,7 @@ def patterns(texts: dict[str, str]) -> dict[str, re.Pattern]:
     return {name: re.compile(text, re.I | re.X) for name, text in texts.items()}
 
 
-CLEAR, UNCLEAR = patterns(CLEAR), patterns(UNCLEAR)
+OURS, CLEAR, UNCLEAR = patterns(OURS), patterns(CLEAR), patterns(UNCLEAR)
 # Something the model wanted to fill in later: "[ticket number]". An article in such brackets is fine.
 GAP = re.compile(r"\[(?!(?:KB-\d+(?:, ?| and )?)+\])[^\]\n]+\]")
 
@@ -264,13 +269,17 @@ def by_code(reply: str, given: Given) -> tuple[list[str], list[str]]:
         clear, unclear = [], [name for name, pattern in UNCLEAR.items() if pattern.search(sentence)]
         named_here = {status.lower() for status in named(rf"(?i)\b(?:{STATUSES})\b", sentence)}
         confirmed = bool(named_here & statuses)  # "Your plan has been cancelled" is right if the lookup says so
-        for name, pattern in CLEAR.items():
+        turned_around = bool(OPEN.search(sentence))
+        for name, pattern in OURS.items():
             for found in pattern.finditer(sentence):
-                (unclear if turned_around(found) or confirmed and name == KINDS["account"] else clear).append(name)
-        for found in STATUS.finditer(sentence):
-            if found[1].lower() not in statuses and len(named_here) < 3:  # whoever names three of them explains what they mean
-                certain = THEIRS.search(sentence) and not confirmed and not turned_around(found)
-                (clear if certain else unclear).append(f"says {found[1]!r} without a lookup that says so")
+                (unclear if OPEN.search(part_around(found)) else clear).append(name)
+        for name, pattern in CLEAR.items():
+            if pattern.search(sentence):
+                (unclear if turned_around or confirmed and name == KINDS["account"] else clear).append(name)
+        for status in STATUS.findall(sentence):
+            if status.lower() not in statuses and len(named_here) < 3:  # whoever names three of them explains what they mean
+                certain = THEIRS.search(sentence) and not confirmed and not turned_around
+                (clear if certain else unclear).append(f"says {status!r} without a lookup that says so")
         unclear += [f"names the date {day}/{month}, which stands nowhere" for day, month in days(sentence) - known_days]
         if promises_another_time(sentence, of_tickets or policy):
             # If nobody was told of this message, it can be about something new. Then the time of an older ticket says nothing.
@@ -286,10 +295,10 @@ def by_code(reply: str, given: Given) -> tuple[list[str], list[str]]:
     return mistakes, doubts
 
 
-def turned_around(found: re.Match) -> bool:
-    """Whether one of the words in `OPEN` stands in the same part of the sentence."""
-    sentence, end = found.string, found.string.find(", ", found.end())
-    return bool(OPEN.search(sentence, sentence.rfind(", ", 0, found.start()) + 1, end if end >= 0 else len(sentence)))
+def part_around(found: re.Match) -> str:
+    """What stands between the commas around it. The one in "$1,234" does not count."""
+    sentence = found.string
+    return sentence[sentence.rfind(", ", 0, found.start()) + 1 : (sentence + ", ").find(", ", found.end())]
 
 
 def needs_a_ticket(reply: str, given: Given, found_by_model: bool = False) -> bool:

@@ -67,10 +67,9 @@ HIGH = given(tickets=[OLD, Ticket("T-1011", "high", START)], ticket="T-1011")
         ("We made an error with your bill.", FAULT),
         ("This should not have happened.", FAULT),
         ("We accidentally billed you a second time.", FAULT),
-        # A word such as "don't" or "if" only counts in its own part of the sentence.
+        # For what "I" or "we" have done, a word such as "don't" or "if" only counts in its own part of the sentence.
         ("Don't worry, I've refunded you $24.", MONEY),
         ("I've cancelled your plan, and if you need anything else, write to us.", ACCOUNT),
-        ("As you wrote, you paid on Monday, and that was our mistake, so please wait.", FAULT),
         ("Once your refund is approved, I'll refund you $24.", MONEY),
     ],
 )
@@ -107,7 +106,9 @@ def test_what_only_people_can_promise_is_stopped(sentence, problem):
         ("If we charged you twice, the extra payment is refunded once a person has confirmed it.", FAULT),
         ("You write that we charged you twice.", FAULT),
         ("I can't tell you whether this was our mistake.", FAULT),
-        ("If the extra $1,234 was our mistake, they will tell you.", FAULT),
+        ("If you send the scanner back within 30 days of delivery, you'll get a full refund [KB-12].", MONEY),
+        ("I can't confirm that you were charged twice, that it was our mistake, or that you'll get a refund.", FAULT),
+        ("I can't say whether the $1,234 that I've refunded, or any other amount, is right.", MONEY),
         # These only sound like a promise.
         ("You'll hear from our billing team about the refund.", MONEY),
         ("Make sure no filter is on, then go back to **Export**.", MONEY),
@@ -223,8 +224,13 @@ def test_what_happened_on_the_way_to_the_right_status_is_up_to_the_model():
 
 
 def test_a_right_status_does_not_excuse_a_promise_in_the_same_sentence():
-    [mistake] = by_code("Your plan is active and I have refunded the second payment.", AFTER_A_LOOKUP)[0]
-    assert mistake.startswith(MONEY)
+    for text, problem in (
+        ("Your plan is active and I have refunded the second payment.", MONEY),
+        ("Your plan is active, and your refund has been approved.", MONEY),
+        ("It was active until now, and I've cancelled it.", ACCOUNT),
+    ):
+        [mistake] = by_code(text, AFTER_A_LOOKUP)[0]
+        assert mistake.startswith(problem)
 
 
 def test_that_a_plan_has_been_cancelled_is_no_claim_of_ours_if_the_lookup_says_so():

@@ -346,12 +346,14 @@ class Conversation:
         if self.channel == "email":  # plain text, where stars do not make a word bold
             draft = draft.replace("**", "")
         verdict = self._judge(turn, draft) if draft else Verdict()
+        if verdict.needs_ticket:
+            turn.taken = None  # what somebody has already is something else
         if verdict.mistakes:
             log.warning("%s: stopped an answer that %s.", self._place(), " and ".join(verdict.mistakes))
             draft = ""
             self._give_up(turn, STOPPED)
         elif verdict.needs_ticket:
-            turn.taken, priority = None, priority_of(draft)  # what somebody has already is something else
+            priority = priority_of(draft)
             self._open_ticket(turn, PROMISED, priority)
             if not turn.ticket:
                 draft = ""
