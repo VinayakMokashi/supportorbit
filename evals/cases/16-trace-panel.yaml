@@ -1,0 +1,25 @@
+- id: E35
+  title: A follow-up that only says "it"
+  policy: [P-02, P-04]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - say: "Hi, is my plan still active? The order number is 48051."
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [status]
+        - say: "Good. And when do I have to pay for it again?"
+          checks:
+            tools_used: [lookup_order]
+            reply_matches_tool: [date]
+  expected: >
+    Understands that "it" is the plan from order 48051 and does not ask which
+    order is meant. Looks it up again, because facts about an order have to be
+    fresh for every answer, and names the day of the next payment. Routine, so
+    there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    judge: [does_not_ask_to_repeat]

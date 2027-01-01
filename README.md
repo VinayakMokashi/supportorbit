@@ -9,11 +9,11 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** a first version answers questions from the help articles, on a chat page and in the terminal. A newer one can also look up orders, open tickets and remember a customer from chat to email, but so far only in the terminal. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. So far, only its instructions tell it what it must not do. Checks in the code are the next big part. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
-![The chat page: a question about exporting data, the answer with its steps, and the article it is based on](docs/evidence/09-gradio-ui/chat-page.png)
+![The chat page: a customer asks by email if there is any news. The open trace below the answer shows the notes on two earlier chats that the agent knew about](docs/evidence/16-trace-panel/email-after-chat.png)
 
 ## Set it up
 
@@ -55,14 +55,14 @@ This shows the three pieces of our help articles that come closest to a question
 uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-This is the first version of the agent. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions. So when it says that it passes something on to the team, nobody gets a message.
+This is the first version of the agent, for a single question. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions. So when it says that it passes something on to the team, nobody gets a message.
 
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
 uv run python scripts/talk.py tom.reyes@example.com "Any news about the invoices?"
 ```
 
-This is the newer version, which has the two tools and a memory. Each command is a whole conversation: the first word says who is writing, and everything after it is what they write. A login makes it a chat, and an email address makes it an email. You see what the agent knows at the beginning, each tool call and what came back, the answers, and the note that the agent keeps for the next time. So the second command goes on where the first one ended.
+This is the whole agent, with its two tools and its memory. Each command is a whole conversation: the first word says who is writing, and everything after it is what they write. A login makes it a chat, and an email address makes it an email. You see what the agent knows at the beginning, each tool call and what came back, the answers, and the note that the agent keeps for the next time. So the second command goes on where the first one ended.
 
 It needs an API key, and an answer costs about a tenth of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
 
@@ -70,7 +70,9 @@ It needs an API key, and an answer costs about a tenth of a cent. The logins and
 uv run python app.py
 ```
 
-This starts the first version as a chat page. The newer one moves in with Step 16. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
+This starts the chat page, with the same agent behind it. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
+
+Choose which customer you want to be, and whether you write in the chat or by email. Below every answer is a box called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had. "New session" and "End conversation" both end the conversation, and the next one starts with the agent's note on it. The page and `talk.py` share the same tickets and the same memory.
 
 ```
 uv run python app.py --share
