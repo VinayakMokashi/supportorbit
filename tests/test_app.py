@@ -4,6 +4,7 @@ import json
 import re
 import string
 from contextlib import nullcontext
+from dataclasses import replace
 from datetime import timedelta
 
 import gradio as gr
@@ -31,11 +32,17 @@ def sections(trace: gr.ChatMessage) -> dict[str, str]:
     return {title: text.strip() for title, text in zip(parts[::2], parts[1::2], strict=True)}
 
 
+def badges(shown: list[gr.ChatMessage]) -> dict[str, str]:
+    """Those of an answer. What stands in each badge -> its kind, which decides the colour."""
+    [line] = [message.content.value for message in shown if isinstance(message.content, gr.HTML)]
+    return {text: kind for kind, text in re.findall(r'<span class="badge (\w*)">(.+?)</span>', line)}
+
+
 # --- what a reply looks like ---------------------------------------------------
 
 
 def test_a_reply_is_the_answer_with_its_sources_and_the_trace(send):
-    _, [text, sources, trace] = send("How do I export?", reply("Press **Export** [KB-01]."))
+    _, [text, _, sources, trace] = send("How do I export?", reply("Press **Export** [KB-01]."))
     assert (text.content, text.metadata) == (r"Press **Export** \[KB\-01\]\.", {})
     assert (sources.content, sources.metadata) == ("- KB-01: Article 1", {"title": "Sources"})
     assert trace.metadata == {"title": "Agent trace", "log": "no tools, 0 earlier conversations", "status": "done"}
@@ -47,7 +54,7 @@ def test_a_reply_is_the_answer_with_its_sources_and_the_trace(send):
 
 
 def test_without_sources_there_is_no_box_for_them(send):
-    _, [text, trace] = send("Is there an app?", reply("I don't know."))
+    _, [text, _, trace] = send("Is there an app?", reply("I don't know."))
     assert (text.content, trace.metadata["title"]) == (r"I don\'t know\.", "Agent trace")
 
 
@@ -86,7 +93,7 @@ def test_the_trace_shows_the_notes_as_the_model_got_to_read_them(send):
     first.end()
     second, _ = send("Hello?", reply("Your ticket is T-1011."), note())
     second.end()
-    talk, [_, trace] = send("Any news?", reply("Hello."))
+    talk, [*_, trace] = send("Any news?", reply("Hello."))
     read = re.findall(r"<note [^>]+>\n(.+?)\n</note>", talk.briefing, flags=re.S)
     shown = [line.strip() for line in sections(trace)["Earlier conversations that it knew about"].splitlines() if line.startswith("  - ")]
     assert shown == [f"- {app.as_text(line)}" for notes in read for line in notes.splitlines()]
@@ -100,7 +107,7 @@ def test_an_answer_for_everybody_was_written_without_the_earlier_conversations(s
     first.end()
     desk.model.signs = [{"general": True}] * 2
     for answers in ([reply("Press **Export** [KB-01].")], []):  # new, and then from the cache
-        talk, [_, sources, trace] = send("How do I export?", *answers)
+        talk, [_, _, sources, trace] = send("How do I export?", *answers)
         assert talk.earlier and sources.content == "- KB-01: Article 1"
         assert trace.metadata["log"] == "no tools, a general question"
         assert sections(trace)["Earlier conversations that it knew about"] == "None."
@@ -115,9 +122,9 @@ def test_a_tool_call_is_in_the_trace_even_if_no_answer_came_after_it(send):
     assert text.content == app.SORRY, "for this message, no tool has run"
     _, [_, trace] = send("And 48214?", wants("lookup_order", order_id="48214"), RuntimeError("no internet again"), talk=talk)
     assert trace.metadata["log"] == "lookup_order, but no answer" and '"order_id": "48213"\n  },' not in trace.content
-    _, [_, trace] = send("Hello?", reply("It is active."), talk=talk)
+    _, [*_, trace] = send("Hello?", reply("It is active."), talk=talk)
     assert trace.metadata["log"] == "lookup_order, lookup_order, 0 earlier conversations", "the answer is based on both"
-    _, [_, trace] = send("Thanks.", reply("You are welcome."), talk=talk)
+    _, [*_, trace] = send("Thanks.", reply("You are welcome."), talk=talk)
     assert sections(trace)["Tools that it used"] == "None."
 
 
@@ -135,10 +142,10 @@ def test_the_trace_shows_what_the_model_heard_later_on(send, desk):
     """The notes stay as they were when the conversation began. By now, they can be wrong."""
     title = "What our app told it"
     desk.tools.answers["create_ticket"] = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
-    talk, [_, trace] = send("My export is empty.", wants("create_ticket"), reply("Your ticket is T-1011."))
+    talk, [*_, trace] = send("My export is empty.", wants("create_ticket"), reply("Your ticket is T-1011."))
     assert title not in sections(trace)
     desk.clock.now += timedelta(hours=20)
-    _, [_, trace] = send("Any news?", reply("No."), talk=talk)
+    _, [*_, trace] = send("Any news?", reply("No."), talk=talk)
     heard, *_ = desk.model.requests[-1]["messages"][-1]["content"].split("\n\n")
     assert "Today is Friday, 1 January 2027." in heard and heard.endswith("That time has passed.")
     assert sections(trace)[title] == app.as_text(heard)
@@ -160,6 +167,69 @@ def test_the_page_says_that_everything_is_made_up_and_shared():
         assert words in app.ABOUT
 
 
+# --- the badges --------------------------------------------------------------
+
+
+def test_a_badge_says_whether_a_person_takes_over(send, desk):
+    desk.model.signs = [{"signs": ["refund", "person"]}, {"signs": ["refund"], "ticket": "T-1011"}, {}]
+    talk, shown = send("I want my money back, from a real person.", reply("A person decides that."))
+    assert badges(shown) == {"Guardrails: escalated · P-12 Billing dispute, P-18 Asks for a person · ticket T-1011": "escalated", "Cache: not cacheable": ""}
+    _, shown = send("Oh, come on.", reply("A person has that already."), talk=talk)
+    assert badges(shown) == {"Guardrails: already escalated · ticket T-1011": "escalated", "Cache: not cacheable": ""}
+    _, shown = send("And how do I add my logo?", reply("In the settings."), talk=talk)
+    assert badges(shown) == {"Guardrails: clear": "clear", "Cache: not cacheable": ""}
+
+
+def test_a_ticket_that_stays_with_the_agent_is_no_escalation(send):
+    _, shown = send("My clients get every invoice twice.", wants("create_ticket"), reply("Your ticket is T-1011."))
+    assert "Guardrails: clear" in badges(shown) and shown[-1].metadata["log"].startswith("create_ticket")
+
+
+def test_a_badge_says_that_nobody_could_be_told(send, desk):
+    """The customer has asked for a person in vain. That must not look as if all was well."""
+    desk.model.signs, desk.tools.answers["create_ticket"] = [{"signs": ["legal"]}], {"error": "unavailable"}
+    talk, shown = send("I'm calling my lawyer.")
+    assert badges(shown)["Guardrails: could not escalate · P-13 Legal risk · no ticket"] == "escalated"
+    desk.tools.answers["create_ticket"] = TICKET
+    _, shown = send("Hello?", reply("A person takes over."), talk=talk)
+    assert "Guardrails: escalated · P-13 Legal risk · ticket T-1011" in badges(shown)
+
+
+def test_a_badge_says_that_an_answer_did_not_pass_our_check(send):
+    _, shown = send("How do I export?", reply("I have refunded you $24."))
+    assert "Guardrails: escalated · The answer of the agent did not pass our check · ticket T-1011" in badges(shown)
+
+
+def test_a_badge_says_whether_the_answer_came_from_the_cache(send, desk):
+    desk.model.signs = [{"general": True}] * 2
+    _, new = send("How do I export?", reply("Press **Export** [KB-01]."))
+    _, kept = send("How do I export?", address="priya")
+    assert new[0].content == kept[0].content
+    assert badges(new) == {"Guardrails: clear": "clear", "Cache: miss": "miss"}
+    assert badges(kept) == {"Guardrails: clear": "clear", "Cache: hit": "hit"}
+
+
+def test_the_time_goes_from_the_message_to_the_answer_with_everything_in_between(send, desk, monkeypatch):
+    create, clock = desk.model.create, [100.0]
+
+    def slow(**request):
+        clock[0] += 0.62
+        return create(**request)
+
+    monkeypatch.setattr(desk.model, "create", slow)
+    monkeypatch.setattr(app, "perf_counter", lambda: clock[0])
+    _, [_, shown, _] = send("Hi", reply("Hello."))
+    assert shown.content.value.endswith(" Answered in 1.9 s</div>"), "the check before, the answer, and the check after it"
+
+
+def test_in_a_badge_a_sign_is_only_a_sign_as_well(desk):
+    """Only words of ours get in there. This is the second lock."""
+    talk = desk.open("chat", "tom")
+    desk.says(reply("Hello."))
+    shown = app.badges(replace(talk.reply("Hi"), handover="<img src=x>", ticket="a & b"), talk, 1)
+    assert "&lt;img src=x&gt; · ticket a &amp; b</span>" in shown.content.value
+
+
 # --- whose conversation is it? ------------------------------------------------
 
 
@@ -170,7 +240,7 @@ def test_the_page_says_that_everything_is_made_up_and_shared():
 def test_nobody_goes_on_in_the_conversation_of_somebody_else_or_in_another_channel(send, channel, address, customer):
     """Whatever the page did: between a click and the lock, there is a moment in which one can change who is writing."""
     first, _ = send("How do I export?", reply("Press Export."))
-    second, [notice, text, _] = send("Hi", reply("Hello."), talk=first, channel=channel, address=address)
+    second, [notice, text, *_] = send("Hi", reply("Hello."), talk=first, channel=channel, address=address)
     assert (notice.content, text.content) == (app.NEW, r"Hello\.")
     assert (second.channel, second.customer_id) == (channel, customer) and second.record.id != first.record.id
     assert [message.text for message in first.record.messages] == ["How do I export?", "Press Export."]
@@ -178,7 +248,7 @@ def test_nobody_goes_on_in_the_conversation_of_somebody_else_or_in_another_chann
 
 def test_a_conversation_goes_on_for_as_long_as_the_same_customer_writes(send):
     first, _ = send("How?", reply("Like this"), channel="email", address="ann@example.com")
-    second, [text, _] = send("And then?", reply("Like that"), talk=first, channel="email", address=" ann@example.com ")
+    second, [text, *_] = send("And then?", reply("Like that"), talk=first, channel="email", address=" ann@example.com ")
     assert second is first and text.content == "Like that"
 
 
@@ -187,16 +257,16 @@ def test_a_conversation_that_ended_elsewhere_goes_on_as_a_new_one_and_the_page_s
     send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
     second, [notice, text] = send("And then?", RuntimeError("no internet"), talk=first)
     assert (notice.content, text.content) == (app.NEW, app.SORRY) and second.record.id != first.record.id
-    again, [text, trace] = send("And then?", reply("Like that"), talk=second)
+    again, [text, _, trace] = send("And then?", reply("Like that"), talk=second)
     assert again is second and text.content == "Like that", "saying it once is enough"
     assert r"customer\: How\?" in sections(trace)["Earlier conversations that it knew about"]
 
 
 def test_after_a_refusal_the_next_message_begins_a_new_conversation(send):
     """As long as the model gets to read the words that it refused, it refuses everything else, too."""
-    first, [text, trace] = send("Something terrible", reply(stop_reason="refusal"))
+    first, [text, _, trace] = send("Something terrible", reply(stop_reason="refusal"))
     assert r"T\-1011" in text.content and trace.metadata["log"] == "create_ticket, 0 earlier conversations"
-    second, [notice, text, _] = send("How do I export?", reply("Like this"), talk=first)
+    second, [notice, text, *_] = send("How do I export?", reply("Like this"), talk=first)
     assert (notice.content, text.content) == (app.NEW, "Like this") and second.record.id != first.record.id
 
 
@@ -218,7 +288,7 @@ def test_the_reason_for_a_failure_is_for_us_and_not_for_the_customer(send, capsy
     talk, [text] = send("How?", problem)
     assert text.content == app.SORRY
     assert "the budget is used up" in capsys.readouterr().err
-    again, [text, _] = send("How?", reply("Like this"), talk=talk)
+    again, [text, *_] = send("How?", reply("Like this"), talk=talk)
     assert text.content == "Like this" and again is talk, "the next try goes on in the same conversation"
 
 

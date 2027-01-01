@@ -7,6 +7,8 @@ import string
 import sys
 import traceback
 from collections.abc import Callable
+from html import escape
+from time import perf_counter
 
 import gradio as gr
 
@@ -23,9 +25,10 @@ from supportorbit.synthetic import load
 
 ABOUT = (
     "This is the AI assistant of Tallybrindle, a made-up company with an invoicing app. Choose which customer you want "
-    "to be, and write a message. Under each answer, the agent trace shows what the assistant knew and did. Everybody who "
-    "opens this page shares the same made-up customers, so please type nothing private. The tickets are saved, but no "
-    "person reads them."
+    "to be, and write a message. Under each answer, the first badge says whether a person takes over, and the second one "
+    "whether the answer came from our cache, because somebody had asked the same before. The agent trace shows what the "
+    "assistant knew and did. Everybody who opens this page shares the same made-up customers, so please type nothing "
+    "private. The tickets are saved, but no person reads them."
 )
 SORRY = "Sorry, something went wrong on our side. Please try again in a minute."
 OVER = "This conversation has ended. Your next message starts a new one."
@@ -41,6 +44,11 @@ SIGN = re.compile(rf"({ALLOWED})|[{re.escape(string.punctuation)}]", re.MULTILIN
 # In case something gets through all the same: the browser may load pictures and films only from this page.
 OWN_MEDIA = """<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; media-src 'self' data: blob:">"""
 STYLE = """
+#chat .badges { font-size: 14px; }
+#chat .badge { display: inline-block; margin: 2px 0; padding: 1px 10px; border-radius: 12px; color: #374151; background: #e5e7eb; }
+#chat .badge.clear { color: #14532d; background: #bbf7d0; }
+#chat .badge.escalated { color: #7c2d12; background: #fed7aa; }
+#chat .badge.hit { color: #1e3a8a; background: #bfdbfe; }
 #chat pre, #chat code { white-space: pre-wrap; word-break: break-word; }  /* or one would have to scroll sideways */
 #chat .top-panel { display: none; }  /* a bin that empties the chat, even while the agent is thinking. We have "New session" */
 """
@@ -150,16 +158,17 @@ def respond(
     `before` is the one that was running. The message goes on in it only if the same customer writes in the same
     channel. The page locks these fields, but somebody can still change them in the moment before the lock is there.
     """
+    begun = perf_counter()
     talk, old = before, len(before.calls) if before else 0  # the old calls stand in the trace of an earlier apology
     try:
         new = desk.open(channel, address)
         if talk is None or (talk.customer_id, talk.channel) != (new.customer_id, new.channel):
             talk, old = new, 0
         try:
-            said = as_messages(talk.reply(message), talk)
+            said = as_messages(talk.reply(message), talk, begun)
         except ConversationOver:  # they have started another one elsewhere, or were silent for a day, or the model refused
             talk, old = new, 0
-            said = as_messages(talk.reply(message), talk)
+            said = as_messages(talk.reply(message), talk, begun)
     except (BadAddress, UnusableMessage) as problem:
         said = [gr.ChatMessage(as_text(str(problem)))]
     except Exception:  # no internet, no budget, a mistake of ours: the customer gets an answer, and we get the reason
@@ -192,15 +201,38 @@ def as_text(text: str) -> str:
     return SIGN.sub(lambda sign: sign[1] or f"\\{sign[0]}", text)
 
 
-def as_messages(reply: Reply, talk: Conversation) -> list[gr.ChatMessage]:
-    """The answer, and below it two boxes: its sources, and for us what the agent did and knew."""
-    messages = [gr.ChatMessage(as_text(reply.text))]
+def as_messages(reply: Reply, talk: Conversation, begun: float) -> list[gr.ChatMessage]:
+    """The answer, and below it the badges and two boxes: its sources, and for us what the agent did and knew."""
+    messages = [gr.ChatMessage(as_text(reply.text)), badges(reply, talk, perf_counter() - begun)]
     if reply.sources:
         messages.append(gr.ChatMessage(as_list(reply.sources), metadata={"title": "Sources"}))
     number = len(talk.earlier)
     knew = "a general question" if reply.cache else f"{number} earlier conversation{'s' * (number != 1)}"
     messages.append(trace_box(f"{names(reply.calls) or 'no tools'}, {knew}", trace(reply, talk)))
     return messages
+
+
+def badges(reply: Reply, talk: Conversation, seconds: float) -> gr.ChatMessage:
+    """What came out of our checks, whether the cache had the answer, and how long it took."""
+    status = guardrails(reply, talk)
+    shown = {
+        f"Guardrails: {status}": "clear" if status == "clear" else "escalated",
+        f"Cache: {reply.cache or 'not cacheable'}": reply.cache,
+    }
+    html = " ".join(f'<span class="badge {kind}">{escape(text)}</span>' for text, kind in shown.items())
+    # This is HTML, and nothing makes it harmless. So only words of ours may get in here.
+    return gr.ChatMessage(gr.HTML(f'<div class="badges">{html} Answered in {seconds:.1f} s</div>'))
+
+
+def guardrails(reply: Reply, talk: Conversation) -> str:
+    """Whether a person takes over. A ticket alone does not mean that: some of them stay with the agent (rule P-22)."""
+    if reply.handover:
+        return f"escalated · {reply.handover} · ticket {reply.ticket}"
+    if reply.taken:
+        return f"already escalated · ticket {reply.taken}"
+    if talk.owed:
+        return f"could not escalate · {talk.owed.reason} · no ticket"
+    return "clear"
 
 
 def trace_box(summary: str, content: str) -> gr.ChatMessage:

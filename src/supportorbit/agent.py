@@ -71,6 +71,7 @@ class Reply:
     news: list[str]  # what our app told the model on top: a new day, a promised time that has passed, or a handover
     handover: str  # why a person takes over. Empty if the agent goes on alone
     ticket: str  # the one that was opened for this message, or empty
+    taken: str  # the one with which a person has the same matter already, or empty
     stopped: list[str]  # what was wrong with the words of the model. Then the customer got ours
     cache: str  # "hit" or "miss" for a general question. Empty if the answer is only for this customer, so that we do not keep it
 
@@ -437,6 +438,7 @@ class Conversation:
             news=turn.news,
             handover=turn.handover if turn.ticket else "",
             ticket=turn.ticket["ticket_id"] if turn.ticket else "",
+            taken=turn.taken["ticket_id"] if turn.taken else "",
             stopped=verdict.mistakes,
             cache=turn.cache,
         )

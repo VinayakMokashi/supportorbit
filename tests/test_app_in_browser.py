@@ -2,6 +2,7 @@
 
 import json
 import random
+import re
 import threading
 
 import gradio as gr
@@ -137,6 +138,42 @@ def test_an_email_goes_on_where_the_chat_ended_and_the_trace_shows_why(open_page
     trace = open_trace(page)
     for words in ("(today), something was still open", "About: Invoices go out twice.", "Ticket T-1011, opened on", "Ticket T-1010, opened on"):
         expect(trace).to_contain_text(words)
+
+
+# --- the badges --------------------------------------------------------------
+
+
+def expect_badges(page, guardrails, cache):
+    """Below the last answer, and one sees them without a click."""
+    badges = page.locator(".badges").last
+    expect(badges).to_have_text(re.compile(rf"^Guardrails: {guardrails} Cache: {cache} Answered in \d+\.\d s$"))
+    expect(badges).to_be_in_viewport()
+
+
+def colour_of(page, badge):
+    return page.get_by_text(badge, exact=True).last.evaluate("badge => getComputedStyle(badge).backgroundColor")
+
+
+def test_the_same_question_again_gets_its_answer_from_the_cache_and_a_badge_says_so(open_page):
+    page = open_page(reply("Press **Export** [KB-01]."), note(), note())
+    page.model.signs = [{"general": True}] * 2
+    for number, cache in enumerate(("miss", "hit"), 1):
+        write(page, "How do I export my data to CSV?")
+        expect(page.get_by_text("Press Export [KB-01].")).to_have_count(number)
+        expect_badges(page, "clear", cache)
+    assert colour_of(page, "Cache: miss") != colour_of(page, "Cache: hit")
+
+
+def test_a_badge_says_that_a_person_takes_over_from_a_refund_demand(open_page):
+    lookup, answers = wants("lookup_order", order_id="48213"), (reply("Your plan is active."), reply("A person decides about that."))
+    page = open_page(lookup, answers[0], note(), answers[1], note())
+    page.model.signs = [{}, {"signs": ["refund"]}]
+    send(page, "What about my order 48213?", "Your plan is active.")
+    expect_badges(page, "clear", "not cacheable")
+    send(page, "Then I want my money back.", "A person decides about that.")
+    escalated = "escalated · P-12 Billing dispute · ticket T-1011"
+    expect_badges(page, escalated, "not cacheable")
+    assert colour_of(page, "Guardrails: clear") != colour_of(page, f"Guardrails: {escalated}")
 
 
 # --- who is writing ----------------------------------------------------------
@@ -336,7 +373,7 @@ def test_the_page_shows_every_text_exactly_as_it_was_written(open_page):
         return " ".join(text.split())
 
     write(page, EVERYTHING)
-    expect(page.get_by_test_id("bot")).to_have_count(2)
+    expect(page.get_by_test_id("bot")).to_have_count(3)
     trace = open_trace(page)
     page.wait_for_timeout(1_000)
     assert in_one_line(page.get_by_test_id("user").inner_text()) == in_one_line(EVERYTHING)
