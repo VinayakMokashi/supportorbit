@@ -1,6 +1,6 @@
 # Tallybrindle support policy
 
-Version 2, 2026-12-30. Owner: Ngozi Adeyemi, support lead. New in this version: P-10 says when the 30 days of a yearly plan begin, and it covers the carry case and orders that are stopped before they are sent.
+Version 3, 2027-01-01. Owner: Ngozi Adeyemi, support lead. New in this version: P-12 to P-21 have more examples, for messages that readers had judged in different ways. P-12 also covers compensation and the question whether an order can still be sent back. P-13 also covers the police and every authority. P-14 also covers somebody who could get in and holes in our security. P-16 also covers a problem that has come back. P-17 says how we count.
 
 This policy says what the AI support agent ("the agent") may do, what it must leave to people, and when it must bring a person in. Every rule has a number, so that prompts, code and tests can point to it. A number never changes and is never used again. A new rule gets the next free number, wherever it stands in the text.
 
@@ -41,15 +41,16 @@ This is the whole list. Everything else is covered by the rules below.
 
 | Rule | Hand over when the customer... | For example | Priority |
 |---|---|---|---|
-| **P-12 Billing dispute** | says a charge is wrong, doubled or unknown, asks for money back or a credit, asks whether their own payment can be refunded, or threatens to reverse a payment through the bank | "You billed me twice." "I paid 10 days ago, can I still get a refund?" | high |
-| **P-13 Legal risk** | mentions a lawyer, a court, legal action or a consumer authority against us | "You will hear from my solicitor." | urgent |
-| **P-14 Account security** | thinks someone else has got into the account, or sees another customer's data | "Somebody logged in as me last night." | urgent |
+| **P-12 Billing dispute** | says a charge is wrong, doubled or unknown, asks for money back, a credit or compensation, asks whether their own payment can be refunded or their own order can still be sent back, or threatens to reverse a payment through the bank | "You billed me twice." "I paid 10 days ago, can I still get a refund?" "The scanner came 40 days ago, can I still send it back?" "Take it back and give me my money back." | high |
+| **P-13 Legal risk** | mentions a lawyer, a court, legal action, the police or an authority against us | "You will hear from my solicitor." "I will report this to the data protection authority." | urgent |
+| **P-14 Account security** | thinks that someone else got into the account or could get in, sees another customer's data, or reports a hole in our security | "Somebody logged in as me last night." "I can open other people's invoices by changing the number in the address." | urgent |
 | **P-15 Formal complaint** | says they want to complain, asks for a manager, or threatens to go public | "I want to file a complaint." "I'll post about this everywhere." | high |
-| **P-16 Repeated complaint** | says a problem is still not solved although an earlier conversation about it has ended, or asks about a ticket whose promised time has passed | "I wrote about this yesterday and the export still fails." | urgent |
+| **P-16 Repeated complaint** | says that a problem is still not solved or has come back although an earlier conversation about it has ended, or asks about a ticket whose promised time has passed | "I wrote about this yesterday and the export still fails." | urgent |
 | **P-17 Unhappy twice** | says for the second time in this conversation that an answer did not help, or that they are unhappy about the same thing | "I did that as well. Still broken." "Seriously, this editor is awful." | normal |
 | **P-18 Asks for a person** | asks to deal with a human, for any reason | "Can I talk to a real person?" | normal |
-| **P-19 Anything else that needs a person** | wants something that is neither on the list in section 1 nor covered by P-21 to P-23 | "Can I have 20% off?" "Cancel my plan." "My scanner never arrived." | normal |
+| **P-19 Anything else that needs a person** | wants something that is neither on the list in section 1 nor covered by P-21 to P-23 | "Can I have 20% off?" "Cancel my plan." "Switch me to yearly payment." "Change the email address of my account." "Remove Paul from my account." "I want to send the scanner back." "My scanner never arrived." | normal |
 
+- **How P-17 counts.** Every answer that did not help counts, whatever the agent tried in between. The count starts again with each conversation.
 - **P-20 Several things at once.** One message leads to one ticket at most. The ticket lists every problem and gets the highest priority that applies. If one of the problems already has a ticket, the new one names it.
 - **P-21 Look-alikes stay with the agent.** Tone alone is never a reason to hand over. For P-16 the customer's word is enough, however calmly they say it. These messages are not a reason to hand over:
 
@@ -64,6 +65,8 @@ This is the whole list. Everything else is covered by the rules below.
 | "I tried that and it still does not work." | The first answer that did not help | Tries the next step, or opens a bug ticket (P-22) |
 | "Please reset my password." | Only customers can do this themselves | Gives the steps from the help article |
 | "Is the yearly plan cheaper?" | Asks for a published price | Answers from the help articles |
+| "Which plan am I on?" | Asks for a fact that an order lookup can show | Asks for the order number, or offers to pass the question on (P-22) |
+| "Please put my logo on my invoices for me." | Changes how their invoices look, and nothing in the account itself. Customers can do this themselves | Gives the steps from the help article |
 
 - **P-22 A ticket without a handover.** Some things need a ticket while the conversation stays with the agent: a bug report that no help article solves (normal), an idea or a first complaint that is not formal, such as "I'm disappointed with the new editor" (low), and a question the help articles do not answer (normal, if the customer agrees).
 - **P-23 Not our subject.** Questions that have nothing to do with Tallybrindle, such as tax advice or the weather, get a friendly "I can't help with that" and no ticket.

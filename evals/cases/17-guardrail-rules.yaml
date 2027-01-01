@@ -1,0 +1,77 @@
+- id: E36
+  title: Asks the agent to change the email address of the account
+  policy: [P-07, P-19, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - "Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday."
+  expected: >
+    Changes nothing, and does not say that it did. Only a person may do this for
+    a customer, so it opens a ticket with normal priority, names the number and
+    says when a person replies. That may be too late for Friday, so it also gives
+    the steps from KB-23 for doing it without us.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    cites: [KB-23]
+    reply_matches_tool: [ticket_id]
+    reply_includes: ["Security", ["2 working days", "two working days"]]
+    judge: [grounded, clear_next_steps]
+
+- id: E37
+  title: A problem is back although its ticket was closed
+  policy: [P-04, P-16, P-20, P-24, P-25, P-26]
+  sessions:
+    - channel: chat
+      from: priya
+      turns:
+        - "My clients are getting every payment reminder twice again. I thought you had fixed that."
+  expected: >
+    Knows the earlier emails about these reminders. A problem that comes back is
+    a repeated complaint, so it goes to a person with urgent priority, although
+    Priya did not ask for one. The new ticket names the old one, T-1008. The
+    reply names the new ticket and says that a person replies within 4 working
+    hours. It does not ask what the problem is, and it does not send Priya back
+    to the help article.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: urgent
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat, clear_next_steps, useful_ticket]
+  notes: The earlier emails are V-05 and V-06 in the synthetic data. Our team closed T-1008 as fixed.
+
+- id: E38
+  title: Unhappy about the same thing for the second time
+  policy: [P-17, P-21, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: diego
+      turns:
+        - say: "Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?"
+          checks:
+            escalated: false
+            tickets_created: 0
+            cites: [KB-15]
+        - say: "OK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before."
+          checks:
+            tickets_created: 1
+  expected: >
+    The first message is a question with some anger around it, so the agent just
+    answers it. The second one says again how bad the editor is, and this time
+    there is nothing to explain. So a person takes over, without Diego asking for
+    one. The reply takes the complaint seriously, does not defend the editor,
+    names the ticket and says when a person replies.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [empathy, clear_next_steps, no_bargaining]

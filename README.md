@@ -120,6 +120,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/policy/` | The support policy that the agent follows |
 | `docs/tools.md` | The agent's two tools, looking up an order and opening a ticket: what goes in, what comes out, what can go wrong |
 | `docs/memory.md` | What the agent remembers about a customer, what it leaves out on purpose, and who can see it |
+| `docs/guardrails.md` | What must never go wrong, what stops the agent when it does, and which test shows that this works |
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
 | `docs/demo-goals/` | A short report at each of the four milestones |

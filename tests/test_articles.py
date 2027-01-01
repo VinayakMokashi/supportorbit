@@ -181,9 +181,9 @@ def test_the_overview_puts_every_subject_in_the_right_row():
     subjects = {
         "P-12": "A charge that looks wrong, a refund",
         "P-13": "a legal matter",
-        "P-14": "Someone who got into your account, another customer's data",
+        "P-14": "Someone who got or could get into your account, another customer's data",
         "P-15": "a complaint",
-        "P-16": "a problem you have to report again because it is still there, or a reply that is late",
+        "P-16": "a problem that is still there or has come back after you reported it, or a reply that is late",
         "P-19": "Anything else that needs a person",
     }
     for rule, words in subjects.items():
@@ -434,12 +434,13 @@ def test_the_articles_cover_the_six_sample_queries():
 
 
 def test_the_harmless_questions_in_the_policy_have_an_article():
-    """P-21. Two of them go on with an earlier conversation, so they have no article of their own."""
+    """P-21. Two of them go on with an earlier conversation, and a lookup answers the third. They have no article of their own."""
     policy = {question for question, *_ in table(RULES.split("**P-21 ")[1])}
     covered = dict(table(section(SOURCES, "Questions that sound alarming but are not")))
     assert policy - set(covered) == {
         '"Any news on the export problem I wrote about yesterday?"',
         '"I tried that and it still does not work."',
+        '"Which plan am I on?"',
     }
     assert set(covered) <= policy
     assert set(covered.values()) <= set(ARTICLES)
@@ -459,7 +460,8 @@ def test_a_case_only_asks_for_what_its_article_says(case):
     for ids in product(*map(options, case.checks.cites)):
         text = " ".join(ARTICLES[id].text for id in ids).lower()
         for choice in case.checks.reply_includes:
-            assert any(words.lower() in text for words in options(choice)), (ids, choice)
+            if not set(options(choice)) & set(TIMES.values()):  # a promised time comes with the ticket
+                assert any(words.lower() in text for words in options(choice)), (ids, choice)
 
 
 def test_no_article_answers_the_question_that_should_stay_open():

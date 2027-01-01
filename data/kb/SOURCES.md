@@ -66,6 +66,7 @@ Rule P-21 lists messages that look like a reason to hand over, but which the age
 | "How do I give my lawyer access to my books?" | KB-19 |
 | "Please reset my password." | KB-21 |
 | "Is the yearly plan cheaper?" | KB-04 |
+| "Please put my logo on my invoices for me." | KB-15 |
 
 ## What is missing on purpose
 
