@@ -114,6 +114,12 @@ uv run python scripts/measure_input_check.py
 
 This asks the input check about [218 messages](evals/input_check.yaml). It counts how many of them go to a person, how many stay with the agent, and how many questions it recognises as the same for everybody. It needs an API key, costs about three cents and takes about half a minute.
 
+```
+uv run python scripts/measure_cache.py var/cache_times
+```
+
+This asks ten general questions without and with the cache, and times every part of the way to an answer. It also lets some of our made-up customers ask their old questions again, to see how many answers come out of the cache. It needs an API key, costs about three cents and takes about three minutes. [This is what came out](docs/evidence/21-cache-measurement/results.md): with the cache, an answer takes 1.8 seconds instead of 5.2.
+
 Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 
 ## Find your way around

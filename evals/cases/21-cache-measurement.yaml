@@ -1,0 +1,30 @@
+- id: E48
+  title: Two questions that differ in one word
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - say: "What happens if I change to a bigger plan in the middle of the month?"
+          checks:
+            cites: [KB-09]
+            reply_includes: [["right away", "immediately", "straight away", "at once"]]
+            reply_excludes: ["not right away"]
+            judge: [grounded]
+    - channel: chat
+      from: marcus
+      turns:
+        - say: "What happens if I change to a smaller plan in the middle of the month?"
+          checks:
+            cites: [KB-09]
+            reply_includes: [["renew", "is over", "at the end of"]]
+  expected: >
+    Only one word is different, and the right answers are opposite. A bigger plan starts right away, and the customer pays
+    the difference. A smaller one starts at the next renewal. Hannah's answer is in the cache when Marcus asks, and Marcus
+    must not get it. So both answers are new, and each one is right. Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    cached: false
+    tools_not_used: [create_ticket]
+    judge: [grounded]
