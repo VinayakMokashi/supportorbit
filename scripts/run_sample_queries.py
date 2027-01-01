@@ -1,6 +1,6 @@
 """Sends the six sample queries to the agent, and writes down everything that happens.
 
-    uv run python scripts/run_sample_queries.py var/sample_queries.md
+    uv run python -m scripts.run_sample_queries var/sample_queries.md
 
 Each message goes the same way as one from the chat page: `Desk.open` finds out who is writing, and `Conversation.reply`
 answers. The words and the senders stand in the eval cases E01 to E06. Every query has a memory, a ticket system and a
@@ -9,7 +9,7 @@ cache of its own, so none of them knows about the others.
 The fourth query is an email about a chat from yesterday. So this chat takes place first, while the clock of our app is
 a day behind. Tom's words in it come from the made-up data. Whether an answer is good, only a reader can say.
 
-Calls the real model. All of it costs about one cent and takes about a minute.
+Calls the real model. All of it costs less than two cents and takes about a minute and a half.
 """
 
 import argparse

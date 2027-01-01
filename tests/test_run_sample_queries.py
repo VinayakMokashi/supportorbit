@@ -1,6 +1,7 @@
 """The script that sends the six sample queries: the same way in as the chat page, and nothing left out of what it writes down."""
 
 import json
+import re
 from contextlib import nullcontext
 from dataclasses import replace
 
@@ -11,11 +12,13 @@ from scripts import run_sample_queries
 from scripts.run_sample_queries import CHAT, main, play
 from supportorbit.agent import Conversation
 from supportorbit.cache import Cache
+from supportorbit.config import ROOT
 from supportorbit.memory import Memory
 from supportorbit.synthetic import load
 from tests.fakes import START, TICKET, note, reply, wants
 
 QUERIES = {case.sample_query: case for case in load_cases() if case.sample_query}
+EVIDENCE = ROOT / "docs" / "evidence" / "22-sample-queries"
 
 
 def in_this_order(shown: str, *parts: str) -> bool:
@@ -162,3 +165,21 @@ def test_if_the_model_goes_away_the_file_keeps_what_there_was(desk, opened, tmp_
     assert stop.value.code == "The call to the model failed. No internet."
     shown = (tmp_path / "run.md").read_text(encoding="utf-8")
     assert "> Open Reports." in shown and shown.rstrip().endswith('## 2. "What\'s the status of my order #48213?"')
+
+
+# --- the page with the verdicts -----------------------------------------------
+
+
+def test_the_verdicts_quote_only_what_really_happened():
+    """Somebody has written that page by hand, so a program checks the quotes."""
+    _, *parts = re.split(r"^## (?=\d\. )", (EVIDENCE / "run-1.md").read_text(encoding="utf-8"), flags=re.M)
+    rows = [line for line in (EVIDENCE / "results.md").read_text(encoding="utf-8").splitlines() if re.match(r"\| \d \|", line)]
+    assert len(parts) == len(rows) == 6
+    for number, (part, row) in enumerate(zip(parts, rows, strict=True), 1):
+        happened = " ".join(part.replace("\n>", "\n").replace("**", "").split())
+        _, place, said, _, did, verdict, why, _ = map(str.strip, row.split("|"))
+        assert place == str(number) and QUERIES[number].sessions[0].turns[0].say in said and verdict in ("Pass", "Fail") and why
+        quotes = re.findall(r'"([^"]+)"|`([^`]+)`', did)
+        assert quotes, "every row shows what was really written"
+        for quote in map("".join, quotes):
+            assert quote in happened, f"query {number}: {quote}"
