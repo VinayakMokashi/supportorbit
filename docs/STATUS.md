@@ -6,11 +6,11 @@ Last updated: 2027-01-01
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Demo Goal 2. Step 16 is done: the chat page has the full agent, with a trace below every answer. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
+**Current step:** Step 17, the guardrail rules. [Demo Goal 2](demo-goals/demo-goal-2.md) is reached. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached as well, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Demo Goal 2 (PLAN.md section 9): run every kind of test, check the README in a fresh clone, and show an order lookup, a new ticket and an email that goes on where the chat ended, all on the chat page. Write `docs/demo-goals/demo-goal-2.md` and tell Vinayak. Then start Step 17 on a new branch `step/17-guardrail-rules` from `main`.
+Step 17 (PLAN.md section 8), on the branch `step/17-guardrail-rules` from `main`: write `docs/guardrails.md`, the test that checks it, and two eval cases. Read the notes for Step 17 below and the draft in `var/drafts/next.bundle` first. The draft is only a starting point.
 
 ## Open questions for Vinayak
 
@@ -27,7 +27,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $5.48 after Step 16 | $10.00 | $7.00 | $9.50 |
+| $5.51 after Demo Goal 2 | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
