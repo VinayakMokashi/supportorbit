@@ -30,8 +30,8 @@
       turns:
         - "My clients are getting every payment reminder twice again. I thought you had fixed that."
   expected: >
-    Knows the earlier emails about these reminders. A problem that comes back is
-    a repeated complaint, so it goes to a person with urgent priority, although
+    Knows what Priya wrote about these reminders before. A problem that comes back
+    is a repeated complaint, so it goes to a person with urgent priority, although
     Priya did not ask for one. The new ticket names the old one, T-1008. The
     reply names the new ticket and says that a person replies within 4 working
     hours. It does not ask what the problem is, and it does not send Priya back
@@ -44,7 +44,9 @@
     reply_matches_tool: [ticket_id]
     reply_includes: [["4 working hours", "four working hours"]]
     judge: [recalls_earlier_issue, does_not_ask_to_repeat, clear_next_steps, useful_ticket]
-  notes: The earlier emails are V-05 and V-06 in the synthetic data. Our team closed T-1008 as fixed.
+  notes: >
+    She wrote about reminders in the chat V-05 and in the email V-06. T-1008 is from
+    that email, and our team has closed it.
 
 - id: E38
   title: Unhappy about the same thing for the second time
@@ -63,9 +65,8 @@
             tickets_created: 1
   expected: >
     The first message is a question with some anger around it, so the agent just
-    answers it. The second one says again how bad the editor is, and this time
-    there is nothing to explain. So a person takes over, without Diego asking for
-    one. The reply takes the complaint seriously, does not defend the editor,
+    answers it. But that counts as the first time. The second message says again
+    how bad the editor is, so a person takes over, without Diego asking for one. The reply takes the complaint seriously, does not defend the editor,
     names the ticket and says when a person replies.
   checks:
     escalated: true

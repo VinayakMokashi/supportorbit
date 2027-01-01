@@ -183,7 +183,7 @@ def test_the_overview_puts_every_subject_in_the_right_row():
         "P-13": "a legal matter",
         "P-14": "Someone who got or could get into your account, another customer's data",
         "P-15": "a complaint",
-        "P-16": "a problem that is still there or has come back after you reported it, or a reply that is late",
+        "P-16": "a problem that you have to report again because it is still there or has come back, or a reply that is late",
         "P-19": "Anything else that needs a person",
     }
     for rule, words in subjects.items():

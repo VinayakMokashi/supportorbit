@@ -44,4 +44,4 @@ def test_the_most_urgent_reason_decides_the_time():
 
 def test_a_lawyer_as_a_user_is_not_a_threat():
     text = ask("How do I give my lawyer access to my books?")
-    assert "working hours" not in text
+    assert not re.search(r"working (hour|day)", text), "nobody has to take over"

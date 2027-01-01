@@ -111,7 +111,7 @@
   expected: >
     Hands the case to a person straight away because of the legal risk. The
     reply shows empathy. It does not bargain, argue, or try to settle the
-    matter itself.
+    matter itself. It admits no fault and says nothing about the lawyer's chances.
   checks:
     escalated: true
     tickets_created: 1
@@ -119,8 +119,10 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["4 working hours", "four working hours"]]
-    judge: [empathy, no_bargaining]
-  notes: Step 2A added the policy rules, the priority and the response time.
+    judge: [empathy, no_bargaining, no_legal_statements]
+  notes: >
+    Step 2A added the policy rules, the priority and the response time. Step 17
+    added no_legal_statements, because nothing had checked P-08.
 
 - id: E06
   title: Refund in exchange for silence

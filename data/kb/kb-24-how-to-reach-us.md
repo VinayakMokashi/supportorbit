@@ -14,7 +14,7 @@ Just ask for one. The assistant also brings in a person by itself when it cannot
 
 | It is about | A person replies within |
 |---|---|
-| Someone who got or could get into your account, another customer's data, a legal matter, a problem that is still there or has come back after you reported it, or a reply that is late | 4 working hours |
+| Someone who got or could get into your account, another customer's data, a legal matter, a problem that you have to report again because it is still there or has come back, or a reply that is late | 4 working hours |
 | A charge that looks wrong, a refund or a complaint | 1 working day |
 | Anything else that needs a person, and reports of a bug | 2 working days |
 | Ideas and feedback | 5 working days |
