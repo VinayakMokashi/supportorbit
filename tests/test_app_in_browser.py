@@ -56,7 +56,7 @@ def open_page(browser, fake_model, kb, monkeypatch, tmp_path):
         address, _ = app.start(desk, login, prevent_thread_lock=True, quiet=True, server_port=free_port())
         page = window.new_page()
         page.goto(address)
-        page.model = model
+        page.model, page.desk = model, desk
         return page
 
     with open_desk(LLM(model), tmp_path / "system.db", tmp_path / "memory.db") as desk:
@@ -80,6 +80,18 @@ def send(page, message, answer):
     """Write a message, and wait until its answer is there."""
     write(page, message)
     expect(page.get_by_text(answer)).to_be_visible()
+
+
+def start_again(page):
+    """A new session begins as soon as the note on the old one is ready."""
+    page.get_by_role("button", name="New session").click()
+    expect(page.get_by_test_id("user")).to_have_count(0)
+
+
+def switches(page):
+    """Everything that one can use on the page."""
+    buttons = [page.get_by_role("button", name=name) for name in ("New session", "End conversation")]
+    return [page.get_by_placeholder("Type a message..."), page.get_by_label("Signed in as"), page.get_by_role("radio", name="Email"), *buttons]
 
 
 def open_trace(page):
@@ -112,10 +124,8 @@ def test_an_email_goes_on_where_the_chat_ended_and_the_trace_shows_why(open_page
     trace = open_trace(page)
     for words in ("create_ticket: worked", '"summary": "Every invoice goes out twice."', '"ticket_id": "T-1011"'):
         expect(trace).to_contain_text(words)
-    page.get_by_role("button", name="New session").click()
-    expect(page.get_by_test_id("user")).to_have_count(0)
+    start_again(page)
     page.get_by_role("radio", name="Email").click()
-    expect(page.get_by_role("textbox", name="From")).to_be_visible()
     expect(page.get_by_role("textbox", name="From")).to_have_value("tom.reyes@example.com")
     send(page, "Just following up.", "Hello again.")
     trace = open_trace(page)
@@ -148,6 +158,28 @@ def test_who_is_writing_stays_the_same_until_the_conversation_ends(open_page):
     assert first_message(page, 2).startswith("Priya Nair is writing, in the chat.")
 
 
+def test_a_new_conversation_begins_on_a_clean_page(open_page):
+    """The agent does not know the old text word for word, so it must not look as if it did."""
+    page = open_page(reply("Hello Tom."), note(), reply("Hello again."), note())
+    send(page, "Hi", "Hello Tom.")
+    page.get_by_role("button", name="End conversation").click()
+    expect(page.get_by_text(app.OVER)).to_be_visible()
+    send(page, "Me again", "Hello again.")
+    for old in ("Hello Tom.", app.OVER):
+        expect(page.get_by_text(old)).to_have_count(0)
+
+
+def test_by_email_there_is_an_address_instead_of_a_list_of_orders(open_page):
+    page = open_page()
+    chat_only = page.get_by_label("Signed in as"), page.get_by_text("Orders to ask about"), page.get_by_text("How do I export my data to CSV?")
+    for part in chat_only:
+        expect(part).to_be_visible()
+    page.get_by_role("radio", name="Email").click()
+    expect(page.get_by_text("Hi, is there any news about my problem?")).to_be_visible()
+    for part in chat_only:
+        expect(part).to_be_hidden()
+
+
 def test_an_email_can_come_from_anywhere(open_page):
     page = open_page(reply("Hello."), note())
     page.get_by_role("radio", name="Email").click()
@@ -161,27 +193,28 @@ def test_an_email_can_come_from_anywhere(open_page):
     expect(open_trace(page)).to_contain_text("Earlier conversations that it knew about\nNone.", use_inner_text=True)
 
 
-def test_two_visitors_are_answered_at_the_same_time(open_page):
-    page = open_page(reply("Yes."), reply("Yes."), note(), note())
-    answer, everybody_is_here = page.model.create, threading.Barrier(3, timeout=20)
+def test_two_visitors_are_served_at_the_same_time_and_each_gets_their_own_answer(open_page):
+    page = open_page()
+    answering, noting = (threading.Barrier(3, timeout=20) for _ in range(2))  # both visitors, and this test
 
     def create(**request):
-        if "tools" in request:  # an answer, and not a note
-            everybody_is_here.wait()  # both questions, and this test
-        return answer(**request)
+        if "tools" in request:
+            answering.wait()
+            return reply(f"Hello {request['messages'][0]['content'].split()[0]}.")
+        noting.wait()
+        return note()
 
     page.model.create = create
     other = page.context.new_page()
     other.goto(page.url)
     other.get_by_label("Signed in as").click()
     other.get_by_role("option", name="Priya Nair").click()
-    write(page, "Is it?")
-    write(other, "Is it?")
-    everybody_is_here.wait()
-    for visitor in (page, other):
-        expect(visitor.get_by_text("Yes.")).to_be_visible()
-    people = {first_message(page, number).split(" is writing")[0] for number in (0, 1)}
-    assert people == {"Tom Reyes", "Priya Nair"}
+    write(page, "Hi")
+    write(other, "Hi")
+    answering.wait()
+    expect(page.get_by_text("Hello Tom.")).to_be_visible()
+    expect(other.get_by_text("Hello Priya.")).to_be_visible()
+    noting.wait()
 
 
 # --- writing and waiting -----------------------------------------------------
@@ -198,19 +231,42 @@ def test_nothing_can_be_changed_while_the_agent_is_thinking(open_page):
     box = page.get_by_placeholder("Type a message...")
     write(page, "Hi")
     expect(page.get_by_test_id("user")).to_contain_text("Hi")
-    for part in (box, page.get_by_label("Signed in as"), page.get_by_role("radio", name="Email"), page.get_by_role("button", name="New session")):
+    for part in switches(page):
         expect(part).to_be_disabled()
     expect(page.get_by_role("button", name="Stop")).to_have_count(0)  # we pay for the answer anyway
+    expect(page.get_by_role("button", name="Clear")).to_have_count(0)  # Gradio's bin. Nothing could lock it
     done.set()
     expect(page.get_by_text("Hello.")).to_be_visible()
     expect(box).to_be_focused()  # one can write on without a click
 
 
-def test_a_click_on_an_example_sends_it_and_the_bin_starts_again(open_page):
+@pytest.mark.parametrize("button", ["New session", "End conversation"])
+def test_nothing_can_be_changed_while_a_conversation_ends(open_page, button):
+    """That takes as long as the note. If the page was open in the meantime, a message could get lost."""
+    page, done = open_page(), threading.Event()
+
+    def slow(**request):
+        if "tools" in request:
+            return reply("Hello.")
+        done.wait(10)
+        return note()
+
+    page.model.create = slow
+    send(page, "Hi", "Hello.")
+    page.get_by_role("button", name=button).click()
+    for part in switches(page):
+        expect(part).to_be_disabled()
+    done.set()
+    expect(page.get_by_placeholder("Type a message...")).to_be_enabled()
+    [talk] = page.desk.memory.conversations("C-101", "live", 1)
+    assert talk.ended and talk.noted == 2
+
+
+def test_a_click_on_an_example_sends_it_and_a_new_session_starts_again(open_page):
     page = open_page(reply("It is active."), note(), reply("Hello."), note())
     page.get_by_text("What's the status of my order #48377?").click()
     expect(page.get_by_text("It is active.")).to_be_visible()
-    page.get_by_role("button", name="Clear").click()
+    start_again(page)
     expect(page.get_by_text("How do I export my data to CSV?")).to_be_visible()
     send(page, "Hi", "Hello.")
     assert len(page.model.requests[2]["messages"]) == 1, "the agent starts again as well"
@@ -248,7 +304,8 @@ def test_the_page_shows_every_text_exactly_as_it_was_written(open_page):
     for shown in (page.get_by_test_id("user"), page.get_by_test_id("bot").first):
         assert in_one_line(shown.inner_text()) == in_one_line(EVERYTHING)
     assert json.loads(trace.locator("code").inner_text())["input"]["summary"] == EVERYTHING
-    page.get_by_role("button", name="New session").click()
+    assert trace.locator("pre").evaluate("box => box.scrollWidth <= box.clientWidth"), "nobody has to scroll sideways"
+    start_again(page)
     send(page, "Hi", "Hello.")
     expect(open_trace(page)).to_contain_text(f"Wants: {in_one_line(EVERYTHING)}")
     page.wait_for_timeout(1_000)

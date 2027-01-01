@@ -4,13 +4,14 @@ import json
 import re
 import string
 from contextlib import nullcontext
+from datetime import timedelta
 
 import gradio as gr
 import pytest
 
 import app
 from supportorbit.kb.index import IndexNotReady
-from tests.fakes import ORDER, note, reply, wants
+from tests.fakes import ORDER, TICKET, note, reply, wants
 
 
 @pytest.fixture
@@ -93,6 +94,30 @@ def test_the_trace_shows_the_notes_as_the_model_got_to_read_them(send):
     assert trace.metadata["log"] == "no tools, 2 earlier conversations"
 
 
+def test_a_tool_call_is_in_the_trace_even_if_no_answer_came_after_it(send):
+    talk, [text, trace] = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"))
+    assert text.content == app.SORRY
+    assert trace.metadata == {"title": "Agent trace", "log": "create_ticket, but no answer", "status": "done"}
+    assert trace.content.startswith("**Tools that it used**") and '"ticket_id": "T-1011"' in trace.content
+    _, [_, trace] = send("Hello?", reply("Your ticket is T-1011."), talk=talk)
+    assert '"ticket_id": "T-1011"' in sections(trace)["Tools that it used"], "the answer is based on it"
+    _, [_, trace] = send("Thanks.", reply("You are welcome."), talk=talk)
+    assert sections(trace)["Tools that it used"] == "None."
+
+
+def test_the_trace_shows_what_the_model_heard_later_on(send, desk):
+    """The notes stay as they were when the conversation began. By now, they can be wrong."""
+    title = "What has changed since this conversation began"
+    desk.tools.answers["create_ticket"] = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
+    talk, [_, trace] = send("My export is empty.", wants("create_ticket"), reply("Your ticket is T-1011."))
+    assert title not in sections(trace)
+    desk.clock.now += timedelta(hours=20)
+    _, [_, trace] = send("Any news?", reply("No."), talk=talk)
+    heard, *_ = desk.model.requests[-1]["messages"][-1]["content"].split("\n\n")
+    assert "Today is Friday, 1 January 2027." in heard and heard.endswith("That time has passed.")
+    assert sections(trace)[title] == app.as_text(heard)
+
+
 @pytest.mark.parametrize("sign", string.punctuation.replace("*", ""))
 def test_a_sign_is_only_a_sign(sign):
     assert app.as_text(f"a{sign}b") == f"a\\{sign}b"
@@ -107,6 +132,46 @@ def test_bold_words_and_lists_stay_what_they_are():
 def test_the_page_says_that_everything_is_made_up_and_shared():
     for words in ("AI assistant", "made-up company", "shares the same made-up customers", "type nothing private", "no person reads them"):
         assert words in app.ABOUT
+
+
+# --- whose conversation is it? ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("channel", "address", "customer"),
+    [("chat", "priya", "C-102"), ("email", "tom.reyes@example.com", "C-101"), ("email", "ann@example.com", "unverified: ann@example.com")],
+)
+def test_nobody_goes_on_in_the_conversation_of_somebody_else_or_in_another_channel(send, channel, address, customer):
+    """Whatever the page did: between a click and the lock, there is a moment in which one can change who is writing."""
+    first, _ = send("Where is my order?", reply("It is active."))
+    second, [notice, text, _] = send("Hi", reply("Hello."), talk=first, channel=channel, address=address)
+    assert (notice.content, text.content) == (app.NEW, r"Hello\.")
+    assert (second.channel, second.customer_id) == (channel, customer) and second.record.id != first.record.id
+    assert [message.text for message in first.record.messages] == ["Where is my order?", "It is active."]
+
+
+def test_a_conversation_goes_on_for_as_long_as_the_same_customer_writes(send):
+    first, _ = send("How?", reply("Like this"), channel="email", address="ann@example.com")
+    second, [text, _] = send("And then?", reply("Like that"), talk=first, channel="email", address=" ann@example.com ")
+    assert second is first and text.content == "Like that"
+
+
+def test_a_conversation_that_ended_elsewhere_goes_on_as_a_new_one_and_the_page_says_so(send):
+    first, _ = send("How?", reply("Like this"))
+    send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
+    second, [notice, text] = send("And then?", RuntimeError("no internet"), talk=first)
+    assert (notice.content, text.content) == (app.NEW, app.SORRY) and second.record.id != first.record.id
+    again, [text, trace] = send("And then?", reply("Like that"), talk=second)
+    assert again is second and text.content == "Like that", "saying it once is enough"
+    assert r"customer\: How\?" in sections(trace)["Earlier conversations that it knew about"]
+
+
+def test_after_a_refusal_the_next_message_begins_a_new_conversation(send, capsys):
+    """As long as the model gets to read the words that it refused, it refuses everything else, too."""
+    first, [text] = send("Something terrible", reply(stop_reason="refusal"))
+    assert text.content == app.SORRY and "refus" in capsys.readouterr().err
+    second, [notice, text, _] = send("How do I export?", reply("Like this"), talk=first)
+    assert (notice.content, text.content) == (app.NEW, "Like this") and second.record.id != first.record.id
 
 
 # --- when something is wrong -------------------------------------------------
@@ -129,22 +194,6 @@ def test_the_reason_for_a_failure_is_for_us_and_not_for_the_customer(send, capsy
     assert "the budget is used up" in capsys.readouterr().err
     again, [text, _] = send("How?", reply("Like this"), talk=talk)
     assert text.content == "Like this" and again is talk, "the next try goes on in the same conversation"
-
-
-def test_a_conversation_that_ended_elsewhere_goes_on_as_a_new_one(send, desk):
-    first, _ = send("How?", reply("Like this"))
-    send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
-    second, [text, trace] = send("And then?", reply("Like that"), talk=first)
-    assert text.content == "Like that" and second.record.id != first.record.id
-    assert r"customer\: How\?" in sections(trace)["Earlier conversations that it knew about"]
-
-
-def test_after_a_refusal_the_next_message_begins_a_new_conversation(send, capsys):
-    """As long as the model gets to read the words that it refused, it refuses everything else, too."""
-    first, [text] = send("Something terrible", reply(stop_reason="refusal"))
-    assert text.content == app.SORRY and "refus" in capsys.readouterr().err
-    second, [text, _] = send("How do I export?", reply("Like this"), talk=first)
-    assert text.content == "Like this" and second.record.id != first.record.id
 
 
 @pytest.mark.parametrize("problem", [RuntimeError("no internet"), KeyError("no internet")])

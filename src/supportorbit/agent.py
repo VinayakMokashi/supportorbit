@@ -46,7 +46,8 @@ class Reply:
     text: str
     sources: dict[str, str]  # the help articles it names: id -> title
     hits: list[Hit]  # what the search found
-    calls: list[ToolCall]  # which tools ran, and what they answered
+    calls: list[ToolCall]  # which tools ran since the reply before, and what they answered
+    news: list[str]  # what the model heard on top: that there is a new day, or that a promised time has passed
 
 
 @dataclass
@@ -72,6 +73,7 @@ class Conversation:
     articles: dict[str, str] = field(default_factory=dict)  # those it was given so far: id -> title
     last_question: str = ""  # at first, what the conversation before this one was about
     looked_up: list[dict] = field(default_factory=list)  # every order it has seen. None of that may get into the note
+    calls: list[ToolCall] = field(default_factory=list)  # the tools that ran since the last reply that arrived
     lock: RLock = field(default_factory=RLock)  # the next message can come while we write the note
 
     def reply(self, text: str) -> Reply:
@@ -131,7 +133,7 @@ class Conversation:
 
     def _answer(self, question: str, topic: str) -> Reply:
         """`topic` is what we search for: the question without the quotes of what we wrote."""
-        now, hits = self.clock(), self._search(topic)
+        now, hits, news = self.clock(), self._search(topic), []
         if not self.messages:
             # After the first answer, both have to stay as they are, with the date in them. If anything changes in
             # front of what the model has thought, the API refuses the whole conversation.
@@ -140,10 +142,10 @@ class Conversation:
             first = [self.briefing]
         else:  # each time. If we say it only once, the model soon goes back to the old date
             tickets = [ticket for talk in [*self.earlier, self.record] for ticket in talk.tickets]
-            first = what_changed(self.begun, now, tickets)
+            first = news = what_changed(self.begun, now, tickets)
         content = "\n\n".join([*first, with_articles(question, hits, self.index)])
         messages = [*self.messages, {"role": "user", "content": content}]
-        calls, beside, effort = [], [], AGENT_EFFORT  # `beside`: what the model wrote beside its tool calls
+        beside, effort = [], AGENT_EFFORT  # `beside`: what the model wrote beside its tool calls
         for number in range(1, ROUNDS + 1):
             answer = self.llm.create(
                 purpose="answer",
@@ -155,7 +157,7 @@ class Conversation:
             )
             if answer.stop_reason == "tool_use":
                 beside.append(text_of(answer))
-                messages += self._use_tools(answer.content, calls)
+                messages += self._use_tools(answer.content)
                 # Now, and not at the end: if the next call to the model fails, the ticket is open all the
                 # same. When the customer tries again, the agent has to know that.
                 self._remember(topic, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
@@ -178,7 +180,8 @@ class Conversation:
             messages.append({"role": "assistant", "content": answer.content})
         self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
         self._remember(topic, hits, messages)
-        return Reply(text, named_in(text, self.articles), hits, calls)
+        calls, self.calls = self.calls, []
+        return Reply(text, named_in(text, self.articles), hits, calls, news)
 
     def _end_after_refusal(self) -> None:
         """As long as the model gets to read certain words, it refuses whatever comes after them.
@@ -202,13 +205,13 @@ class Conversation:
             hits += [hit for hit in both if hit.chunk.id not in known][:MORE_CHUNKS]
         return hits
 
-    def _use_tools(self, content: list, calls: list[ToolCall]) -> list[dict]:
+    def _use_tools(self, content: list) -> list[dict]:
         """Run the tools that the model asked for. Returns the two messages that this adds to the conversation."""
         results = []
         for block in content:
             if block.type == "tool_use":
                 call = self.tools.call(block.name, block.input, self.customer_id, self.record.id)
-                calls.append(call)
+                self.calls.append(call)
                 self._keep(call)
                 results.append(
                     {"type": "tool_result", "tool_use_id": block.id, "content": call.output, "is_error": call.failed}

@@ -16,6 +16,7 @@ from supportorbit.config import secret
 from supportorbit.desk import BadAddress, Desk, open_desk
 from supportorbit.kb.answer import UnusableMessage, titles
 from supportorbit.kb.index import IndexNotReady
+from supportorbit.mcp_client import ToolCall
 from supportorbit.memory import Channel
 from supportorbit.support_system import today
 from supportorbit.synthetic import load
@@ -28,6 +29,7 @@ ABOUT = (
 )
 SORRY = "Sorry, something went wrong on our side. Please try again in a minute."
 OVER = "This conversation has ended. Your next message starts a new one."
+NEW = "Your last conversation had already ended, so this message started a new one."
 AT_ONCE = 4  # answers at the same time. Whoever comes fifth has to wait
 
 # The page turns signs into content: links, pictures, diagrams, HTML. A picture is fetched from its
@@ -38,7 +40,10 @@ ALLOWED = r"^[ \t]*(?:[-*]|\d+\.)(?=[ \t]+\S)|\*"
 SIGN = re.compile(rf"({ALLOWED})|[{re.escape(string.punctuation)}]", re.MULTILINE)
 # In case something gets through all the same: the browser may load pictures and films only from this page.
 OWN_MEDIA = """<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; media-src 'self' data: blob:">"""
-WRAP = "#chat pre, #chat code { white-space: pre-wrap; word-break: break-word; }"  # or one would have to scroll sideways
+STYLE = """
+#chat pre, #chat code { white-space: pre-wrap; word-break: break-word; }  /* or one would have to scroll sideways */
+#chat .top-panel { display: none; }  /* a bin that empties the chat, even while the agent is thinking. We have "New session" */
+"""
 WRITE_ON = "() => document.querySelector('#message textarea').focus()"
 
 
@@ -72,6 +77,10 @@ def page(desk: Desk) -> gr.Blocks:
         return talk, [*chat, *said], *switches(talk)
 
     # --- the buttons ---
+
+    def lock() -> list[dict]:
+        """First of all, because the end has to wait for the note. A message in between would get into the old conversation."""
+        return switches(None, busy=True)
 
     def end(talk: Conversation | None, chat: list) -> tuple:
         noted(talk and talk.end)
@@ -113,39 +122,48 @@ def page(desk: Desk) -> gr.Blocks:
                 )
 
         controls = [channel, login, sender, box, new_button, end_button]
-        quiet = {"api_visibility": "private", "show_progress": "hidden"}
+        private = {"api_visibility": "private", "concurrency_limit": AT_ONCE}
+        quiet = {**private, "show_progress": "hidden"}
         for sent in (box.submit, chat.example_select(pick, None, box, **quiet).then):
             shown = sent(show, [box, talk, chat], [box, waiting, chat, *controls], **quiet)
-            answered = shown.then(
-                answer, [waiting, talk, channel, login, sender, chat], [talk, chat, *controls],
-                api_visibility="private", concurrency_limit=AT_ONCE,
-            )
+            answered = shown.then(answer, [waiting, talk, channel, login, sender, chat], [talk, chat, *controls], **private)
             answered.then(None, js=WRITE_ON, **quiet)
             answered.then(lambda talk: noted(talk and talk.write_note), talk, None, **quiet)
-        gr.on([new_button.click, chat.clear], start_again, talk, [talk, chat, *controls], **quiet)
-        end_button.click(end, [talk, chat], [talk, chat, *controls], **quiet)
+        new_button.click(lock, None, controls, **quiet).then(start_again, talk, [talk, chat, *controls], **quiet)
+        end_button.click(lock, None, controls, **quiet).then(end, [talk, chat], [talk, chat, *controls], **quiet)
         login.change(lambda login: customers[login].email, login, sender, **quiet)
         gr.on([channel.change, login.change], other_sender, [channel, login], [chat, login, sender, orders], **quiet)
     return page
 
 
 def respond(
-    message: str, talk: Conversation | None, channel: Channel, address: str, desk: Desk
+    message: str, before: Conversation | None, channel: Channel, address: str, desk: Desk
 ) -> tuple[Conversation | None, list[gr.ChatMessage]]:
-    """The conversation that the message belongs to, if one has begun, and what the page shows."""
+    """The conversation that the message belongs to, if one has begun, and what the page shows.
+
+    `before` is the one that was running. The message goes on in it only if the same customer writes in the same
+    channel. The page locks these fields, but somebody can still change them in the moment before the lock is there.
+    """
+    talk = before
     try:
-        talk = talk or desk.open(channel, address)
+        new = desk.open(channel, address)
+        if talk is None or (talk.customer_id, talk.channel) != (new.customer_id, new.channel):
+            talk = new
         try:
-            shown = as_messages(talk.reply(message), talk)
+            said = as_messages(talk.reply(message), talk)
         except ConversationOver:  # they have started another one elsewhere, or were silent for a day, or the model refused
-            talk = desk.open(channel, address)
-            shown = as_messages(talk.reply(message), talk)
+            talk = new
+            said = as_messages(talk.reply(message), talk)
     except (BadAddress, UnusableMessage) as problem:
-        shown = [gr.ChatMessage(as_text(str(problem)))]
+        said = [gr.ChatMessage(as_text(str(problem)))]
     except Exception:  # no internet, no budget, a mistake of ours: the customer gets an answer, and we get the reason
         traceback.print_exc()
-        shown = [gr.ChatMessage(SORRY)]
-    return talk if talk and talk.record else None, shown
+        said = [gr.ChatMessage(SORRY)]
+        if talk and talk.calls:  # what they have done stays done
+            said.append(trace_box(f"{names(talk.calls)}, but no answer", used(talk.calls)))
+    if not (talk and talk.record):
+        return None, said
+    return talk, [gr.ChatMessage(NEW), *said] if before and talk is not before else said
 
 
 def noted(write: Callable[[], None] | None) -> None:
@@ -174,9 +192,16 @@ def as_messages(reply: Reply, talk: Conversation) -> list[gr.ChatMessage]:
     if reply.sources:
         messages.append(gr.ChatMessage(as_list(reply.sources), metadata={"title": "Sources"}))
     number = len(talk.earlier)
-    summary = f"{', '.join(call.name for call in reply.calls) or 'no tools'}, {number} earlier conversation{'s' * (number != 1)}"
-    messages.append(gr.ChatMessage(trace(reply, talk), metadata={"title": "Agent trace", "log": summary, "status": "done"}))
+    messages.append(trace_box(f"{names(reply.calls) or 'no tools'}, {number} earlier conversation{'s' * (number != 1)}", trace(reply, talk)))
     return messages
+
+
+def trace_box(summary: str, content: str) -> gr.ChatMessage:
+    return gr.ChatMessage(content, metadata={"title": "Agent trace", "log": summary, "status": "done"})
+
+
+def names(calls: list[ToolCall]) -> str:
+    return ", ".join(call.name for call in calls)
 
 
 def as_list(articles: dict[str, str]) -> str:
@@ -184,12 +209,7 @@ def as_list(articles: dict[str, str]) -> str:
 
 
 def trace(reply: Reply, talk: Conversation) -> str:
-    """The calls as they were, and the notes in the same words that the model got."""
-    tools = [
-        f"**{as_text(call.name)}**: {'failed' if call.failed else 'worked'}\n\n"
-        f"```json\n{json.dumps({'input': call.input, 'output': json.loads(call.output)}, indent=2, ensure_ascii=False)}\n```"
-        for call in reply.calls
-    ]
+    """The notes and the news are in the same words that the model got."""
     earlier = [
         f"- **{record.id}**, {record.channel}, {day_of(record.started, talk.begun)}, {ENDED[record.result]}\n"
         # In one line each, so nothing in a note can look like a part of the trace.
@@ -199,19 +219,29 @@ def trace(reply: Reply, talk: Conversation) -> str:
     named = {id: f"{title} (named in the answer)" for id, title in reply.sources.items()}
     return "\n\n".join(
         [
-            "**Tools that it used**",
-            *(tools or ["None."]),
+            used(reply.calls),
             "**Earlier conversations that it knew about**",
             "\n".join(earlier) or "None.",
+            *(["**What has changed since this conversation began**", *map(as_text, reply.news)] if reply.news else []),
             "**Help articles that it was given**",
             as_list(titles(reply.hits) | named),
         ]
     )
 
 
+def used(calls: list[ToolCall]) -> str:
+    """Every call as it was."""
+    shown = [
+        f"**{as_text(call.name)}**: {'failed' if call.failed else 'worked'}\n\n"
+        f"```json\n{json.dumps({'input': call.input, 'output': json.loads(call.output)}, indent=2, ensure_ascii=False)}\n```"
+        for call in calls
+    ]
+    return "\n\n".join(["**Tools that it used**", *(shown or ["None."])])
+
+
 def start(desk: Desk, login: tuple[str, str] | None = None, **options) -> tuple[str, str | None]:
     """Start the page. Returns its address on this computer, and the public link if there is one."""
-    options = {"head": OWN_MEDIA, "css": WRAP, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
+    options = {"head": OWN_MEDIA, "css": STYLE, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
     _, address, link = page(desk).launch(auth=login, **options)
     return address, link
 
