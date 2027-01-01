@@ -1,6 +1,6 @@
 # Step 16: the trace, with the real model
 
-Two pictures of the page, taken on 2027-01-01 (05:57 in India, 00:27 UTC). The page, the model, the tools and the memory are the real ones. [photograph_app.py](../../../scripts/photograph_app.py) typed the messages into a browser and opened the trace. Each run began with an empty memory, so the agent knew only the made-up past.
+Two pictures of the page, taken on 2027-01-01 (07:47 in India, 02:17 UTC). The page, the model, the tools and the memory are the real ones. [photograph_app.py](../../../scripts/photograph_app.py) typed the messages into a browser and opened the trace. Each run began with an empty memory, so the agent knew only the made-up past.
 
 ## An order
 
