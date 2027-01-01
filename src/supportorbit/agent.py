@@ -1,22 +1,26 @@
 """The agent: answers a customer, uses the tools when it needs them, and remembers what was said.
 
 `Conversation.reply` shows the way of a message: first the input check, then the model with its tools, then the
-output check. No reply gets out in any other way.
+output check. No reply gets out in any other way, not even one from the cache.
 """
 
 import json
 import logging
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import date, datetime
 from itertools import groupby
 from threading import RLock
+from typing import Any
 
 from supportorbit.briefing import not_noted, subject, what_changed, write_briefing
+from supportorbit.cache import Cache, Kind, same
 from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
+from supportorbit.faq import general_answer, made_with
 from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
-from supportorbit.guardrails.input_check import decide, is_unhappy, look_for_signs, taken_care_of
+from supportorbit.guardrails.input_check import Signs, decide, is_unhappy, look_for_signs, taken_care_of
 from supportorbit.guardrails.output_check import Given, Verdict, check
 from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
 from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
@@ -49,6 +53,7 @@ NOT_SENT = (
 )
 PROMISED = "The agent promised a reply from a person without a ticket"
 NOTICED = "The agent found it urgent"  # why a person takes over if the model asks for one, and our check saw no reason
+NUMBER = re.compile(r"\d\d ?\d{3}|\bT-\d", re.I)  # of an order or a ticket
 
 
 class ConversationOver(Exception):
@@ -69,6 +74,7 @@ class Reply:
     handover: str  # why a person takes over. Empty if the agent goes on alone
     ticket: str  # the one that was opened for this message, or empty
     stopped: list[str]  # what was wrong with the words of the model. Then the customer got ours
+    cache: str  # "hit" or "miss" for a general question. Empty if the answer is only for this customer, so that we do not keep it
 
 
 @dataclass
@@ -78,9 +84,13 @@ class Turn:
     question: str  # what the customer wrote, with everything that an email quotes
     topic: str  # the same without the quotes of what we wrote
     before: list[Message]  # what was said earlier in this conversation
-    hits: list[Hit]
     news: list[str]
-    messages: list[dict]  # what the model has seen and written, up to now
+    today: date  # it stays the same if midnight passes while we work on the reply
+    made_with: str  # which entries of the cache count
+    hits: list[Hit] = field(default_factory=list)
+    messages: list[dict] = field(default_factory=list)  # what the model has seen and written, up to now
+    cache: str = ""  # for a general question: "hit" if we had its answer already, otherwise "miss"
+    for_all: str = ""  # that answer, as the model wrote it
     unhappy: bool = False  # the customer says so in this message
     beside: list[str] = field(default_factory=list)  # what the model wrote beside its tool calls
     last_words: list = field(default_factory=list)  # what it wrote at the end, with its thoughts
@@ -103,6 +113,7 @@ class Conversation:
     llm: LLM
     tools: ToolBox
     memory: Memory
+    cache: Cache
     clock: Callable[[], datetime]
     record: Record | None = None  # what the memory keeps of it
     earlier: list[Record] = field(default_factory=list)  # the conversations before this one, the newest first
@@ -133,7 +144,10 @@ class Conversation:
                 self._save("customer", self._new(text))  # before the answer, because that may never come
             self.unread.append(text)
             turn = self._read()
-            self._check_message(turn)
+            handover = self._check_message(turn)
+            self._add_articles(turn)
+            if handover:
+                self._hand_over_first(turn, handover)
             return self._check_answer(turn, self._draft(turn))
 
     def write_note(self) -> None:
@@ -178,51 +192,80 @@ class Conversation:
     # --- from the message to what the model wants to say ---
 
     def _read(self) -> Turn:
-        """What the model gets for the new message: our instructions and the briefing, or what has changed, and the articles."""
+        """What the customer wants now, and what our app has to tell the model: the briefing, or what has changed since then."""
         unread = [text for text, _ in groupby(self.unread)]  # after an error, many send the same again
         question, topic = "\n\n".join(unread), "\n\n".join(map(self._new, unread))
-        now, hits, news = self.clock(), self._search(topic), []
+        now, news = self.clock(), []
         if not self.messages:
             # After the first answer, both have to stay as they are, with the date in them. If anything changes in
             # front of what the model has thought, the API refuses the whole conversation.
             self.system, self.begun = system_prompt(now.date()), now
             self.briefing = write_briefing(self.person, self.channel, self.earlier, now)
-            first = [self.briefing]
         else:  # each time. If we say it only once, the model soon goes back to the old date
             tickets = [ticket for talk in [*self.earlier, self.record] for ticket in talk.tickets]
-            first = news = what_changed(self.begun, now, tickets)
-        content = "\n\n".join([*first, with_articles(question, hits, self.index)])
+            news = what_changed(self.begun, now, tickets)
         before = self.record.messages[: -len(self.unread)]
-        return Turn(question, topic, before, hits, [*news], [*self.messages, {"role": "user", "content": content}])
+        return Turn(question, topic, before, news, now.date(), made_with(self.index, now.date()))
 
-    def _check_message(self, turn: Turn) -> None:
-        """The input check. If a person has to take over, the ticket is open before the model says a word."""
+    def _check_message(self, turn: Turn) -> Handover | None:
+        """The input check: why a person has to take over, if one has to. It also finds the questions that are the same for everybody."""
         now = self.clock()
         signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm)
         turn.unhappy = is_unhappy(signs)
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
         handover = together(self.owed, decide(signs, self.record, self.earlier, now, self.unhappy))
-        if handover:
-            self._hand_over(turn, handover)
-            if turn.ticket:
-                turn.news.append(for_the_model(handover, turn.ticket))
-                turn.messages.append({"role": "user", "content": turn.news[-1]})
-                turn.told = True
-                self._keep_so_far(turn)
+        if not handover and self._is_general(turn, signs):
+            turn.cache = "miss"  # until we find its answer there
+        return handover
+
+    def _is_general(self, turn: Turn, signs: Signs) -> bool:
+        """Only the model can tell. But our code knows things that speak against it, and then the model has no say."""
+        about_them = signs.found or signs.ticket or turn.news or self.calls or NUMBER.search(turn.question)
+        quotes_us = turn.question != turn.topic  # this email goes on from an older one
+        return signs.general and not about_them and not quotes_us
+
+    def _add_articles(self, turn: Turn) -> None:
+        """What the model gets for the message: the briefing or what has changed, the articles, and the message itself."""
+        turn.hits = self._search(turn)
+        first = turn.news if self.messages else [self.briefing]
+        content = "\n\n".join([*first, with_articles(turn.question, turn.hits, self.index)])
+        turn.messages = [*self.messages, {"role": "user", "content": content}]
+
+    def _hand_over_first(self, turn: Turn, handover: Handover) -> None:
+        """The ticket is open before the model says a word."""
+        self._hand_over(turn, handover)
+        if turn.ticket:
+            turn.news.append(for_the_model(handover, turn.ticket))
+            turn.messages.append({"role": "user", "content": turn.news[-1]})
+            turn.told = True
+            self._keep_so_far(turn)
 
     def _draft(self, turn: Turn) -> str:
         """What the model wants to say. Nothing, if the customer has to get our own words."""
         if turn.handover and not turn.ticket:
             return ""  # nobody has been told yet, so there is nothing to say but that
         try:
-            return self._answer(turn)
+            return (self._general_answer(turn) if turn.cache else "") or self._answer(turn)
         except RuntimeError as problem:
             if not turn.ticket and not isinstance(problem, Unfinished):
                 raise  # no internet, say. The customer can send the message again
             log.warning("%s: the customer gets our own words. %s", self._place(), problem)
             self._give_up(turn, NO_ANSWER)
             return ""
+
+    def _general_answer(self, turn: Turn) -> str:
+        """The answer that everybody gets: the one that we have kept, or a new one. Empty if the model did not finish it."""
+        kept = self._look_up(turn, "answer", same(turn.question))
+        try:
+            turn.for_all = kept or general_answer(turn.question, turn.hits, self.index, turn.today, self.llm)
+        except Unfinished as problem:
+            log.warning("%s: this question goes to the agent after all. %s", self._place(), problem)
+            turn.cache = ""
+            return ""
+        turn.cache = "hit" if kept else "miss"
+        turn.last_words = [{"type": "text", "text": turn.for_all}]
+        return turn.for_all
 
     def _answer(self, turn: Turn) -> str:
         """Lets the model write, and runs the tools that it asks for."""
@@ -265,17 +308,33 @@ class Conversation:
         for talk in filter(not_noted, self.earlier):  # we do not know which words it was, and it has read these, too
             self.memory.leave_out(talk)
 
-    def _search(self, question: str) -> list[Hit]:
+    def _search(self, turn: Turn) -> list[Hit]:
         """A follow-up such as "Could she change things as well?" finds nothing by itself.
 
-        So we also search for it together with the question before.
+        So we also search for it together with the question before. A general question can do without.
         """
-        hits = self.index.search(question, CHUNKS)
-        if self.last_question:
+        hits = self._find(turn, turn.topic, CHUNKS)
+        if self.last_question and not turn.cache:
             known = {hit.chunk.id for hit in hits}
-            both = self.index.search(f"{self.last_question}\n{question}", CHUNKS + MORE_CHUNKS)
+            both = self._find(turn, f"{self.last_question}\n{turn.topic}", CHUNKS + MORE_CHUNKS)
             hits += [hit for hit in both if hit.chunk.id not in known][:MORE_CHUNKS]
         return hits
+
+    def _find(self, turn: Turn, text: str, k: int) -> list[Hit]:
+        """What the search finds. If somebody has asked the same today, we have that already."""
+        found = self._look_up(turn, "search", same(text), k)
+        if found is None:
+            hits = self.index.search(text, k)
+            self.cache.put(turn.made_with, "search", same(text), k, value=[(hit.chunk.id, hit.score) for hit in hits])
+            return hits
+        chunks = {chunk.id: chunk for chunk in self.index.chunks}
+        return [Hit(chunks[id], score) for id, score in found]
+
+    def _look_up(self, turn: Turn, kind: Kind, *question: str | int) -> Any | None:
+        """What the cache has, or None. Every look into it leaves a line in the log."""
+        found = self.cache.get(turn.made_with, kind, *question)
+        log.info("%s: %s cache %s.", self._place(), kind, "miss" if found is None else "hit")
+        return found
 
     def _use_tools(self, turn: Turn, content: list) -> None:
         """Run the tools that the model asked for, and add the results to the conversation."""
@@ -370,6 +429,8 @@ class Conversation:
             turn.messages.append({"role": "assistant", "content": written})
         if turn.ticket and not turn.told:
             turn.messages.append({"role": "user", "content": opened_afterwards(turn.ticket)})
+        if turn.cache:
+            self._keep_or_forget(turn, passed=bool(draft) and not turn.ticket)
         self.record.unanswered = self.record.unanswered or text == NO_TICKET
         self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
         self._remember(turn, turn.messages)
@@ -385,7 +446,16 @@ class Conversation:
             handover=turn.handover if turn.ticket else "",
             ticket=turn.ticket["ticket_id"] if turn.ticket else "",
             stopped=verdict.mistakes,
+            cache=turn.cache,
         )
+
+    def _keep_or_forget(self, turn: Turn, passed: bool) -> None:
+        """Only an answer that has passed the output check is kept, and only for as long as it passes."""
+        if not passed:
+            self.cache.forget("answer", same(turn.question))
+            turn.cache = ""  # what the customer gets now is not for everybody
+        elif turn.cache == "miss":
+            self.cache.put(turn.made_with, "answer", same(turn.question), value=turn.for_all)
 
     def _judge(self, turn: Turn, draft: str) -> Verdict:
         """What nobody has checked does not get out."""

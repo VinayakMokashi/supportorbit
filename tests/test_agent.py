@@ -8,6 +8,7 @@ import pytest
 
 from supportorbit.agent import NOTHING_ARRIVED, NOTHING_SAID, ROUNDS
 from supportorbit.briefing import NO_HISTORY
+from supportorbit.cache import Cache
 from supportorbit.desk import Desk
 from supportorbit.emails import GAP, OUR_ADDRESS
 from supportorbit.guardrails.handover import in_our_words
@@ -51,7 +52,7 @@ def talk(fake_model, kb, tmp_path):
         for customer in load(TODAY).customers:
             memory.add_customer(customer)
         clock = Clock(datetime(2026, 12, 31, 9, tzinfo=UTC))
-        desk = Desk(kb.in_memory(), LLM(client), tools, memory, clock)
+        desk = Desk(kb.in_memory(), LLM(client), tools, memory, Cache(tmp_path / "cache.db"), clock)
         return desk.open(channel, address), client.requests, tools.calls
 
     return talk
@@ -361,7 +362,7 @@ def test_the_agent_reads_the_whole_email_and_only_what_is_new_goes_into_the_memo
     "answers, again, second_time",
     [
         ([], "Sure?", ["Is this from you?\n\nSure?"]),
-        ([], "Is this from you?", ["Is this from you?"]),
+        ([], "Is this from you?", []),  # the same again, so the cache knows what the search would find
         ([wants("lookup_order")], "Sure?", ["Sure?", "Is this from you?\nSure?"]),  # the model has read the first email already
     ],
 )

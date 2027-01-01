@@ -20,6 +20,7 @@ from uuid import uuid4
 
 import yaml
 
+from supportorbit.cache import Cache
 from supportorbit.desk import Desk
 from supportorbit.kb.index import Index, open_index
 from supportorbit.llm import LLM
@@ -47,12 +48,13 @@ def all_messages() -> list[dict]:
 
 
 def answered(row: dict, index: Index, llm: LLM, tools: ToolBox, folder: Path) -> dict:
-    """Every message is the first one that this customer writes, so each has a memory of its own."""
-    memory = Memory(folder / f"{uuid4().hex}.db")
+    """Every message is the first one that this customer writes, so each has a memory of its own. It also has its own cache,
+    or a message that we send twice would get the same answer again."""
+    memory, cache = Memory(folder / f"{uuid4().hex}.db"), Cache(folder / f"{uuid4().hex}.db")
     memory.add_customer(next(customer for customer in load(today()).customers if customer.login == WHO))
     started = time.perf_counter()
     try:
-        reply = Desk(index, llm, tools, memory).open("chat", WHO, source="test").reply(row["message"])
+        reply = Desk(index, llm, tools, memory, cache).open("chat", WHO, source="test").reply(row["message"])
     except RuntimeError as problem:
         return {**row, "error": str(problem)}
     return {

@@ -32,8 +32,9 @@ SHAPE = {
         "earlier": {"type": "boolean"},
         "again": {"type": "boolean"},
         "new": {"type": "array", "items": {"type": "string", "enum": SIGNS}},
+        "general": {"type": "boolean"},
     },
-    "required": ["signs", "ticket", "earlier", "again", "new"],
+    "required": ["signs", "ticket", "earlier", "again", "new", "general"],
     "additionalProperties": False,
 }
 
@@ -86,6 +87,7 @@ class Signs:
     earlier: bool = False  # it is about something from an earlier conversation
     again: bool = False  # in this conversation, they have said that they are unhappy about the same thing before
     new: set[str] = field(default_factory=set)  # those of the signs that no ticket was opened for. Empty if no ticket is named
+    general: bool = False  # everybody who asks this can get the same answer
 
 
 def look_for_signs(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
@@ -106,7 +108,7 @@ def by_pattern(message: str) -> set[str]:
 def by_model(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM, effort: str) -> Signs:
     text = what_the_model_reads(message, before, record, earlier, now)
     found = llm.fill_in(purpose="input check", system=input_check_prompt(), text=text, shape=SHAPE, effort=effort)
-    return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"], set(found["new"]) & MATTERS)
+    return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"], set(found["new"]) & MATTERS, found["general"])
 
 
 def opened_for(found: set[str], record: Record) -> str:

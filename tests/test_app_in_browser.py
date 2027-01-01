@@ -60,7 +60,7 @@ def open_page(browser, fake_model, kb, monkeypatch, tmp_path):
         page.model, page.desk = model, desk
         return page
 
-    with open_desk(LLM(model), tmp_path / "system.db", tmp_path / "memory.db") as desk:
+    with open_desk(LLM(model), tmp_path / "system.db", tmp_path / "memory.db", tmp_path / "cache.db") as desk:
         yield open_page
         window.close()
         gr.close_all(verbose=False)

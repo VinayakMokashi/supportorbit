@@ -77,7 +77,7 @@ def main() -> None:
     login = (secret("APP_USERNAME"), secret("APP_PASSWORD")) if args.share else None
     with (
         tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder,
-        open_desk(system=Path(folder) / "support_system.db", memory=Path(folder) / "memory.db") as desk,
+        open_desk(None, *(Path(folder) / f"{name}.db" for name in ("system", "memory", "cache"))) as desk,
         sync_playwright() as playwright,
     ):
         address, link = app.start(desk, login, share=args.share, prevent_thread_lock=True, quiet=True)

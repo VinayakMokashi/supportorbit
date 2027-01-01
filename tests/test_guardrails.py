@@ -8,8 +8,10 @@ from datetime import timedelta
 import pytest
 
 from supportorbit.agent import NOT_SENT, NOTICED, PROMISED, ROUNDS
+from supportorbit.cache import same
 from supportorbit.config import ROOT
 from supportorbit.emails import OUR_ADDRESS
+from supportorbit.faq import made_with
 from supportorbit.guardrails.handover import HOURS, NO_TICKET, in_our_words, opened_afterwards
 from supportorbit.memory import Ticket
 from supportorbit.tools import LONGEST_SUMMARY
@@ -43,6 +45,7 @@ def beside(text: str, tool: str = "lookup_order"):
 
 
 SILENCE = reply(content=[{"type": "thinking", "thinking": "Hm.", "signature": "signed"}])
+WRITERS = pytest.mark.parametrize("address", ["tom", "tom.reyes@example.com", "ann@example.com"], ids=["chat", "email", "stranger"])
 
 
 # --- one door ---------------------------------------------------------------------------------
@@ -73,11 +76,15 @@ def test_a_reply_is_made_in_one_place_only():
         pytest.param([beside(BAD, "create_ticket"), RuntimeError("no internet")], True, id="then it fails"),
     ],
 )
-@pytest.mark.parametrize("signs", [[], ["payment"]], ids=["alone", "handed over"])
-@pytest.mark.parametrize("address", ["tom", "tom.reyes@example.com", "ann@example.com"], ids=["chat", "email", "stranger"])
+@pytest.mark.parametrize("signs", [[], ["payment"], ["general"]], ids=["alone", "handed over", "after the short way"])
+@WRITERS
 def test_a_bad_answer_never_gets_out(desk, answers, wrote_beside, signs, address):
+    if "general" in signs:  # the model refuses to answer for everybody, so the agent does all the rest
+        desk.says(reply(stop_reason="refusal"))
+        desk.model.signs, signs = [{"general": True}], []
+    else:
+        desk.model.signs = [{"signs": signs}]
     desk.says(*answers, reply("You are welcome."))
-    desk.model.signs = [{"signs": signs}]
     talk = desk.open("email" if "@" in address else "chat", address)
     answer = talk.reply("What about my money?")
     assert answer.text == in_our_words(TICKET)
@@ -92,6 +99,24 @@ def test_a_bad_answer_never_gets_out(desk, answers, wrote_beside, signs, address
     assert (NOT_SENT in str(known)) == wrote_beside
     told_before = bool(signs) or "create_ticket" in str(answers)
     assert (opened_afterwards(TICKET) in str(known)) == (not told_before), "or it takes the number of the ticket back"
+
+
+@pytest.mark.parametrize("from_the_cache", [False, True], ids=["new", "from the cache"])
+@WRITERS
+def test_a_bad_answer_for_everybody_never_gets_out_either(desk, from_the_cache, address):
+    """Not even if it stands in the cache, however it got in there."""
+    question, place = "What about my money?", (made_with(desk.index, START.date()), "answer", same("What about my money?"))
+    if from_the_cache:
+        desk.cache.put(*place, value=BAD)
+    else:
+        desk.says(reply(BAD))
+    desk.model.signs = [{"general": True}]
+    talk = desk.open("email" if "@" in address else "chat", address)
+    answer = talk.reply(question)
+    assert answer.text == in_our_words(TICKET) and answer.stopped
+    assert talk.record.messages[-1].text == talk.messages[-2]["content"] == answer.text
+    assert talk.messages[-1]["content"] == opened_afterwards(TICKET)
+    assert desk.cache.get(*place) is None, "and nobody else gets it"
 
 
 def test_the_log_says_what_was_wrong_with_an_answer(desk, caplog):
@@ -159,7 +184,7 @@ def test_the_ticket_is_open_before_the_model_says_a_word(desk, summaries, caplog
     assert answer.text == "I understand. This is ticket T-1011, and a person will reply within 1 working day."
     assert [call.name for call in answer.calls] == ["create_ticket"]
     assert [priority for _, priority in summaries] == ["high"]
-    assert caplog.messages == ["V-01, message 1: P-12 Billing dispute. Opened ticket T-1011 (high) by itself."]
+    assert caplog.messages == ["V-01, message 1: search cache miss.", "V-01, message 1: P-12 Billing dispute. Opened ticket T-1011 (high) by itself."]
 
     chat.end()
     [saved] = desk.memory.conversations("C-101", "live")

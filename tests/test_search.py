@@ -7,6 +7,7 @@ import pytest
 from evals.schema import load_cases
 from scripts import measure_search
 from scripts.measure_search import Result, ask_all, report
+from supportorbit.cache import same
 from supportorbit.kb.answer import CHUNKS
 from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
@@ -166,6 +167,14 @@ def test_the_real_questions_find_their_articles(index):
     assert set(late) <= {NOT_FOUND, *FOUND_LATE}
     for question, wanted in late.items():  # the agent gets more than three
         assert wanted in [hit.chunk.article for hit in index.search(question, CHUNKS)] or question == NOT_FOUND
+
+
+def test_two_questions_that_count_as_the_same_one_find_the_same(index):
+    """Otherwise, the cache would hand out articles that belong to another question."""
+    questions = [result.question for results in ask_all(index).values() for result in results]
+    assert sum(same(question) != question for question in questions) > 100
+    for question in questions:
+        assert index.search(same(question), CHUNKS) == index.search(question, CHUNKS), question
 
 
 SMALL_TALK = """Hi there, hope you had a good weekend. We finally got the new sign up at the shop, and the whole

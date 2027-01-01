@@ -8,7 +8,8 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from supportorbit.agent import Conversation
-from supportorbit.config import MEMORY, SUPPORT_SYSTEM
+from supportorbit.cache import Cache
+from supportorbit.config import CACHE, MEMORY, SUPPORT_SYSTEM
 from supportorbit.history import made_up_past
 from supportorbit.kb.index import Index, open_index
 from supportorbit.llm import LLM
@@ -29,6 +30,7 @@ class Desk:
     llm: LLM
     tools: ToolBox
     memory: Memory
+    cache: Cache
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
     move_past: Callable[[date], None] = lambda today: None  # the days of the made-up past count from today
 
@@ -54,12 +56,13 @@ class Desk:
             llm=self.llm,
             tools=self.tools,
             memory=self.memory,
+            cache=self.cache,
             clock=self.clock,
         )
 
 
 @contextmanager
-def open_desk(llm: LLM | None = None, system: Path = SUPPORT_SYSTEM, memory: Path = MEMORY) -> Iterator[Desk]:
+def open_desk(llm: LLM | None = None, system: Path = SUPPORT_SYSTEM, memory: Path = MEMORY, cache: Path = CACHE) -> Iterator[Desk]:
     """Everything the agent needs. The tools run for as long as the `with` block lasts."""
     index, store = open_index(), Memory(memory)
     for customer in load(today()).customers:
@@ -71,4 +74,4 @@ def open_desk(llm: LLM | None = None, system: Path = SUPPORT_SYSTEM, memory: Pat
         store.set_history(made_up_past(company), last_number=len(company.conversations))
 
     with open_tools(system) as tools:
-        yield Desk(index, llm or LLM(), tools, store, move_past=move_past)
+        yield Desk(index, llm or LLM(), tools, store, Cache(cache), move_past=move_past)

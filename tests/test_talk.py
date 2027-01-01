@@ -18,7 +18,7 @@ def say(fake_model, kb, tmp_path, monkeypatch):
     def say(*answers, sender="tom", messages=("Where is my order?",)):
         monkeypatch.setattr("supportorbit.desk.open_index", kb.in_memory)
         client = FakeClient(*answers)
-        monkeypatch.setattr(talk, "open_desk", lambda: open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db"))
+        monkeypatch.setattr(talk, "open_desk", lambda: open_desk(LLM(client), *(tmp_path / f"{name}.db" for name in ("system", "memory", "cache"))))
         talk.main([sender, *messages])
         return client.requests
 
