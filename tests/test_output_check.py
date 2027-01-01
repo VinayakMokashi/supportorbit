@@ -215,6 +215,13 @@ def test_the_status_has_to_be_the_one_from_the_lookup():
     assert by_code("Your plan is cancelled.", AFTER_A_LOOKUP)[0]
 
 
+def test_what_happened_on_the_way_to_the_right_status_is_up_to_the_model():
+    """A parcel that was delivered has been shipped before. But our code only knows the status of today."""
+    there = given(outputs=[ORDER | {"status": "delivered"}])
+    text = "Your order was shipped last week and has been delivered."
+    assert by_code(text, there) == ([], [f"says 'shipped' without a lookup that says so: {text!r}"])
+
+
 def test_a_right_status_does_not_excuse_a_promise_in_the_same_sentence():
     [mistake] = by_code("Your plan is active and I have refunded the second payment.", AFTER_A_LOOKUP)[0]
     assert mistake.startswith(MONEY)
