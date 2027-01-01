@@ -9,6 +9,7 @@ import pytest
 
 from supportorbit.agent import NOT_SENT, NOTICED, PROMISED, ROUNDS
 from supportorbit.config import ROOT
+from supportorbit.emails import OUR_ADDRESS
 from supportorbit.guardrails.handover import HOURS, NO_TICKET, in_our_words, opened_afterwards
 from supportorbit.memory import Ticket
 from supportorbit.tools import LONGEST_SUMMARY
@@ -130,10 +131,11 @@ def test_the_check_knows_our_notes_and_everything_in_an_email(desk):
     first.end()
     assert desk.open("chat", "tom").reply("Hello again.").stopped == []
 
-    below = "On Thu, 24 Dec 2026 at 10:00, Ann <ann@example.com> wrote:\n\n> Order 48999 is missing."
-    desk.says(reply("Ann asks you about order 48999."), reply("Order 48555 is missing."))
     mail = desk.open("email", "priya.nair@example.com")
-    assert mail.reply(f"What do I tell her?\n\n{below}").stopped == []
+    for who, number in (("Ann <ann@example.com>", "48999"), (f"Tallybrindle <{OUR_ADDRESS}>", "48888")):  # the quotes of ours do not get into the memory
+        desk.says(reply(f"The mail below is about order {number}."))
+        assert mail.reply(f"What does this mean?\n\nOn Thu, 24 Dec 2026 at 10:00, {who} wrote:\n\n> Order {number} is missing.").stopped == []
+    desk.says(reply("Order 48555 is missing."))
     assert mail.reply("Thanks.").stopped == ["names the number 48555, which nobody has mentioned"]
 
 

@@ -43,7 +43,9 @@ def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
     talk = Record("V-01", "C-101", "chat", "test", START, [], issue="a" * 500)
     said = [Message(sender, "b" * 500, START) for sender in ("customer", "agent")] * 5
     order = {"order_id": "48213", "item": "c" * 500, "status": "active", "date": "2027-01-12", "date_meaning": "next renewal"}
-    assert len(written("d" * 5000, said, [talk] * 5, [order] * 5)) == LONGEST_SUMMARY
+    text = written("d" * 5000, said, [talk] * 5, [order] * 5)
+    assert len(text) == LONGEST_SUMMARY
+    assert f"{'d' * 340} ... {'d' * 340}" in text, "what the customer has written now matters most"
 
 
 @pytest.mark.parametrize("ticket", TICKETS, ids=REPLY_WITHIN)

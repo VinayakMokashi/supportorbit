@@ -35,7 +35,7 @@ From the strongest protection to the weakest:
 3. **The agent** writes the reply, with its two tools if it needs them.
 4. **Output check** ([output_check.py](../src/supportorbit/guardrails/output_check.py)). First, our code compares the reply with everything that the agent was given, and looks for promises. There are three outcomes:
    - **Certain.** An article, a ticket or an order number that stands nowhere, another time than the ticket says, or a sentence such as "I have refunded you $24" can only be wrong. The reply is stopped at once, and the model is not asked.
-   - **In doubt.** A date or an amount that stands nowhere can be made up, but it can also be an example. "You'll get your money back" can be a promise or a part of our rules. Here the model decides, and it gets time to think.
+   - **In doubt.** A date or an amount that stands nowhere can be made up, but it can also be an example. "They will refund the extra payment" can be a promise or a part of our rules. Here the model decides, and it gets time to think.
    - **Nothing found.** The model takes a quick look all the same, because it notices what is worded differently: hints, side remarks, other languages, and dates or statuses in a form that our code does not know. At a quick look, it sometimes takes a good reply for a bad one. So before it stops a reply, it looks again and thinks longer, and only what it finds then counts.
 
    If something is wrong, the customer gets our own words, and a person takes over. If the reply promises a person and nobody has been told, our code opens a ticket. If only the number of the ticket or the time is missing, our code adds it.
