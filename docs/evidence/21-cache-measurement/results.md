@@ -6,7 +6,7 @@ Measured on 2027-01-01 (UTC) with the real model, on a laptop, one question afte
 
 The script asks 10 general questions, each of them twice. The first time, the cache does not know the question yet. Right after that, somebody else asks the same, and the answer is there. Rounds: 2. Each one begins with an empty cache.
 
-**Without the cache, an answer takes 5.2 s. With the cache, it takes 1.8 s. That is 3.4 s less, or 65%.**
+**Without the cache, an answer takes 5.2 s. With the cache, it takes 1.8 s. That is 3.5 s less, or 66%.** (All numbers are rounded only after the last calculation.)
 
 | Part of the way | Without the cache (20 runs) | With the cache (20 runs) |
 |---|---|---|

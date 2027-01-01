@@ -162,10 +162,13 @@ def spread(milliseconds: list[float]) -> str:
 
 def page(runs: list[dict], replayed: list[dict]) -> str:
     cold, warm = ([run for run in runs if run["cache"] == found] for found in ("miss", "hit"))
-    before, after = (round(median(times(group)), -2) for group in (cold, warm))  # as the page shows them, in tenths of a second
+    headline = "**There is nothing to compare, because no answer came out of the cache.**"
+    if cold and warm:
+        before, after = median(times(cold)), median(times(warm))
+        headline = f"**Without the cache, an answer takes {shown(before)}. With the cache, it takes {shown(after)}. That is {shown(before - after)} less, or {1 - after / before:.0%}.** (All numbers are rounded only after the last calculation.)"
     again = [run for run in runs if run["asked"] == "again"]
     hits = [row for row in replayed if row["answer"] == "hit"]
-    came = [(same(row["question"]), row["days_ago"]) for row in replayed]
+    came = [(same(row["question"]), row["days_ago"], row["answer"] != "none") for row in replayed]
     on_the_same_day = [row for place, row in enumerate(replayed) if row in hits and came[place] in came[:place]]
     lines = [
         "# Step 21: how much faster is the cache?",
@@ -178,7 +181,7 @@ def page(runs: list[dict], replayed: list[dict]) -> str:
         f"The script asks {len({run['question'] for run in runs})} general questions, each of them twice. The first time, the cache does not know the question yet. "
         f"Right after that, somebody else asks the same, and the answer is there. Rounds: {len({run['round'] for run in runs})}. Each one begins with an empty cache.",
         "",
-        f"**Without the cache, an answer takes {shown(before)}. With the cache, it takes {shown(after)}. That is {shown(before - after)} less, or {1 - after / before:.0%}.**",
+        headline,
         "",
         f"| Part of the way | Without the cache ({len(cold)} runs) | With the cache ({len(warm)} runs) |",
         "|---|---|---|",

@@ -3,7 +3,7 @@
 import csv
 import re
 from contextlib import nullcontext
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import yaml
@@ -68,7 +68,8 @@ def test_every_part_gets_its_own_time(desk, monkeypatch):
     from supportorbit.cache import Cache
     from supportorbit.kb import index
 
-    desk.model.create = takes(1, desk.model.create)
+    calls, create = iter((1, 2, 4)), desk.model.create  # the input check, the answer and the output check
+    desk.model.create = lambda **request: takes(next(calls), create)(**request)
     monkeypatch.setattr(index, "embed", takes(0.02, index.embed))
     monkeypatch.setattr(index.Index, "search", takes(0.003, index.Index.search))
     monkeypatch.setattr(Cache, "_run", takes(0.0001, Cache._run))
@@ -76,7 +77,7 @@ def test_every_part_gets_its_own_time(desk, monkeypatch):
     desk.says(reply("Open Reports."))
     answer, took, searches = measure_cache.timed_reply(desk.open("chat", "hannah"), "How do I export my data?")
     assert (answer.cache, searches) == ("miss", [False])
-    assert took == {"input_check_ms": 1000, "embedding_ms": 40, "search_ms": 3, "answer_ms": 1000, "output_check_ms": 1000, "cache_ms": 0.4, "other_ms": 0, "total_ms": 3043.4}
+    assert took == {"input_check_ms": 1000, "embedding_ms": 40, "search_ms": 3, "answer_ms": 2000, "output_check_ms": 4000, "cache_ms": 0.4, "other_ms": 0, "total_ms": 7043.4}
 
 
 def test_afterwards_our_app_is_as_it_was_before():
@@ -130,6 +131,17 @@ def test_every_result_is_saved_at_once(few, monkeypatch, tmp_path):
     assert (len(read(tmp_path / "out" / "replay.csv")), len(read(tmp_path / "out" / "runs.csv"))) == (5, 2)
 
 
+def test_one_can_choose_how_many_rounds(few, monkeypatch, tmp_path, capsys):
+    few.model.signs = [GENERAL] * 9
+    few.says(*[reply("Yes.")] * 9)
+    monkeypatch.setattr(measure_cache, "open_desk", lambda *files: nullcontext(few))
+    main([str(tmp_path), "--rounds", "1"])
+    rows = read(tmp_path / "runs.csv")
+    assert [row["round"] for row in rows] == ["1"] * 4 and "Cost: $" in capsys.readouterr().out
+    assert abs(datetime.fromisoformat(rows[0]["started"] + "+00:00") - datetime.now(UTC)) < timedelta(minutes=5), "the time is in UTC"
+    assert (tmp_path / "results.md").read_text(encoding="utf-8") == page(rows, read(tmp_path / "replay.csv"))
+
+
 # --- what the page says -------------------------------------------------------
 
 RUNS = [
@@ -154,6 +166,18 @@ def test_the_page_compares_the_medians():
     assert "Of the 3 questions that were asked again, 3 got the answer out of the cache." in text and "not in the table" not in text
 
 
+def test_the_page_rounds_only_at_the_end():
+    """5.2 and 1.8 would be 3.4 apart, but these two are not."""
+    text = page([run("How?", "first", "miss", 5244), run("How?", "again", "hit", 1756)], OLD)
+    assert "**Without the cache, an answer takes 5.2 s. With the cache, it takes 1.8 s. That is 3.5 s less, or 67%.**" in text
+
+
+def test_the_page_can_also_say_that_the_cache_does_not_work():
+    text = page([run("How?", "first", "miss", 6000), run("How?", "again", "miss", 6000)], OLD)
+    assert "no answer came out of the cache" in text and "| **All of it** | 6.0 s (6.0 s to 6.0 s) | - |" in text
+    assert "Of the 1 questions that were asked again, 0 got the answer out of the cache." in text
+
+
 def test_the_page_says_if_a_question_did_not_take_the_short_way():
     text = page([*RUNS, run("Who?", "first", "none", 99000), run("Who?", "again", "none", 99000)], OLD)
     assert "Of the 4 questions that were asked again, 3 got the answer out of the cache." in text
@@ -166,6 +190,11 @@ def test_the_page_says_what_the_real_days_would_have_given(day, real):
     text = page(RUNS, [*OLD[:2], {**OLD[2], "days_ago": day}])
     assert "So 1 of 3 answers came out of the cache, and 1 of 3 searches." in text
     assert f"so with the real days it would have been {real} of 3 answers." in text
+
+
+def test_an_answer_that_was_not_kept_would_not_have_helped_anybody():
+    text = page(RUNS, [old_question("V-07", 2, "Export?", "none"), old_question("V-02", 3, "export", "miss"), old_question("V-09", 2, "export", "hit", saved=1)])
+    assert "so with the real days it would have been 0 of 3 answers." in text
 
 
 @pytest.mark.parametrize(
