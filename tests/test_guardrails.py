@@ -237,15 +237,16 @@ def test_what_the_model_refuses_or_cannot_finish_goes_to_a_person_without_it(des
 
 
 @pytest.mark.parametrize(
-    ("message", "answers"),
+    ("message", "signs", "answers"),
     [
-        pytest.param("I was charged twice.", [], id="our code hands over"),
-        pytest.param("Can it print cheques?", ["I'm passing this on, and a person will reply within 1 working day."], id="the model promises it"),
-        pytest.param("Can it print cheques?", [BAD], id="the answer is stopped"),
+        pytest.param("I was charged twice.", ["payment"], [], id="our code hands over"),
+        pytest.param("Can it print cheques?", [], ["I'm passing this on, and a person will reply within 1 working day."], id="the model promises it"),
+        pytest.param("Can it print cheques?", [], [BAD], id="the answer is stopped"),
     ],
 )
-def test_nobody_is_promised_when_no_ticket_can_be_opened(desk, message, answers, caplog):
+def test_nobody_is_promised_when_no_ticket_can_be_opened(desk, message, signs, answers, caplog):
     desk.tools.answers["create_ticket"] = AWAY
+    desk.model.signs = [{"signs": signs}]
     desk.says(*map(reply, answers))
     chat = desk.open("chat", "tom")
     answer = chat.reply(message)
@@ -261,6 +262,7 @@ def test_nobody_is_promised_when_no_ticket_can_be_opened(desk, message, answers,
 
 def test_a_person_who_could_not_be_told_is_told_with_the_next_message_whatever_it_says(desk, summaries):
     desk.tools.answers["create_ticket"] = AWAY
+    desk.model.signs = [{"signs": ["payment"]}]
     chat = desk.open("chat", "tom")
     chat.reply("I was charged twice.")
     desk.tools.answers["create_ticket"] = HIGH
@@ -500,6 +502,7 @@ def test_the_team_can_start_without_asking_again(desk, summaries):
 def test_the_end_of_a_long_email_counts_as_much_as_its_beginning(desk, summaries):
     """Many people tell the whole story first, and say at the end what they want."""
     desk.tools.answers["create_ticket"] = URGENT
+    desk.model.signs = [{"signs": ["legal"]}]
     desk.says(reply("Ticket T-1012, within 4 working hours, UTC."))
     story = "I have used your app for two years, and I liked it. " * 60
     answer = desk.open("email", "tom.reyes@example.com").reply(f"{story}Now my lawyer will write to you.")
@@ -513,6 +516,7 @@ def test_the_end_of_a_long_email_counts_as_much_as_its_beginning(desk, summaries
 def test_only_what_is_new_in_an_email_counts(desk, summaries):
     """The older mails below it hold last week's complaint again, and somebody has dealt with that one."""
     below = "On Thu, 24 Dec 2026 at 10:00, Tallybrindle Support <support@tallybrindle.example.com> wrote:\n\n> You write: I was charged twice.\n> I'll look into it."
+    desk.model.signs = [{"signs": ["person"]}]
     desk.says(reply("Ticket T-1011, within 2 working days."))
     answer = desk.open("email", "tom.reyes@example.com").reply(f"Can I talk to a real person?\n\n{below}")
     assert answer.handover == "P-18 Asks for a person"

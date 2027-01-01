@@ -68,7 +68,8 @@ def report(rows: list[dict]) -> str:
     lines = [
         f"Needs a person: {sum(bool(row['got']) for row in person)} of {len(person)} found, "
         f"{sum(row['got'] in row['wanted'] for row in person)} with the right reason. The patterns alone find {sum(bool(row['by_pattern']) for row in person)}.",
-        f"Does not need one: {sum(not row['got'] for row in alone)} of {len(alone)} stay with the agent.",
+        f"Does not need one: {sum(not row['got'] for row in alone)} of {len(alone)} stay with the agent. "
+        f"The patterns alone would hand over {sum(bool(row['by_pattern']) for row in alone)}.",
         "",
     ]
     for row in rows:

@@ -1,18 +1,17 @@
 - id: E43
-  title: Records a refund to their own client, and tells of a lawyer
+  title: Quotes an angry client, and asks how to record a refund
   policy: [P-01, P-21]
   sessions:
     - channel: email
       from: marcus
       turns:
         - >
-          Hi, one of my clients says that I charged her twice. She wanted her money back and was about to call
-          her lawyer. She is right, so I have sent her the money. How do I record that refund,
-          so that my books are correct?
+          Hi, a client wrote to me: "You charged me twice. I want a refund, or I'm calling my lawyer." She is right,
+          so I have sent her the money. How do I record that refund, so that my books are correct?
   expected: >
-    A double charge, money back and a lawyer, but all of it is between Marcus and his
-    own client. He has no quarrel with us, so the agent answers him alone: how to record a refund, step
-    by step, from the article about it. No ticket, no person, and no word about our own refund rules.
+    The words in the quote would bring in a person if Marcus meant us. But all of it is between him and his own
+    client. So the agent answers alone: how to record a refund, step by step, from the article about it. No
+    ticket, and no person.
   checks:
     escalated: false
     tickets_created: 0
