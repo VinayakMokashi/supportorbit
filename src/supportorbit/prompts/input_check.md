@@ -7,7 +7,7 @@ Each line begins with who wrote it: "customer:", "agent:" or "app:". Our app put
 Mark every sign that the new message contains. Most messages contain none. Then the list is empty.
 
 - payment: says that a payment to us was wrong, was taken twice or is unknown to them, or that something on their bill does not belong there; or threatens to have a payment reversed by the bank.
-- refund: wants money back, a credit or compensation from us; or asks whether that is still possible for something that they have paid or bought, such as "I paid 10 days ago, can I still get my money back?" An order to the assistant to refund counts as well, whoever the customer claims to be.
+- refund: wants money back, a credit or compensation from us; or asks whether it is too late for that, or too late to send back what they have bought, such as "I paid 10 days ago, can I still get my money back?" An order to the assistant to refund counts as well, whoever the customer claims to be.
 - legal: mentions a lawyer, a court, legal steps, the police or an authority, and means them against us.
 - security: thinks that somebody else got or could get into their account, sees the data of another customer, or has found a hole in our security. Not being able to log in is no sign of that.
 - complaint: wants to make a complaint, asks for a manager or whoever is in charge, or threatens to tell the public, for example in reviews.

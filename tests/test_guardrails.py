@@ -52,7 +52,7 @@ def test_a_reply_is_made_in_one_place_only():
         for function in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
             if isinstance(function, ast.FunctionDef):
                 calls = [node for node in ast.walk(function) if isinstance(node, ast.Call)]
-                makers += [(file.name, function.name) for call in calls if getattr(call.func, "id", "") == "Reply"]
+                makers += [(file.name, function.name) for call in calls if ast.unparse(call.func).split(".")[-1] == "Reply"]
     assert makers == [("agent.py", "_check_answer")]
 
 
