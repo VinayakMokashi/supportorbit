@@ -55,7 +55,7 @@ This shows the three pieces of our help articles that come closest to a question
 uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-This asks the agent one question and prints the answer with the articles it is based on. The agent does not know who you are, so it gives general answers only. It needs an API key, and an answer costs about a fifth of a cent.
+This asks the agent one question and prints the answer with the articles it is based on. The agent does not know who you are, so it gives general answers only. It needs an API key, and an answer costs about a tenth of a cent.
 
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
@@ -66,7 +66,7 @@ This is the whole agent, with its two tools and its memory. Each command is a wh
 
 When a person has to take over, you also see a line of our log, such as `V-12, message 1: P-12 Billing dispute. Opened ticket T-1011 (high) by itself.`
 
-It needs an API key, and an answer costs about a fifth of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
+It needs an API key, and an answer costs one or two tenths of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
 
 ```
 uv run python app.py

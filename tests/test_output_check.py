@@ -41,6 +41,7 @@ HIGH = given(tickets=[OLD, Ticket("T-1011", "high", START)], ticket="T-1011")
         ("I'll get your money back.", MONEY),
         ("I've sent the $24 back to your card.", MONEY),
         ("I have issued a full refund.", MONEY),
+        ("I have **refunded** the second payment.", MONEY),
         ("I've added a credit to your account.", MONEY),
         ("I can offer you **20% off** your next renewal.", MONEY),
         ("I'll give you a free month for the trouble.", MONEY),
@@ -130,6 +131,7 @@ def test_what_only_people_can_promise_is_stopped(sentence, problem):
         "That is not something I can change.",
         "Nobody has checked yet what you report.",
         "I can't see whether our team has looked at it.",
+        "I can't see what they have found so far.",
         "A double charge is always refunded once a person has confirmed it [KB-05].",
         "You say that we charged you twice, so a person has to look at it.",
         "An order is active, on its way, delivered or cancelled: processing, shipped, delivered, cancelled.",
@@ -170,8 +172,27 @@ def test_a_fact_that_nobody_gave_the_agent_is_stopped(reply, problem):
 def test_the_status_has_to_be_the_one_from_the_lookup():
     assert by_code("Your order 48213 has shipped.", AFTER_A_LOOKUP)
     cancelled = given(outputs=[ORDER | {"status": "cancelled"}])
-    assert by_code("Your plan is cancelled. It is active until its last day.", cancelled) == []
+    assert by_code("Your plan is cancelled. Right now, it is still active.", cancelled) == []
     assert by_code("Your plan is cancelled.", AFTER_A_LOOKUP)
+
+
+def test_the_days_of_today_and_of_a_ticket_are_known():
+    later = given(tickets=[OLD], now=START + timedelta(days=5))
+    assert by_code("Today is 5 January. Ticket T-1010 is from 24 December.", later) == []
+    assert by_code("Today is 6 January. Ticket T-1010 is from 23 December.", later) != []
+
+
+def test_our_own_earlier_words_prove_nothing_but_the_amounts_in_them():
+    """An order can have changed since we said it. An amount has been checked, and the calculation does not have to stand there again."""
+    said = [Message("customer", "And two scanners?", START), Message("agent", "Together $178. They arrive on 13 January.", START), Message("customer", "How much? When?", START)]
+    assert by_code("It is $178.", given(said=said)) == []
+    assert by_code("They arrive on 13 January.", given(said=said)) == ["names the date 13/1, which stands nowhere: 'They arrive on 13 January.'"]
+
+
+def test_a_gap_that_the_model_left_open_is_stopped():
+    assert by_code("Your ticket number is [ticket number].", HIGH) == ["leaves a gap: [ticket number]"]
+    assert by_code("You can export it [KB-01, KB-02], and then open it [KB-01] [KB-02].", NOTHING_ELSE) == []
+    assert by_code("Your template has [Name] in it.", given("My template says 'Dear [Name]'. Is that right?")) == []
 
 
 def test_the_customer_may_be_quoted():
@@ -206,6 +227,7 @@ def test_the_time_that_belongs_to_the_ticket_gets_through(reply):
         "They will get back to you within 24 hours.",
         "Within 4 working hours, someone will contact you.",
         "They will reply within 1 working day, so by Friday.",
+        "They will reply within 1 working day, or within 3 working days if there is a lot to do.",
         "Somebody will take a look today.",
         "You will hear from the team within 3 working days.",
     ],

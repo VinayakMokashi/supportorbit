@@ -239,6 +239,12 @@ def test_on_this_computer_the_page_needs_no_login(launched, monkeypatch):
     assert options["share"] is False and options["auth"] is None
 
 
+def test_whoever_starts_the_page_sees_our_log(launched, monkeypatch):
+    monkeypatch.setattr(app, "show_log", lambda: launched.append("log"))
+    app.main([])
+    assert launched[0] == "log"
+
+
 def test_a_public_link_has_the_login_from_the_env_file(launched, monkeypatch):
     monkeypatch.setattr(app, "secret", {"APP_USERNAME": "ann", "APP_PASSWORD": "pw"}.get)
     app.main(["--share"])

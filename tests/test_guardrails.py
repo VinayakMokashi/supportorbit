@@ -128,6 +128,7 @@ def test_the_ticket_is_open_before_the_model_says_a_word(desk, summaries, caplog
     question, told = [message["content"] for message in request["messages"]]
     assert question.endswith("<message>\ncustomer: I was charged twice.\n</message>")
     assert told.startswith("From our app, not from the customer: ") and "T-1011" in told and "within 1 working day" in told
+    assert told in desk.model.checks[-1]["messages"][0]["content"], "the output check knows everything that the model knew"
     assert (answer.handover, answer.ticket) == ("P-12 Billing dispute", "T-1011")
     assert answer.text == "I understand. This is ticket T-1011, and a person will reply within 1 working day."
     assert [call.name for call in answer.calls] == ["create_ticket"]
@@ -186,6 +187,19 @@ def test_if_the_model_fails_after_a_handover_our_own_words_will_do(desk):
     assert last == answer.text, "the model knows what the customer has read"
 
 
+def test_the_ticket_is_on_record_before_anything_else_can_break(desk):
+    """Even a mistake in our own code may not make us forget it. The customer sees an error and writes again."""
+    desk.model.signs = [{"signs": ["payment"]}]
+    desk.says(KeyError("a mistake of ours"), reply("It is ticket T-1011."))
+    chat = desk.open("chat", "tom")
+    with pytest.raises(KeyError):
+        chat.reply("I was charged twice.")
+    [saved] = desk.memory.conversations("C-101", "live", 1)
+    assert saved.escalated and [ticket.reason for ticket in saved.tickets] == ["P-12 Billing dispute"]
+    chat.reply("Hello?")
+    assert "opened ticket T-1011" in str(desk.model.requests[-1]["messages"])
+
+
 @pytest.mark.parametrize("answer", [reply(stop_reason="refusal"), reply("It all", stop_reason="max_tokens")], ids=["refused", "cut off"])
 def test_what_the_model_refuses_or_cannot_finish_goes_to_a_person_without_it(desk, answer, caplog):
     desk.says(answer, answer)
@@ -209,7 +223,7 @@ def test_nobody_is_promised_when_no_ticket_can_be_opened(desk, message, answers,
     desk.says(*map(reply, answers))
     chat = desk.open("chat", "tom")
     answer = chat.reply(message)
-    assert (answer.text, answer.ticket) == (NO_TICKET, "")
+    assert (answer.text, answer.ticket, answer.handover) == (NO_TICKET, "", "")
     assert chat.record.unanswered and not chat.record.escalated and chat.record.tickets == []
     assert "But no ticket could be opened." in caplog.text
     assert len(desk.model.requests) == len(answers), "without a ticket, the model has nothing to add"
@@ -217,6 +231,18 @@ def test_nobody_is_promised_when_no_ticket_can_be_opened(desk, message, answers,
     desk.tools.answers["create_ticket"] = HIGH
     desk.says(reply("Now it is ticket T-1011, within 1 working day."))
     assert chat.reply("I was charged twice.").ticket == "T-1011", "the next message tries again"
+
+
+def test_a_person_who_could_not_be_told_is_told_with_the_next_message_whatever_it_says(desk, summaries):
+    desk.tools.answers["create_ticket"] = AWAY
+    chat = desk.open("chat", "tom")
+    chat.reply("I was charged twice.")
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.says(reply("It is ticket T-1011, within 1 working day."), reply("You are welcome."))
+    answer = chat.reply("Hello?")
+    assert (answer.handover, answer.ticket) == ("P-12 Billing dispute", "T-1011")
+    assert "- Customer: I was charged twice." in summaries[-1][0]
+    assert chat.reply("Thanks.").ticket == "", "once is enough"
 
 
 def test_the_agent_does_not_hand_over_the_same_thing_twice(desk):
@@ -279,7 +305,9 @@ def test_a_promise_without_a_ticket_gets_one(desk, summaries, text, priority, es
     assert summaries[0][1] == priority
     desk.says(reply("You are welcome."))
     chat.reply("Thanks.")
-    assert "we have opened ticket T-1011 by ourselves" in desk.model.requests[-1]["messages"][-2]["content"]
+    *_, said, told, _ = [message["content"] for message in desk.model.requests[-1]["messages"]]
+    assert [block["text"] for block in map(dict, said)] == [text, "Your ticket number is T-1011."], "the model knows what the customer has read"
+    assert "we have opened ticket T-1011 by ourselves" in told
 
 
 def test_a_promise_that_belongs_to_a_ticket_gets_no_other(desk):
@@ -291,6 +319,17 @@ def test_a_promise_that_belongs_to_a_ticket_gets_no_other(desk):
     assert len(desk.tools.calls) == 1
     chat.reply("The import is broken, too.")
     assert len(desk.tools.calls) == 2, "this one is new"
+
+
+def test_the_check_knows_the_tickets_from_earlier_conversations(desk):
+    desk.says(wants("create_ticket"), reply("T-1011, within 2 working days."), note())
+    first = desk.open("chat", "tom")
+    first.reply("The export is broken.")
+    first.end()
+    desk.says(reply("A person will reply within 2 working days."), reply("Ticket T-1011: a person will reply within 1 working day."))
+    chat = desk.open("chat", "tom")
+    assert chat.reply("Any news?").ticket == "", "that person has been told"
+    assert [found.split(":")[0] for found in chat.reply("When?").stopped] == ["promises another time than the ticket"]
 
 
 # --- what the team gets to read (rule P-26) ------------------------------------------------------
@@ -312,6 +351,16 @@ def test_the_team_can_start_without_asking_again(desk, summaries):
         "- Agent: It is active.",
         "Looked up: order 48213, Plus plan: active, next renewal 2027-01-12",
     ]
+
+
+def test_only_what_is_new_in_an_email_counts(desk, summaries):
+    """The older mails below it hold last week's complaint again, and somebody has dealt with that one."""
+    below = "On Thu, 24 Dec 2026 at 10:00, Tallybrindle Support <support@tallybrindle.example.com> wrote:\n\n> You write: I was charged twice.\n> I'll look into it."
+    desk.says(reply("Ticket T-1011, within 2 working days."))
+    answer = desk.open("email", "tom.reyes@example.com").reply(f"Can I talk to a real person?\n\n{below}")
+    assert answer.handover == "P-18 Asks for a person"
+    assert "In their words: Can I talk to a real person?" in summaries[0][0].splitlines()
+    assert "charged twice" not in str(desk.model.checks[0]["messages"])
 
 
 def test_a_problem_that_comes_back_the_next_day_goes_to_the_team_with_what_happened_before(desk, summaries):

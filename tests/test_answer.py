@@ -153,6 +153,14 @@ def test_the_command_goes_through_both_checks_and_gives_general_answers_only(com
     assert conversation.escalated
 
 
+def test_whoever_gives_the_command_sees_our_log(command, monkeypatch):
+    shown = []
+    monkeypatch.setattr("supportorbit.config.show_log", lambda: shown.append("log"))
+    command.says(reply("Hello."))
+    main(["ask", "Is there an app?"])
+    assert shown == ["log"]
+
+
 def test_the_command_says_so_when_no_article_was_used(command, capsys):
     command.says(reply("I don't know."))
     main(["ask", "Is there an app?"])

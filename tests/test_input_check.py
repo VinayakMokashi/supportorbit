@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 from supportorbit.config import ROOT
-from supportorbit.guardrails.input_check import RULE_FOR, SIGNS, Signs, by_pattern, decide, look_for_signs
+from supportorbit.guardrails.input_check import RULE_FOR, SIGNS, Signs, by_pattern, decide, is_unhappy, look_for_signs
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Record, Ticket
 from supportorbit.prompts import input_check_prompt
@@ -173,6 +173,8 @@ def test_who_is_unhappy_for_the_second_time_gets_a_person():
     assert decided("still_broken", unhappy=True) == ("P-17", "normal", "")
     assert decided("dislikes", unhappy=True, again=True) == ("P-17", "normal", "")
     assert decided("dislikes", unhappy=True) is None, "this is about something else"
+    assert is_unhappy(Signs({"still_broken"})) and is_unhappy(Signs({"dislikes"})), "grumbling counts as the first time"
+    assert not is_unhappy(Signs({"news", "late"}))
 
 
 def test_a_problem_that_comes_back_in_the_next_conversation_gets_a_person_at_once():
@@ -195,15 +197,19 @@ def test_one_ticket_is_enough_for_one_matter():
     assert decided("person", here=[taken]) is None, "a person has this conversation already"
     assert decided("legal", ticket="T-1011", here=[taken]) == ("P-13", "urgent", "T-1011"), "this is more serious"
     assert decided("request", here=[taken]) == ("P-19", "normal", ""), "this is something else"
+    late = ticket("high", days_ago=3, reason="P-12 Billing dispute")
+    assert decided("refund", ticket="T-1011", before=[late]) == ("P-12", "high", "T-1011"), "nobody has kept the promise of that one"
 
 
 def test_a_ticket_with_which_the_agent_stayed_in_charge_is_no_handover():
     assert decided("refund", ticket="T-1011", here=[ticket("low")]) == ("P-12", "high", "T-1011")
     assert decided("person", here=[ticket()]) == ("P-18", "normal", "")
+    assert decided("person", ticket="T-1011", here=[ticket()]) == ("P-18", "normal", "T-1011")
 
 
 def test_a_closed_ticket_does_not_count():
     assert decided("refund", ticket="T-1011", before=[ticket("high", reason="P-12", closed=START)]) == ("P-12", "high", "T-1011")
+    assert decided("news", ticket="T-1011", before=[ticket("high", days_ago=9, closed=START)]) is None, "somebody has kept that promise"
 
 
 def test_only_the_newest_ticket_for_a_matter_counts():

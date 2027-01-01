@@ -244,7 +244,8 @@ def by_code(reply: str, given: Given) -> list[str]:
     statuses = {order["status"] for order in given.orders}
     statuses |= {"active"} if "cancelled" in statuses else set()  # it is, until its last day
     known_days = days(text) | neighbours(days(given.notes), given.now.year)  # a note says "the day before", because it is read later
-    known_days |= {(given.now.day, given.now.month), (1, 1), (31, 12)}  # the last two belong to every export of a year
+    known_days |= {(day.day, day.month) for day in (given.now, *(ticket.opened for ticket in given.tickets))}
+    known_days |= {(1, 1), (31, 12)}  # they belong to every export of a year
     for sentence in sentences(reply):
         wrong = [name for name, pattern in NEVER.items() if pattern.search(sentence) and not (name == KINDS["fault"] and CLAIM.search(sentence))]
         if not RULE.search(sentence):

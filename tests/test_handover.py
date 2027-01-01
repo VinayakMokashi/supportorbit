@@ -1,10 +1,16 @@
 """A person takes over: what the team gets to read, and our own words for the customer."""
 
+import re
+from datetime import timedelta
+
 import pytest
 
-from supportorbit.guardrails.handover import HOURS, in_our_words, missing, priority_of, summary
+from supportorbit.briefing import what_changed
+from supportorbit.guardrails.handover import HOURS, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
 from supportorbit.guardrails.output_check import by_code, needs_a_ticket
+from supportorbit.guardrails.rules import HANDOVER, Handover
 from supportorbit.memory import Message, Record, Ticket
+from supportorbit.prompts import system_prompt
 from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
 from tests.fakes import START, TICKET
 from tests.test_output_check import given
@@ -46,12 +52,20 @@ def test_our_own_words_would_pass_the_check(ticket):
         ("This is ticket T-1011. They will reply within two working days.", ""),
         ("They will reply within 2 working days.", "Your ticket number is T-1011."),
         ("This is ticket T-1011. They will be in touch.", "A person on our team will reply within 2 working days."),
+        ("This is ticket T-1011. Your bank needs 5 to 10 working days.", "A person on our team will reply within 2 working days."),
         ("You will hear from us.", "Your ticket number is T-1011. A person on our team will reply within 2 working days."),
         ("Ihre Ticketnummer ist T-1011. Sie hören innerhalb von 2 Werktagen von uns.", ""),
     ],
 )
 def test_what_a_reply_forgets_is_added(text, added):
     assert missing(text, TICKET) == added
+
+
+def test_every_line_of_ours_begins_in_the_way_that_the_instructions_announce():
+    """Otherwise the model cannot tell it from what a customer writes."""
+    begins = re.search(r'in a line that begins with "(.+?)"', system_prompt(START.date()))[1]
+    lines = [for_the_model(Handover([HANDOVER["P-12"]]), TICKET), opened_afterwards(TICKET), *what_changed(START, START + timedelta(days=1), [])]
+    assert len(lines) == 3 and all(line.startswith(f"{begins} ") for line in lines)
 
 
 def test_an_urgent_time_needs_our_working_hours():
