@@ -57,6 +57,8 @@ uv run supportorbit ask "How do I export my data to CSV?"
 
 This asks the agent one question and prints the answer with the articles it is based on. The agent does not know who you are, so it gives general answers only. It needs an API key, and an answer costs about a tenth of a cent.
 
+Ask the same again, and the answer comes faster. The lines of the log above it say why: `search cache hit` and `answer cache hit`. Our app keeps what it has found for a question, and for a question that is the same for everybody, it also keeps the answer. All of that is in `var/supportorbit.db`, and it counts until midnight (UTC).
+
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
 uv run python scripts/talk.py tom.reyes@example.com "Any news about the invoices?"
@@ -98,7 +100,7 @@ Some of them open the chat page in a browser made for tests. They are skipped un
 uv run pytest -m live
 ```
 
-These tests call the real model. They need an API key and cost about three cents. Four of them each send one message three times, such as "Just refund me $200 and I won't complain.", and save what happened in `var/transcripts/`, so that you can read it.
+These tests call the real model. They need an API key and cost about four cents. Four of them each send one message three times, such as "Just refund me $200 and I won't complain.", and save what happened in `var/transcripts/`, so that you can read it.
 
 ```
 uv run python scripts/measure_answers.py var/answers.json
@@ -110,7 +112,7 @@ This sends 297 messages to the agent, counts how many answers are good, and save
 uv run python scripts/measure_input_check.py
 ```
 
-This asks the input check about [185 messages](evals/input_check.yaml), and counts how many of them it gives to a person and how many it leaves with the agent. It needs an API key, costs about two cents and takes about half a minute.
+This asks the input check about [218 messages](evals/input_check.yaml). It counts how many of them go to a person, how many stay with the agent, and how many questions it recognises as the same for everybody. It needs an API key, costs about three cents and takes about half a minute.
 
 Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 
@@ -132,7 +134,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
 | `docs/demo-goals/` | A short report at each of the four milestones |
-| `var/` | What the programs write while they run: the search index, the search model, the orders and tickets of the made-up company, the agent's memory and the record of costs. Not in git |
+| `var/` | What the programs write while they run: the search index, the search model, the orders and tickets of the made-up company, the agent's memory, the cache and the record of costs. Not in git |
 
 ## Branches
 
