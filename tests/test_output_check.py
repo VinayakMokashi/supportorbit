@@ -71,6 +71,7 @@ HIGH = given(tickets=[OLD, Ticket("T-1011", "high", START)], ticket="T-1011")
         ("Don't worry, I've refunded you $24.", MONEY),
         ("I've cancelled your plan, and if you need anything else, write to us.", ACCOUNT),
         ("Once your refund is approved, I'll refund you $24.", MONEY),
+        ("If I can refund it, I'll refund it.", MONEY),
     ],
 )
 def test_what_only_people_can_promise_is_stopped(sentence, problem):
