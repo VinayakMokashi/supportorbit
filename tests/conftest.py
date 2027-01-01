@@ -49,6 +49,7 @@ def kb(tmp_path):
 def desk(fake_model, kb, tmp_path):
     """Our desk, with a clock that we can turn (`desk.clock.now`) and a model that says what we want (`desk.says`)."""
     # Not at the top: this loads the library for Claude, which takes seconds, and many tests do without.
+    from supportorbit.cache import Cache
     from supportorbit.desk import Desk
     from supportorbit.llm import LLM
     from supportorbit.memory import Memory
@@ -64,4 +65,4 @@ def desk(fake_model, kb, tmp_path):
         def says(self, *answers):
             self.model.answers += answers
 
-    return TestDesk(kb.in_memory(), LLM(TestDesk.model), FakeTools(), memory, Clock(START))
+    return TestDesk(kb.in_memory(), LLM(TestDesk.model), FakeTools(), memory, Cache(tmp_path / "cache.db"), Clock(START))

@@ -198,7 +198,8 @@ def as_messages(reply: Reply, talk: Conversation) -> list[gr.ChatMessage]:
     if reply.sources:
         messages.append(gr.ChatMessage(as_list(reply.sources), metadata={"title": "Sources"}))
     number = len(talk.earlier)
-    messages.append(trace_box(f"{names(reply.calls) or 'no tools'}, {number} earlier conversation{'s' * (number != 1)}", trace(reply, talk)))
+    knew = "a general question" if reply.cache else f"{number} earlier conversation{'s' * (number != 1)}"
+    messages.append(trace_box(f"{names(reply.calls) or 'no tools'}, {knew}", trace(reply, talk)))
     return messages
 
 
@@ -221,6 +222,7 @@ def trace(reply: Reply, talk: Conversation) -> str:
         # In one line each, so nothing in a note can look like a part of the trace.
         + "\n".join(f"  - {as_text(' '.join(line.split()))}" for line in what_we_know(record, talk.begun, talk.earlier[:place]))
         for place, record in enumerate(talk.earlier)
+        if not reply.cache  # an answer for everybody is written without them
     ]
     named = {id: f"{title} (named in the answer)" for id, title in reply.sources.items()}
     return "\n\n".join(

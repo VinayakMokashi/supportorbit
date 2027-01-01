@@ -158,9 +158,10 @@ def test_parts_of_a_case_must_agree(tmp_path, old, new, reason):
         load_cases(write(tmp_path, TWO_VISITS.replace(old, new)))
 
 
-def test_a_turn_cannot_need_the_escalation_that_the_case_rules_out(tmp_path):
-    text = TWO_VISITS.replace("tools_used: [lookup_order]", "escalated: true").replace("tickets_created: 0", "escalated: false")
-    with pytest.raises(ValueError, match="must not be escalated"):
+@pytest.mark.parametrize("check", ["escalated", "cached"])
+def test_a_turn_cannot_need_what_the_case_rules_out(tmp_path, check):
+    text = TWO_VISITS.replace("tools_used: [lookup_order]", f"{check}: true").replace("tickets_created: 0", f"{check}: false")
+    with pytest.raises(ValueError, match=f"must not be {check}"):
         load_cases(write(tmp_path, text))
 
 

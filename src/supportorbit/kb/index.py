@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 from dataclasses import asdict, dataclass
+from functools import cached_property
 from pathlib import Path
 
 import chromadb
@@ -121,6 +122,11 @@ class Index:
 
     chunks: list[Chunk]
     embeddings: np.ndarray  # one row for each chunk
+
+    @cached_property
+    def version(self) -> str:
+        """Of the articles that we search right now. The files can be newer, because a running app does not read them again."""
+        return version_of(self.chunks)
 
     def search(self, question: str, k: int = 3) -> list[Hit]:
         """The `k` chunks that come closest to the question, and up to two more. The best comes first.

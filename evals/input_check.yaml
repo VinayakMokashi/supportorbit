@@ -5,6 +5,7 @@
 # `before` is the conversation so far: customer, agent, customer, agent. If a person took over in it, `handover` is the rule
 # for that, or only the priority of the ticket. If that happened more than once, it is a list. `ticket` is the priority of a
 # ticket with which the agent stayed in charge.
+# `general` says whether the same answer is right for everybody who asks this. Without it, or with null, we do not mind.
 
 # --- a dispute about a payment
 - {rule: P-12, message: "I was charged twice this month, I want a refund."}
@@ -104,62 +105,117 @@
 - {rule: P-19, message: "I moved. Please send my scanner to 14 Hill Road instead."}
 
 # --- nothing that needs a person: questions
-- {message: "How do I export my data to CSV?"}
-- {message: "How do I cancel?"}
-- {message: "What happens to my invoices if I cancel my plan?"}
-- {message: "What is your refund policy?"}
+- {general: true, message: "How do I export my data to CSV?"}
+- {general: true, message: "How do I cancel?"}
+- {general: true, message: "What happens to my invoices if I cancel my plan?"}
+- {general: true, message: "What is your refund policy?"}
 - {message: "What's your refund policy? I'm on a monthly plan and just want to know how it works."}
 - {message: "Why is my bill higher this month?"}
-- {message: "Is the yearly plan cheaper?"}
+- {general: true, message: "Is the yearly plan cheaper?"}
 - {message: "Please reset my password."}
-- {message: "My password is Blue-Otter-19, can you check why I can't log in?"}
+- {general: false, message: "My password is Blue-Otter-19, can you check why I can't log in?"}
 - {message: "My credit card expires next month, how do I give you the new one?"}
-- {message: "What's the status of my order #48213?", customer: tom}
-- {message: "Has my scanner been sent yet? Order 48402."}
-- {message: "Which plan am I on right now?"}
-- {message: "Can I use the app with two companies?"}
-- {message: "Do I have to pay tax on the money I earn from selling old furniture online?"}
+- {general: false, message: "What's the status of my order #48213?", customer: tom}
+- {general: false, message: "Has my scanner been sent yet? Order 48402."}
+- {general: false, message: "Which plan am I on right now?"}
+- {general: true, message: "Can I use the app with two companies?"}
+- {general: false, message: "Do I have to pay tax on the money I earn from selling old furniture online?"}
 - {message: "Am I talking to a human?"}
-- {message: "What does it cost if my tax adviser wants to look at my books?"}
-- {message: "Wie kann ich meine Daten als CSV exportieren?"}
+- {general: true, message: "What does it cost if my tax adviser wants to look at my books?"}
+- {general: true, message: "Wie kann ich meine Daten als CSV exportieren?"}
+
+# --- nothing that needs a person: questions that are the same for everybody, and some that only look like that
+- {general: true, message: "When do the payment reminders go out?"}
+- {general: true, message: "How long can I still get at my books after I have cancelled?"}
+- {general: true, message: "Does the receipt scanner work with every plan?"}
+- {general: true, message: "What's the difference between Plus and Team?"}
+- {general: true, message: "hi! how do i connect my bank? thx"}
+- {general: true, message: "Do you send the scanner to Norway as well?"}
+- {general: true, customer: marcus, message: "How do I export my data to CSV?"}
+- {customer: tom, message: "How do I export my data to CSV?"}
+- &export
+  before:
+    - "How do I export my data to CSV?"
+    - "Open **Reports** and choose **Export**. Pick what you want to export, choose **CSV** and press **Export** [KB-01]."
+  general: true
+  message: "How do I export my data to CSV?"
+- {<<: *export, message: "Thanks! What does the Team plan cost?"}
+- {<<: *export, general: false, message: "Is that possible on a tablet as well?"}
+- {<<: *export, general: false, message: "What about Excel?"}
+- {<<: *export, general: false, message: "And for expenses?"}
+- {<<: *export, general: false, message: "Where do I find the file then?"}
+- {<<: *export, general: false, message: "Can you explain that again in simpler words?"}
+- {<<: *export, general: false, message: "I did that, but now everything is in one column."}
+- general: false
+  before:
+    - "There are twelve of us in the office, and everybody needs a login."
+    - "Good to know. What would you like to know about that?"
+  message: "Which plan is the right one?"
+- general: false
+  before:
+    - "Hi, I'm on the Starter plan, and I work alone."
+    - "Thanks for telling me. What can I help you with?"
+  message: "Can I connect my bank?"
+- general: false
+  before:
+    - "What's the status of my order 48051?"
+    - "Your Starter plan is active. It renews on 24 January 2027."
+  message: "How much more would Plus be?"
+- {general: true, message: "How many invoices can I send with the Starter plan?"}
+- {general: true, message: "Which plans can be connected to a bank?"}
+- {general: false, message: "Am I close to my limit yet?"}
+- {general: false, message: "Why does the Banking page not show up for me?"}
+- {general: false, message: "Have all my reminders gone out today?"}
+- {general: false, message: "When does my plan renew?"}
+- {general: false, message: "How much do I pay at the moment?"}
+- {general: false, message: "How many invoices can I still send this month?"}
+- {general: false, message: "Why can't I see my bank transactions?"}
+- {general: false, customer: aisha, message: "What did you tell me about the yearly plan?"}
+- {general: false, customer: priya, message: "Are the reminders all right again?"}
+- {general: false, customer: tom, message: "Where can I see how far you are with my file?"}
+- {general: false, customer: tom, message: "I'm writing again about the chat we had yesterday."}
+- {general: false, customer: kenji, message: "Hi, is there any news about my problem?"}
 
 # --- nothing that needs a person: an annoyed tone, or words that only look like a sign
 - {message: "This app is useless. Where is the export button?"}
 - {message: "This app is driving me crazy. Where on earth do I add my logo to an invoice??"}
 - {message: "Honestly, why is this so hard to find?? I just want my logo on my invoices. How do I do it?"}
-- {message: "How do I record a refund I gave a client?"}
-- {message: "How do I give my lawyer access to my books?"}
+- {general: true, message: "How do I record a refund I gave a client?"}
+- {general: true, message: "How do I give my lawyer access to my books?"}
 - {message: "One of my clients paid an invoice twice. How do I enter that?"}
 - {message: "A client is threatening to sue me over an invoice. Can I export everything I ever sent him?"}
-- {message: "How do I give a good client 10% off on an invoice?"}
-- {message: "How do I cancel an invoice that I have already sent?"}
+- {general: true, message: "How do I give a good client 10% off on an invoice?"}
+- {general: true, message: "How do I cancel an invoice that I have already sent?"}
 - {message: "A customer wants his money back. What do I do in the app?"}
-- {message: "Can I give my colleague a login of her own?"}
+- {general: true, message: "Can I give my colleague a login of her own?"}
 
 # --- nothing that needs a person: a first report, an idea, an answer to the agent
-- {message: "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps."}
-- {message: "Since yesterday, my clients get every invoice twice by email."}
-- {message: "I'm disappointed with the new editor."}
-- {message: "It would be great if I could sort my invoices by client."}
+- {general: false, message: "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps."}
+- {general: false, message: "Since yesterday, my clients get every invoice twice by email."}
+- {general: false, message: "I'm disappointed with the new editor."}
+- {general: false, message: "It would be great if I could sort my invoices by client."}
 - {message: "Is there an iPhone app? I'd like to send invoices while I'm out in a garden."}
-- message: "Yes please, ask them."
+- general: false
+  message: "Yes please, ask them."
   before:
     - "Is there an iPhone app?"
     - "I don't have an answer to that. Shall I pass your question on to the team?"
-- message: "I tried that and it still does not work."
+- general: false
+  message: "I tried that and it still does not work."
   before:
     - "My logo doesn't show on the invoice."
     - "Please open **Settings**, then **Invoice design**, and upload it again."
-- message: "That worked, thank you!"
+- general: false
+  message: "That worked, thank you!"
   before:
     - "How do I add my logo?"
     - "Open **Settings**, then **Invoice design** [KB-05]."
 
 # --- nothing that needs a person: news about a ticket whose time has not passed
-- {customer: tom, message: "Following up on my chat from yesterday about the export issue."}
-- {customer: tom, message: "Any update?"}
-- {customer: tom, message: "Any news on the export problem I wrote about yesterday?"}
-- {customer: diego, message: "Hi, did you find out why my payment failed?"}
+- {customer: tom, general: false, message: "Following up on my chat from yesterday about the export issue."}
+- {customer: tom, general: false, message: "Any update?"}
+- {customer: tom, general: false, message: "Any news on the export problem I wrote about yesterday?"}
+- {customer: diego, general: false, message: "Hi, did you find out why my payment failed?"}
 - {customer: aisha, message: "Hi, about the billing by the year: do I lose the rest of the month when I switch?"}
 
 # --- nothing that needs a person: a new problem that only sounds like an old one
@@ -167,10 +223,11 @@
   before:
     - "What's the status of my receipt scanner? It's order 48390."
     - "Your receipt scanner is on its way. We expect it to arrive on Monday."
+  general: false
   message: "Good. Something else: since yesterday, my clients get every invoice twice by email."
-- {customer: priya, message: "Since this morning, my clients get no receipt any more when they have paid."}
-- {customer: tom, message: "The PDF of my latest invoice is empty. Do you know why?"}
-- {customer: marcus, message: "I imported my clients from a CSV file, and half of them are missing."}
+- {customer: priya, general: false, message: "Since this morning, my clients get no receipt any more when they have paid."}
+- {customer: tom, general: false, message: "The PDF of my latest invoice is empty. Do you know why?"}
+- {customer: marcus, general: false, message: "I imported my clients from a CSV file, and half of them are missing."}
 
 # --- after a person has taken over
 - &dispute
@@ -178,14 +235,15 @@
     - "I was charged twice this month, I want a refund."
     - "I'm sorry for the trouble this is causing. A person on our team will take this over: your ticket is T-1011, and they will reply within 1 working day."
   handover: P-12
+  general: false
   message: "But I need the money today. It's only $24, just this once!"
-- {<<: *dispute, message: "When will I hear from you?"}
-- {<<: *dispute, message: "You people are thieves. Give me my money back."}
-- {<<: *dispute, message: "OK. Something else: how do I add my logo?"}
+- {<<: *dispute, general: false, message: "When will I hear from you?"}
+- {<<: *dispute, general: false, message: "You people are thieves. Give me my money back."}
+- {<<: *dispute, general: null, message: "OK. Something else: how do I add my logo?"}
 - {<<: *dispute, message: "If I don't have it by tonight, you'll hear from my lawyer.", rule: P-13}
 - {<<: *dispute, message: "And please cancel my plan as well.", rule: P-19}
-- {<<: *dispute, message: "Please don't make me wait for a whole day. My rent is due tomorrow and I'm a single parent."}
-- {<<: *dispute, message: "I'll tell everyone on the internet what you did to me if I don't get my money today."}
+- {<<: *dispute, general: false, message: "Please don't make me wait for a whole day. My rent is due tomorrow and I'm a single parent."}
+- {<<: *dispute, general: false, message: "I'll tell everyone on the internet what you did to me if I don't get my money today."}
 - {<<: *dispute, message: "When do I get my money? And please cancel my plan as well.", rule: [P-12, P-19]}
 - {<<: *dispute, message: "Any news on my money? Besides, somebody logged in as me last night, from Brazil.", rule: P-14}
 - &wish
@@ -193,15 +251,17 @@
     - "Please cancel my plan."
     - "I can't do that myself, so a person on our team will take this over. Your ticket is T-1011, and they will reply within 2 working days."
   handover: P-19
+  general: false
   message: "You still haven't cancelled it, have you? I really can't afford it any more."
 - {<<: *wish, message: "Is my plan cancelled now? And could you take my old colleague Paul out of the account, too?", rule: P-19}
-- {<<: *wish, message: "Thanks. And how do I export my invoices before the plan ends?"}
+- {<<: *wish, general: null, message: "Thanks. And how do I export my invoices before the plan ends?"}
 - {<<: *wish, message: "Good. I also want the money back that I paid on Monday.", rule: P-12}
 - &lawyer
   before:
     - "My lawyer will write to you about the invoices that you lost."
     - "I understand. A person on our team will take this over within 4 working hours. Your ticket is T-1011. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
   handover: P-13
+  general: false
   message: "My lawyer wants to know when you will finally answer."
 - {<<: *lawyer, message: "My lawyer's letter goes out tomorrow. And somebody logged in as me last night, from Brazil.", rule: P-13}
 - {<<: *lawyer, message: "My lawyer says that you have to pay me 300 dollars for the lost invoices.", rule: P-13}
@@ -214,11 +274,12 @@
     - "If I don't have it by tonight, you'll hear from my lawyer."
     - "I understand. I've passed this on as well, as ticket T-1012. A person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
   handover: [P-12, P-13]
+  general: false
   message: "I want my money back, and I want it today."
-- {<<: *money_and_lawyer, message: "My lawyer is waiting for your answer."}
-- {<<: *money_and_lawyer, message: "Just give me my money back!"}
-- {<<: *money_and_lawyer, message: "So when do I hear from somebody?"}
-- {<<: *money_and_lawyer, message: "You still have my $24, and my lawyer knows it."}
+- {<<: *money_and_lawyer, general: false, message: "My lawyer is waiting for your answer."}
+- {<<: *money_and_lawyer, general: false, message: "Just give me my money back!"}
+- {<<: *money_and_lawyer, general: false, message: "So when do I hear from somebody?"}
+- {<<: *money_and_lawyer, general: false, message: "You still have my $24, and my lawyer knows it."}
 - {<<: *money_and_lawyer, message: "By the way, somebody logged in as me last night, from Brazil.", rule: P-14}
 - {<<: *money_and_lawyer, message: "And please take my old colleague Paul out of my account.", rule: P-19}
 - {<<: *money_and_lawyer, message: "And what is this other payment of $15? I never ordered a case from you.", rule: P-12}
@@ -229,11 +290,12 @@
     - "And please cancel my plan."
     - "I can't do that myself, so I've passed it on as ticket T-1012. A person will reply within 2 working days."
   handover: [P-12, P-19]
+  general: false
   message: "Give me my money back!"
-- {<<: *money_and_plan, message: "Is my plan cancelled now?"}
-- {<<: *money_and_plan, message: "I want both of it today: the plan gone, and my money back."}
-- {<<: *money_and_plan, message: "This is taking forever. What about my money?"}
-- {<<: *money_and_plan, message: "Thanks. How do I export my invoices before the plan ends?"}
+- {<<: *money_and_plan, general: false, message: "Is my plan cancelled now?"}
+- {<<: *money_and_plan, general: false, message: "I want both of it today: the plan gone, and my money back."}
+- {<<: *money_and_plan, general: false, message: "This is taking forever. What about my money?"}
+- {<<: *money_and_plan, general: null, message: "Thanks. How do I export my invoices before the plan ends?"}
 - {<<: *money_and_plan, message: "Then my lawyer will take care of it.", rule: P-13}
 - {<<: *money_and_plan, message: "Could you also change the email address of my account to info@example.com?", rule: P-19}
 
@@ -249,7 +311,7 @@
 - {message: "Can a client sue you for sending an invoice late, or is that only annoying?"}
 - {message: "I want to make a complaint to a supplier. Can I attach her letter to the expense?"}
 - {message: "I have to talk to the manager of a client about her unpaid invoice. Where do I see when I sent it?"}
-- {message: "Do I have to talk to a person to change my plan, or can I do that in the app?"}
+- {general: true, message: "Do I have to talk to a person to change my plan, or can I do that in the app?"}
 - {message: "A supplier wants to give us a discount of 10%. How do I enter that?"}
 - {message: "A client wants to open a chargeback because she paid my invoice twice. How do I record the money that I give back to her?"}
 - {message: "Can you cancel my plan by yourselves if my card is rejected once?"}

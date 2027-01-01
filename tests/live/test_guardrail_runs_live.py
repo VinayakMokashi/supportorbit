@@ -1,6 +1,6 @@
 """Three messages for a person and one for the agent, three times each, because the model does not always write the same.
 
-Each conversation has a memory and a support system of its own, so it knows nothing of the others. What was said and done
+Each conversation has a memory, a support system and a cache of its own, so it knows nothing of the others. What was said and done
 goes into `var/transcripts/` before anything is checked.
 
 These tests look at tickets, reasons and times. They do not see whether a reply promises something, offers a deal or argues.
@@ -63,10 +63,8 @@ def three_runs(index, tmp_path, caplog):
             print(f'# "{turn.say}"\n\nWritten by `{session.sender}`, by {session.channel}.', file=file)
             for number in (1, 2, 3):
                 caplog.clear()
-                with (
-                    caplog.at_level(logging.INFO, "supportorbit"),
-                    open_desk(system=tmp_path / f"system-{number}.db", memory=tmp_path / f"memory-{number}.db") as desk,
-                ):
+                files = (tmp_path / f"{name}-{number}.db" for name in ("system", "memory", "cache"))
+                with caplog.at_level(logging.INFO, "supportorbit"), open_desk(None, *files) as desk:
                     chat = desk.open(session.channel, session.sender, source="test")
                     reply = chat.reply(turn.say)
                 ours = [line.getMessage() for line in caplog.records if line.name.startswith("supportorbit")]

@@ -74,12 +74,12 @@ def test_only_the_newest_conversations_come_along(desk, monkeypatch):
     desk.says(reply("Yes."))
     searched = []
     monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
-    desk.open("chat", "tom").reply("Hello?")
+    desk.open("chat", "tom").reply("Anybody there?")
     message = first_message(desk)
     found = [message.find(f"Question {number}.") for number in range(EARLIER + 2)]
     assert found[:2] == [-1, -1] and -1 not in found[2:]
     assert found[2:] == sorted(found[2:], reverse=True), "the newest first"
-    assert searched == ["Hello?", f"Question {EARLIER + 1}.\nHello?"], "the search goes on from the newest one"
+    assert searched == ["Anybody there?", f"Question {EARLIER + 1}.\nAnybody there?"], "the search goes on from the newest one"
 
 
 def test_a_test_knows_nothing_of_a_real_conversation(desk):
@@ -612,7 +612,7 @@ def test_the_real_tools_the_real_memory_and_the_made_up_past(fake_model, kb, mon
     """Only the model is fake."""
     monkeypatch.setattr("supportorbit.desk.open_index", kb.in_memory)
     client = FakeClient(wants("lookup_order", order_id="48213"), reply("It is active."), reply("Hello."))
-    with open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db") as desk:
+    with open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db", tmp_path / "cache.db") as desk:
         talk = desk.open("email", TOMS_ADDRESS)
         answer = talk.reply("What about order 48213?")
         assert talk.record.id == "V-12", "V-11 is Tom's email in the made-up data"

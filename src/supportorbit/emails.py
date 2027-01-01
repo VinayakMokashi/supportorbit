@@ -41,6 +41,11 @@ def new_part(mail: str) -> str:
     return (text if in_pieces else shortened(text, 0)).strip() or mail.strip()
 
 
+def repeats_another(mail: str) -> bool:
+    """Is there an older mail in it? Then the new part can depend on it, such as "And how do I do that for my expenses?"."""
+    return bool(re.search(OLDER, mail, flags=re.M | re.I))
+
+
 def shortened(mail: str, most: int) -> str:
     """The email with no more than so many characters of each quote of what we wrote.
 

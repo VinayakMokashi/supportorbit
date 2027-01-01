@@ -7,6 +7,7 @@ import pytest
 from evals.schema import load_cases
 from scripts import measure_search
 from scripts.measure_search import Result, ask_all, report
+from supportorbit.cache import same
 from supportorbit.kb.answer import CHUNKS
 from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
@@ -166,6 +167,16 @@ def test_the_real_questions_find_their_articles(index):
     assert set(late) <= {NOT_FOUND, *FOUND_LATE}
     for question, wanted in late.items():  # the agent gets more than three
         assert wanted in [hit.chunk.article for hit in index.search(question, CHUNKS)] or question == NOT_FOUND
+
+
+def test_two_questions_that_count_as_the_same_one_find_the_right_article_just_as_well(index):
+    """Otherwise, the cache would hand out articles that do not help. Without a question mark, one or two others can change."""
+
+    def found(question: str, wanted: str) -> bool:
+        return wanted in [hit.chunk.article for hit in index.search(question, CHUNKS)]
+
+    for result in [result for name, results in ask_all(index).items() for result in results if name != "none"]:
+        assert found(same(result.question), result.wanted) == found(result.question, result.wanted), result.question
 
 
 SMALL_TALK = """Hi there, hope you had a good weekend. We finally got the new sign up at the shop, and the whole

@@ -43,3 +43,15 @@ True if the customer has already been unhappy about the same thing earlier in th
 # new
 
 Those of the signs that you marked that are about something for which no ticket has been opened yet. Leave the list empty if you have not named a ticket. Insisting, threatening, and being annoyed about the wait are not new.
+
+# general
+
+True if the new message asks something about Tallybrindle, and somebody who knows our help articles, but neither this customer nor what was said before, could answer it just as well. So anybody could ask it in the same words, and the same answer is right for all of them: how something works in the app, what it costs, what our rules are. It stays a general question if it was asked and answered before. False in every other case:
+
+- It makes no sense without what was said before: "And on my phone?", "Is that included?", "I did that, what now?", "I'm following up on my chat".
+- It is about this customer: an order, a plan, a bill, a payment or a ticket of theirs, what they have used so far, or something that they cannot see or that does not work for them.
+- It is not a question. It tells us something, such as an idea, or it wants us to do something.
+- It says something beside the question that the answer has to take into account.
+- It has nothing to do with Tallybrindle.
+
+If you are not sure, it is false.
