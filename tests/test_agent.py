@@ -112,6 +112,16 @@ def test_several_tools_at_once_and_one_after_the_other(talk):
     assert [result["tool_use_id"] for result in last["content"]] == ["c-id"]
 
 
+def test_a_call_belongs_to_the_next_reply_that_arrives(talk):
+    """If the model fails after it, one still has to see where the ticket comes from."""
+    chat, _, _ = talk(wants("a"), RuntimeError("no internet"), wants("b"), reply("Done."), reply("You are welcome."))
+    with pytest.raises(RuntimeError):
+        chat.reply("Hello?")
+    assert [call.name for call in chat.calls] == ["a"]
+    assert [call.name for call in chat.reply("Hello?").calls] == ["a", "b"]
+    assert chat.reply("Thanks.").calls == chat.calls == []
+
+
 def test_what_the_model_writes_beside_a_tool_call_belongs_to_the_reply(talk):
     """It never says it again. So the customer would miss a part, and the model would not know."""
     chat, _, _ = talk(wants("a", text="Press **Export** [KB-01]."), wants("b"), wants("c", text="It works."), reply("Your order is active."))

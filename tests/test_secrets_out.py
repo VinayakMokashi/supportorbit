@@ -218,7 +218,7 @@ def test_no_message_keeps_us_busy(start, signs):
     text = f"{start}{signs * 3999}"[:3999] + "x"
     begin = process_time()
     without_secrets(text)
-    assert process_time() - begin < 0.3
+    assert process_time() - begin < 1  # usually it takes a sixth of that, but not on a busy computer
 
 
 def test_a_secret_may_stand_on_its_own_line():

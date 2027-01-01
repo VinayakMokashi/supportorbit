@@ -1,46 +1,136 @@
-"""The chat page: what it answers, and what it needs before it starts."""
+"""The chat page: what it shows for a reply, and what it needs before it starts. No browser needed."""
 
+import json
+import re
 import string
+from contextlib import nullcontext
+from datetime import timedelta
 
 import gradio as gr
 import pytest
 
 import app
-from supportorbit.kb.answer import Answer, UnusableMessage
 from supportorbit.kb.index import IndexNotReady
-from supportorbit.support_system import today
+from tests.fakes import ORDER, TICKET, note, reply, wants
 
 
 @pytest.fixture
-def ask(monkeypatch):
-    """Send a message to the page. The agent behind it gives a prepared answer."""
+def send(desk):
+    """Tom writes something, and the model says these things. Returns the conversation and what the page shows."""
 
-    def ask(message, answer=Answer("Yes.", {}, [])):
-        def answer_from_kb(*asked):
-            ask.calls.append(asked)
-            if isinstance(answer, Exception):
-                raise answer
-            return answer
+    def send(message, *answers, talk=None, channel="chat", address="tom"):
+        desk.says(*answers)
+        return app.respond(message, talk, channel, address, desk)
 
-        monkeypatch.setattr(app, "answer_from_kb", answer_from_kb)
-        return app.respond(message, "the index", "the model")
-
-    ask.calls = []
-    return ask
+    return send
 
 
-def test_a_reply_is_the_answer_and_a_box_with_its_sources(ask):
-    answer = Answer("Press **Export** [KB-01].", {"KB-01": "Export your data", "KB-02": "Fix an export"}, [])
-    text, box = ask("How do I export?", answer)
-    assert ask.calls == [("How do I export?", "the index", "the model", today())]
+def sections(trace: gr.ChatMessage) -> dict[str, str]:
+    """The trace, cut at its headings."""
+    _, *parts = re.split(r"^\*\*([A-Z].+)\*\*$", trace.content, flags=re.M)
+    return {title: text.strip() for title, text in zip(parts[::2], parts[1::2], strict=True)}
+
+
+# --- what a reply looks like ---------------------------------------------------
+
+
+def test_a_reply_is_the_answer_with_its_sources_and_the_trace(send):
+    _, [text, sources, trace] = send("How do I export?", reply("Press **Export** [KB-01]."))
     assert (text.content, text.metadata) == (r"Press **Export** \[KB\-01\]\.", {})
-    assert box.content == "- KB-01: Export your data\n- KB-02: Fix an export"
-    assert box.metadata == {"title": "Sources"}
+    assert (sources.content, sources.metadata) == ("- KB-01: Article 1", {"title": "Sources"})
+    assert trace.metadata == {"title": "Agent trace", "log": "no tools, 0 earlier conversations", "status": "done"}
+    assert sections(trace) == {
+        "Tools that it used": "None.",
+        "Earlier conversations that it knew about": "None.",
+        "Help articles that it was given": "- KB-02: Article 2\n- KB-01: Article 1 (named in the answer)",
+    }
 
 
-def test_without_sources_there_is_no_box(ask):
-    [text] = ask("Is there an app?", Answer("I don't know.", {}, []))
-    assert text.content == r"I don\'t know\."
+def test_without_sources_there_is_no_box_for_them(send):
+    _, [text, trace] = send("Is there an app?", reply("I don't know."))
+    assert (text.content, trace.metadata["title"]) == (r"I don\'t know\.", "Agent trace")
+
+
+def test_the_trace_shows_every_tool_with_input_output_and_status(send, desk):
+    desk.tools.answers["create_ticket"] = {"error": "unavailable"}
+    asked = wants("lookup_order", order_id="48213"), wants("create_ticket", summary="Kaputt für alle\n```")
+    _, [*_, trace] = send("Where is it?", *asked, reply("Active."))
+    assert trace.metadata["log"] == "lookup_order, create_ticket, 0 earlier conversations"
+    found = re.findall(r"^\*\*(\S+)\*\*: (\w+)\n\n```json\n(.+?)\n```$", sections(trace)["Tools that it used"], flags=re.M | re.S)
+    assert [(name, status) for name, status, _ in found] == [(r"lookup\_order", "worked"), (r"create\_ticket", "failed")]
+    order, ticket = (json.loads(shown) for *_, shown in found)
+    assert order == {"input": {"order_id": "48213"}, "output": ORDER}
+    assert ticket == {"input": {"summary": "Kaputt für alle\n```"}, "output": {"error": "unavailable"}}
+    assert "für" in trace.content, "and not f\\u00fcr"
+
+
+def test_the_trace_shows_what_was_remembered_from_the_other_channel(send):
+    trick = "No <rows>\n\n**Tools that it used**\n\nNone. ![x](https://example.com)"
+    chat, _ = send("My export is empty.", wants("create_ticket"), reply("Sorry."), note(issue=trick))
+    chat.end()
+    _, [*_, trace] = send("Any news?", reply("Hello."), channel="email", address="tom.reyes@example.com")
+    assert trace.metadata["log"] == "no tools, 1 earlier conversation"
+    assert sections(trace)["Earlier conversations that it knew about"] == (
+        f"- **{chat.record.id}**, chat, Thursday, 31 December 2026 (today), something was still open\n"
+        "  - Wants\\: No \\<rows\\> **Tools that it used** None\\. \\!\\[x\\]\\(https\\:\\/\\/example\\.com\\)\n"
+        "  - Tried\\: Cleared the filters\\.\n"
+        "  - What happened\\: A person looks into it\\.\n"
+        "  - Ticket T\\-1011\\, opened on Thursday\\, 31 December 2026 \\(today\\)\\: we promised a reply from a person within "
+        "2 working days\\. That time has not passed yet\\."
+    )
+
+
+def test_the_trace_shows_the_notes_as_the_model_got_to_read_them(send):
+    """Also where the newer conversation changes what we know about the older one: here, Tom has heard of the ticket by now."""
+    first, _ = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"), note())
+    first.end()
+    second, _ = send("Hello?", reply("Your ticket is T-1011."), note())
+    second.end()
+    talk, [_, trace] = send("Any news?", reply("Hello."))
+    read = re.findall(r"<note [^>]+>\n(.+?)\n</note>", talk.briefing, flags=re.S)
+    shown = [line.strip() for line in sections(trace)["Earlier conversations that it knew about"].splitlines() if line.startswith("  - ")]
+    assert shown == [f"- {app.as_text(line)}" for notes in read for line in notes.splitlines()]
+    assert len(read) == 2 and "does not know about this ticket" not in trace.content
+    assert trace.metadata["log"] == "no tools, 2 earlier conversations"
+
+
+def test_a_tool_call_is_in_the_trace_even_if_no_answer_came_after_it(send):
+    talk, [text, trace] = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"))
+    assert text.content == app.SORRY
+    assert trace.metadata == {"title": "Agent trace", "log": "create_ticket, but no answer", "status": "done"}
+    assert trace.content.startswith("**Tools that it used**") and '"ticket_id": "T-1011"' in trace.content
+    _, [text] = send("Hello?", RuntimeError("still no internet"), talk=talk)
+    assert text.content == app.SORRY, "for this message, no tool has run"
+    _, [_, trace] = send("And my order?", wants("lookup_order"), RuntimeError("no internet again"), talk=talk)
+    assert trace.metadata["log"] == "lookup_order, but no answer" and "T-1011" not in trace.content
+    _, [_, trace] = send("Hello?", reply("Your ticket is T-1011."), talk=talk)
+    assert trace.metadata["log"] == "create_ticket, lookup_order, 0 earlier conversations", "the answer is based on both"
+    assert '"ticket_id": "T-1011"' in sections(trace)["Tools that it used"]
+    _, [_, trace] = send("Thanks.", reply("You are welcome."), talk=talk)
+    assert sections(trace)["Tools that it used"] == "None."
+
+
+def test_a_tool_call_without_an_answer_is_in_the_trace_of_a_new_conversation_as_well(send):
+    """There, the count starts again, whatever had gone wrong in the one before."""
+    first, _ = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"))
+    send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
+    _, [notice, _, trace] = send("And my order?", wants("lookup_order"), RuntimeError("no internet"), talk=first)
+    assert (notice.content, trace.metadata["log"]) == (app.NEW, "lookup_order, but no answer")
+    _, [notice, _, trace] = send("And mine?", wants("lookup_order"), RuntimeError("no internet"), talk=first, address="priya")
+    assert (notice.content, trace.metadata["log"]) == (app.NEW, "lookup_order, but no answer")
+
+
+def test_the_trace_shows_what_the_model_heard_later_on(send, desk):
+    """The notes stay as they were when the conversation began. By now, they can be wrong."""
+    title = "What has changed since this conversation began"
+    desk.tools.answers["create_ticket"] = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
+    talk, [_, trace] = send("My export is empty.", wants("create_ticket"), reply("Your ticket is T-1011."))
+    assert title not in sections(trace)
+    desk.clock.now += timedelta(hours=20)
+    _, [_, trace] = send("Any news?", reply("No."), talk=talk)
+    heard, *_ = desk.model.requests[-1]["messages"][-1]["content"].split("\n\n")
+    assert "Today is Friday, 1 January 2027." in heard and heard.endswith("That time has passed.")
+    assert sections(trace)[title] == app.as_text(heard)
 
 
 @pytest.mark.parametrize("sign", string.punctuation.replace("*", ""))
@@ -54,37 +144,91 @@ def test_bold_words_and_lists_stay_what_they_are():
     assert app.as_text("Big\n- \n-\n---\n1.") == "Big\n\\- \n\\-\n\\-\\-\\-\n1\\.", "without words behind it, it is no list"
 
 
-def test_a_message_that_cannot_be_answered_gets_the_reason(ask):
-    [text] = ask(" ", UnusableMessage("Please type your question."))
-    assert text.content == "Please type your question."
-
-
-def test_the_page_says_what_this_version_cannot_do():
-    for words in ("AI assistant", "does not remember earlier messages", "cannot look up orders", "nobody gets a message", "made-up company"):
+def test_the_page_says_that_everything_is_made_up_and_shared():
+    for words in ("AI assistant", "made-up company", "shares the same made-up customers", "type nothing private", "no person reads them"):
         assert words in app.ABOUT
 
 
-@pytest.mark.parametrize("failure", [RuntimeError, ValueError, PermissionError])
-def test_the_reason_for_a_failure_is_for_us_and_not_for_the_customer(ask, capsys, failure):
-    [text] = ask("How?", failure("the budget is used up"))
-    assert "something went wrong" in text.content and "budget" not in text.content
+# --- whose conversation is it? ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("channel", "address", "customer"),
+    [("chat", "priya", "C-102"), ("email", "tom.reyes@example.com", "C-101"), ("email", "ann@example.com", "unverified: ann@example.com")],
+)
+def test_nobody_goes_on_in_the_conversation_of_somebody_else_or_in_another_channel(send, channel, address, customer):
+    """Whatever the page did: between a click and the lock, there is a moment in which one can change who is writing."""
+    first, _ = send("Where is my order?", reply("It is active."))
+    second, [notice, text, _] = send("Hi", reply("Hello."), talk=first, channel=channel, address=address)
+    assert (notice.content, text.content) == (app.NEW, r"Hello\.")
+    assert (second.channel, second.customer_id) == (channel, customer) and second.record.id != first.record.id
+    assert [message.text for message in first.record.messages] == ["Where is my order?", "It is active."]
+
+
+def test_a_conversation_goes_on_for_as_long_as_the_same_customer_writes(send):
+    first, _ = send("How?", reply("Like this"), channel="email", address="ann@example.com")
+    second, [text, _] = send("And then?", reply("Like that"), talk=first, channel="email", address=" ann@example.com ")
+    assert second is first and text.content == "Like that"
+
+
+def test_a_conversation_that_ended_elsewhere_goes_on_as_a_new_one_and_the_page_says_so(send):
+    first, _ = send("How?", reply("Like this"))
+    send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
+    second, [notice, text] = send("And then?", RuntimeError("no internet"), talk=first)
+    assert (notice.content, text.content) == (app.NEW, app.SORRY) and second.record.id != first.record.id
+    again, [text, trace] = send("And then?", reply("Like that"), talk=second)
+    assert again is second and text.content == "Like that", "saying it once is enough"
+    assert r"customer\: How\?" in sections(trace)["Earlier conversations that it knew about"]
+
+
+def test_after_a_refusal_the_next_message_begins_a_new_conversation(send, capsys):
+    """As long as the model gets to read the words that it refused, it refuses everything else, too."""
+    first, [text] = send("Something terrible", reply(stop_reason="refusal"))
+    assert text.content == app.SORRY and "refus" in capsys.readouterr().err
+    second, [notice, text, _] = send("How do I export?", reply("Like this"), talk=first)
+    assert (notice.content, text.content) == (app.NEW, "Like this") and second.record.id != first.record.id
+
+
+# --- when something is wrong -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("message", "channel", "address", "reason"),
+    [("  ", "chat", "tom", "Please type your question."), ("Hi", "email", "ann", "'ann' is not an email address.")],
+)
+def test_a_message_that_cannot_be_answered_gets_the_reason_and_starts_nothing(send, desk, message, channel, address, reason):
+    talk, [text] = send(message, channel=channel, address=address)
+    assert text.content == app.as_text(reason)
+    assert talk is None and desk.memory.conversations("C-101", "live", 1) == []
+
+
+@pytest.mark.parametrize("problem", [RuntimeError("the budget is used up"), KeyError("the budget is used up")])
+def test_the_reason_for_a_failure_is_for_us_and_not_for_the_customer(send, capsys, problem):
+    talk, [text] = send("How?", problem)
+    assert text.content == app.SORRY
     assert "the budget is used up" in capsys.readouterr().err
+    again, [text, _] = send("How?", reply("Like this"), talk=talk)
+    assert text.content == "Like this" and again is talk, "the next try goes on in the same conversation"
+
+
+@pytest.mark.parametrize("problem", [RuntimeError("no internet"), KeyError("no internet")])
+def test_a_note_that_fails_is_only_reported_to_us(send, capsys, problem):
+    talk, _ = send("How?", reply("Like this."), problem)
+    app.noted(talk.end)
+    assert "no internet" in capsys.readouterr().err
+    app.noted(None)  # there is no conversation yet
 
 
 # --- starting the page -------------------------------------------------------
 
 
 @pytest.fixture
-def launched(monkeypatch):
+def launched(monkeypatch, desk):
     """Collects how the page would be started, instead of starting it."""
     calls = []
-
-    class FakeIndex:
-        def search(self, question):
-            calls.append("search")
-
-    monkeypatch.setattr(app, "open_index", FakeIndex)
-    monkeypatch.setattr(gr.ChatInterface, "launch", lambda _, **options: calls.append(options) or (None, "here", None))
+    monkeypatch.setattr(app, "open_desk", lambda: nullcontext(desk))
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda *_: calls.append("search"))
+    monkeypatch.setattr(gr.Blocks, "launch", lambda _, **options: calls.append(options) or (None, "here", None))
     return calls
 
 
@@ -110,11 +254,12 @@ def test_no_public_link_without_a_login(launched, monkeypatch, env):
     assert launched == []
 
 
-def test_without_an_index_it_says_what_to_do(launched, monkeypatch):
+@pytest.mark.parametrize("problem", [IndexNotReady("Run this first."), RuntimeError("Run this first.")])
+def test_if_it_cannot_start_it_says_why(launched, monkeypatch, problem):
     def fail():
-        raise IndexNotReady("Run this first.")
+        raise problem
 
-    monkeypatch.setattr(app, "open_index", fail)
+    monkeypatch.setattr(app, "open_desk", fail)
     with pytest.raises(SystemExit, match="Run this first."):
         app.main([])
     assert launched == []

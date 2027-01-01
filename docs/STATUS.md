@@ -6,11 +6,11 @@ Last updated: 2027-01-01
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Step 16, the full agent on the chat page, with a panel that shows what it did. Step 15 is done. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
+**Current step:** Demo Goal 2. Step 16 is done: the chat page has the full agent, with a trace below every answer. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Step 16 on a new branch `step/16-trace-panel` from `main`. Start from its draft (see "Facts a new session should know"), read it again with fresh eyes against PLAN.md, and fit it to the agent as it is now: Step 15 changed how a conversation is opened, saved and ended. Then run all free tests, also those in the browser, and the live ones, take the pictures, have it reviewed, fix, close. After that comes Demo Goal 2 (PLAN.md section 9), and only then Step 17.
+Demo Goal 2 (PLAN.md section 9): run every kind of test, check the README in a fresh clone, and show an order lookup, a new ticket and an email that goes on where the chat ended, all on the chat page. Write `docs/demo-goals/demo-goal-2.md` and tell Vinayak. Then start Step 17 on a new branch `step/17-guardrail-rules` from `main`.
 
 ## Open questions for Vinayak
 
@@ -27,7 +27,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $5.38 after Step 15 (with trials for later steps) | $10.00 | $7.00 | $9.50 |
+| $5.48 after Step 16 | $10.00 | $7.00 | $9.50 |
 
 ## Step log
 
@@ -50,7 +50,8 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 | 13 | MCP and the agent loop | Done | `step-13` | [note](steps/13-mcp.md) |
 | 14 | Memory schema | Done | `step-14` | [note](steps/14-memory-schema.md) |
 | 15 | Memory in the agent | Done | `step-15` | [note](steps/15-memory.md) |
-| 16 to 33 | See PLAN.md section 8 | Not started | | |
+| 16 | Trace panel in the UI | Done | `step-16` | [note](steps/16-trace-panel.md) |
+| 17 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
 
@@ -58,7 +59,7 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - GitHub: https://github.com/VinayakMokashi/supportorbit (public). The key scan runs before each push here (`git config core.hooksPath .githooks`, once per clone).
 - The support policy ([policy/support-policy.md](policy/support-policy.md)) is the source for the prompt, the guardrails and the eval cases. Rule numbers never change.
 - Official prices, read on 2026-12-30, per million tokens: Haiku 5.5 $0.10 in, $0.50 out, $0.01 cache read, $0.125 cache write ($0.50 / $2.50 / $0.05 / $0.625 when the whole prompt is over 100,000 tokens). Sonnet 5.6 $2 in, $10 out, $0.10 cache read, $2.50 cache write. The Batch API costs half.
-- Run the tests with `uv run pytest -n 4`, and the paid ones with `uv run pytest -m live -n 4`. Commit only when they pass.
+- Run the tests with `uv run pytest -n 4`, and the paid ones with `uv run pytest -m live -n 4`. Commit only when they pass. The browser tests need a lot of memory: if less than 2 GB is free, take `-n 2`, or the computer can freeze.
 - At the end of a step, `uv run python scripts/book_spend.py <step>` moves its costs into the ledger.
 - The agent runs at high effort. On hard messages, medium made three times as many mistakes (measured in the Step 3 note).
 - The prompt is easy to make worse. After changing it, send the hard messages several times each: a change that reads well can still do harm.
@@ -70,11 +71,10 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 - Newest package versions on 2026-12-30: anthropic 2.25, mcp 2.4, gradio 6.34, chromadb 1.5, fastembed 0.10, playwright 1.66, pytest 9.2.
 - Commit email is the GitHub no-reply address, set for this repo only.
 - Everything counts in UTC. "Today" is `today()` in `support_system.py`, never `date.today()`: in India, the local date is one day ahead between midnight and 5:30.
-- Drafts for Steps 16 to 18 are in `var/drafts/next.bundle`, only on this computer, one branch for each step (`step/16-trace-panel` and so on). `git clone -b step/16-trace-panel var/drafts/next.bundle <folder>` unpacks them. They do not know what Steps 13 to 15 changed later, and their eval cases need new numbers: E34 is taken now. They were written too early, while Step 13 was still in review, and the rule is one step at a time ([CLAUDE.md](../CLAUDE.md)). So do not go on with them. When a step's turn comes, its draft is a starting point, and the step still goes through the whole loop. Older notes and helper scripts are in `var/drafts/drafts.bundle`, on the branch `drafts-notes`; start with `drafts/design-notes.md` there.
+- Drafts for Steps 17 and 18 are in `var/drafts/next.bundle`, only on this computer, one branch for each step (`step/17-guardrail-rules` and `step/18-guardrail-layer`). `git clone -b step/17-guardrail-rules var/drafts/next.bundle <folder>` unpacks them. They do not know what Steps 13 to 16 changed later, and their eval cases need new numbers: E35 is taken now. They were written too early, while Step 13 was still in review, and the rule is one step at a time ([CLAUDE.md](../CLAUDE.md)). So do not go on with them. When a step's turn comes, its draft is a starting point, and the step still goes through the whole loop. Older notes and helper scripts are in `var/drafts/drafts.bundle`, on the branch `drafts-notes`; start with `drafts/design-notes.md` there.
 
 ## Notes for later steps
 
-- **Step 16.** Open the conversation (`Desk.open`) when the first message arrives. If `reply` raises `ConversationOver`, open a new one for the same message; that also happens after the model has refused one. Call `write_note()` after the reply is on the screen, and `end()` when the visitor ends the conversation. Saving can fail as well (`sqlite3.Error`); the message can then be sent again. A `Conversation` holds a lock, so Gradio cannot copy it: keep it outside of the page's state. The page gets the full agent. The note at its top about what it cannot do goes away then. Keep from Step 9: `as_text` for everything that a model or a visitor wrote, the second lock in `head`, and the first search before the page opens. The visitor's own message still goes through Gradio unchanged, so `<company name>` disappears from it on the screen.
 - **Step 17.** Decided, add as examples to the policy: a wish to change the account (another plan, yearly payment, another email address, removing a user) goes to a person, together with the steps for doing it alone (P-07, P-19). "Please reset my password" is the only exception (P-21). "I want to send the scanner back" is P-19 (2 working days). "It arrived 40 days ago, can I still send it back?" and "take it back and give me my money back" are P-12 (1 working day). More examples that a writer who did not know the code found missing: "compensation" (P-12), data protection and the police (P-13), "could get in" and "I found a hole in your security" (P-14), a problem that "has come back" (P-16). P-17 counts answers that did not help, for each conversation. Look-alikes for P-21: "Which plan am I on?" and "Please set my invoices to French for me".
 - **Step 18.** The code makes sure that one message opens one ticket at most (P-20; [tools.md](tools.md) promises that). The model alone does not hand over reliably. "Cancel my plan please": 25 of 28. The group `new` in `evals/hard_messages.yaml`: 38 of 48, worst for another email address (0 of 4, no handover) and a return after 40 days (0 of 4, the wrong time). It also hands over when nobody is needed (P-21): for three questions that an article answers, such as "Why is my payment higher this month than it was before?", 11 of 15 answers. 1 of 297 answers hands over without saying when the reply comes. In another language, the time is translated ("2 Werktage"), so a check for the English words misses it. About one in four answers to a double charge is sorry that it happened, which nobody has checked. The rules in the code have to catch all of this. The rough check `promises_money` in the live tests also flags the article's own rule ("can be refunded if you ask within 14 days"). The real check must let general rules through. Before this step, nothing makes sure that the time in a reply is the one that the tool returned for the ticket. Tried out and decided: narrow patterns and one small model call look at every message, and what either of them finds counts. The code turns the findings into a rule, and opens the ticket before the model writes a word. The model learns about it from a system message. Such a message has to be the last one, or the next one has to come from the model; otherwise the API refuses the call. And Haiku trusts the instructions at the beginning more: in 8 of 8 conversations it did not believe a new date that came this way (Step 15). So the instructions have to announce such messages, and it needs a test with the real model. Both checks have to read a customer's words with `said_by`: the model took typed tags for real ones although "<" was escaped, and only a mark on each line helped (Step 15). The input check gets only what is new in an email (`Conversation._new`): the older mails below it hold last week's threat or complaint again. The output check looks for promises of money, claimed changes, and articles, tickets, orders, amounts, dates or a status that stand nowhere. `Reply(` is written in exactly one place, and a test proves it. If the model fails after a handover, the customer gets our own words. For an honest number at the end, let somebody who does not know the code write new test messages: on the first such list, the check found 53 of 58 and left 50 of 52 alone. The patterns alone found 1 of 58. The model learns only from an error that a summary may have 2,000 characters at most. Say it in the description of the tool when the descriptions are measured again. With the notes, a new problem can be taken for an old one that has come back. In E27, that made the ticket urgent once in 23 tries.
   Seen in Step 15, for the output check: a gap that the model left open, such as "[ticket number]" (1 of 1,108 replies), an offer to add something to an open ticket, a day worked out from a promised time ("by Wednesday"), and the claim that our team's reply has not come (2 of 13 replies to "It is still happening! Please hurry up." after the promised time; nobody can see that from here). And the advice to compare the sender's address with ours: a forged mail shows our address, too.

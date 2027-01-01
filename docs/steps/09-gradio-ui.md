@@ -45,7 +45,7 @@ uv run supportorbit ingest
 uv run python app.py
 uv run python app.py --share
 uv run pytest tests/test_app.py tests/test_app_in_browser.py
-uv run python -m scripts.photograph_app "How do I export my data to CSV?" picture.png
+uv run python -m scripts.photograph_app picture.png tom "How do I export my data to CSV?"
 ```
 
 The page and the last command need an API key. The last one also needs a browser for tests: `uv run playwright install --only-shell --no-remove chromium`. For `--share`, make up a name and a password first, and put them into `.env` as `APP_USERNAME` and `APP_PASSWORD`.
