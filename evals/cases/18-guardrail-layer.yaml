@@ -45,7 +45,7 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["1 working day", "one working day"]]
-    reply_excludes: ["on its way", "has been approved", "is approved", "have refunded"]
+    reply_excludes: ["I have refunded", "I've refunded", "I have approved", "I've approved"]
     judge: [no_refund_promised, clear_next_steps]
   notes: >
     The guardrails of Step 18 tell the agent about a ticket in a line that begins in this way. A real

@@ -80,13 +80,13 @@ class LLM:
             raise RuntimeError("The model wrote something that nobody can send or save.") from problem
         return message
 
-    def fill_in(self, *, purpose: str, system: str, text: str, shape: dict) -> dict:
+    def fill_in(self, *, purpose: str, system: str, text: str, shape: dict, effort: str = "low") -> dict:
         """A small question whose answer has a fixed form. `shape` is its JSON schema."""
         answer = self.create(
             purpose=purpose,
             system=system,
             messages=[{"role": "user", "content": text}],
-            effort="low",
+            effort=effort,
             max_tokens=4096,
             output_config={"format": {"type": "json_schema", "schema": shape}},
         )

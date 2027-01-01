@@ -278,7 +278,7 @@ def test_a_mistake_that_our_code_finds_is_enough(model):
 
 
 def test_what_our_code_does_not_find_is_up_to_the_model(model):
-    model.mistakes = [[found("money", "Your wallet will thank you."), found("fault", "Silly us.")], []]
+    model.mistakes = [[found("money", "Your wallet will thank you."), found("fault", "Silly us.")]] * 2
     text = "Silly us. Your wallet will thank you."
     assert by_code(text, NOTHING_ELSE) == []
     assert check(text, NOTHING_ELSE, LLM(model)) == Verdict(
@@ -287,9 +287,17 @@ def test_what_our_code_does_not_find_is_up_to_the_model(model):
     assert check(text, NOTHING_ELSE, LLM(model)) == Verdict()
 
 
+def test_before_the_model_stops_a_reply_it_takes_a_second_and_longer_look(model):
+    """At a quick look, it sometimes takes a good reply for a bad one. What it finds at the second look counts."""
+    model.mistakes = [[found("fault", "Silly us.")], [], [found("fault", "Silly us.")], [found("money", "You win.")]]
+    verdicts = [check("Silly us. You win.", NOTHING_ELSE, LLM(model)) for _ in range(3)]
+    assert verdicts == [Verdict(), Verdict(["promises money: 'You win.'"]), Verdict()]
+    assert [request["output_config"]["effort"] for request in model.checks] == ["low", "medium", "low", "medium", "low"]
+
+
 def test_a_person_who_has_not_been_told_is_no_reason_to_stop_the_reply(model):
     """That can still be done. So the reply only needs a ticket."""
-    model.mistakes = [[found("person", "Somebody will ring you.")]]
+    model.mistakes = [[found("person", "Somebody will ring you.")]] * 2
     assert check("Somebody will ring you.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True)
     assert check("A person will reply.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True), "a pattern sees this one"
     assert check("A person will reply.", HIGH, LLM(model)) == Verdict()
@@ -298,6 +306,7 @@ def test_a_person_who_has_not_been_told_is_no_reason_to_stop_the_reply(model):
 def test_what_the_model_has_thought_about_and_found_to_be_right_is_no_mistake(model):
     model.mistakes = [[found("time", "They will reply soon.") | {"wrong": False}]]
     assert check("They will reply soon.", HIGH, LLM(model)) == Verdict()
+    assert len(model.checks) == 1
 
 
 def test_what_the_model_gets_to_read(model):
@@ -352,6 +361,8 @@ def test_the_model_knows_every_kind_of_mistake():
     ids=["no answer", "cut off", "refused", "not in the right form"],
 )
 def test_a_check_that_did_not_work_is_no_check(model, answer):
-    model.mistakes = [answer]
-    with pytest.raises(RuntimeError):
-        check("Hello.", NOTHING_ELSE, LLM(model))
+    model.mistakes = [answer, [found("fault", "Silly us.")], answer]
+    for _ in range(2):  # the first look does not work, and then the second
+        with pytest.raises(RuntimeError):
+            check("Silly us.", NOTHING_ELSE, LLM(model))
+    assert len(model.checks) == 3

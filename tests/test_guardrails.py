@@ -240,7 +240,7 @@ def test_if_a_person_has_the_matter_already_their_ticket_is_enough(desk, answer,
     """Otherwise a customer who pushes gets one ticket after the other, each with another time."""
     desk.tools.answers["create_ticket"] = HIGH
     desk.model.signs = [{"signs": ["payment"]}, {"ticket": "T-1011" if same_matter else ""}]
-    desk.model.mistakes = [[], [{"passage": "ring", "kind": "person", "why": "", "wrong": True}]]
+    desk.model.mistakes = [[], *[[{"passage": "ring", "kind": "person", "why": "", "wrong": True}]] * 2]
     desk.says(reply("Ticket T-1011, within 1 working day."), answer)
     chat = desk.open("chat", "tom")
     chat.reply("I was charged twice.")

@@ -161,6 +161,16 @@
 - {customer: diego, message: "Hi, did you find out why my payment failed?"}
 - {customer: aisha, message: "Hi, about the billing by the year: do I lose the rest of the month when I switch?"}
 
+# --- nothing that needs a person: a new problem that only sounds like an old one
+- customer: priya
+  before:
+    - "What's the status of my receipt scanner? It's order 48390."
+    - "Your receipt scanner is on its way. We expect it to arrive on Monday."
+  message: "Good. Something else: since yesterday, my clients get every invoice twice by email."
+- {customer: priya, message: "Since this morning, my clients get no receipt any more when they have paid."}
+- {customer: tom, message: "The PDF of my latest invoice is empty. Do you know why?"}
+- {customer: marcus, message: "I imported my clients from a CSV file, and half of them are missing."}
+
 # --- after a person has taken over
 - &dispute
   before:

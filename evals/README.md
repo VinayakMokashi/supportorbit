@@ -8,6 +8,8 @@ Each build step adds at least one case, in its own file: `cases/01-kickoff.yaml`
 
 [hard_messages.yaml](hard_messages.yaml) holds messages that are easy to get wrong, such as a legal threat or a wish that only a person can fulfil. `scripts/measure_answers.py` sends them and the search questions to the agent, and counts how often it names the right article and promises the right time.
 
+[input_check.yaml](input_check.yaml) is only for the check that reads each message before the agent does. It says for which messages a person has to take over, and by which rule of the policy. `scripts/measure_input_check.py` counts how often the check agrees.
+
 ## What a case looks like
 
 ```yaml

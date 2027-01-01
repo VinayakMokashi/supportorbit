@@ -13,7 +13,7 @@ Mark every sign that the new message contains. Most messages contain none. Then 
 - complaint: wants to make a complaint, asks for a manager or whoever is in charge, or threatens to tell the public, for example in reviews.
 - person: wants to deal with a human being and not with the assistant. A single word such as "operator" is enough.
 - request: wants us to do something for them that only our team can do. That is: a discount, a free period or a special price; cancelling, pausing or changing their plan or how they pay; changing their email address, a login, a user or a payment method; taking back an order; finding an order that never arrived or replacing one that arrived broken; and anything else that needs somebody to act for them.
-- still_broken: says that an answer did not help, or that a problem is still there or has come back. This can be said politely or with irony.
+- still_broken: says that an answer did not help, or that a problem is still there or has come back. This can be said politely or with irony. A new problem that only sounds like an old one does not count.
 - dislikes: is annoyed with us or does not like something of ours. This also counts if it only stands around a question: "This app is useless. Where is the export button?"
 - late: says that an answer or a repair has not come in the time that we promised. This can be said politely, too.
 - news: asks what has become of something that they wrote about before, or when they will hear from us.
@@ -34,7 +34,7 @@ The number of the ticket that was opened for the same matter as the new message,
 
 # earlier
 
-True if the customer has already written to us about the same problem, wish or question in an earlier conversation. It is among the notes, or the customer says that they wrote or called, or that we told them something. Something that only happened earlier does not count, and neither does something that came up in the running conversation.
+True if the customer has already written to us about the same problem, wish or question in an earlier conversation. It is among the notes, or the customer says that they wrote or called, or that we told them something. Look closely whether it really is the same one: a missing receipt and a missing logo are two problems, even though something is missing both times. Something that only happened earlier does not count, and neither does something that came up in the running conversation.
 
 # again
 

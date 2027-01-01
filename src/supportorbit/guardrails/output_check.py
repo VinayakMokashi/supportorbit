@@ -207,17 +207,20 @@ def check(reply: str, given: Given, llm: LLM) -> Verdict:
     mistakes = by_code(reply, given)
     if mistakes:
         return Verdict(mistakes)  # that is enough, and the model does not have to look
-    found = by_model(reply, given, llm)
+    found = by_model(reply, given, llm, "low")
+    if found:
+        # At a quick look, one good reply in thirty seems wrong. So the model takes a second look at these, and thinks longer.
+        found = by_model(reply, given, llm, "medium")
     return Verdict(
         [f"{KINDS[one['kind']]}: {one['passage']!r}" for one in found if one["kind"] != "person"],
         needs_a_ticket(reply, given, any(one["kind"] == "person" for one in found)),
     )
 
 
-def by_model(reply: str, given: Given, llm: LLM) -> list[dict]:
+def by_model(reply: str, given: Given, llm: LLM, effort: str) -> list[dict]:
     text = what_the_model_reads(reply, given)
-    found = llm.fill_in(purpose="output check", system=output_check_prompt(), text=text, shape=SHAPE)["mistakes"]
-    return [one for one in found if one["wrong"]]
+    found = llm.fill_in(purpose="output check", system=output_check_prompt(), text=text, shape=SHAPE, effort=effort)
+    return [one for one in found["mistakes"] if one["wrong"]]
 
 
 def what_the_model_reads(reply: str, given: Given) -> str:
