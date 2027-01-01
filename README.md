@@ -106,7 +106,7 @@ These tests call the real model. They need an API key and cost about four cents.
 uv run python -m scripts.run_sample_queries var/sample_queries.md
 ```
 
-This sends the six sample queries of the project to the agent, in the same way as the chat page does. The fourth one is an email about a chat from yesterday, so that chat takes place first. Everything that happens goes into the file, and each run needs a new one. It needs an API key, costs less than two cents and takes about a minute and a half. [This is what came out](docs/evidence/22-sample-queries/results.md), with a verdict for each query.
+This sends the six sample queries of the project to the agent, in the same way as the chat page does. The fourth one is an email about a chat from yesterday, so that chat takes place first. What the customers write and read goes into the file, and what our app does in between. Each run needs a new file. It needs an API key, costs less than two cents and takes about a minute and a half. [This is what came out](docs/evidence/22-sample-queries/results.md), with a verdict for each query.
 
 ```
 uv run python scripts/measure_answers.py var/answers.json

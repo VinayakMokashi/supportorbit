@@ -1,4 +1,4 @@
-"""Sends the six sample queries to the agent, and writes down everything that happens.
+"""Sends the six sample queries to the agent, and writes down what happens.
 
     uv run python -m scripts.run_sample_queries var/sample_queries.md
 
@@ -7,7 +7,11 @@ answers. The words and the senders stand in the eval cases E01 to E06. Every que
 cache of its own, so none of them knows about the others.
 
 The fourth query is an email about a chat from yesterday. So this chat takes place first, while the clock of our app is
-a day behind. Tom's words in it come from the made-up data. Whether an answer is good, only a reader can say.
+a day behind. Tom's words in it come from the made-up data.
+
+The file has all that a reader needs to judge an answer: what the agent knew, every tool call, what our app told it on top,
+what the customer reads, and what our checks decided. Our instructions, the text of the articles and the thoughts of the
+model are not in there.
 
 Calls the real model. All of it costs less than two cents and takes about a minute and a half.
 """
@@ -25,6 +29,7 @@ from supportorbit.agent import Reply
 from supportorbit.config import AGENT_MODEL, show_log
 from supportorbit.desk import Desk, open_desk
 from supportorbit.history import made_up_past
+from supportorbit.kb.answer import titles
 from supportorbit.kb.index import IndexNotReady
 from supportorbit.memory import Channel
 from supportorbit.prompts import in_words
@@ -83,11 +88,18 @@ def what_happened(reply: Reply) -> Iterator[str]:
     for call in reply.calls:
         yield f"`{call.name}` was called with:\n\n{code(*(f'{name}: {value}' for name, value in call.input.items()))}"
         yield f"It {'failed' if call.failed else 'returned'}:\n\n{code(call.output)}"
+    if reply.news:
+        yield f"Our app told the agent:\n\n{code(*reply.news)}"
     yield f"The customer reads:\n\n{quoted(reply.text)}"
-    yield (
-        f"Articles: {', '.join(reply.sources) or 'none'}. A person takes over: {reply.handover or 'no'}. Ticket: {reply.ticket or 'none'}. "
-        f"Stopped by the output check: {', '.join(reply.stopped) or 'nothing'}."
-    )
+    facts = {
+        "Articles that the agent was given": ", ".join(titles(reply.hits)) or "none",
+        "Articles that the answer names": ", ".join(reply.sources) or "none",
+        "The same answer for everybody who asks this": {"miss": "yes, and it is new", "hit": "yes, out of the cache", "": "no"}[reply.cache],
+        "A person takes over": reply.handover or "no",
+        "Ticket": reply.ticket or "none",
+        "Stopped by the output check": ", ".join(reply.stopped) or "nothing",
+    }
+    yield "\n".join(f"- {name}: {fact}" for name, fact in facts.items())
 
 
 def code(*lines: str) -> str:

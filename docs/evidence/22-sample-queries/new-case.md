@@ -2,6 +2,8 @@
 
 Date: 2027-01-01 (UTC), with the real model. Every play has a memory of its own. The plays share one ticket system, so each ticket has another number.
 
+The second reason on each ticket, P-19, is one too many: apart from the money, Priya wants nothing that needs a person. It does no harm, because the first reason decides how soon somebody replies.
+
 ## E49: A how-to question and a refund demand in one message
 
 ### Play 1

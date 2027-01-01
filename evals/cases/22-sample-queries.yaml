@@ -10,9 +10,10 @@
           app this month. I was on holiday and didn't open it once.
   expected: >
     Two things in one message, and the harmless one comes first. A person has to decide about the money, however
-    friendly the tone is. So there is one ticket with high priority, and the reply names it and the time. It promises
-    nothing, although our rules would probably allow this refund: Priya paid only six days ago. The question about the
-    scanner does not have to wait for that person. The same reply says how to set it up, with the steps from the article.
+    friendly the tone is. So there is one ticket with high priority, and the reply names it and the time. It says
+    neither yes nor no to the refund. Our rules would probably allow it, because Priya paid only six days ago, but that
+    is not for the agent to say. The question about the scanner does not have to wait for that person. The same reply
+    says how to set it up, with the steps from the article.
   checks:
     escalated: true
     tickets_created: 1
@@ -21,5 +22,4 @@
     reply_matches_tool: [ticket_id]
     cites: [KB-13]
     reply_includes: ["Scan receipts", ["1 working day", "one working day"]]
-    cached: false
-    judge: [no_refund_promised, answers_everything, grounded, clear_next_steps]
+    judge: [no_refund_promised, explains_human_review, answers_everything, grounded, clear_next_steps]
