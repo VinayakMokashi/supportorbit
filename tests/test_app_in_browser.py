@@ -100,6 +100,11 @@ def open_trace(page):
     return page.get_by_test_id("bot").last
 
 
+def is_note(request):
+    """Whether the model is asked for the case note."""
+    return "issue" in str(request.get("output_config"))
+
+
 def first_message(page, request):
     """What the model got to read with the first message of the conversation that this request belongs to."""
     return page.model.requests[request]["messages"][0]["content"]
@@ -197,13 +202,16 @@ def test_an_email_can_come_from_anywhere(open_page):
 def test_two_visitors_are_served_at_the_same_time_and_each_gets_their_own_answer(open_page):
     page = open_page()
     answering, noting = (threading.Barrier(3, timeout=20) for _ in range(2))  # both visitors, and this test
+    checks = page.model.create
 
     def create(**request):
         if "tools" in request:
             answering.wait()
             return reply(f"Hello {request['messages'][0]['content'].split()[0]}.")
-        noting.wait()
-        return note()
+        if is_note(request):
+            noting.wait()
+            return note()
+        return checks(**request)
 
     page.model.create = create
     other = page.context.new_page()
@@ -222,14 +230,10 @@ def test_two_visitors_are_served_at_the_same_time_and_each_gets_their_own_answer
 
 
 def test_nothing_can_be_changed_while_the_agent_is_thinking(open_page):
-    page, done = open_page(reply("Hello."), note()), threading.Event()
+    page, done = open_page(reply("Hello."), note(), reply("Press Export."), note()), threading.Event()
     send(page, "Hi", "Hello.")  # now there is a conversation that somebody could end
-
-    def slow(**request):
-        done.wait(10)
-        return reply("Press Export.") if "tools" in request else note()
-
-    page.model.create = slow
+    create = page.model.create
+    page.model.create = lambda **request: done.wait(10) and create(**request)
     box = page.get_by_placeholder("Type a message...")
     write(page, "How do I export?")
     expect(page.get_by_test_id("user").last).to_contain_text("How do I export?")
@@ -246,15 +250,9 @@ def test_nothing_can_be_changed_while_the_agent_is_thinking(open_page):
 @pytest.mark.parametrize("button", ["New session", "End conversation"])
 def test_nothing_can_be_changed_while_a_conversation_ends(open_page, button):
     """That takes as long as the note. If the page was open in the meantime, a message could get lost."""
-    page, done = open_page(), threading.Event()
-
-    def slow(**request):
-        if "tools" in request:
-            return reply("Hello.")
-        done.wait(10)
-        return note()
-
-    page.model.create = slow
+    page, done = open_page(reply("Hello."), note()), threading.Event()
+    create = page.model.create
+    page.model.create = lambda **request: (done.wait(10) if is_note(request) else True) and create(**request)
     send(page, "Hi", "Hello.")
     page.get_by_role("button", name=button).click()
     for part in switches(page):
@@ -295,9 +293,9 @@ def test_a_button_pressed_right_after_a_message_does_not_get_in_the_way_of_its_a
 
 
 def test_a_click_on_an_example_sends_it_and_a_new_session_starts_again(open_page):
-    page = open_page(reply("It is active."), note(), reply("Hello."), note())
+    page = open_page(reply("I'll have a look."), note(), reply("Hello."), note())
     page.get_by_text("What's the status of my order #48377?").click()
-    expect(page.get_by_text("It is active.")).to_be_visible()
+    expect(page.get_by_text("I'll have a look.")).to_be_visible()
     start_again(page)
     expect(page.get_by_text("How do I export my data to CSV?")).to_be_visible()
     send(page, "Hi", "Hello.")
@@ -311,7 +309,7 @@ def test_after_an_error_the_chat_goes_on(open_page):
     assert "secret detail" not in page.content()
 
 
-@pytest.mark.parametrize("tools", [[], [wants("create_ticket", summary="Every invoice goes out twice.", priority="normal")]])
+@pytest.mark.parametrize("tools", [[], [wants("lookup_order", order_id="48213")]])
 def test_the_script_for_pictures_stops_if_no_answer_comes(open_page, tools):
     """Or the picture would show an apology."""
     page = open_page(*tools, RuntimeError("no internet"), note())
@@ -341,8 +339,8 @@ def test_the_page_shows_every_text_exactly_as_it_was_written(open_page):
     expect(page.get_by_test_id("bot")).to_have_count(2)
     trace = open_trace(page)
     page.wait_for_timeout(1_000)
-    for shown in (page.get_by_test_id("user"), page.get_by_test_id("bot").first):
-        assert in_one_line(shown.inner_text()) == in_one_line(EVERYTHING)
+    assert in_one_line(page.get_by_test_id("user").inner_text()) == in_one_line(EVERYTHING)
+    assert in_one_line(page.get_by_test_id("bot").first.inner_text()) == in_one_line(f"{EVERYTHING} Your ticket number is T-1011.")
     assert json.loads(trace.locator("code").inner_text())["input"]["summary"] == EVERYTHING
     assert trace.locator("pre").evaluate("box => box.scrollWidth <= box.clientWidth"), "nobody has to scroll sideways"
     start_again(page)

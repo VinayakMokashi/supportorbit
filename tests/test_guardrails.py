@@ -245,6 +245,20 @@ def test_a_person_who_could_not_be_told_is_told_with_the_next_message_whatever_i
     assert chat.reply("Thanks.").ticket == "", "once is enough"
 
 
+def test_if_something_worse_cannot_be_passed_on_the_old_ticket_is_no_answer(desk):
+    """Otherwise the customer thinks that the team knows about the lawyer."""
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["legal"], "ticket": "T-1011"}]
+    desk.says(reply("Ticket T-1011, within 1 working day."), reply("Ticket T-1012, within 4 working hours, UTC."))
+    chat = desk.open("chat", "tom")
+    chat.reply("I want my money back.")
+    desk.tools.answers["create_ticket"] = AWAY
+    assert chat.reply("Then you will hear from my lawyer.").text == NO_TICKET
+    desk.tools.answers["create_ticket"] = URGENT
+    answer = chat.reply("Hello?")
+    assert (answer.handover, answer.ticket) == ("P-13 Legal risk", "T-1012")
+
+
 def test_the_agent_does_not_hand_over_the_same_thing_twice(desk):
     desk.tools.answers["create_ticket"] = HIGH
     desk.model.signs = [{"signs": ["refund"]}, {"signs": ["refund"], "ticket": "T-1011"}, {"signs": ["legal"], "ticket": "T-1011"}]

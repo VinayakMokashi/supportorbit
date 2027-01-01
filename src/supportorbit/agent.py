@@ -308,6 +308,7 @@ class Conversation:
     def _hand_over(self, turn: Turn, handover: Handover) -> None:
         """A person takes over (rule P-11): a ticket, and a mark on the conversation. The reply tells the customer."""
         turn.handover = handover.reason
+        turn.taken = None  # a ticket that they have already is not enough any more
         if not turn.ticket:
             self._open_ticket(turn, handover.reason, handover.priority, handover.follows)
         if turn.ticket:
