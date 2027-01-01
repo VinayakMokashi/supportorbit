@@ -1,0 +1,41 @@
+started,round,question,asked,cache,input_check_ms,embedding_ms,search_ms,answer_ms,output_check_ms,cache_ms,other_ms,total_ms
+2027-01-01 21:59:47,1,How do I export my data to CSV?,first,miss,717.9,11.4,0.2,2758.8,962.2,36.2,19.6,4506.3
+2027-01-01 21:59:51,1,How do I export my data to CSV?,again,hit,814.3,0,0,0,873.5,5.7,26.4,1720.0
+2027-01-01 21:59:53,1,What is your refund policy?,first,miss,764.0,11.0,0.2,5521.8,911.1,32.1,20.5,7260.7
+2027-01-01 22:00:00,1,What is your refund policy?,again,hit,777.1,0,0,0,1809.2,5.6,26.6,2618.6
+2027-01-01 22:00:03,1,Is the yearly plan cheaper?,first,miss,914.8,10.7,0.2,3469.1,846.7,26.6,18.8,5286.7
+2027-01-01 22:00:08,1,Is the yearly plan cheaper?,again,hit,784.9,0,0,0,1419.4,6.0,17.9,2228.2
+2027-01-01 22:00:10,1,Can I use the app with two companies?,first,miss,763.9,11.8,0.2,4420.8,967.3,27.5,19.3,6210.8
+2027-01-01 22:00:17,1,Can I use the app with two companies?,again,hit,766.4,0,0,0,832.2,5.9,19.3,1623.7
+2027-01-01 22:00:18,1,When do the payment reminders go out?,first,miss,924.3,11.5,0.2,3313.7,673.5,27.2,19.1,4969.6
+2027-01-01 22:00:23,1,When do the payment reminders go out?,again,hit,971.3,0,0,0,724.3,7.2,25.5,1728.3
+2027-01-01 22:00:25,1,Does the receipt scanner work with every plan?,first,miss,953.6,11.6,0.2,2099.0,1054.3,34.0,17.9,4170.7
+2027-01-01 22:00:29,1,Does the receipt scanner work with every plan?,again,hit,845.5,0,0,0,1752.4,5.8,25.0,2628.7
+2027-01-01 22:00:32,1,What's the difference between Plus and Team?,first,miss,854.7,11.9,0.2,3705.4,777.4,30.6,21.8,5402.1
+2027-01-01 22:00:37,1,What's the difference between Plus and Team?,again,hit,822.8,0,0,0,1192.1,7.7,25.9,2048.5
+2027-01-01 22:00:39,1,How many invoices can I send with the Starter plan?,first,miss,951.4,12.4,0.2,3145.8,588.5,19.5,21.0,4738.8
+2027-01-01 22:00:44,1,How many invoices can I send with the Starter plan?,again,hit,1003.0,0,0,0,634.3,6.4,19.0,1662.6
+2027-01-01 22:00:46,1,hi! how do i connect my bank? thx,first,miss,826.0,11.1,0.2,3481.9,1234.3,26.8,19.5,5599.9
+2027-01-01 22:00:51,1,hi! how do i connect my bank? thx,again,hit,746.5,0,0,0,1127.6,6.1,25.5,1905.7
+2027-01-01 22:00:53,1,Wie kann ich meine Daten als CSV exportieren?,first,miss,774.5,14.1,0.2,5218.2,698.8,32.0,20.5,6758.3
+2027-01-01 22:01:00,1,Wie kann ich meine Daten als CSV exportieren?,again,hit,839.1,0,0,0,747.3,5.5,20.6,1612.5
+2027-01-01 22:01:02,2,How do I export my data to CSV?,first,miss,817.1,11.4,0.2,3287.7,939.5,21.4,21.3,5098.6
+2027-01-01 22:01:07,2,How do I export my data to CSV?,again,hit,844.0,0,0,0,891.3,5.3,17.7,1758.3
+2027-01-01 22:01:09,2,What is your refund policy?,first,miss,792.7,10.8,0.2,8276.7,1419.3,25.6,20.0,10545.2
+2027-01-01 22:01:19,2,What is your refund policy?,again,hit,779.7,0,0,0,1208.7,6.7,26.2,2021.2
+2027-01-01 22:01:21,2,Is the yearly plan cheaper?,first,miss,787.1,10.7,0.2,2519.3,942.0,26.2,19.4,4304.9
+2027-01-01 22:01:25,2,Is the yearly plan cheaper?,again,hit,1020.3,0,0,0,1407.5,6.2,25.4,2459.3
+2027-01-01 22:01:28,2,Can I use the app with two companies?,first,miss,779.5,11.6,0.2,6767.3,1746.0,32.5,20.0,9357.1
+2027-01-01 22:01:37,2,Can I use the app with two companies?,again,hit,854.0,0,0,0,3099.1,6.1,25.3,3984.5
+2027-01-01 22:01:41,2,When do the payment reminders go out?,first,miss,992.7,11.2,0.2,3976.9,703.4,31.4,22.4,5738.2
+2027-01-01 22:01:47,2,When do the payment reminders go out?,again,hit,777.3,0,0,0,639.9,7.3,20.8,1445.3
+2027-01-01 22:01:49,2,Does the receipt scanner work with every plan?,first,miss,955.2,11.6,0.2,2407.9,902.0,28.1,19.2,4324.3
+2027-01-01 22:01:53,2,Does the receipt scanner work with every plan?,again,hit,889.3,0,0,0,839.0,5.8,24.8,1758.9
+2027-01-01 22:01:55,2,What's the difference between Plus and Team?,first,miss,781.2,11.7,0.2,3056.4,720.2,28.4,19.6,4617.7
+2027-01-01 22:01:59,2,What's the difference between Plus and Team?,again,hit,907.4,0,0,0,668.2,6.2,26.5,1608.3
+2027-01-01 22:02:01,2,How many invoices can I send with the Starter plan?,first,miss,985.4,12.9,0.2,2565.2,692.5,31.8,19.8,4307.8
+2027-01-01 22:02:05,2,How many invoices can I send with the Starter plan?,again,hit,1040.3,0,0,0,674.6,6.5,17.8,1739.2
+2027-01-01 22:02:07,2,hi! how do i connect my bank? thx,first,miss,788.9,11.1,0.2,3328.0,1022.2,26.1,21.2,5197.7
+2027-01-01 22:02:12,2,hi! how do i connect my bank? thx,again,hit,785.8,0,0,0,970.2,6.6,23.8,1786.5
+2027-01-01 22:02:14,2,Wie kann ich meine Daten als CSV exportieren?,first,miss,746.3,14.6,0.2,5246.4,1206.8,21.3,20.2,7255.8
+2027-01-01 22:02:21,2,Wie kann ich meine Daten als CSV exportieren?,again,hit,823.5,0,0,0,687.8,5.6,29.5,1546.4
