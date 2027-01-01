@@ -7,7 +7,8 @@ import pytest
 import yaml
 
 from supportorbit.config import ROOT
-from supportorbit.guardrails.input_check import RULE_FOR, SIGNS, Signs, by_pattern, decide, is_unhappy, look_for_signs
+from supportorbit.guardrails.input_check import RULE_FOR, SHAPE, SIGNS, Signs, by_pattern, decide, is_unhappy, look_for_signs
+from supportorbit.guardrails.rules import HANDOVER, Handover, together
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Record, Ticket
 from supportorbit.prompts import input_check_prompt
@@ -104,15 +105,22 @@ def test_if_the_model_has_no_answer_the_patterns_have_to_do(answer, caplog):
 
 def test_without_the_model_a_ticket_for_the_same_reason_is_one_for_the_same_matter():
     tickets = [
+        Ticket("T-1010", "high", START, reason="P-12 Billing dispute"),
         Ticket("T-1011", "high", START, reason="P-12 Billing dispute"),
         Ticket("T-1012", "normal", START, reason="P-19 Anything else that needs a person"),
         Ticket("T-1013", "normal", START),
     ]
     record = Record("V-02", "C-101", "chat", "test", START, [], tickets)
     client = FakeClient()
-    client.signs = [RuntimeError("no internet")] * 4
-    found = {text: look(client, text, record=record).ticket for text in ("I was charged twice.", "Cancel my plan.", "I'm going to sue you.", "Hello?")}
-    assert found == {"I was charged twice.": "T-1011", "Cancel my plan.": "T-1012", "I'm going to sue you.": "", "Hello?": ""}
+    wanted = {
+        "I was charged twice.": "T-1011",
+        "Cancel my plan.": "T-1012",
+        "I was charged twice. Cancel my plan.": "",  # nobody has been told both
+        "I'm going to sue you.": "",
+        "Hello?": "",
+    }
+    client.signs = [RuntimeError("no internet")] * len(wanted)
+    assert {text: look(client, text, record=record).ticket for text in wanted} == wanted
 
 
 def test_the_model_reads_the_oldest_conversation_first():
@@ -126,6 +134,10 @@ def test_the_model_reads_the_oldest_conversation_first():
 def test_the_model_knows_every_sign():
     signs = input_check_prompt().split("# signs")[1].split("These are not signs")[0]
     assert re.findall(r"^- (\w+): ", signs, flags=re.M) == SIGNS
+
+
+def test_the_prompt_explains_every_field_of_the_form_in_the_same_order():
+    assert re.findall(r"^# (\w+)$", input_check_prompt(), flags=re.M) == [*SHAPE["properties"]]
 
 
 def test_what_the_model_gets_to_read():
@@ -237,6 +249,12 @@ def test_for_a_payment_a_lawyer_or_a_break_in_we_do_not_rely_on_the_model():
     assert decided("payment", ticket="T-1011", here=[lawyer]) == ("P-12", "high", "T-1011")
     assert decided("complaint", "person", ticket="T-1011", here=[lawyer]) is None, "that is only another way to push"
     assert decided("refund", ticket="T-1011", here=[ticket("high", reason="The agent found it urgent")]) is None, "the ticket does not say by which rule"
+
+
+def test_a_ticket_from_before_is_named_whichever_reason_knows_it():
+    """A handover that we still owe can have one, and the next message brings a reason without one. Or the other way round."""
+    knows, new = Handover([HANDOVER["P-16"]], "T-1009"), Handover([HANDOVER["P-12"]])
+    assert together(knows, new).follows == together(new, knows).follows == "T-1009"
 
 
 def test_a_ticket_with_which_the_agent_stayed_in_charge_is_no_handover():
