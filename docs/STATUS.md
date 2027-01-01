@@ -10,7 +10,7 @@ Last updated: 2027-01-01
 
 ## Exact next action
 
-Step 17 (PLAN.md section 8), on the branch `step/17-guardrail-rules` from `main`: write `docs/guardrails.md`, the test that checks it, and two eval cases. Read the notes for Step 17 below and the draft in `var/drafts/next.bundle` first. The draft is only a starting point.
+Step 17 (PLAN.md section 8), on the branch `step/17-guardrail-rules`: the list, its test, three eval cases, version 3 of the policy and the step note are there. A fresh reviewer has checked them, and what the review found is corrected. Two checks are left, and both wait until at least 1 GB of memory is free: put the 25 mistakes of `var/drafts/tools/breakages/plan17.py` into a copy, one at a time, and run the whole test suite. If both are fine, close the step and go on with Step 18.
 
 ## Open questions for Vinayak
 
