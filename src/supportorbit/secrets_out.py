@@ -25,10 +25,13 @@ NO_ORDER_BETWEEN = rf"(?:(?!\b(?:(?:invoice|order|receipt|ticket)\b|{SOMETHING_E
 # --- cards
 
 NO_CARD = "[card number removed]"
+UNSEEN = "\x1f"  # a sign that counts as a space, and that nobody types
+# A line can end inside the number. In an older mail, the next line then begins with signs such as "> > ".
+BETWEEN = rf"(?:\n[{UNSEEN} ]*|[\s.-]){{1,3}}"
 # In the groups that stand on a card, or without any gaps. Three order numbers in a row are no card.
 CARD = re.compile(
-    r"(?<!\d)(?:\d{13,19}|\d{4}[\s.-]{1,3}\d{6}[\s.-]{1,3}\d{4,5}"
-    r"|(?P<sixteen>\d{4}(?:[\s.-]{1,3}\d{4}){3})(?:[\s.-]{1,3}\d{1,3})?)(?!\d)"
+    rf"(?<!\d)(?:\d{{13,19}}|\d{{4}}{BETWEEN}\d{{6}}{BETWEEN}\d{{4,5}}"
+    rf"|(?P<sixteen>\d{{4}}(?:{BETWEEN}\d{{4}}){{3}})(?:{BETWEEN}\d{{1,3}})?)(?!\d)"
 )
 # These two only count next to a card number: "code 404" is something else.
 CODES_OF_A_CARD = [
@@ -88,9 +91,6 @@ PASSWORDS = [
     rf"({PASSWORD}\b(?:(?!:|\b(?:error|code|message|says?|shows?)\b){SIGN}){{0,60}}?:\s+){LOOKS_SECRET}",
     rf"()(?<!\S){LOOKS_SECRET}(?=\s+(?:is|was|as) (?:my|the) (?:new |old )?password)",  # "I typed Blue-Otter-19 as my password"
 ]
-
-
-UNSEEN = "\x1f"  # a sign that counts as a space, and that nobody types
 
 
 def without_secrets(text: str) -> str:

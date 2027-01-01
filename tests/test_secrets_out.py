@@ -190,10 +190,9 @@ def test_a_secret_is_taken_out(message):
 def test_a_secret_in_an_older_mail_is_found_just_as_well(message):
     """Mail programs put a ">" in front of each line of it, and break the lines anew."""
     typed = re.sub(r"<\w+ (.+?)>", r"\1", message)
-    outside = [found.start() for found in re.finditer(" ", re.sub(r"<\w+ (.+?)>", lambda found: "x" * len(found[1]), message))]
+    broken = [f"{typed[: gap.start()]}\n{typed[gap.end() :]}" for gap in re.finditer(" ", typed)]
     for signs in ("> ", ">> ", "> > "):
-        for place in [None, *outside]:
-            text = typed if place is None else f"{typed[:place]}\n{typed[place + 1 :]}"
+        for text in (typed, *broken):
             assert without_secrets(re.sub("^", signs, text, flags=re.M)) == re.sub("^", signs, without_secrets(text), flags=re.M)
 
 

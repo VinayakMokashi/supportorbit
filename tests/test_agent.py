@@ -344,20 +344,21 @@ def test_the_agent_reads_the_whole_email_and_only_what_is_new_goes_into_the_memo
 
 
 @pytest.mark.parametrize(
-    "answers, second_time",
+    "answers, again, second_time",
     [
-        ([], ["Is this from you?\n\nSure?"]),
-        ([wants("lookup_order")], ["Sure?", "Is this from you?\nSure?"]),  # the model has read the first email already
+        ([], "Sure?", ["Is this from you?\n\nSure?"]),
+        ([], "Is this from you?", ["Is this from you?"]),
+        ([wants("lookup_order")], "Sure?", ["Sure?", "Is this from you?\nSure?"]),  # the model has read the first email already
     ],
 )
-def test_after_an_error_we_search_for_what_is_new_in_both_emails(talk, monkeypatch, answers, second_time):
+def test_after_an_error_we_search_for_what_is_new_in_both_emails(talk, monkeypatch, answers, again, second_time):
     searched = []
     monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda index, text, k: searched.append(text) or [])
     mail, _, _ = talk(*answers, RuntimeError("no internet"), reply("Yes."), channel="email", address="tom.reyes@example.com")
     quote = f"On 30 Dec 2026 at 10:00, Tallybrindle <{OUR_ADDRESS}> wrote:\n> Your account will be closed."
     with pytest.raises(RuntimeError):
         mail.reply(f"Is this from you?\n\n{quote}")
-    mail.reply(f"Sure?\n\n{quote}")
+    mail.reply(f"{again}\n\n{quote}")
     assert searched == ["Is this from you?", *second_time]
 
 

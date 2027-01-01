@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from supportorbit.emails import OUR_ADDRESS
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Record
 from supportorbit.notes import LEFT_OUT, STATUS, TEXTS, update_note, without_facts
@@ -18,6 +19,7 @@ NOW = datetime(2026, 12, 31, 12, 0, tzinfo=UTC)
 TODAY = NOW.date()
 NOTE = {"issue": "Asks where the scanner is.", "tried": "", "summary": "Answered.", "unanswered": False, "solved": True}
 SHIPPED = {"order_id": "48390", "item": "Receipt scanner", "status": "shipped", "date": "2027-01-03", "date_meaning": "expected delivery"}
+OUR_MAIL = f"On 30 Dec 2026 at 10:00, Tallybrindle Support <{OUR_ADDRESS}> wrote:"
 
 
 def record(*said) -> Record:
@@ -145,7 +147,7 @@ def test_a_question_does_not_make_the_answer_true_for_ever():
     "said",
     [
         ("How much is it?", "It costs $30, and it has shipped."),
-        ("> It costs $30.\nOh no!\n> It has shipped.\nGood.", "Can I help you?"),  # an email with answers between our lines
+        (f"{OUR_MAIL}\n> It costs $30.\nOh no!\n> It has shipped.\nGood.", "Can I help you?"),  # answers between our lines
     ],
 )
 def test_our_own_words_are_no_reason_to_keep_a_fact(said):
@@ -153,9 +155,11 @@ def test_our_own_words_are_no_reason_to_keep_a_fact(said):
     assert talk.issue == "It costs [left out] and has [left out]."
 
 
-def test_what_the_customer_typed_below_our_words_is_theirs():
-    talk = written(record("> It costs $30.\nIn Settings > Billing, it says $24.", "I see."), [], issue="It costs $30 or $24.")
-    assert talk.issue == "It costs [left out] or $24."
+def test_below_our_mail_and_in_their_own_older_mail_the_words_are_the_customers():
+    their_mail = "On 29 Dec 2026 at 10:00, Priya Nair <priya.nair@example.com> wrote:\n> You want $12 from me."
+    said = f"{OUR_MAIL}\n> It costs $30.\nSettings > Billing says $24.\n{their_mail}"
+    talk = written(record(said, "I see."), [], issue="It costs $30, $24 or $12.")
+    assert talk.issue == "It costs [left out], $24 or $12."
 
 
 def test_the_day_from_a_lookup_goes_even_if_the_customer_repeats_it():

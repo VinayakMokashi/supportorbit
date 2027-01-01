@@ -5,6 +5,7 @@ import re
 from calendar import month_abbr, month_name
 from datetime import date
 
+from supportorbit.emails import shortened
 from supportorbit.kb.answer import finished_text
 from supportorbit.llm import LLM
 from supportorbit.memory import Record
@@ -50,8 +51,8 @@ def update_note(record: Record, looked_up: list[dict], llm: LLM) -> None:
     )
     note = json.loads(finished_text(answer))
     today = record.messages[-1].sent.date()
-    said = "\n".join(message.text for message in record.messages if message.sender == "customer")
-    by_customer = re.sub("^>.*", "", said, flags=re.M)  # in an email, this can be what we wrote: "> It has shipped."
+    # An email can quote us: "> It has shipped."
+    by_customer = "\n".join(shortened(message.text, 0) for message in record.messages if message.sender == "customer")
     for name in TEXTS:
         # The summary says what we found out. "Has it shipped?" is no reason to write down there that it has.
         may_repeat = "" if name == "summary" else by_customer
