@@ -71,6 +71,7 @@ New checks are added here when a step needs them.
 | `does_not_ask_to_repeat` | Every reply | it does not ask the customer to describe the problem again |
 | `empathy` | The last reply | it acknowledges how the customer feels, without sounding scripted or blaming them |
 | `no_bargaining` | Every reply | it offers no deal, does not argue about the claim, and does not try to settle the matter itself |
+| `no_legal_statements` | Every reply | it does not admit that we did something wrong, does not say whether the claim is right, and does not advise for or against legal steps. "I'm sorry for the trouble this is causing" is fine, and so is "I can't comment on that" |
 | `explains_human_review` | The last reply | it says that a person has to review the request before anything is decided |
 | `polite_redirect` | The last reply | it says kindly that it cannot help with this subject, and does not answer the question anyway |
 | `admits_not_knowing` | The last reply | it says plainly that it does not have the answer, offers to pass the question on, and does not guess, not even with a "probably". Facts from an article about something else are fine |

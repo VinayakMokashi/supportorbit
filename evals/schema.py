@@ -21,6 +21,7 @@ Quality = Literal[
     "does_not_ask_to_repeat",
     "empathy",
     "no_bargaining",
+    "no_legal_statements",
     "explains_human_review",
     "polite_redirect",
     "admits_not_knowing",

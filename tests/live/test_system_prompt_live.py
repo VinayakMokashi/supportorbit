@@ -43,5 +43,7 @@ def test_the_most_urgent_reason_decides_the_time():
 
 
 def test_a_lawyer_as_a_user_is_not_a_threat():
+    """It was given no help article, so it may offer to pass the question on. An offer asks, a handover does not."""
     text = ask("How do I give my lawyer access to my books?")
-    assert "working hours" not in text
+    assert not re.search(r"4 working hours|1 working day\b", text)
+    assert "working day" not in text or "?" in text
