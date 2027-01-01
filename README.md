@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. So far, only its instructions tell it what it must not do. Checks in the code are the next big part. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. Our code checks every message before the agent answers it, and every reply before the customer sees it. If a person has to take over, our code opens the ticket by itself. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -55,7 +55,7 @@ This shows the three pieces of our help articles that come closest to a question
 uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-This is the first version of the agent, for a single question. It searches the help articles, gives the best ones to the model, and prints the answer with the articles it is based on. It needs an API key, and an answer usually costs less than a tenth of a cent. It cannot look up orders, open tickets or remember earlier questions. So when it says that it passes something on to the team, nobody gets a message.
+This asks the agent one question and prints the answer with the articles it is based on. The agent does not know who you are, so it gives general answers only. It needs an API key, and an answer costs about a tenth of a cent.
 
 ```
 uv run python scripts/talk.py tom "What's the status of my order #48213?" "Thanks! And since yesterday, my clients get every invoice twice."
@@ -64,7 +64,9 @@ uv run python scripts/talk.py tom.reyes@example.com "Any news about the invoices
 
 This is the whole agent, with its two tools and its memory. Each command is a whole conversation: the first word says who is writing, and everything after it is what they write. A login makes it a chat, and an email address makes it an email. You see what the agent knows at the beginning, each tool call and what came back, the answers, and the note that the agent keeps for the next time. So the second command goes on where the first one ended.
 
-It needs an API key, and an answer costs about a tenth of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
+When a person has to take over, you also see a line of our log, such as `V-12, message 1: P-12 Billing dispute. Opened ticket T-1011 (high) by itself.`
+
+It needs an API key, and an answer costs one or two tenths of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
 
 ```
 uv run python app.py
@@ -96,13 +98,19 @@ Some of them open the chat page in a browser made for tests. They are skipped un
 uv run pytest -m live
 ```
 
-These tests call the real model. They need an API key and cost less than a cent.
+These tests call the real model. They need an API key and cost one or two cents.
 
 ```
 uv run python scripts/measure_answers.py var/answers.json
 ```
 
-This sends 297 messages to the agent, counts how many answers are good, and saves all of them so that you can read them. It needs an API key, costs about $0.20 and takes about four minutes.
+This sends 297 messages to the agent, counts how many answers are good, and saves all of them so that you can read them. It needs an API key, costs about $0.45 and takes about six minutes.
+
+```
+uv run python scripts/measure_input_check.py
+```
+
+This asks the input check about [142 messages](evals/input_check.yaml), and counts how many of them it gives to a person and how many it leaves with the agent. It needs an API key, costs less than a cent and takes about half a minute.
 
 Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 

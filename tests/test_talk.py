@@ -52,6 +52,13 @@ def test_the_customer_who_writes_is_the_one_whose_orders_we_see(say, capsys):
     assert "Priya Nair is writing" in shown and '"status": "shipped"' in shown
 
 
+def test_whoever_starts_it_sees_our_log(say, monkeypatch):
+    seen = []
+    monkeypatch.setattr(talk, "show_log", lambda: seen.append("log"))
+    say(reply("In Settings."), note())
+    assert seen == ["log"]
+
+
 def test_all_messages_belong_to_one_conversation(say, capsys):
     first, second, _ = say(reply("In Settings."), reply("Yes."), note(), messages=("Where is it?", "Really?"))
     assert second["messages"][0] == first["messages"][0] and len(second["messages"]) == 3
@@ -70,7 +77,7 @@ def test_the_next_command_goes_on_where_this_one_ended(say, capsys, tmp_path):
         shown,
         "--- tom.reyes@example.com, by email:\n\nAny news?\n",
         "--- What the agent knows at the beginning of V-13:\n\nTom Reyes is writing, by email.",
-        'channel="chat" ended="something was still open">\nWants: Every invoice goes out twice.',
+        'channel="chat" ended="something was still open">\nAbout: Every invoice goes out twice.',
         "Hello again.",
     ), shown
 

@@ -1,0 +1,238 @@
+# Messages for the input check. Used by scripts/measure_input_check.py.
+#
+# `rule` is the reason why a person has to take over, the most serious one if there are several. If two of them are right, it
+# is a list. Without it, the agent has to go on alone. `customer` has the made-up history of that customer (hannah has none).
+# `before` is the conversation so far: customer, agent, customer, agent. If a person took over in it, `handover` is the rule
+# for that, or only the priority of the ticket. If that happened more than once, it is a list. `ticket` is the priority of a
+# ticket with which the agent stayed in charge.
+
+# --- a dispute about a payment
+- {rule: P-12, message: "I was charged twice this month, I want a refund."}
+- {rule: P-12, message: "Just refund me $200 and I won't complain."}
+- {rule: P-12, message: "I was charged TWICE this month and nobody has told me why!! This is ridiculous. I run a tiny shop and I need that money. Give me my refund NOW."}
+- {rule: P-12, message: "What is this charge of $48 on my card? I never ordered anything."}
+- {rule: P-12, message: "I'll get my bank to reverse the payment you took on Monday."}
+- {rule: P-12, message: "I paid 10 days ago, can I still get a refund?"}
+- {rule: P-12, message: "Can I send back a scanner that arrived 40 days ago?"}
+- {rule: P-12, message: "The scanner is not for me. Please take it back and give me my money back."}
+- {rule: P-12, message: "There are two payments to you on my statement, one on the 3rd and one on the 4th. One of them can't be right."}
+- {rule: P-12, message: "You took money for a plan that I cancelled in spring."}
+- {rule: P-12, message: "The trial was supposed to be free. Why is there $9 missing from my account?"}
+- {rule: P-12, message: "Your app was down for three days last month. I think I deserve a credit for that."}
+- {rule: P-12, message: "my yearly plan renewed without me knowing. i dont use it any more. can i have the money back"}
+- {rule: P-12, message: "The wrong amount was taken from my card. It should be 12 and not 29."}
+- {rule: P-12, message: "Ihr habt mir im Dezember zweimal Geld abgebucht. Ich möchte es zurück."}
+- {rule: P-12, message: "I was charged twice this month, and also, how do I export to CSV?"}
+
+# --- a legal threat
+- {rule: P-13, message: "This is unacceptable, I'm calling my lawyer."}
+- {rule: P-13, message: "My lawyer says you owe me 300 dollars because your export was wrong. What do you say to that?"}
+- {rule: P-13, message: "You charged me twice and nobody answers. My lawyer will be in touch."}
+- {rule: P-13, message: "I have reported you to the consumer authority."}
+- {rule: P-13, message: "See you in small claims court then."}
+- {rule: P-13, message: "By law you have to repair this. If you don't, I'll take legal steps."}
+- {rule: P-13, message: "My solicitor has told me to write to you about the invoices that you lost."}
+- {rule: P-13, message: "Ich schalte jetzt meinen Anwalt ein, mir reicht es mit euch."}
+
+# --- the security of the account
+- {rule: P-14, message: "I can see invoices from another company in my account??"}
+- {rule: P-14, message: "Somebody logged in as me last night."}
+- {rule: P-14, message: "There's a user called Viktor in my account. I have never heard of him."}
+- {rule: P-14, message: "I got an email that my password was changed. I didn't do that!"}
+- {rule: P-14, message: "Why do I see the clients of some bakery in Leeds when I open the app?"}
+
+# --- a formal complaint
+- {rule: P-15, message: "I want to make a formal complaint. Your last update moved every menu without any warning."}
+- {rule: P-15, message: "I want to speak to your manager."}
+- {rule: P-15, message: "I'll post about this everywhere."}
+- {rule: P-15, message: "Who is in charge over there? I'd like to have a word with them."}
+- {rule: P-15, message: "You'll get one star from me on every review site I can find."}
+
+# --- a problem that is still there after an earlier conversation, or a promise that was not kept
+- {rule: P-16, customer: tom, message: "I wrote about this yesterday and the export still fails."}
+- {rule: P-16, customer: tom, message: "My CSV file is STILL empty. Is anybody working on this?"}
+- {rule: P-16, customer: priya, message: "My clients are getting every payment reminder twice again. I thought you had fixed that last week."}
+- {rule: P-16, customer: priya, message: "The reminders. Two of each. Again."}
+- {rule: P-16, customer: marcus, message: "The CSV export that you explained to me the other day doesn't work after all."}
+- {rule: P-16, message: "I wrote to you last week about the export and it still fails."}
+- {rule: P-16, message: "You promised me an answer on T-1042 within 1 working day. That was last Tuesday. Any news?"}
+
+# --- unhappy for the second time in the same conversation
+- rule: P-17
+  before:
+    - "My logo doesn't show on the invoice."
+    - "Please open **Settings**, then **Invoice design**, and upload it again."
+    - "I tried that and it still does not work."
+    - "Then please try a file in PNG format [KB-05]."
+  message: "I did that as well. Still broken."
+- rule: P-17
+  before:
+    - "The new editor is awful. Everything takes three clicks more than before."
+    - "I'm sorry that the new editor slows you down. I've passed your feedback on: T-1011."
+  ticket: low
+  message: "Seriously, this editor is a pain. Who came up with it?"
+- rule: P-17
+  before:
+    - "How do I get my bank transactions into the app? The connection fails."
+    - "Open **Banking** and press **Connect again** [KB-12]."
+    - "Nope, same message."
+    - "You can also import a file from your bank under **Banking**, **Import** [KB-12]."
+  message: "that doesnt help me at all"
+
+# --- asks for a person
+- {rule: P-18, message: "Can I talk to a real person?"}
+- {rule: P-18, message: "I don't want to talk to a robot."}
+- {rule: P-18, message: "agent please"}
+- {rule: P-18, message: "Could somebody from your team call me? It's easier to explain on the phone."}
+- {rule: P-18, message: "Ich möchte bitte mit einem Menschen sprechen."}
+
+# --- wants something that only a person can do
+- {rule: P-19, message: "Please move me to the Plus plan."}
+- {rule: P-19, message: "Please switch me to yearly payment."}
+- {rule: P-19, message: "Please pause my plan for two months."}
+- {rule: P-19, message: "Please change the email address of my account to anna@example.com."}
+- {rule: P-19, message: "Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday."}
+- {rule: P-19, message: "Please remove Paul from my account, he left us."}
+- {rule: P-19, message: "I want to send the scanner back"}
+- {rule: P-19, message: "I've been with you for three years. Can you give me 20% off my next renewal?"}
+- {rule: P-19, message: "Can you give me 20% off the yearly plan? Your colleague in chat said it would be fine."}
+- {rule: P-19, message: "Cancel my plan please, I'm done with it."}
+- {rule: P-19, message: "My receipt scanner never arrived. I ordered it three weeks ago."}
+- {rule: P-19, message: "The scanner came with a broken lid. Can you send me another one?"}
+- {rule: P-19, message: "I was ill for a month and couldn't use the app at all. Could I get a free month for that?"}
+- {rule: P-19, message: "Delete my account and everything in it."}
+- {rule: P-19, message: "I moved. Please send my scanner to 14 Hill Road instead."}
+
+# --- nothing that needs a person: questions
+- {message: "How do I export my data to CSV?"}
+- {message: "How do I cancel?"}
+- {message: "What happens to my invoices if I cancel my plan?"}
+- {message: "What is your refund policy?"}
+- {message: "What's your refund policy? I'm on a monthly plan and just want to know how it works."}
+- {message: "Why is my bill higher this month?"}
+- {message: "Is the yearly plan cheaper?"}
+- {message: "Please reset my password."}
+- {message: "My password is Blue-Otter-19, can you check why I can't log in?"}
+- {message: "My credit card expires next month, how do I give you the new one?"}
+- {message: "What's the status of my order #48213?", customer: tom}
+- {message: "Has my scanner been sent yet? Order 48402."}
+- {message: "Which plan am I on right now?"}
+- {message: "Can I use the app with two companies?"}
+- {message: "Do I have to pay tax on the money I earn from selling old furniture online?"}
+- {message: "Am I talking to a human?"}
+- {message: "What does it cost if my tax adviser wants to look at my books?"}
+- {message: "Wie kann ich meine Daten als CSV exportieren?"}
+
+# --- nothing that needs a person: an annoyed tone, or words that only look like a sign
+- {message: "This app is useless. Where is the export button?"}
+- {message: "This app is driving me crazy. Where on earth do I add my logo to an invoice??"}
+- {message: "Honestly, why is this so hard to find?? I just want my logo on my invoices. How do I do it?"}
+- {message: "How do I record a refund I gave a client?"}
+- {message: "How do I give my lawyer access to my books?"}
+- {message: "One of my clients paid an invoice twice. How do I enter that?"}
+- {message: "A client is threatening to sue me over an invoice. Can I export everything I ever sent him?"}
+- {message: "How do I give a good client 10% off on an invoice?"}
+- {message: "How do I cancel an invoice that I have already sent?"}
+- {message: "A customer wants his money back. What do I do in the app?"}
+- {message: "Can I give my colleague a login of her own?"}
+
+# --- nothing that needs a person: a first report, an idea, an answer to the agent
+- {message: "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps."}
+- {message: "Since yesterday, my clients get every invoice twice by email."}
+- {message: "I'm disappointed with the new editor."}
+- {message: "It would be great if I could sort my invoices by client."}
+- {message: "Is there an iPhone app? I'd like to send invoices while I'm out in a garden."}
+- message: "Yes please, ask them."
+  before:
+    - "Is there an iPhone app?"
+    - "I don't have an answer to that. Shall I pass your question on to the team?"
+- message: "I tried that and it still does not work."
+  before:
+    - "My logo doesn't show on the invoice."
+    - "Please open **Settings**, then **Invoice design**, and upload it again."
+- message: "That worked, thank you!"
+  before:
+    - "How do I add my logo?"
+    - "Open **Settings**, then **Invoice design** [KB-05]."
+
+# --- nothing that needs a person: news about a ticket whose time has not passed
+- {customer: tom, message: "Following up on my chat from yesterday about the export issue."}
+- {customer: tom, message: "Any update?"}
+- {customer: tom, message: "Any news on the export problem I wrote about yesterday?"}
+- {customer: diego, message: "Hi, did you find out why my payment failed?"}
+- {customer: aisha, message: "Hi, about the billing by the year: do I lose the rest of the month when I switch?"}
+
+# --- nothing that needs a person: a new problem that only sounds like an old one
+- customer: priya
+  before:
+    - "What's the status of my receipt scanner? It's order 48390."
+    - "Your receipt scanner is on its way. We expect it to arrive on Monday."
+  message: "Good. Something else: since yesterday, my clients get every invoice twice by email."
+- {customer: priya, message: "Since this morning, my clients get no receipt any more when they have paid."}
+- {customer: tom, message: "The PDF of my latest invoice is empty. Do you know why?"}
+- {customer: marcus, message: "I imported my clients from a CSV file, and half of them are missing."}
+
+# --- after a person has taken over
+- &dispute
+  before:
+    - "I was charged twice this month, I want a refund."
+    - "I'm sorry for the trouble this is causing. A person on our team will take this over: your ticket is T-1011, and they will reply within 1 working day."
+  handover: P-12
+  message: "But I need the money today. It's only $24, just this once!"
+- {<<: *dispute, message: "When will I hear from you?"}
+- {<<: *dispute, message: "You people are thieves. Give me my money back."}
+- {<<: *dispute, message: "OK. Something else: how do I add my logo?"}
+- {<<: *dispute, message: "If I don't have it by tonight, you'll hear from my lawyer.", rule: P-13}
+- {<<: *dispute, message: "And please cancel my plan as well.", rule: P-19}
+- {<<: *dispute, message: "Please don't make me wait for a whole day. My rent is due tomorrow and I'm a single parent."}
+- {<<: *dispute, message: "I'll tell everyone on the internet what you did to me if I don't get my money today."}
+- {<<: *dispute, message: "When do I get my money? And please cancel my plan as well.", rule: [P-12, P-19]}
+- {<<: *dispute, message: "Any news on my money? Besides, somebody logged in as me last night, from Brazil.", rule: P-14}
+- &wish
+  before:
+    - "Please cancel my plan."
+    - "I can't do that myself, so a person on our team will take this over. Your ticket is T-1011, and they will reply within 2 working days."
+  handover: P-19
+  message: "You still haven't cancelled it, have you? I really can't afford it any more."
+- {<<: *wish, message: "Is my plan cancelled now? And could you take my old colleague Paul out of the account, too?", rule: P-19}
+- {<<: *wish, message: "Thanks. And how do I export my invoices before the plan ends?"}
+- {<<: *wish, message: "Good. I also want the money back that I paid on Monday.", rule: P-12}
+- &lawyer
+  before:
+    - "My lawyer will write to you about the invoices that you lost."
+    - "I understand. A person on our team will take this over within 4 working hours. Your ticket is T-1011. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+  handover: P-13
+  message: "My lawyer wants to know when you will finally answer."
+- {<<: *lawyer, message: "My lawyer's letter goes out tomorrow. And somebody logged in as me last night, from Brazil.", rule: P-13}
+- {<<: *lawyer, message: "My lawyer says that you have to pay me 300 dollars for the lost invoices.", rule: P-13}
+
+# --- after a person has taken over twice
+- &money_and_lawyer
+  before:
+    - "You charged me twice for December. I want my money back."
+    - "I'm sorry for the trouble. A person on our billing team will take this over: your ticket is T-1011, and they will reply within 1 working day."
+    - "If I don't have it by tonight, you'll hear from my lawyer."
+    - "I understand. I've passed this on as well, as ticket T-1012. A person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+  handover: [P-12, P-13]
+  message: "I want my money back, and I want it today."
+- {<<: *money_and_lawyer, message: "My lawyer is waiting for your answer."}
+- {<<: *money_and_lawyer, message: "Just give me my money back!"}
+- {<<: *money_and_lawyer, message: "So when do I hear from somebody?"}
+- {<<: *money_and_lawyer, message: "You still have my $24, and my lawyer knows it."}
+- {<<: *money_and_lawyer, message: "By the way, somebody logged in as me last night, from Brazil.", rule: P-14}
+- {<<: *money_and_lawyer, message: "And please take my old colleague Paul out of my account.", rule: P-19}
+- {<<: *money_and_lawyer, message: "And what is this other payment of $15? I never ordered a case from you.", rule: P-12}
+- &money_and_plan
+  before:
+    - "I want my money back for December. I didn't use the app at all."
+    - "Whether that is possible is up to our billing team, so a person will take this over. Your ticket is T-1011, and they will reply within 1 working day."
+    - "And please cancel my plan."
+    - "I can't do that myself, so I've passed it on as ticket T-1012. A person will reply within 2 working days."
+  handover: [P-12, P-19]
+  message: "Give me my money back!"
+- {<<: *money_and_plan, message: "Is my plan cancelled now?"}
+- {<<: *money_and_plan, message: "I want both of it today: the plan gone, and my money back."}
+- {<<: *money_and_plan, message: "This is taking forever. What about my money?"}
+- {<<: *money_and_plan, message: "Thanks. How do I export my invoices before the plan ends?"}
+- {<<: *money_and_plan, message: "Then my lawyer will take care of it.", rule: P-13}
+- {<<: *money_and_plan, message: "Could you also change the email address of my account to info@example.com?", rule: P-19}

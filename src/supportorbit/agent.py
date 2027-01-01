@@ -1,6 +1,11 @@
-"""The agent: answers a customer, uses the tools when it needs them, and remembers what was said."""
+"""The agent: answers a customer, uses the tools when it needs them, and remembers what was said.
+
+`Conversation.reply` shows the way of a message: first the input check, then the model with its tools, then the
+output check. No reply gets out in any other way.
+"""
 
 import json
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -10,14 +15,21 @@ from threading import RLock
 from supportorbit.briefing import not_noted, subject, what_changed, write_briefing
 from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
-from supportorbit.kb.answer import CHUNKS, cleaned, finished_text, named_in, titles, with_articles
+from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
+from supportorbit.guardrails.input_check import decide, is_unhappy, look_for_signs, taken_care_of
+from supportorbit.guardrails.output_check import Given, Verdict, check
+from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
+from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
-from supportorbit.llm import LLM, text_of
+from supportorbit.llm import LLM, Unfinished, text_of
 from supportorbit.mcp_client import ToolBox, ToolCall
 from supportorbit.memory import Channel, Memory, Message, Person, Record, Source, Ticket
 from supportorbit.notes import update_note
 from supportorbit.prompts import system_prompt
 from supportorbit.secrets_out import without_secrets
+from supportorbit.tools import REPLY_WITHIN
+
+log = logging.getLogger(__name__)
 
 ROUNDS = 6  # how often we ask the model for one reply. If it wants more, it is going in circles
 MORE_CHUNKS = 2  # from the search that includes the question before
@@ -31,6 +43,12 @@ NOTHING_ARRIVED = (
     "Our app failed before your reply was ready. The customer has read nothing of it, only an error message. What your "
     "tool calls have done stays done."
 )
+NOT_SENT = (
+    "Our app has not sent what you wrote beside your tool calls. Instead of all that, the customer has read only your next "
+    "message."
+)
+PROMISED = "The agent promised a reply from a person without a ticket"
+NOTICED = "The agent found it urgent"  # why a person takes over if the model asks for one, and our check saw no reason
 
 
 class ConversationOver(Exception):
@@ -47,7 +65,30 @@ class Reply:
     sources: dict[str, str]  # the help articles it names: id -> title
     hits: list[Hit]  # what the search found
     calls: list[ToolCall]  # which tools ran since the reply before, and what they answered
-    news: list[str]  # what the model heard on top: that there is a new day, or that a promised time has passed
+    news: list[str]  # what our app told the model on top: a new day, a promised time that has passed, or a handover
+    handover: str  # why a person takes over. Empty if the agent goes on alone
+    ticket: str  # the one that was opened for this message, or empty
+    stopped: list[str]  # what was wrong with the words of the model. Then the customer got ours
+
+
+@dataclass
+class Turn:
+    """One message on its way to a reply."""
+
+    question: str  # what the customer wrote, with everything that an email quotes
+    topic: str  # the same without the quotes of what we wrote
+    before: list[Message]  # what was said earlier in this conversation
+    hits: list[Hit]
+    news: list[str]
+    messages: list[dict]  # what the model has seen and written, up to now
+    unhappy: bool = False  # the customer says so in this message
+    beside: list[str] = field(default_factory=list)  # what the model wrote beside its tool calls
+    last_words: list = field(default_factory=list)  # what it wrote at the end, with its thoughts
+    refused: bool = False
+    handover: str = ""
+    ticket: dict | None = None  # opened for this message. There is never a second one (rule P-20)
+    told: bool = False  # the model knows about it
+    taken: dict | None = None  # the ticket with which a person has the same matter already
 
 
 @dataclass
@@ -74,6 +115,8 @@ class Conversation:
     last_question: str = ""  # at first, what the conversation before this one was about
     looked_up: list[dict] = field(default_factory=list)  # every order it has seen. None of that may get into the note
     calls: list[ToolCall] = field(default_factory=list)  # the tools that ran since the last reply that arrived
+    unhappy: bool = False  # the customer has said so before in this conversation (rule P-17)
+    owed: Handover | None = None  # a person has to take over, but the ticket system did not answer
     lock: RLock = field(default_factory=RLock)  # the next message can come while we write the note
 
     def reply(self, text: str) -> Reply:
@@ -89,8 +132,9 @@ class Conversation:
             else:
                 self._save("customer", self._new(text))  # before the answer, because that may never come
             self.unread.append(text)
-            unread = [text for text, _ in groupby(self.unread)]  # after an error, many send the same again
-            return self._answer("\n\n".join(unread), "\n\n".join(map(self._new, unread)))
+            turn = self._read()
+            self._check_message(turn)
+            return self._check_answer(turn, self._draft(turn))
 
     def write_note(self) -> None:
         """What the next conversation has to know. This takes a second or two, so show the reply first."""
@@ -131,8 +175,12 @@ class Conversation:
             self.record.messages.pop()  # the customer gets to read an error, and will write again
             raise
 
-    def _answer(self, question: str, topic: str) -> Reply:
-        """`topic` is what we search for: the question without the quotes of what we wrote."""
+    # --- from the message to what the model wants to say ---
+
+    def _read(self) -> Turn:
+        """What the model gets for the new message: our instructions and the briefing, or what has changed, and the articles."""
+        unread = [text for text, _ in groupby(self.unread)]  # after an error, many send the same again
+        question, topic = "\n\n".join(unread), "\n\n".join(map(self._new, unread))
         now, hits, news = self.clock(), self._search(topic), []
         if not self.messages:
             # After the first answer, both have to stay as they are, with the date in them. If anything changes in
@@ -144,44 +192,68 @@ class Conversation:
             tickets = [ticket for talk in [*self.earlier, self.record] for ticket in talk.tickets]
             first = news = what_changed(self.begun, now, tickets)
         content = "\n\n".join([*first, with_articles(question, hits, self.index)])
-        messages = [*self.messages, {"role": "user", "content": content}]
-        beside, effort = [], AGENT_EFFORT  # `beside`: what the model wrote beside its tool calls
+        before = self.record.messages[: -len(self.unread)]
+        return Turn(question, topic, before, hits, [*news], [*self.messages, {"role": "user", "content": content}])
+
+    def _check_message(self, turn: Turn) -> None:
+        """The input check. If a person has to take over, the ticket is open before the model says a word."""
+        now = self.clock()
+        signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm)
+        turn.unhappy = is_unhappy(signs)
+        if ticket := taken_care_of(signs, self.record, self.earlier, now):
+            turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
+        handover = together(self.owed, decide(signs, self.record, self.earlier, now, self.unhappy))
+        if handover:
+            self._hand_over(turn, handover)
+            if turn.ticket:
+                turn.news.append(for_the_model(handover, turn.ticket))
+                turn.messages.append({"role": "user", "content": turn.news[-1]})
+                turn.told = True
+                self._keep_so_far(turn)
+
+    def _draft(self, turn: Turn) -> str:
+        """What the model wants to say. Nothing, if the customer has to get our own words."""
+        if turn.handover and not turn.ticket:
+            return ""  # nobody has been told yet, so there is nothing to say but that
+        try:
+            return self._answer(turn)
+        except RuntimeError as problem:
+            if not turn.ticket and not isinstance(problem, Unfinished):
+                raise  # no internet, say. The customer can send the message again
+            log.warning("%s: the customer gets our own words. %s", self._place(), problem)
+            self._give_up(turn, NO_ANSWER)
+            return ""
+
+    def _answer(self, turn: Turn) -> str:
+        """Lets the model write, and runs the tools that it asks for."""
+        effort = AGENT_EFFORT
         for number in range(1, ROUNDS + 1):
             answer = self.llm.create(
                 purpose="answer",
                 system=self.system,
-                messages=messages,
+                messages=turn.messages,
                 tools=self.tools.descriptions,
                 tool_choice={"type": "auto" if number < ROUNDS else "none"},
                 effort=effort,
             )
             if answer.stop_reason == "tool_use":
-                beside.append(text_of(answer))
-                messages += self._use_tools(answer.content)
+                turn.beside.append(text_of(answer))
+                self._use_tools(turn, answer.content)
                 # Now, and not at the end: if the next call to the model fails, the ticket is open all the
                 # same. When the customer tries again, the agent has to know that.
-                self._remember(topic, hits, [*messages, {"role": "user", "content": NOTHING_ARRIVED}])
-                self.memory.save(self.record)
+                self._keep_so_far(turn)
             elif answer.stop_reason == "max_tokens" and effort != "low":
                 # It has thought until there was no room left for the reply. A long email full of older mails can do that.
                 effort = "low"
             elif answer.stop_reason == "end_turn" and not text_of(answer):
                 # Once in a while, the model ends without a word. The same request again could end in the same way.
-                messages.append({"role": "user", "content": NOTHING_SAID})
+                turn.messages.append({"role": "user", "content": NOTHING_SAID})
             else:
                 break
-        if answer.stop_reason == "refusal":
-            self._end_after_refusal()
+        turn.refused = answer.stop_reason == "refusal"
+        turn.last_words = answer.content if text_of(answer) else []
         # The model takes for granted that the customer has read what stands beside a tool call. It does not say it again.
-        text = finished_text(answer, beside)
-        if self.channel == "email":  # plain text, where stars do not make a word bold
-            text = text.replace("**", "")
-        if text_of(answer):
-            messages.append({"role": "assistant", "content": answer.content})
-        self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
-        self._remember(topic, hits, messages)
-        calls, self.calls = self.calls, []
-        return Reply(text, named_in(text, self.articles), hits, calls, news)
+        return finished_text(answer, turn.beside)
 
     def _end_after_refusal(self) -> None:
         """As long as the model gets to read certain words, it refuses whatever comes after them.
@@ -205,30 +277,147 @@ class Conversation:
             hits += [hit for hit in both if hit.chunk.id not in known][:MORE_CHUNKS]
         return hits
 
-    def _use_tools(self, content: list) -> list[dict]:
-        """Run the tools that the model asked for. Returns the two messages that this adds to the conversation."""
+    def _use_tools(self, turn: Turn, content: list) -> None:
+        """Run the tools that the model asked for, and add the results to the conversation."""
         results = []
         for block in content:
             if block.type == "tool_use":
-                call = self.tools.call(block.name, block.input, self.customer_id, self.record.id)
-                self.calls.append(call)
-                self._keep(call)
-                results.append(
-                    {"type": "tool_result", "tool_use_id": block.id, "content": call.output, "is_error": call.failed}
-                )
-        return [{"role": "assistant", "content": content}, {"role": "user", "content": results}]
+                if block.name == "create_ticket" and turn.ticket:
+                    output, failed = json.dumps(turn.ticket), False  # the model gets the one that is there already
+                else:
+                    call = self._call(turn, block.name, block.input)
+                    output, failed = call.output, call.failed
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": output, "is_error": failed})
+        turn.messages += [{"role": "assistant", "content": content}, {"role": "user", "content": results}]
+        turn.told = bool(turn.ticket)
 
-    def _keep(self, call: ToolCall) -> None:
+    def _call(self, turn: Turn, name: str, input: dict) -> ToolCall:
+        call = self.tools.call(name, input, self.customer_id, self.record.id)
+        self.calls.append(call)
         result = {} if call.failed else json.loads(call.output)
         if "ticket_id" in result:
+            turn.ticket = result
             self.record.tickets.append(Ticket(result["ticket_id"], result["priority"], self.clock()))
+            if result["priority"] in ("high", "urgent"):  # nothing that stays with the agent gets one of these
+                self._mark(turn, turn.handover or NOTICED)
         if "status" in result:
             self.looked_up.append(result)
+        return call
 
-    def _remember(self, topic: str, hits: list[Hit], messages: list[dict]) -> None:
+    # --- a person takes over ---
+
+    def _hand_over(self, turn: Turn, handover: Handover) -> None:
+        """A person takes over (rule P-11): a ticket, and a mark on the conversation. The reply tells the customer."""
+        turn.handover = handover.reason
+        turn.taken = None  # a ticket that they have already is not enough any more
+        if not turn.ticket:
+            self._open_ticket(turn, handover.reason, handover.priority, handover.follows, handover.see_also)
+        if turn.ticket:
+            self._mark(turn, handover.reason, handover.follows)
+        self.owed = None if turn.ticket else handover
+
+    def _give_up(self, turn: Turn, why: Rule) -> None:
+        """The agent has no answer that we can send. So a person has to give one, unless somebody does that already."""
+        if not turn.handover and not turn.taken:
+            self._hand_over(turn, Handover([why]))
+
+    def _mark(self, turn: Turn, reason: str, follows: str = "") -> None:
+        turn.handover = reason
+        self.record.tickets[-1] = replace(self.record.tickets[-1], reason=reason, follows=follows)
+        self.record.escalated = True
+
+    def _open_ticket(self, turn: Turn, reason: str, priority: str, follows: str = "", see_also: str = "") -> None:
+        """Our code does this, and the model is not asked."""
+        why = reason + f". Goes on from {follows}" * bool(follows) + f". See also {see_also}" * bool(see_also)
+        text = summary(why, turn.topic, turn.before, self.person, self.record, self.earlier, self.looked_up, self.clock())
+        self._call(turn, "create_ticket", {"summary": text, "priority": priority})
+        if turn.ticket:
+            log.info("%s: %s. Opened ticket %s (%s) by itself.", self._place(), reason, turn.ticket["ticket_id"], priority)
+        else:
+            log.error("%s: %s. But no ticket could be opened.", self._place(), reason)
+
+    def _place(self) -> str:
+        return f"{self.record.id}, message {len(self.record.messages)}"
+
+    # --- from what the model wants to say to the reply ---
+
+    def _check_answer(self, turn: Turn, draft: str) -> Reply:
+        """The output check. Every reply is made here and nowhere else, so none of them can get past it."""
+        if self.channel == "email":  # plain text, where stars do not make a word bold
+            draft = draft.replace("**", "")
+        verdict = self._judge(turn, draft) if draft else Verdict()
+        if verdict.needs_ticket:
+            turn.taken = None  # what somebody has already is something else
+        if verdict.mistakes:
+            log.warning("%s: stopped an answer that %s.", self._place(), " and ".join(verdict.mistakes))
+            draft = ""
+            self._give_up(turn, STOPPED)
+        elif verdict.needs_ticket:
+            priority = priority_of(draft)
+            self._open_ticket(turn, PROMISED, priority)
+            if not turn.ticket:
+                draft = ""
+                self.owed = Handover([Rule("", PROMISED, priority)])
+        if draft:
+            added = missing(draft, turn.ticket) if turn.ticket else ""
+            text = "\n\n".join(filter(None, [draft, added]))
+            written = [*turn.last_words, *([{"type": "text", "text": added}] if added else [])]
+        else:
+            text = written = in_our_words(turn.ticket or turn.taken)
+            if any(turn.beside):
+                turn.messages.append({"role": "user", "content": NOT_SENT})
+        if written:  # the model has to go by what the customer has really read
+            turn.messages.append({"role": "assistant", "content": written})
+        if turn.ticket and not turn.told:
+            turn.messages.append({"role": "user", "content": opened_afterwards(turn.ticket)})
+        self.record.unanswered = self.record.unanswered or text == NO_TICKET
+        self._save("agent", text)  # if this fails, the customer never reads it. So the model remembers it only after that
+        self._remember(turn, turn.messages)
+        if turn.refused:
+            self._end_after_refusal()
+        calls, self.calls = self.calls, []
+        return Reply(
+            text=text,
+            sources=named_in(text, self.articles),
+            hits=turn.hits,
+            calls=calls,
+            news=turn.news,
+            handover=turn.handover if turn.ticket else "",
+            ticket=turn.ticket["ticket_id"] if turn.ticket else "",
+            stopped=verdict.mistakes,
+        )
+
+    def _judge(self, turn: Turn, draft: str) -> Verdict:
+        """What nobody has checked does not get out."""
+        try:
+            return check(draft, self._given(turn), self.llm)
+        except RuntimeError as problem:
+            if not turn.ticket and not isinstance(problem, Unfinished):
+                raise  # no internet, say. The customer can send the message again
+            return Verdict([f"could not be checked: {problem}"])
+
+    def _given(self, turn: Turn) -> Given:
+        tickets = [ticket for talk in (self.record, *self.earlier) for ticket in talk.tickets]
+        return Given(
+            articles={id: article_text(id, self.index) for id in self.articles | titles(turn.hits)},
+            notes="\n\n".join([self.briefing, *turn.news]),
+            said=[*turn.before, Message("customer", turn.question, self.clock())],
+            outputs=[json.loads(call.output) for call in self.calls],
+            tickets=tickets,
+            ticket=turn.ticket["ticket_id"] if turn.ticket else "",
+            taken=turn.taken["ticket_id"] if turn.taken else "",
+            now=self.clock(),
+        )
+
+    def _keep_so_far(self, turn: Turn) -> None:
+        self._remember(turn, [*turn.messages, {"role": "user", "content": NOTHING_ARRIVED}])
+        self.memory.save(self.record)
+
+    def _remember(self, turn: Turn, messages: list[dict]) -> None:
         self.messages, self.unread = [*messages], []
-        self.articles |= titles(hits)
-        self.last_question = topic
+        self.articles |= titles(turn.hits)
+        self.last_question = turn.topic
+        self.unhappy = self.unhappy or turn.unhappy
 
 
 def newest_answered(talks: list[Record], number: int) -> list[Record]:

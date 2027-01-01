@@ -12,7 +12,7 @@ import gradio as gr
 
 from supportorbit.agent import Conversation, ConversationOver, Reply
 from supportorbit.briefing import ENDED, day_of, what_we_know
-from supportorbit.config import secret
+from supportorbit.config import secret, show_log
 from supportorbit.desk import BadAddress, Desk, open_desk
 from supportorbit.kb.answer import UnusableMessage, titles
 from supportorbit.kb.index import IndexNotReady
@@ -228,7 +228,7 @@ def trace(reply: Reply, talk: Conversation) -> str:
             used(reply.calls),
             "**Earlier conversations that it knew about**",
             "\n".join(earlier) or "None.",
-            *(["**What has changed since this conversation began**", *map(as_text, reply.news)] if reply.news else []),
+            *(["**What our app told it**", *map(as_text, reply.news)] if reply.news else []),
             "**Help articles that it was given**",
             as_list(titles(reply.hits) | named),
         ]
@@ -257,6 +257,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Starts the chat page of the support agent.")
     parser.add_argument("--share", action="store_true", help="also make a public link, protected by the login in .env")
     share = parser.parse_args(argv).share
+    show_log()
     login = (secret("APP_USERNAME"), secret("APP_PASSWORD")) if share else None
     if login and not all(login):
         sys.exit("A public link needs a login. Fill in APP_USERNAME and APP_PASSWORD in .env first.")

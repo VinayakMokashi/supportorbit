@@ -27,3 +27,8 @@ date,step,what,model,input_tokens,output_tokens,cost_usd,running_total_usd
 2027-01-01,17,answer (67 calls),claude-haiku-5-5,511751,39753,0.054272,5.531858
 2027-01-01,17,case note (22 calls),claude-haiku-5-5,25851,3627,0.002708,5.534566
 2027-01-01,17,live test (20 calls),claude-haiku-5-5,52644,11931,0.006837,5.541403
+2027-01-01,18,input check (7139 calls),claude-haiku-5-5,14722856,463047,0.506698,6.048101
+2027-01-01,18,output check (2502 calls),claude-haiku-5-5,9879212,572066,0.920898,6.969000
+2027-01-01,18,answer (454 calls),claude-haiku-5-5,3445339,280333,0.347654,7.316654
+2027-01-01,18,case note (173 calls),claude-haiku-5-5,198373,26724,0.018936,7.335590
+2027-01-01,18,live test (8 calls),claude-haiku-5-5,22180,4859,0.003302,7.338892

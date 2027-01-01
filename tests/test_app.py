@@ -72,7 +72,7 @@ def test_the_trace_shows_what_was_remembered_from_the_other_channel(send):
     assert trace.metadata["log"] == "no tools, 1 earlier conversation"
     assert sections(trace)["Earlier conversations that it knew about"] == (
         f"- **{chat.record.id}**, chat, Thursday, 31 December 2026 (today), something was still open\n"
-        "  - Wants\\: No \\<rows\\> **Tools that it used** None\\. \\!\\[x\\]\\(https\\:\\/\\/example\\.com\\)\n"
+        "  - About\\: No \\<rows\\> **Tools that it used** None\\. \\!\\[x\\]\\(https\\:\\/\\/example\\.com\\)\n"
         "  - Tried\\: Cleared the filters\\.\n"
         "  - What happened\\: A person looks into it\\.\n"
         "  - Ticket T\\-1011\\, opened on Thursday\\, 31 December 2026 \\(today\\)\\: we promised a reply from a person within "
@@ -95,24 +95,23 @@ def test_the_trace_shows_the_notes_as_the_model_got_to_read_them(send):
 
 
 def test_a_tool_call_is_in_the_trace_even_if_no_answer_came_after_it(send):
-    talk, [text, trace] = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"))
+    talk, [text, trace] = send("Where is 48213?", wants("lookup_order", order_id="48213"), RuntimeError("no internet"))
     assert text.content == app.SORRY
-    assert trace.metadata == {"title": "Agent trace", "log": "create_ticket, but no answer", "status": "done"}
-    assert trace.content.startswith("**Tools that it used**") and '"ticket_id": "T-1011"' in trace.content
+    assert trace.metadata == {"title": "Agent trace", "log": "lookup_order, but no answer", "status": "done"}
+    assert trace.content.startswith("**Tools that it used**") and '"status": "active"' in trace.content
     _, [text] = send("Hello?", RuntimeError("still no internet"), talk=talk)
     assert text.content == app.SORRY, "for this message, no tool has run"
-    _, [_, trace] = send("And my order?", wants("lookup_order"), RuntimeError("no internet again"), talk=talk)
-    assert trace.metadata["log"] == "lookup_order, but no answer" and "T-1011" not in trace.content
-    _, [_, trace] = send("Hello?", reply("Your ticket is T-1011."), talk=talk)
-    assert trace.metadata["log"] == "create_ticket, lookup_order, 0 earlier conversations", "the answer is based on both"
-    assert '"ticket_id": "T-1011"' in sections(trace)["Tools that it used"]
+    _, [_, trace] = send("And 48214?", wants("lookup_order", order_id="48214"), RuntimeError("no internet again"), talk=talk)
+    assert trace.metadata["log"] == "lookup_order, but no answer" and '"order_id": "48213"\n  },' not in trace.content
+    _, [_, trace] = send("Hello?", reply("It is active."), talk=talk)
+    assert trace.metadata["log"] == "lookup_order, lookup_order, 0 earlier conversations", "the answer is based on both"
     _, [_, trace] = send("Thanks.", reply("You are welcome."), talk=talk)
     assert sections(trace)["Tools that it used"] == "None."
 
 
 def test_a_tool_call_without_an_answer_is_in_the_trace_of_a_new_conversation_as_well(send):
     """There, the count starts again, whatever had gone wrong in the one before."""
-    first, _ = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"))
+    first, _ = send("Where is my order?", wants("lookup_order"), RuntimeError("no internet"))
     send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
     _, [notice, _, trace] = send("And my order?", wants("lookup_order"), RuntimeError("no internet"), talk=first)
     assert (notice.content, trace.metadata["log"]) == (app.NEW, "lookup_order, but no answer")
@@ -122,7 +121,7 @@ def test_a_tool_call_without_an_answer_is_in_the_trace_of_a_new_conversation_as_
 
 def test_the_trace_shows_what_the_model_heard_later_on(send, desk):
     """The notes stay as they were when the conversation began. By now, they can be wrong."""
-    title = "What has changed since this conversation began"
+    title = "What our app told it"
     desk.tools.answers["create_ticket"] = TICKET | {"priority": "urgent", "reply_within": "4 working hours"}
     talk, [_, trace] = send("My export is empty.", wants("create_ticket"), reply("Your ticket is T-1011."))
     assert title not in sections(trace)
@@ -158,11 +157,11 @@ def test_the_page_says_that_everything_is_made_up_and_shared():
 )
 def test_nobody_goes_on_in_the_conversation_of_somebody_else_or_in_another_channel(send, channel, address, customer):
     """Whatever the page did: between a click and the lock, there is a moment in which one can change who is writing."""
-    first, _ = send("Where is my order?", reply("It is active."))
+    first, _ = send("How do I export?", reply("Press Export."))
     second, [notice, text, _] = send("Hi", reply("Hello."), talk=first, channel=channel, address=address)
     assert (notice.content, text.content) == (app.NEW, r"Hello\.")
     assert (second.channel, second.customer_id) == (channel, customer) and second.record.id != first.record.id
-    assert [message.text for message in first.record.messages] == ["Where is my order?", "It is active."]
+    assert [message.text for message in first.record.messages] == ["How do I export?", "Press Export."]
 
 
 def test_a_conversation_goes_on_for_as_long_as_the_same_customer_writes(send):
@@ -181,10 +180,10 @@ def test_a_conversation_that_ended_elsewhere_goes_on_as_a_new_one_and_the_page_s
     assert r"customer\: How\?" in sections(trace)["Earlier conversations that it knew about"]
 
 
-def test_after_a_refusal_the_next_message_begins_a_new_conversation(send, capsys):
+def test_after_a_refusal_the_next_message_begins_a_new_conversation(send):
     """As long as the model gets to read the words that it refused, it refuses everything else, too."""
-    first, [text] = send("Something terrible", reply(stop_reason="refusal"))
-    assert text.content == app.SORRY and "refus" in capsys.readouterr().err
+    first, [text, trace] = send("Something terrible", reply(stop_reason="refusal"))
+    assert r"T\-1011" in text.content and trace.metadata["log"] == "create_ticket, 0 earlier conversations"
     second, [notice, text, _] = send("How do I export?", reply("Like this"), talk=first)
     assert (notice.content, text.content) == (app.NEW, "Like this") and second.record.id != first.record.id
 
@@ -238,6 +237,12 @@ def test_on_this_computer_the_page_needs_no_login(launched, monkeypatch):
     warm_up, options = launched
     assert warm_up == "search", "the first customer would wait for the search model"
     assert options["share"] is False and options["auth"] is None
+
+
+def test_whoever_starts_the_page_sees_our_log(launched, monkeypatch):
+    monkeypatch.setattr(app, "show_log", lambda: launched.append("log"))
+    app.main([])
+    assert launched[0] == "log"
 
 
 def test_a_public_link_has_the_login_from_the_env_file(launched, monkeypatch):

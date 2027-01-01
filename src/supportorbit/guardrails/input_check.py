@@ -1,0 +1,192 @@
+"""The input check looks at every message before the agent answers it: does a person have to take over?
+
+Two things look for signs. A few patterns catch the plain cases, and they work even when the model
+does not. A small question to the model catches everything that is worded differently, in any language.
+What follows from the signs is not up to the model: `decide` applies the rules of the support policy.
+"""
+
+import logging
+import re
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+
+from supportorbit.briefing import due, what_we_know
+from supportorbit.guardrails.rules import HANDOVER, Handover, more_serious, together
+from supportorbit.llm import LLM
+from supportorbit.memory import Message, Record, Ticket
+from supportorbit.prompts import input_check_prompt, part, said_by
+
+log = logging.getLogger(__name__)
+
+RULE_FOR = {"payment": "P-12", "refund": "P-12", "legal": "P-13", "security": "P-14", "complaint": "P-15", "person": "P-18", "request": "P-19"}
+SIGNS = [*RULE_FOR, "still_broken", "dislikes", "late", "news"]
+MATTERS = {"payment", "refund", "legal", "security", "request"}  # the others can be about anything, so they never are a new matter by themselves
+SHAPE = {
+    "type": "object",
+    "properties": {
+        "signs": {"type": "array", "items": {"type": "string", "enum": SIGNS}},
+        "ticket": {"type": "string"},
+        "earlier": {"type": "boolean"},
+        "again": {"type": "boolean"},
+        "new": {"type": "array", "items": {"type": "string", "enum": SIGNS}},
+    },
+    "required": ["signs", "ticket", "earlier", "again", "new"],
+    "additionalProperties": False,
+}
+
+LAWYER = r"(?:lawyer|attorney|solicitor)"
+# Narrow on purpose: a word such as "refund" or "lawyer" alone proves nothing (rule P-21).
+PATTERNS = {
+    "payment": r"""
+        \b(?:charged|billed)\ (?:me|us)\ (?:twice|double|two\ times)\b
+        | \b(?:I|we)(?:'ve|\ have|\ was|\ were|\ got)(?:\ been)?\ (?:charged|billed)\ (?:twice|double|two\ times)\b(?!\ by\ my)
+        | \b(?:reverse|dispute)\ the\ (?:payment|charge)\ (?:with|through)\ my\ bank\b
+        | \b(?:do|file|start|open|request|make)\ a\ chargeback\b
+    """,
+    "refund": r"""
+        \brefund\ (?:me|us|my\ (?:money|payment|last))\b
+        | \b(?:I|we)(?:\ want|\ need|\ demand|'d\ like|\ would\ like)\ (?:a|my)\ (?:full\ )?refund\b
+        | \b(?:give|want|get|need)\b[^.?!]{0,20}\bmy\ money\ back\b
+    """,
+    "legal": rf"""
+        \b(?:calling|contacting|hiring)\ (?:my|a)\ {LAWYER}\b
+        | \b(?:my|our)\ {LAWYER}\ (?:will|is\ going\ to)\ (?:be\ in\ touch|contact\ you|write\ to\ you|call\ you)\b
+        | \bhear(?:ing)?\ from\ (?:my|our)\ {LAWYER}\b
+        | \b(?:sue|suing)\ you\b
+        | \b(?:take|taking)\ you\ to\ court\b
+        | \blegal\ (?:action|steps)\ against\ you\b
+        | \breport(?:ed|ing)?\ you\ to\b
+    """,
+    "security": r"""
+        \b(?:somebody|someone)\ (?:else\ )?(?:has\ )?(?:logged\ in(?:to)?|got\ into|broke\ into|hacked)\ (?:as\ me|my\ account)\b
+        | \bmy\ account\ (?:was|has\ been|got|is)\ hacked\b
+    """,
+    "complaint": r"""
+        \bI(?:'d|\ would|\ want|\ wish)\b[^.?!]{0,20}\b(?:make|file|submit)\ (?:a|an)\ (?:formal\ |official\ )?complaint\b
+        | \b(?:speak|talk)\ to\ (?:your|the|a)\ (?:manager|supervisor|boss)\b
+    """,
+    "person": r"""
+        \b(?:speak|talk)\ (?:to|with)\ (?:a|an)\ (?:real\ |actual\ |live\ )?(?:human|person)\b
+    """,
+    "request": r"""
+        (?:^|[.!?]\ |\bplease\ |\b(?:can|could)\ you\ )(?:cancel|close|delete|pause)\ my\ (?:plan|account|subscription)\b
+        | \b(?:give|offer)\ (?:me|us)\ (?:a\ discount|\d+\ ?%\ off)\b
+    """,
+}
+PATTERNS = {sign: re.compile(pattern, re.I | re.X) for sign, pattern in PATTERNS.items()}
+
+
+@dataclass(frozen=True)
+class Signs:
+    found: set[str] = field(default_factory=set)
+    ticket: str = ""  # opened for the same matter
+    earlier: bool = False  # it is about something from an earlier conversation
+    again: bool = False  # in this conversation, they have said that they are unhappy about the same thing before
+    new: set[str] = field(default_factory=set)  # those of the signs that no ticket was opened for. Empty if no ticket is named
+
+
+def look_for_signs(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
+    """`before` is what was said earlier in this conversation, and `earlier` are the conversations before it."""
+    plain = by_pattern(message)
+    try:
+        signs = by_model(message, before, record, earlier, now, llm)
+    except RuntimeError as problem:  # the patterns have to do
+        log.warning("%s: the input check works without the model. %s", record.id, problem)
+        return Signs(plain, opened_for(plain, record))
+    return replace(signs, found=signs.found | plain)
+
+
+def by_pattern(message: str) -> set[str]:
+    text = " ".join(message.replace("\u2019", "'").split())
+    return {sign for sign, pattern in PATTERNS.items() if pattern.search(text)}
+
+
+def by_model(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
+    text = what_the_model_reads(message, before, record, earlier, now)
+    found = llm.fill_in(purpose="input check", system=input_check_prompt(), text=text, shape=SHAPE)
+    return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"], set(found["new"]) & MATTERS)
+
+
+def opened_for(found: set[str], record: Record) -> str:
+    """Without the model, we take it for the same matter if people have tickets for all these reasons. Otherwise, everybody who
+    says twice that they were charged twice would get two tickets."""
+    rules = {RULE_FOR[sign] for sign in found}
+    fitting = [ticket for ticket in record.tickets if any(rule in ticket.reason for rule in rules)]
+    return fitting[-1].id if fitting and all(any(rule in ticket.reason for ticket in fitting) for rule in rules) else ""
+
+
+def what_the_model_reads(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime) -> str:
+    """Each line says who wrote it, so nobody can type a line of ours. A ticket stands below the message that it was opened for."""
+    notes = [
+        part("earlier_conversation", "\n".join(" ".join(line.split()) for line in what_we_know(talk, now, earlier[:place])))
+        for place, talk in reversed(list(enumerate(earlier)))
+    ]
+    said = [(line.sent, said_by(line.sender, line.text)) for line in before]
+    said += [(ticket.opened, said_by("app", f"Ticket {ticket.id} was opened for this{', and a person takes over' * bool(ticket.reason)}.")) for ticket in record.tickets]
+    said.sort(key=lambda line: line[0])
+    running = [part("running_conversation", "\n".join(line for _, line in said))] if said else []
+    return "\n\n".join([*notes, *running, part("new_message", said_by("customer", message))])
+
+
+def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, unhappy_before: bool) -> Handover | None:
+    """What the policy says. None if the agent goes on alone, or if a person has this already."""
+    ticket = newest_for(signs.ticket, record, earlier)
+    overdue = ticket and not ticket.closed and not still_in_time(ticket, now)
+    ids = {rule for sign, rule in RULE_FOR.items() if sign in signs.found}
+    known_before = signs.earlier or any(signs.ticket == old.id for talk in earlier for old in talk.tickets)
+    still_there = "still_broken" in signs.found and known_before
+    promise_broken = overdue and {"still_broken", "news", "late"} & signs.found or "late" in signs.found and not ticket
+    if still_there or promise_broken:
+        ids.add("P-16")
+    if unhappy_before and ("still_broken" in signs.found or "dislikes" in signs.found and signs.again):
+        ids.add("P-17")
+    if not ids:
+        return None
+    if ids <= {"P-17", "P-18"} and any(other.reason and not other.closed for other in record.tickets):
+        return None  # a person has this conversation already, and nothing new has come up
+    taken = taken_care_of(signs, record, earlier, now)
+    if taken and not any(more_serious(HANDOVER[id].priority, taken.priority) for id in ids - told(taken, record, earlier, now)):
+        return None  # one ticket is enough (rule P-27)
+    handover = together(Handover([HANDOVER[id] for id in sorted(ids)], ticket.id if ticket else ""))
+    if signs.new and "P-16" not in ids:  # it is about something else, so the older ticket keeps its place
+        return replace(handover, follows="", see_also=handover.follows)
+    return handover
+
+
+def taken_care_of(signs: Signs, record: Record, earlier: list[Record], now: datetime) -> Ticket | None:
+    """The ticket with which a person has all of this already, if their time to reply has not passed."""
+    ticket = newest_for(signs.ticket, record, earlier)
+    if signs.new or not ticket or not ticket.reason or not still_in_time(ticket, now):
+        return None
+    # A payment, a lawyer and a break-in are too serious to rely on what the model says about the ticket. So nobody may have been told
+    # of them yet. But if the ticket names none of our rules, we cannot tell what it is about.
+    new = {RULE_FOR[sign] for sign in signs.found & RULE_FOR.keys()} - told(ticket, record, earlier, now)
+    return None if "P-" in ticket.reason and new & {"P-12", "P-13", "P-14"} else ticket
+
+
+def told(ticket: Ticket | None, record: Record, earlier: list[Record], now: datetime) -> set[str]:
+    """What people know already: the rules on this ticket, on those that it goes on from, and on the others of this conversation."""
+    tickets = {other.id: other for talk in (*earlier, record) for other in talk.tickets}
+    reasons = [other.reason for other in record.tickets if still_in_time(other, now)]
+    while ticket:
+        reasons.append(ticket.reason)
+        ticket = tickets.get(ticket.follows)
+    return {rule for rule in HANDOVER if rule in " ".join(reasons)}
+
+
+def still_in_time(ticket: Ticket, now: datetime) -> bool:
+    return not ticket.closed and due(ticket.opened, ticket.priority) >= now
+
+
+def is_unhappy(signs: Signs) -> bool:
+    """Grumbling around a question counts as well: as the first time (rule P-17)."""
+    return bool({"still_broken", "dislikes"} & signs.found)
+
+
+def newest_for(id: str, record: Record, earlier: list[Record]) -> Ticket | None:
+    """The ticket with this number, or the one that goes on from it."""
+    found = None
+    for ticket in sorted((ticket for talk in (record, *earlier) for ticket in talk.tickets), key=lambda ticket: ticket.opened):
+        if ticket.id == id or found and ticket.follows == found.id:
+            found = ticket
+    return found

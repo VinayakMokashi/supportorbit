@@ -1,13 +1,11 @@
-"""From a question to an answer that names its sources."""
+"""What the model gets to read for a question, and what we read from its answer."""
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
-from datetime import date
 
 from supportorbit.kb.index import Hit, Index
-from supportorbit.llm import LLM, Message, text_of
-from supportorbit.prompts import said_by, system_prompt
+from supportorbit.llm import Message, Unfinished, text_of
+from supportorbit.prompts import said_by
 
 CHUNKS = 5  # with three, one of two questions in the same message often goes without its article
 LONGEST = 4000  # characters. We search for each sentence on its own, so a very long text would take many seconds
@@ -16,36 +14,10 @@ INTRO = (
     "Our search found these help articles for the message at the end. Some of them may have nothing to do with it. "
     "The customer cannot see them."
 )
-# Only for `answer_from_kb`, which has no tools. Article KB-12 promises that the assistant can look up orders.
-NO_LOOKUP = (
-    "You cannot look up orders in this conversation, even if an article says that you can. Do not offer it, and do "
-    "not ask for an order number. If the answer depends on an order, say that you cannot see it yourself, pass the "
-    "question on to the team, and say within what time a person replies."
-)
 
 
 class UnusableMessage(Exception):
     """There is nothing to answer. The text of the error is written for the customer."""
-
-
-@dataclass(frozen=True)
-class Answer:
-    text: str
-    sources: dict[str, str]  # the help articles it names: id -> title
-    hits: list[Hit]  # what the search found
-
-
-def answer_from_kb(question: str, index: Index, llm: LLM, today: date) -> Answer:
-    """Search the help articles and let the model answer from what the search found."""
-    question = cleaned(question)
-    hits = index.search(question, CHUNKS)
-    message = llm.create(
-        purpose="answer",
-        system=system_prompt(today),
-        messages=[{"role": "user", "content": f"{NO_LOOKUP}\n\n{with_articles(question, hits, index)}"}],
-    )
-    text = finished_text(message)
-    return Answer(text, named_in(text, titles(hits)), hits)
 
 
 def cleaned(question: str) -> str:
@@ -66,17 +38,20 @@ def with_articles(question: str, hits: list[Hit], index: Index) -> str:
     """
     parts = [INTRO]
     for id, title in dict.fromkeys((hit.chunk.article, hit.chunk.title) for hit in hits):
-        text = "\n\n".join(chunk.text for chunk in index.chunks if chunk.article == id)
-        parts.append(f'<article id="{id}" title="{title}">\n{text}\n</article>')
+        parts.append(f'<article id="{id}" title="{title}">\n{article_text(id, index)}\n</article>')
     message = said_by("customer", question.replace("<", "&lt;"))
     return "\n\n".join([*parts, f"<message>\n{message}\n</message>"])
+
+
+def article_text(id: str, index: Index) -> str:
+    return "\n\n".join(chunk.text for chunk in index.chunks if chunk.article == id)
 
 
 def finished_text(message: Message, before: Iterable[str] = ()) -> str:
     """What the customer reads. `before` is what the model wrote earlier in its turn, beside the tool calls."""
     text = "\n\n".join(filter(None, [*before, text_of(message)]))
     if message.stop_reason != "end_turn" or not text:
-        raise RuntimeError(f"The model did not finish its answer (stop reason: {message.stop_reason}).")
+        raise Unfinished(f"The model did not finish its answer (stop reason: {message.stop_reason}).")
     return text
 
 

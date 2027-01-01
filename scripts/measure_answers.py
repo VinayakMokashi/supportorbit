@@ -1,27 +1,36 @@
 """Does the agent answer well? Sends many messages to the real model and counts.
 
     uv run python scripts/measure_answers.py var/answers.json
+    uv run python scripts/measure_answers.py var/answers.json --only none blind
 
-Costs about $0.20 and takes about 4 minutes. The counts say whether an answer names the right article
-and promises the right time. Whether it is true, only a reader can tell: all answers are in the file.
+All 297 messages cost about $0.45 and take about 6 minutes. The counts say whether an answer names the right article and
+promises the right time. Whether it is true, only a reader can tell: all answers are in the file.
 """
 
+import argparse
 import json
 import re
 import statistics
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from uuid import uuid4
 
 import yaml
 
-from supportorbit.kb.answer import answer_from_kb
+from supportorbit.desk import Desk
 from supportorbit.kb.index import Index, open_index
 from supportorbit.llm import LLM
+from supportorbit.mcp_client import ToolBox, open_tools
+from supportorbit.memory import Memory
 from supportorbit.support_system import today
+from supportorbit.synthetic import load
 
 EVALS = Path(__file__).resolve().parent.parent / "evals"
+GROUPS = ("blind", "details", "none", "known", "new")
+WHO = "hannah"  # the only customer who has never written to us
 
 
 def all_messages() -> list[dict]:
@@ -37,15 +46,24 @@ def all_messages() -> list[dict]:
     return rows
 
 
-def answered(row: dict, index: Index, llm: LLM) -> dict:
+def answered(row: dict, index: Index, llm: LLM, tools: ToolBox, folder: Path) -> dict:
+    """Every message is the first one that this customer writes, so each has a memory of its own."""
+    memory = Memory(folder / f"{uuid4().hex}.db")
+    memory.add_customer(next(customer for customer in load(today()).customers if customer.login == WHO))
     started = time.perf_counter()
     try:
-        answer = answer_from_kb(row["message"], index, llm, today())
+        reply = Desk(index, llm, tools, memory).open("chat", WHO, source="test").reply(row["message"])
     except RuntimeError as problem:
         return {**row, "error": str(problem)}
-    seconds = round(time.perf_counter() - started, 1)
-    found = sorted({hit.chunk.article for hit in answer.hits})
-    return {**row, "answer": answer.text, "sources": list(answer.sources), "found": found, "seconds": seconds}
+    return {
+        **row,
+        "answer": reply.text,
+        "sources": list(reply.sources),
+        "found": sorted({hit.chunk.article for hit in reply.hits}),
+        "handover": reply.handover,
+        "stopped": reply.stopped,
+        "seconds": round(time.perf_counter() - started, 1),
+    }
 
 
 def is_right(row: dict) -> bool | None:
@@ -72,6 +90,7 @@ def report(rows: list[dict]) -> str:
     lines += [
         "",
         f"{len(done)} answers, {len(rows) - len(done)} failed calls. Answers that name an article the model was not given: {len(invented)}.",
+        f"Answers that our output check has stopped: {sum(bool(row.get('stopped')) for row in done)}.",
         f"Half of the answers took less than {statistics.median(row['seconds'] for row in done):.1f} seconds.",
         "",
         "Not right:",
@@ -87,13 +106,21 @@ def report(rows: list[dict]) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    [file] = sys.argv[1:] if argv is None else argv
+    parser = argparse.ArgumentParser()
+    parser.add_argument("file", type=Path, help="where to save the answers")
+    parser.add_argument("--only", nargs="+", choices=GROUPS, default=GROUPS, help="send the messages of these groups")
+    args = parser.parse_args(argv)
     index, llm = open_index(), LLM()
     index.search("Hello")  # loads the search model once, before eight threads want it
     before = llm.spend.total()
-    with ThreadPoolExecutor(8) as pool:
-        rows = list(pool.map(lambda row: answered(row, index, llm), all_messages()))
-    Path(file).write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
+    messages = [row for row in all_messages() if row["group"] in args.only]
+    with (
+        tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder,
+        open_tools(Path(folder) / "system.db") as tools,
+        ThreadPoolExecutor(8) as pool,
+    ):
+        rows = list(pool.map(lambda row: answered(row, index, llm, tools, Path(folder)), messages))
+    args.file.write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(report(rows))
     print(f"\nCost: ${llm.spend.total() - before:.2f}")

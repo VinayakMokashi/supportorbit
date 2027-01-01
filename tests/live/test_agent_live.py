@@ -6,23 +6,11 @@ from datetime import date
 
 import pytest
 
-from supportorbit.desk import open_desk
-from supportorbit.kb.index import build_index, open_index
 from supportorbit.support_system import today
 from supportorbit.synthetic import load
 
 pytestmark = pytest.mark.live
 EMAIL = {customer.login: customer.email for customer in load(today()).customers}
-
-
-@pytest.fixture(scope="module")
-def desk(tmp_path_factory):
-    folder = tmp_path_factory.mktemp("desk")
-    build_index(index_folder=folder / "index")
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr("supportorbit.desk.open_index", lambda: open_index(index_folder=folder / "index"))
-        with open_desk(system=folder / "system.db", memory=folder / "memory.db") as desk:
-            yield desk
 
 
 def test_an_order_question_and_then_a_problem_that_needs_a_ticket(desk):

@@ -14,6 +14,7 @@ import sqlite3
 import sys
 
 from supportorbit.agent import ConversationOver, Reply
+from supportorbit.config import show_log
 from supportorbit.desk import BadAddress, open_desk
 from supportorbit.kb.answer import UnusableMessage
 from supportorbit.kb.index import IndexNotReady
@@ -32,6 +33,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("messages", nargs="+", help="what they write")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
+    show_log()
     channel = "email" if "@" in args.sender else "chat"
     try:
         with open_desk() as desk:
