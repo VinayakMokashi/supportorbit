@@ -26,7 +26,7 @@ From the strongest protection to the weakest:
 | output check | Looks at every reply before the customer can read it. If something in it is wrong, the customer gets a fixed text of ours instead, and a person takes over | Step 18 |
 | prompt | The model is told what to do. Mostly, it does that | Step 3 |
 
-"Mostly" is the reason for this list. In Step 8, twelve difficult messages went to the agent four times each. With the prompt alone, 38 of the 48 answers promised the right time. So where something can go badly wrong, the prompt must not stand alone.
+"Mostly" is the reason for this list. In Step 8, twelve difficult messages went to the agent four times each. With the prompt alone, 38 of the 48 answers promised the right time. With the checks in front of it and behind it, it was 47. So where something can go badly wrong, the prompt must not stand alone. The checks are not perfect either: the [note on Step 18](steps/18-guardrail-layer.md#how-well-it-works) has the numbers.
 
 ## The way of a message
 
@@ -75,7 +75,8 @@ If the model refuses a message, cannot finish its reply or fails after a ticket 
 
 - **G-09:** the wish to talk to a person (P-18) has no eval case yet. It gets one in Step 25.
 - **G-05:** if the agent opens two tickets by itself in one turn, our system makes one of them, and what stood in the other is lost. Step 30 takes care of that.
-- **G-08:** once a person has taken over in a conversation, our code opens no ticket for "unhappy twice" (P-17) any more. If two answers about *another* problem do not help after that, only the prompt makes the agent open one.
+- **G-08:** once a person has taken over in a conversation, our code opens no ticket for "unhappy twice" (P-17) any more. If two answers about *another* problem do not help after that, only the prompt makes the agent open one. And if somebody with two open tickets writes "I've heard nothing", our code looks at the newer one. If only the older one is late, the agent has to notice that by itself.
+- **G-09:** the input check overlooks hints at a danger for the account, such as an unknown tablet in the list of devices. Step 30 takes care of that.
 - **G-17:** our code opens no second ticket if it knows that a person has the matter already. But it learns that from the model, which can be wrong. And the agent can still open a second one by itself. Under pressure, it sometimes does. A customer who keeps pushing after a handover gets a case in Step 19. In Step 30, our own code makes sure that there is only one ticket.
 - **G-19:** the page shows the lookups and the articles, but nothing saves them yet. That comes with the trace for the whole conversation in Step 24. The reason for a handover is on record since Step 18, with the ticket.
 - **G-20:** the support lead gets to see the rates in Step 29.
