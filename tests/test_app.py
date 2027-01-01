@@ -90,6 +90,7 @@ def test_the_trace_shows_the_notes_as_the_model_got_to_read_them(send):
     shown = [line.strip() for line in sections(trace)["Earlier conversations that it knew about"].splitlines() if line.startswith("  - ")]
     assert shown == [f"- {app.as_text(line)}" for notes in read for line in notes.splitlines()]
     assert len(read) == 2 and "does not know about this ticket" not in trace.content
+    assert trace.metadata["log"] == "no tools, 2 earlier conversations"
 
 
 @pytest.mark.parametrize("sign", string.punctuation.replace("*", ""))

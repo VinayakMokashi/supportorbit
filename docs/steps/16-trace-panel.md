@@ -1,6 +1,6 @@
 # Step 16: The whole agent on the page, with a trace
 
-Date: 2026-12-31. Spec task 16.
+Date: 2027-01-01. Spec task 16.
 
 ## What we built
 
@@ -10,31 +10,31 @@ Date: 2026-12-31. Spec task 16.
 - The **agent trace**, a box below every answer. It shows which tools ran, what went in and what came out, which earlier conversations the agent knew about, and which help articles it had.
 - Two buttons. "New session" ends the conversation and clears the screen. "End conversation" ends it and leaves the text where it is.
 - [photograph_app.py](../../scripts/photograph_app.py) can now play a whole story: some messages in the chat, then an email. The picture above is from there.
-- Eval case E33: a second question that only says "it" instead of naming the order.
+- Eval case E35: a second question that only says "it" instead of naming the order.
 
 The [evidence](../evidence/16-trace-panel/run.md) has two pictures with the real model.
 
 ## Why
 
-An answer does not tell you where it comes from. "Your order is on its way" reads the same whether the agent looked it up or made it up. "I see that you wrote yesterday" can be memory or a guess. The trace shows which one it was. It is for us, who build and check the agent. A real customer would not get to see it.
+An answer does not tell you where it comes from. "Your order is on its way" reads the same whether the agent looked it up or made it up. "You have two open tickets" can be memory or a guess. The trace shows which one it was. It is for us, who build and check the agent. A real customer would not get to see it.
 
 ## How it works
 
 **One message, three stages.** When you press Enter, the page does three things, one after the other:
 
-1. It shows your message at once and locks everything else, so nobody can change the customer while the agent is thinking.
+1. It shows your message at once and locks the other fields and buttons, so nobody can change the customer while the agent is thinking.
 2. It asks the agent, shows the answer with its trace, and unlocks the page.
 3. It lets the agent write its case note. That takes a second or two, and nobody has to wait for it.
 
-**Whose conversation is it?** Many people can have the page open at once. Gradio keeps a small store for each of them, called state. In there lies the running conversation. So two visitors never get each other's answers, even if both ask at the same moment.
+**Whose conversation is it?** Many people can have the page open at once. Gradio, the library that draws the page, keeps a small store for each of them, called state. The running conversation lies in there. So two visitors never get each other's answers, even if both ask at the same moment.
 
-**The trace is a record, not a story.** We do not ask the model what it did. It might leave something out, or invent something. The agent's own code writes down every tool call while it happens, and the page shows exactly that. The notes on earlier conversations are in the same words that the model got to read.
+**The trace is a record, not a story.** We do not ask the model what it did. It might leave something out, or invent something. The agent's own code writes down every tool call while it happens, and the page shows exactly that. The notes on earlier conversations are in the same words that the model got to read, and a test compares the two.
 
 **Who is writing stays fixed.** You can only change the customer or the channel between two conversations. Otherwise Priya could go on in a conversation that began as Tom's, and Tom's orders would be in it.
 
 **Text stays text.** Step 9 made sure that nothing in an answer can turn into a link, a picture or a program. The trace shows more of such text: what customers type ends up in tickets and notes, and from there on the page. So the same rule now holds for all of it. What a tool got and returned is written as JSON in a grey box. In JSON, a new line inside a text is written as `\n`. So a text cannot end the box early and pretend to be a part of the page.
 
-**If something fails,** the visitor gets a short apology, and we get the reason in the terminal. The conversation stays open, and the next message goes on in it. If only the note fails, the visitor does not notice anything.
+**If something fails,** the visitor gets a short apology, and we get the reason in the terminal. The conversation stays open, and the next message goes on in it. Some conversations are over, though: after a day of silence, after the model has refused a message, or because the same customer has started another one. Then the next message begins a new conversation by itself. If only the note fails, the visitor does not notice anything.
 
 ## How to run it
 
@@ -51,10 +51,12 @@ Try this: write something as Tom in the chat, press "New session", choose "Email
 
 ## What went wrong
 
+- **I built it before its turn.** The first version of this page is from the day before, when Step 13 was still in review. Vinayak noticed and stopped me, because the rule is one step at a time. When its turn came, parts of it no longer fitted: since Step 15, a conversation begins with the first message and can end without the visitor. A draft that waits gets old.
 - **The bin icon told half the truth.** In my first version, the small bin above the chat only cleared the screen. The agent still knew everything. So the next answer would have been based on a conversation that nobody could see any more. Now the bin does the same as "New session".
 - **A wrong test found something real.** The page suggests a question about an order. My test expected Priya's scanner, and the page suggested an older order of hers. The page did what I had written, and only my test was wrong. But a customer asks about the newest order, not about the oldest. So I changed the page and kept the test.
+- **A right page and a test that looked in the wrong place.** One test looked for the field "From" by its name and found a whole answer instead. Gradio gives every answer its full text as a name, for people who have the page read to them, and there was a "from" in it. Now the test looks for a text field with this name.
 - **Some tests failed only on a busy computer.** They waited five seconds for an answer, which is plenty when nothing else runs. With many programs at the same time, it was not enough. Now they wait up to 20 seconds, and that costs nothing, because a test goes on as soon as the answer is there. Another one failed because its port was taken. A port is the number under which a program can be reached, and the computer gives away the high ones to any program that asks. My tests now take theirs from a lower range.
-- **The model said no.** While I was taking the pictures, the monthly limit of the API account was reached, and every call was refused. The page did what it should: it showed the apology and wrote the reason into the terminal. But my picture script went on waiting for a trace, for a minute and a half. Now it stops at once and says why.
+- **The model said no.** When I took the first pictures, the monthly limit of the API account was reached, and every call was refused. The page did what it should: it showed the apology and wrote the reason into the terminal. But my picture script went on waiting for a trace, for a minute and a half. Now it stops at once and says why.
 
 ## Key terms
 
