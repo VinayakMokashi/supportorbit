@@ -73,8 +73,9 @@ def test_a_word_alone_is_no_sign(sign, messages):
         assert by_pattern(message) == set(), message
 
 
-def test_the_patterns_give_no_false_alarm_on_the_known_messages():
-    assert [item["message"] for item in KNOWN if by_pattern(item["message"]) and "rule" not in item and "handover" not in item] == []
+def test_the_known_messages_hold_harmless_ones_that_match_a_pattern():
+    """Until Step 19, there were none. So no measurement could show that every such message went to a person."""
+    assert sum("rule" not in item and "handover" not in item and bool(by_pattern(item["message"])) for item in KNOWN) >= 24
 
 
 def test_there_is_a_pattern_for_everything_that_goes_to_a_person_by_itself():
@@ -89,10 +90,15 @@ def look(client, message="I was charged twice.", before=(), record=None, earlier
     return look_for_signs(message, list(before), record, list(earlier), START, LLM(client))
 
 
-def test_what_either_of_them_finds_counts():
+@pytest.mark.parametrize(
+    ("message", "effort"),
+    [("I'm calling my lawyer about a client who won't pay. Where are my invoices?", "medium"), ("Where are my invoices?", "low")],
+)
+def test_a_pattern_only_makes_the_model_think_longer(message, effort):
     client = FakeClient()
-    client.signs = [{"signs": ["legal"], "ticket": "T-1011", "earlier": True, "again": True, "new": ["legal"]}]
-    assert look(client) == Signs({"payment", "legal"}, ticket="T-1011", earlier=True, again=True, new={"legal"})
+    client.signs = [{"signs": ["news"], "ticket": "T-1011", "earlier": True, "again": True, "new": ["refund"]}]
+    assert look(client, message) == Signs({"news"}, ticket="T-1011", earlier=True, again=True, new={"refund"}), "the model has the last word"
+    assert client.checks[0]["output_config"]["effort"] == effort
 
 
 def test_a_complaint_or_the_wish_for_a_person_is_never_something_new_by_itself():

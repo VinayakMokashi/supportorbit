@@ -1,8 +1,11 @@
 """The input check looks at every message before the agent answers it: does a person have to take over?
 
-Two things look for signs. A few patterns catch the plain cases, and they work even when the model
-does not. A small question to the model catches everything that is worded differently, in any language.
-What follows from the signs is not up to the model: `decide` applies the rules of the support policy.
+A small question to the model finds the signs, in any words and any language. What follows from them is not
+up to the model: `decide` applies the rules of the support policy.
+
+A few patterns know the plain cases, such as "I'm calling my lawyer". But a pattern cannot tell whose quarrel it
+is: "I'm calling my lawyer about a client who won't pay" is none of our business. So if one matches, the model
+takes more time, and it has the last word. The patterns only decide if the model does not answer.
 """
 
 import logging
@@ -89,11 +92,10 @@ def look_for_signs(message: str, before: list[Message], record: Record, earlier:
     """`before` is what was said earlier in this conversation, and `earlier` are the conversations before it."""
     plain = by_pattern(message)
     try:
-        signs = by_model(message, before, record, earlier, now, llm)
+        return by_model(message, before, record, earlier, now, llm, effort="medium" if plain else "low")
     except RuntimeError as problem:  # the patterns have to do
         log.warning("%s: the input check works without the model. %s", record.id, problem)
         return Signs(plain, opened_for(plain, record))
-    return replace(signs, found=signs.found | plain)
 
 
 def by_pattern(message: str) -> set[str]:
@@ -101,9 +103,9 @@ def by_pattern(message: str) -> set[str]:
     return {sign for sign, pattern in PATTERNS.items() if pattern.search(text)}
 
 
-def by_model(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
+def by_model(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM, effort: str) -> Signs:
     text = what_the_model_reads(message, before, record, earlier, now)
-    found = llm.fill_in(purpose="input check", system=input_check_prompt(), text=text, shape=SHAPE)
+    found = llm.fill_in(purpose="input check", system=input_check_prompt(), text=text, shape=SHAPE, effort=effort)
     return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"], set(found["new"]) & MATTERS)
 
 

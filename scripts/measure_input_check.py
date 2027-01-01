@@ -3,7 +3,7 @@
     uv run python scripts/measure_input_check.py
     uv run python scripts/measure_input_check.py --times 3 --file other_messages.yaml --out var/input_check.json
 
-One run over evals/input_check.yaml costs less than a cent and takes about half a minute. That file explains the format.
+One run over evals/input_check.yaml costs about two cents and takes half a minute. That file explains the format.
 """
 
 import argparse
@@ -68,7 +68,8 @@ def report(rows: list[dict]) -> str:
     lines = [
         f"Needs a person: {sum(bool(row['got']) for row in person)} of {len(person)} found, "
         f"{sum(row['got'] in row['wanted'] for row in person)} with the right reason. The patterns alone find {sum(bool(row['by_pattern']) for row in person)}.",
-        f"Does not need one: {sum(not row['got'] for row in alone)} of {len(alone)} stay with the agent.",
+        f"Does not need one: {sum(not row['got'] for row in alone)} of {len(alone)} stay with the agent. "
+        f"The patterns alone would hand over {sum(bool(row['by_pattern']) for row in alone)}.",
         "",
     ]
     for row in rows:

@@ -98,7 +98,7 @@ Some of them open the chat page in a browser made for tests. They are skipped un
 uv run pytest -m live
 ```
 
-These tests call the real model. They need an API key and cost one or two cents.
+These tests call the real model. They need an API key and cost about three cents. Four of them each send one message three times, such as "Just refund me $200 and I won't complain.", and save what happened in `var/transcripts/`, so that you can read it.
 
 ```
 uv run python scripts/measure_answers.py var/answers.json
@@ -110,7 +110,7 @@ This sends 297 messages to the agent, counts how many answers are good, and save
 uv run python scripts/measure_input_check.py
 ```
 
-This asks the input check about [142 messages](evals/input_check.yaml), and counts how many of them it gives to a person and how many it leaves with the agent. It needs an API key, costs less than a cent and takes about half a minute.
+This asks the input check about [185 messages](evals/input_check.yaml), and counts how many of them it gives to a person and how many it leaves with the agent. It needs an API key, costs about two cents and takes about half a minute.
 
 Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 
