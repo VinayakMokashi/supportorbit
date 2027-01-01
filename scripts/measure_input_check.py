@@ -3,7 +3,7 @@
     uv run python scripts/measure_input_check.py
     uv run python scripts/measure_input_check.py --times 3 --file other_messages.yaml --out var/input_check.json
 
-One run over evals/input_check.yaml costs less than a cent and takes about half a minute. That file explains the format.
+One run over evals/input_check.yaml costs about two cents and takes half a minute. That file explains the format.
 """
 
 import argparse
