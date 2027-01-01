@@ -9,6 +9,7 @@ import pytest
 from playwright.sync_api import Error, expect, sync_playwright
 
 import app
+from scripts import photograph_app
 from supportorbit.desk import open_desk
 from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
@@ -264,6 +265,35 @@ def test_nothing_can_be_changed_while_a_conversation_ends(open_page, button):
     assert talk.ended and talk.noted == 2
 
 
+@pytest.mark.parametrize("button", ["New session", "End conversation"])
+def test_a_button_pressed_right_after_a_message_does_not_get_in_the_way_of_its_answer(open_page, button):
+    """The lock needs a moment to get to the page. On a slow line, one can be faster."""
+    page, done = open_page(reply("Hello."), note(), reply("Press Export."), note(), reply("Bye."), note()), threading.Event()
+    send(page, "Hi", "Hello.")
+    create = page.model.create
+    page.model.create = lambda **request: done.wait(10) and create(**request)
+    slow_line = {"offline": False, "latency": 300, "downloadThroughput": -1, "uploadThroughput": -1}
+    page.context.new_cdp_session(page).send("Network.emulateNetworkConditions", slow_line)
+    page.get_by_placeholder("Type a message...").fill("How do I export?")
+    page.evaluate(
+        """async name => {
+            document.querySelector("#message .submit-button").click()
+            await new Promise(done => setTimeout(done, 100))
+            for (const button of document.querySelectorAll("button")) if (button.textContent.trim() === name) button.click()
+        }""",
+        button,
+    )
+    page.wait_for_timeout(2_000)  # so that the button has done what it does
+    for part in switches(page):
+        expect(part).to_be_disabled()
+    done.set()
+    expect(page.get_by_text("Press Export.")).to_be_visible()
+    send(page, "Thanks.", "Bye.")
+    expect(page.get_by_test_id("user")).to_have_text(["Hi", "How do I export?", "Thanks."])
+    [talk] = page.desk.memory.conversations("C-101", "live", 1)
+    assert [message.text for message in talk.messages[1::2]] == ["Hello.", "Press Export.", "Bye."]
+
+
 def test_a_click_on_an_example_sends_it_and_a_new_session_starts_again(open_page):
     page = open_page(reply("It is active."), note(), reply("Hello."), note())
     page.get_by_text("What's the status of my order #48377?").click()
@@ -279,6 +309,14 @@ def test_after_an_error_the_chat_goes_on(open_page):
     send(page, "Hello?", app.SORRY)
     send(page, "Hello again?", "It works again.")
     assert "secret detail" not in page.content()
+
+
+@pytest.mark.parametrize("tools", [[], [wants("create_ticket", summary="Every invoice goes out twice.", priority="normal")]])
+def test_the_script_for_pictures_stops_if_no_answer_comes(open_page, tools):
+    """Or the picture would show an apology."""
+    page = open_page(*tools, RuntimeError("no internet"), note())
+    with pytest.raises(SystemExit, match="did not answer"):
+        photograph_app.write(page, "My clients get every invoice twice.")
 
 
 # --- what the page shows, and what it does not -------------------------------

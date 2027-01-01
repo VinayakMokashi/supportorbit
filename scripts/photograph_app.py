@@ -40,7 +40,7 @@ def write(page: Page, message: str) -> None:
     box.fill(message)
     box.press("Enter")
     said.nth(before).wait_for(timeout=90_000)
-    if app.SORRY in said.last.inner_text():
+    if any(app.SORRY in text for text in said.all_inner_texts()[before:]):  # below it, there can be a trace
         sys.exit("The model did not answer. The reason stands above.")
 
 

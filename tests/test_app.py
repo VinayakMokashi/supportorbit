@@ -99,10 +99,25 @@ def test_a_tool_call_is_in_the_trace_even_if_no_answer_came_after_it(send):
     assert text.content == app.SORRY
     assert trace.metadata == {"title": "Agent trace", "log": "create_ticket, but no answer", "status": "done"}
     assert trace.content.startswith("**Tools that it used**") and '"ticket_id": "T-1011"' in trace.content
+    _, [text] = send("Hello?", RuntimeError("still no internet"), talk=talk)
+    assert text.content == app.SORRY, "for this message, no tool has run"
+    _, [_, trace] = send("And my order?", wants("lookup_order"), RuntimeError("no internet again"), talk=talk)
+    assert trace.metadata["log"] == "lookup_order, but no answer" and "T-1011" not in trace.content
     _, [_, trace] = send("Hello?", reply("Your ticket is T-1011."), talk=talk)
-    assert '"ticket_id": "T-1011"' in sections(trace)["Tools that it used"], "the answer is based on it"
+    assert trace.metadata["log"] == "create_ticket, lookup_order, 0 earlier conversations", "the answer is based on both"
+    assert '"ticket_id": "T-1011"' in sections(trace)["Tools that it used"]
     _, [_, trace] = send("Thanks.", reply("You are welcome."), talk=talk)
     assert sections(trace)["Tools that it used"] == "None."
+
+
+def test_a_tool_call_without_an_answer_is_in_the_trace_of_a_new_conversation_as_well(send):
+    """There, the count starts again, whatever had gone wrong in the one before."""
+    first, _ = send("My export is empty.", wants("create_ticket"), RuntimeError("no internet"))
+    send("Hello?", reply("Hi."), channel="email", address="tom.reyes@example.com")
+    _, [notice, _, trace] = send("And my order?", wants("lookup_order"), RuntimeError("no internet"), talk=first)
+    assert (notice.content, trace.metadata["log"]) == (app.NEW, "lookup_order, but no answer")
+    _, [notice, _, trace] = send("And mine?", wants("lookup_order"), RuntimeError("no internet"), talk=first, address="priya")
+    assert (notice.content, trace.metadata["log"]) == (app.NEW, "lookup_order, but no answer")
 
 
 def test_the_trace_shows_what_the_model_heard_later_on(send, desk):

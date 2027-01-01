@@ -74,19 +74,25 @@ def page(desk: Desk) -> gr.Blocks:
 
     def answer(message: str, talk: Conversation | None, channel: Channel, login: str, sender: str, chat: list) -> tuple:
         talk, said = respond(message, talk, channel, login if channel == "chat" else sender, desk)
-        return talk, [*chat, *said], *switches(talk)
+        return talk, None, [*chat, *said], *switches(talk)
 
     # --- the buttons ---
+    # Right after a message, one can press them before the lock is there. But if a message is `waiting` for its answer,
+    # they do nothing. Otherwise, the page would be open while the agent works, and the answer could vanish.
 
     def lock() -> list[dict]:
         """First of all, because the end has to wait for the note. Until then, nobody should write or change anything."""
         return switches(None, busy=True)
 
-    def end(talk: Conversation | None, chat: list) -> tuple:
+    def end(talk: Conversation | None, waiting: str | None, chat: list) -> tuple | dict:
+        if waiting:
+            return gr.skip()
         noted(talk and talk.end)
         return None, [*chat, gr.ChatMessage(OVER)], *switches(None)
 
-    def start_again(talk: Conversation | None) -> tuple:
+    def start_again(talk: Conversation | None, waiting: str | None) -> tuple | dict:
+        if waiting:
+            return gr.skip()
         noted(talk and talk.end)
         return None, [], *switches(None)
 
@@ -126,11 +132,11 @@ def page(desk: Desk) -> gr.Blocks:
         quiet = {**private, "show_progress": "hidden"}
         for sent in (box.submit, chat.example_select(pick, None, box, **quiet).then):
             shown = sent(show, [box, talk, chat], [box, waiting, chat, *controls], **quiet)
-            answered = shown.then(answer, [waiting, talk, channel, login, sender, chat], [talk, chat, *controls], **private)
+            answered = shown.then(answer, [waiting, talk, channel, login, sender, chat], [talk, waiting, chat, *controls], **private)
             answered.then(None, js=WRITE_ON, **quiet)
             answered.then(lambda talk: noted(talk and talk.write_note), talk, None, **quiet)
-        new_button.click(lock, None, controls, **quiet).then(start_again, talk, [talk, chat, *controls], **quiet)
-        end_button.click(lock, None, controls, **quiet).then(end, [talk, chat], [talk, chat, *controls], **quiet)
+        new_button.click(lock, None, controls, **quiet).then(start_again, [talk, waiting], [talk, chat, *controls], **quiet)
+        end_button.click(lock, None, controls, **quiet).then(end, [talk, waiting, chat], [talk, chat, *controls], **quiet)
         login.change(lambda login: customers[login].email, login, sender, **quiet)
         gr.on([channel.change, login.change], other_sender, [channel, login], [chat, login, sender, orders], **quiet)
     return page
@@ -144,23 +150,23 @@ def respond(
     `before` is the one that was running. The message goes on in it only if the same customer writes in the same
     channel. The page locks these fields, but somebody can still change them in the moment before the lock is there.
     """
-    talk = before
+    talk, old = before, len(before.calls) if before else 0  # the old calls stand in the trace of an earlier apology
     try:
         new = desk.open(channel, address)
         if talk is None or (talk.customer_id, talk.channel) != (new.customer_id, new.channel):
-            talk = new
+            talk, old = new, 0
         try:
             said = as_messages(talk.reply(message), talk)
         except ConversationOver:  # they have started another one elsewhere, or were silent for a day, or the model refused
-            talk = new
+            talk, old = new, 0
             said = as_messages(talk.reply(message), talk)
     except (BadAddress, UnusableMessage) as problem:
         said = [gr.ChatMessage(as_text(str(problem)))]
     except Exception:  # no internet, no budget, a mistake of ours: the customer gets an answer, and we get the reason
         traceback.print_exc()
         said = [gr.ChatMessage(SORRY)]
-        if talk and talk.calls:  # what they have done stays done
-            said.append(trace_box(f"{names(talk.calls)}, but no answer", used(talk.calls)))
+        if talk and (calls := talk.calls[old:]):  # what they have done stays done
+            said.append(trace_box(f"{names(calls)}, but no answer", used(calls)))
     if not (talk and talk.record):
         return None, said
     return talk, [gr.ChatMessage(NEW), *said] if before and talk is not before else said

@@ -338,7 +338,7 @@ def test_the_model_knows_that_nobody_has_read_a_reply_that_could_not_be_saved(de
     full_disk(1)
     with pytest.raises(sqlite3.OperationalError):
         chat.reply("The export is broken.")
-    chat.reply("Hello?")
+    assert [call.name for call in chat.reply("Hello?").calls] == ["create_ticket"], "nobody has read about it yet"
     before = desk.model.requests[-1]["messages"][:-1]
     assert before[-1]["content"] == NOTHING_ARRIVED and "I've opened" not in str(before)
     [saved] = desk.memory.conversations(TOM, "live")
