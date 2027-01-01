@@ -11,6 +11,7 @@ import yaml
 from scripts import measure_cache
 from scripts.measure_cache import ASKED_BEFORE, PARTS, QUESTIONS, ask_again, main, measure, page, read, spread, watching
 from supportorbit.config import ROOT
+from supportorbit.kb.answer import INTRO
 from tests.fakes import reply
 
 GENERAL = {"general": True}
@@ -44,6 +45,7 @@ def test_each_question_is_asked_without_and_with_the_cache(few, tmp_path):
     assert [(row["round"], row["question"], row["asked"], row["cache"]) for row in rows] == [
         (turn, question, asked, cache) for turn in (1, 2) for question in QUESTIONS[:2] for asked, cache in (("first", "miss"), ("again", "hit"))
     ]
+    assert [len(few.memory.conversations(f"unverified: reader{number}@example.com", "test")) for number in range(1, 9)] == [1] * 8, "somebody else each time"
     for row in rows:
         took = {part: row[f"{part}_ms"] for part in PARTS}
         assert took["total"] == pytest.approx(sum(took.values()) - took["total"], abs=0.5), "nothing is counted twice, and nothing is left out"
@@ -104,13 +106,13 @@ def test_the_old_questions_are_asked_again_on_one_day(few, tmp_path):
 
 
 def test_nobody_has_a_past_that_came_later(few, tmp_path):
-    """Aisha had asked about a double payment before. Everybody else wrote to us for the first time."""
+    """Lena made a complaint only after her question about the logo. Aisha asked about a double payment before."""
     few.model.signs = [{}] * 5
     few.says(*[reply("Yes.")] * 5)
     list(ask_again(few, tmp_path))
-    first = [request["messages"][0]["content"] for request in few.model.requests]
-    assert ["two payments" in text or "twice" in text for text in first] == [False, False, True, True, False]
-    assert not any("How do I export" in text.split("<article")[0] for text in first), "the question itself is not in anybody's past"
+    known = [request["messages"][0]["content"].partition(INTRO)[0] for request in few.model.requests]
+    assert ["the first conversation that we have on record" in text for text in known] == [True, True, False, False, True]
+    assert "T-1003" in known[2] and "yearly" not in known[2], "only the double payment, and not the question itself"
 
 
 def test_we_only_ask_general_questions():
