@@ -18,8 +18,8 @@ from supportorbit.prompts import system_prompt
 
 FOR_EVERYBODY = (
     "From our app, not from the customer: this is a general question, and everybody who asks it gets this answer of yours. So "
-    "you do not know who is writing. Answer from the help articles alone, and say nothing about an account, an order, a "
-    "ticket or an earlier conversation."
+    "you do not know who is writing. Use no name, even if there is one in the message. Answer from the help articles alone, "
+    "and say nothing about an account, an order, a ticket or an earlier conversation."
 )
 NUMBER = re.compile(r"\d\d ?\d{3}|\bT-\d", re.I)  # of an order or a ticket
 

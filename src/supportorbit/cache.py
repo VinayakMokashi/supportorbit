@@ -66,13 +66,13 @@ class Cache:
 
 
 def same(question: str) -> str:
-    """Two questions count as the same one if only capitals, spaces or empty lines are different.
+    """Two questions count as the same one if only capitals, spaces, empty lines or the signs at the very end are different.
 
-    Everything else has to agree. Even a question mark changes what the search finds, because it cuts a message there and
-    at every new line.
+    Everything else has to agree. Inside a message, a question mark or a new line changes what the search finds, because it
+    cuts the message there.
     """
     lines = (" ".join(line.split()) for line in question.lower().split("\n"))
-    return "\n".join(filter(None, lines))
+    return "\n".join(filter(None, lines)).rstrip(" ?!.")
 
 
 def fingerprint(*parts: str | int) -> str:

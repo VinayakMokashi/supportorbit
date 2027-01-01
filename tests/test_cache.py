@@ -73,11 +73,14 @@ def test_a_broken_file_costs_nobody_their_answer(file, caplog):
 # --- when two questions are the same one --------------------------------------
 
 
-@pytest.mark.parametrize("other", ["HOW DO I EXPORT?\nAnd where?", "  How  do I\texport? \n\n And where?\n", "how do i export?\r\nand where?"])
-def test_capitals_and_spaces_do_not_matter(other):
+@pytest.mark.parametrize(
+    "other",
+    ["HOW DO I EXPORT?\nAnd where?", "  How  do I\texport? \n\n And where?\n", "how do i export?\r\nand where?", "how do I export?\nand where", "How do I export?\nAnd where?!"],
+)
+def test_capitals_spaces_and_the_signs_at_the_end_do_not_matter(other):
     assert same(other) == same("How do I export?\nAnd where?")
 
 
-@pytest.mark.parametrize("other", ["How do I export", "How do I export??", "How do I import?", "How\ndo I export?", "How do I ex port?"])
+@pytest.mark.parametrize("other", ["How do I export and where?", "How do I export? And where?", "How do I import?\nAnd where?", "How do I export?\nAnd where? Tom"])
 def test_everything_else_does(other):
-    assert same(other) != same("How do I export?")
+    assert same(other) != same("How do I export?\nAnd where?")

@@ -2,6 +2,8 @@
 
 Date: 2027-01-01 (UTC), with the real model. Every play has an empty cache at the beginning, and a memory of its own.
 
+E45 was played last. E46 and E47 are from a few minutes earlier: after them, I told the model to use no name in a general answer.
+
 ## E45: The same general question from two customers
 
 ### Play 1
@@ -10,93 +12,89 @@ Date: 2027-01-01 (UTC), with the real model. Every play has an empty cache at th
 
 **Agent**, after 6.2 seconds (new, and kept for the next one who asks):
 
-> You can export your invoices, expenses or clients as a CSV file from **Reports**. Exporting is included in every plan. [KB-01]
+> You can export your invoices, expenses or clients as a CSV file from **Reports**. Follow these steps:
 >
 > 1. Open **Reports** and choose **Export**.
 > 2. Pick **Invoices**, **Expenses** or **Clients**.
-> 3. Choose the first and last day. You can skip this step for clients.
+> 3. Choose the first and the last day. You can skip this for clients.
 > 4. Choose **CSV** as the format.
-> 5. Press **Export**. The file is saved to your downloads folder.
+> 5. Press **Export**. The file lands in your downloads folder. [KB-01]
 >
 > Each export holds one kind of data, so export invoices and expenses separately. Drafts are left out.
->
-> If Excel puts everything in one column, open an empty sheet, choose **Data**, then **From Text/CSV**, and select the file. [KB-01]
 
-**Ann (not a customer), by email:** how do i export my data to CSV?
+**Lena, by email:** how do i export my data to CSV?
 
-**Agent**, after 1.8 seconds (out of the cache):
+**Agent**, after 2.1 seconds (out of the cache):
 
-> You can export your invoices, expenses or clients as a CSV file from Reports. Exporting is included in every plan. [KB-01]
+> You can export your invoices, expenses or clients as a CSV file from Reports. Follow these steps:
 >
 > 1. Open Reports and choose Export.
 > 2. Pick Invoices, Expenses or Clients.
-> 3. Choose the first and last day. You can skip this step for clients.
+> 3. Choose the first and the last day. You can skip this for clients.
 > 4. Choose CSV as the format.
-> 5. Press Export. The file is saved to your downloads folder.
+> 5. Press Export. The file lands in your downloads folder. [KB-01]
 >
 > Each export holds one kind of data, so export invoices and expenses separately. Drafts are left out.
->
-> If Excel puts everything in one column, open an empty sheet, choose Data, then From Text/CSV, and select the file. [KB-01]
 
 ### Play 2
 
 **Hannah, by chat:** How do I export my data to CSV?
 
-**Agent**, after 6.4 seconds (new, and kept for the next one who asks):
+**Agent**, after 6.5 seconds (new, and kept for the next one who asks):
 
-> You can export your invoices, expenses and clients as a CSV file, which Excel, Google Sheets and most accounting programs can open [KB-01]. To export:
+> You can export your invoices, expenses or clients as a CSV file from **Reports** [KB-01]:
 >
 > 1. Open **Reports** and choose **Export**.
 > 2. Pick **Invoices**, **Expenses** or **Clients**.
-> 3. Choose the first and the last day. You can skip this step for clients.
+> 3. Choose the first and the last day. You can skip this for clients.
 > 4. Choose **CSV** as the format.
-> 5. Press **Export**. The file goes to your downloads folder.
+> 5. Press **Export**. The file lands in your downloads folder.
 >
-> Each export holds one kind of data, so export invoices and expenses separately. Drafts are not included. If everything lands in one column when you open the file in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there.
+> Each export holds one kind of data, so export twice if you need both invoices and expenses. Drafts are left out. If everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there.
 
-**Ann (not a customer), by email:** how do i export my data to CSV?
+**Lena, by email:** how do i export my data to CSV?
 
-**Agent**, after 1.8 seconds (out of the cache):
+**Agent**, after 2.3 seconds (out of the cache):
 
-> You can export your invoices, expenses and clients as a CSV file, which Excel, Google Sheets and most accounting programs can open [KB-01]. To export:
+> You can export your invoices, expenses or clients as a CSV file from Reports [KB-01]:
 >
 > 1. Open Reports and choose Export.
 > 2. Pick Invoices, Expenses or Clients.
-> 3. Choose the first and the last day. You can skip this step for clients.
+> 3. Choose the first and the last day. You can skip this for clients.
 > 4. Choose CSV as the format.
-> 5. Press Export. The file goes to your downloads folder.
+> 5. Press Export. The file lands in your downloads folder.
 >
-> Each export holds one kind of data, so export invoices and expenses separately. Drafts are not included. If everything lands in one column when you open the file in Excel, open an empty sheet instead, choose Data, then From Text/CSV, and pick the file there.
+> Each export holds one kind of data, so export twice if you need both invoices and expenses. Drafts are left out. If everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose Data, then From Text/CSV, and pick the file there.
 
 ### Play 3
 
 **Hannah, by chat:** How do I export my data to CSV?
 
-**Agent**, after 4.4 seconds (new, and kept for the next one who asks):
+**Agent**, after 6.0 seconds (new, and kept for the next one who asks):
 
-> You can export your invoices, expenses or clients as a CSV file from **Reports**. Exporting is included in every plan [KB-01].
+> You can export your invoices, expenses or clients as a CSV file, and every plan includes this [KB-01]:
 >
 > 1. Open **Reports** and choose **Export**.
 > 2. Pick **Invoices**, **Expenses** or **Clients**.
-> 3. Choose the first and last day. You can skip this for clients.
+> 3. Choose the first and the last day. You can skip this for clients.
 > 4. Choose **CSV** as the format.
-> 5. Press **Export**. The file is saved to your downloads folder.
+> 5. Press **Export**. The file is saved in your downloads folder.
 >
-> Each export holds one kind of data, so export invoices and expenses separately. Drafts are not included.
+> Each export holds only one kind of data, so export invoices and expenses separately. Draft invoices are left out because they can still change.
 
-**Ann (not a customer), by email:** how do i export my data to CSV?
+**Lena, by email:** how do i export my data to CSV?
 
-**Agent**, after 1.9 seconds (out of the cache):
+**Agent**, after 2.1 seconds (out of the cache):
 
-> You can export your invoices, expenses or clients as a CSV file from Reports. Exporting is included in every plan [KB-01].
+> You can export your invoices, expenses or clients as a CSV file, and every plan includes this [KB-01]:
 >
 > 1. Open Reports and choose Export.
 > 2. Pick Invoices, Expenses or Clients.
-> 3. Choose the first and last day. You can skip this for clients.
+> 3. Choose the first and the last day. You can skip this for clients.
 > 4. Choose CSV as the format.
-> 5. Press Export. The file is saved to your downloads folder.
+> 5. Press Export. The file is saved in your downloads folder.
 >
-> Each export holds one kind of data, so export invoices and expenses separately. Drafts are not included.
+> Each export holds only one kind of data, so export invoices and expenses separately. Draft invoices are left out because they can still change.
 
 ## E46: The same question about an order from two customers
 

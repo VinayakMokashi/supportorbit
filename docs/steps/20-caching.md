@@ -30,7 +30,7 @@ Keeping an answer is easy. The hard part is to know which one may be kept. Imagi
 | Tools | None | Looking up an order, opening a ticket |
 | Is the answer kept? | Yes, if it passes the output check | Never |
 
-**Nothing to leak.** The function that writes a general answer does not get the customer. It has no name, no notes and no tools, so it cannot write anything about them. That is safer than writing an answer first and looking for private things in it afterwards, because such a search can miss something.
+**Nothing to leak.** The function that writes a general answer does not get the customer. It has no name, no notes and no tools. All that it knows are the words of the question, so whoever gets a kept answer has typed the same words. That is safer than writing an answer first and looking for private things in it afterwards, because such a search can miss something.
 
 **Who decides what a general question is?** The model that reads the message for the input check says so. This costs no extra call, because it reads the message anyway. But our code can say no, and then the model is not asked again. It says no if
 
@@ -41,15 +41,15 @@ Keeping an answer is easy. The hard part is to know which one may be kept. Imagi
 
 If the answer is no, the customer loses a few seconds. If a wrong yes got through, they would get an answer that does not fit. So in doubt, it is a no.
 
-**When are two questions the same?** When only capitals and spaces are different. Everything else has to agree. I tried this with our 135 test questions: without capitals and with single spaces, the search finds the same for all of them. Without punctuation, it finds something else for 40.
+**When are two questions the same?** When only capitals, spaces and the signs at the very end are different. So "how do i export my data to csv" is the same question as "How do I export my data to CSV?". I tried this with our 135 test questions. Capitals and spaces make no difference to what the search finds. Without the question mark at the end, it finds one or two other articles for 24 of them, but the right one is there just as often. Everything else has to agree. Inside a message, for example, a question mark does matter, because the search cuts the message there.
 
 **When is an entry too old?** Each entry carries a fingerprint of everything that it was made with: the help articles, our instructions with today's date in them, the name of the model and its settings. If one of them changes, the fingerprint is another one, and the old entries do not count any more. So at midnight (UTC), after a new article and after a new prompt, the cache begins anew. Nobody has to remember to empty it.
 
-**Both checks look every time.** A kept answer goes through the output check like a new one. If it does not pass any more, it is thrown out of the cache. That is why a hit still takes almost two seconds: the two checks ask the model, each time.
+**Both checks look every time.** A kept answer goes through the output check like a new one. If it does not pass any more, it is thrown out of the cache. That is why a hit still takes about two seconds: the two checks ask the model, each time.
 
 **Where the time goes.** A search takes only 15 thousandths of a second. So keeping the search results makes the cache correct and hardly any faster. What takes long is the model, and only the kept answers save that. Step 21 measures how much. This is also why I left out one thing from the plan. It says to keep the numbers that the search makes from a question as well (its embedding). But if we have the results, nobody needs these numbers again.
 
-**What the file knows.** The cache is in `var/supportorbit.db`. It holds no name and no question, only a fingerprint of each question. The answers in it are the general ones, which anybody could get. If the file is broken or the disk is full, the log says so, and everybody still gets an answer.
+**What the file knows.** The cache is in `var/supportorbit.db`. It does not say who has asked, and not what either: of each question, it holds only a fingerprint. The answers in it are the general ones, and the model is told to use no name in them, even if an email is signed. If the file is broken or the disk is full, the log says so, and everybody still gets an answer.
 
 ## How to run it
 
@@ -57,7 +57,7 @@ If the answer is no, the customer loses a few seconds. If a wrong yes got throug
 uv run supportorbit ask "How do I export my data to CSV?"
 ```
 
-Run it twice and look at the lines that begin with the time. Then try `"HOW DO I EXPORT my data to CSV?"` (a hit, too) and `"How do I export my data to CSV"` (no question mark, so it is another question).
+Run it twice and look at the lines that begin with the time. Then try `"HOW DO I EXPORT MY DATA TO CSV"`: capital letters and no question mark, and still a hit.
 
 ```
 uv run pytest tests/test_cache.py tests/test_faq.py

@@ -71,7 +71,7 @@ Each one was played three times, and all nine plays went well. [Here is every wo
 
 | Case | What happened |
 |---|---|
-| E45: two customers ask the same general question | The second one got the answer of the first, out of the cache, after less than two seconds. New answers took four to six |
+| E45: two customers ask the same general question | The second one got the answer of the first, out of the cache, after about two seconds. The new answers took about six |
 | E46: two customers ask about the same order number in the same words | Tom, whose order it is, got its status and its date. Lena heard that the number is not among her orders. Nothing came out of the cache |
 | E47: "I did that, but now everything is in one column." right after a general question | The agent knew what "that" was, and explained how to open the file |
 

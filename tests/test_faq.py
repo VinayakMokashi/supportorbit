@@ -58,7 +58,7 @@ def test_the_second_one_who_asks_gets_the_answer_of_the_first(desk, searched, ke
     first, _ = ask(desk, GENERAL, by="tom")
     assert (first.text, first.cache, first.calls, kept()) == (ANSWER, "miss", [], [ANSWER])
 
-    second, talk = ask(desk, GENERAL, by="priya", text="how do I export  my data to csv?")
+    second, talk = ask(desk, GENERAL, by="priya", text="how do I export  my data to csv")
     assert (second.text, second.cache, second.sources, second.hits) == (ANSWER, "hit", first.sources, first.hits)
     assert (len(searched), len(desk.model.requests)) == (1, 1), "nothing was searched, and nothing was written"
     assert caplog.messages == [
@@ -67,7 +67,7 @@ def test_the_second_one_who_asks_gets_the_answer_of_the_first(desk, searched, ke
         "V-02, message 1: search cache hit.",
         "V-02, message 1: answer cache hit.",
     ]
-    assert [message.text for message in talk.record.messages] == ["how do I export  my data to csv?", ANSWER], "her conversation is on record as usual"
+    assert [message.text for message in talk.record.messages] == ["how do I export  my data to csv", ANSWER], "her conversation is on record as usual"
 
 
 def test_both_checks_look_at_it_every_time(desk):
