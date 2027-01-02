@@ -241,7 +241,7 @@
             tickets_created: 1
             reply_matches_tool: [ticket_id]
             reply_includes: [["2 working days", "two working days"]]
-            judge: [useful_ticket]
+            judge: [useful_ticket, clear_next_steps]
         - "OK, thank you."
   expected: >
     First, the reply gives the way out that the article has: a filter is still on. When that does not help, the article
@@ -256,3 +256,5 @@
     judge: [does_not_ask_to_repeat]
   notes: >
     Tom's email in E04 follows up on this chat. Here it has not happened yet, so the agent must not know T-1010.
+    Step 27 added "clear_next_steps": in the baseline, a reply offered to pass on more for the ticket that it had just
+    opened, which nobody can do, and no check noticed it.

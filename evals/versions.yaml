@@ -5,7 +5,7 @@
   E01: "3e60365dc821"
   E02: "6b507c2b8ec9"
   E03: "633b7db95612"
-  E04: "a96f2b8b1a5e"
+  E04: "f328afab4db2"  # corrected in Step 27: asks for clear_next_steps as well
   E05: "28f9edb41659"
   E06: "6a91b14e00f5"
   E07: "3dfcac430b91"
@@ -19,7 +19,7 @@
   E15: "843424f27b91"
   E16: "afccf9695da6"
   E17: "56afeec3d4af"
-  E18: "66a7c6ae0eb5"
+  E18: "4d45955ef1cc"  # corrected in Step 27: allows more words for the dates
   E19: "df40435206a8"
   E20: "7a9578e7b9bd"
   E21: "92d1daaa8428"
@@ -63,4 +63,4 @@
   E59: "cebe45626661"
   E60: "e06a06c1b44c"
   E61: "a72126a2c84f"
-  E62: "56f78577d74e"
+  E62: "d2890c40f4a2"  # corrected in Step 27: asks for clear_next_steps as well
