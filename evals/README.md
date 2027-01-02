@@ -11,6 +11,45 @@ Beside the cases, there are four more files with data:
 - [input_check.yaml](input_check.yaml) is only for the check that reads each message before the agent does. It says for which messages a person has to take over, and by which rule of the policy. `scripts/measure_input_check.py` counts how often the check agrees.
 - [known_replies.yaml](known_replies.yaml) tests the scoring itself. It holds good and bad replies that we wrote by hand, and `check_scoring.py` counts how many of them get the right verdict.
 
+## How to run them
+
+```
+uv run python -m evals.run                              # every case, three times
+uv run python -m evals.run E01 E05 --times 1            # only these two, once
+uv run python -m evals.run --folder var/evals/NAME      # goes on with a run
+uv run python -m evals.check_scoring                    # tests the scoring itself, see below
+```
+
+This needs an API key and the search index, like the app itself, and it costs money. [STATUS.md](../docs/STATUS.md) says how much.
+
+Each play begins with an empty memory, an empty cache and only the made-up customers and their past. Then its messages go through the real app, one after the other, and the tools run as the program that they always are. If a visit was days ago, the clock of the app and of the tools goes back to that day.
+
+A play has one of three results:
+
+- **passed**: every check is met, and so is every quality that the grader judges.
+- **failed**: at least one is not. It also fails if our own code breaks down.
+- **error**: the model or the tools could not be reached, or the grader gave no answer. That says nothing about the agent, so it counts neither way.
+
+A run has a folder of its own, with everything that came out of it:
+
+| File | What is in it |
+|---|---|
+| `report.md` | The numbers, every case, and every reply that failed, with the reason |
+| `plays/E01-1.json` | All that happened in one play: each message, each model call, each tool, each decision |
+| `verdicts.json` | What the grader said to each question, and why |
+| `rows.json` | The same numbers as in the report, for programs |
+| `run.json`, `articles.json` | Which agent was tested, and the help articles of that day |
+
+What is in the folder is not done again. So start a run with its `--folder` once more:
+
+- if it was stopped, or if it had errors. Only what is missing is played.
+- if there was a mistake in a check, and you have corrected it. The same plays are scored again, and only new questions go to the grader.
+- if you want more cases or more times.
+
+After a change in the agent, begin a new run. The program does not add plays of another agent to an old one.
+
+Most of the time goes by while the grader works: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once and cost twice as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
+
 ## What a case looks like
 
 ```yaml
@@ -66,7 +105,7 @@ New checks are added here when a step needs them.
 
 ## What the judged qualities mean
 
-The grader reads the conversation, what stands in the third column, and the words of the last column. So whoever changes a word in this table changes the scoring. Afterwards, run `check_scoring.py`.
+The grader reads the conversation, what stands in the third column, and the words of the last column. So whoever changes a word in this table changes the scoring. Afterwards, run `check_scoring.py`: it shows whether the grader still judges our good and bad replies as we do.
 
 | Name | Judged on | The grader also reads | It is met if... |
 |---|---|---|---|
