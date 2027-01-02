@@ -20,7 +20,7 @@ FILE = Path(__file__).with_name("versions.yaml")
 
 def mark(case: Case) -> str:
     """What a case does not use is left out, so a new kind of check only changes the cases that ask for it."""
-    return fingerprint(case.model_dump_json(include={"replays", "sessions", "checks"}, exclude_defaults=True))[:12]
+    return fingerprint(case.model_dump_json(include={"replays", "lookup_fails", "sessions", "checks"}, exclude_defaults=True))[:12]
 
 
 def versions() -> dict[int, dict[str, str]]:

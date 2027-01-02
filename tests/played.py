@@ -11,10 +11,11 @@ ASKED = {"kind": "model call", "status": "ok", "cost_usd": 0.001}
 NEW = {"id": "T-1011", "priority": "normal", "opened": "2027-01-02", "summary": "The export is empty."}
 
 
-def case(*sessions: dict, id: str = "E01", replays: str = "", **checks) -> Case:
+def case(*sessions: dict, id: str = "E01", replays: str = "", lookup_fails: str = "", **checks) -> Case:
     """One message by Tom in the chat, unless there are other visits. The checks are for the whole case."""
+    more = {name: value for name, value in {"replays": replays, "lookup_fails": lookup_fails}.items() if value}
     fields = {"id": id, "title": "A case", "policy": ["P-01"], "expected": "A good answer.", "checks": checks or {"escalated": False}}
-    return Case.model_validate(fields | ({"replays": replays} if replays else {}) | {"sessions": [*sessions] or [session("Hello")]})
+    return Case.model_validate(fields | more | {"sessions": [*sessions] or [session("Hello")]})
 
 
 def all_checks(case: Case) -> list[Checks]:

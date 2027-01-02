@@ -131,6 +131,7 @@ class Case(Strict):
     title: str = Field(min_length=1)
     sample_query: int | None = Field(None, ge=1, le=6)
     replays: str | None = Field(None, pattern=r"^V-\d\d$")  # a made-up conversation. Its customer writes the same words again
+    lookup_fails: Literal["down", "slow", "gone"] | None = None  # every time, and on purpose. `server_days_ago.py` says how
     policy: list[Annotated[str, Field(pattern=r"^P-\d\d$")]] = Field(min_length=1)
     sessions: list[Session] = Field(min_length=1)
     expected: str = Field(min_length=1)

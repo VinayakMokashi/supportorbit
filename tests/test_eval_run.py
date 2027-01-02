@@ -126,6 +126,7 @@ def test_after_a_change_in_what_the_customer_says_the_case_is_played_again(start
         (case(session("Hello", **{"from": "priya"})), False),
         (case(session("Hello", days_ago=1)), False),
         (case(replays="V-01"), False),
+        (case(lookup_fails="down"), False),
     ],
 )
 def test_the_story_is_what_the_customer_does_and_not_what_we_check(other, same):

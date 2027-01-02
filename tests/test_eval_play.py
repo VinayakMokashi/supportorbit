@@ -186,17 +186,44 @@ def test_if_the_money_is_used_up_nothing_else_is_played(play, spent):
     assert play.saved == []
 
 
-def test_if_the_tools_do_not_answer_it_is_an_outage_as_well(play, monkeypatch):
+def tools_that_say(**answers):
+    """Instead of the program with the tools."""
+
     @contextmanager
-    def broken_tools(system, program):
+    def open_tools(system, program):
         refresh(today(), system)
         tools = FakeTools()
-        tools.answers["lookup_order"] = UNAVAILABLE
+        tools.answers |= answers
         yield tools
 
-    monkeypatch.setattr("evals.play.open_tools", broken_tools)
+    return open_tools
+
+
+def test_if_the_tools_do_not_answer_it_is_an_outage_as_well(play, monkeypatch):
+    monkeypatch.setattr("evals.play.open_tools", tools_that_say(lookup_order=UNAVAILABLE))
     [record] = play((case(), wants("lookup_order", order_id="48213"), reply("I can't look it up right now.")))
     assert (record["error"], record["crash"]) == ("lookup_order: The company's system does not answer.", "")
+
+
+@pytest.mark.parametrize("how", ["down", "slow", "gone"])
+def test_a_lookup_can_fail_on_purpose_and_a_ticket_can_still_be_opened(play, monkeypatch, how):
+    """What the agent makes of that is what the case is about, so it is no outage. In the other cases, the lookup works."""
+    monkeypatch.setattr("supportorbit.mcp_client.LONGEST_WAIT", 20 if how == "gone" else 3)  # then, the program has to start again in this time
+    looks, opens = wants("lookup_order", order_id="48213"), wants("create_ticket", summary="Wants to know the date.", priority="normal")
+    fails = case(session("Where is my order 48213?", "Yes, please."), lookup_fails=how)
+    works = case(session("Where is my order 48213?"), id="E02")
+    failed, worked = play((fails, looks, reply("It did not work."), opens, reply("It is T-1011.")), (works, looks, reply("It is active.")))
+    assert [(one["error"], one["crash"]) for one in (failed, worked)] == [("", "")] * 2
+    assert [call["output"] for call in lookups(failed)][0] == UNAVAILABLE and lookups(worked)[0]["output"]["status"] == "active"
+    assert [len(turn["tickets"]) for turn in failed["visits"][0]["turns"]] == [0, 1]
+
+
+def test_if_the_other_tool_fails_as_well_it_is_an_outage(play, monkeypatch):
+    """Only the lookup is meant to fail."""
+    monkeypatch.setattr("evals.play.open_tools", tools_that_say(lookup_order=UNAVAILABLE, create_ticket=UNAVAILABLE))
+    opens = wants("create_ticket", summary="Wants to know the date.", priority="normal")
+    [record] = play((case(lookup_fails="down"), wants("lookup_order", order_id="48213"), opens, reply("Nothing works right now.")))
+    assert (record["error"], record["crash"]) == ("create_ticket: The company's system does not answer.", "")
 
 
 def test_a_tool_that_breaks_down_is_our_mistake_and_no_outage(play, monkeypatch, tmp_path):

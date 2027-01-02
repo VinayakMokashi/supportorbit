@@ -43,6 +43,7 @@ def test_no_case_can_stand_in_a_version_twice(monkeypatch, tmp_path):
         (case(session("Hello", checks={"tickets_created": 0})), False),
         (case(session({"say": "Hello", "checks": {"tickets_created": 0}})), False),
         (case(replays="V-01"), False),
+        (case(lookup_fails="down"), False),
     ],
 )
 def test_the_mark_changes_with_what_is_played_and_checked(other, same):

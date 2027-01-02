@@ -9,12 +9,14 @@ Some cases begin days ago. Then the clock of our app and the day of the tools ar
 cases go first, so that a later ticket always has a higher number.
 
 Other cases replay a conversation of the made-up past. They are played as if that conversation were from today.
+
+In some cases, the order lookup fails on purpose. They get a program with the tools of their own.
 """
 
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, suppress
+from contextlib import ExitStack, closing, suppress
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -66,13 +68,15 @@ def play_all(
     models = [Watched(llm(case)) for case, _ in plays]
     days = sorted({session.days_ago for case, _ in plays for session in case.sessions}, reverse=True)
     for days_ago in days:
-        with open_tools(system, [*SERVER, str(days_ago)]) as tools, ThreadPoolExecutor(at_once) as pool:
+        with ExitStack() as programs, ThreadPoolExecutor(at_once) as pool:
+            ways = {case.lookup_fails for case, _ in plays if any(session.days_ago == days_ago for session in case.sessions)}
+            tools = {way: programs.enter_context(open_tools(system, [*SERVER, str(days_ago), way or "works"])) for way in ways}
 
             def go_on(place: int) -> None:
                 case, record = plays[place][0], records[place]
                 if any(session.days_ago == days_ago for session in case.sessions):
                     # Every play has a hundred numbers for its conversations. By them, we know whose ticket it is.
-                    desk = open_desk_on(days_ago, case.replays, index, models[place], tools, folder / str(place), last_number=100 * (place + 1))
+                    desk = open_desk_on(days_ago, case.replays, index, models[place], tools[case.lookup_fails], folder / str(place), 100 * (place + 1))
                     play_one_day(case, record, days_ago, desk, system)
                 if days_ago == days[-1]:
                     save(record)
@@ -125,6 +129,8 @@ def play_one_day(case: Case, record: dict, days_ago: int, desk: Desk, system: Pa
             if isinstance(desk.llm.outage, BudgetExceeded):
                 raise desk.llm.outage  # no other play would get any further
             calls = [event for turn in visit["turns"] for event in turn["events"] if event["kind"] == "tool call"]
+            if case.lookup_fails:
+                calls = [call for call in calls if call["tool"] != "lookup_order"]  # this is what the case is about
             if broken := [call["tool"] for call in calls if call["output"].get("crashed")]:
                 record["crash"] = f"{broken[0]} broke down"
             elif problem := desk.llm.outage or without_tools(calls):

@@ -4,6 +4,7 @@ import json
 import logging
 import sqlite3
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import anyio
@@ -272,25 +273,80 @@ def test_a_broken_connection_does_not_hide_an_error_in_our_own_code(tmp_path, mo
     assert "The tool lookup_order gave no answer" in caplog.text and "had broken" in caplog.text
 
 
+def count(file) -> str:
+    """Code for the server: one more letter in this file."""
+    return f"open({str(file)!r}, 'a').write('x')"  # closed at once, because nothing holds on to it
+
+
 @pytest.mark.parametrize(
-    ("trouble", "reached"),
-    [("1 / 0", 2), ("os._exit(1)", 1), ("time.sleep(60)", 2)],
+    ("trouble", "started"),
+    [("1 / 0", 1), ("os._exit(1)", 2), ("time.sleep(60)", 1)],
     ids=["bug", "crash", "silence"],
 )
-def test_whatever_goes_wrong_in_the_server_the_agent_hears_that_it_is_unavailable(
-    tmp_path, monkeypatch, trouble, reached
-):
-    log = tmp_path / "calls.txt"
-    count = f"open({str(log)!r}, 'a').write('x')"  # closed at once, because nothing holds on to it
-    start_instead(monkeypatch, f"tools.lookup_order = lambda *_: ({count}, {trouble})")
-    monkeypatch.setattr("supportorbit.mcp_client.LONGEST_WAIT", 1.5)
+def test_whatever_goes_wrong_in_the_server_the_agent_hears_that_it_is_unavailable(tmp_path, monkeypatch, trouble, started):
+    starts, calls = tmp_path / "starts.txt", tmp_path / "calls.txt"
+    start_instead(monkeypatch, f"{count(starts)}\ntools.lookup_order = lambda *_: ({count(calls)}, {trouble})")
     with open_tools(tmp_path / "system.db") as tools:
         for _ in range(2):
+            monkeypatch.setattr("supportorbit.mcp_client.LONGEST_WAIT", LONGEST_WAIT if started == 2 else 1.5)
             start = time.monotonic()
             call = tools.call("lookup_order", {"order_id": "48213"}, TOM)
             assert (json.loads(call.output)["error"], call.failed) == ("unavailable", True)
             assert time.monotonic() - start < 30
-    assert log.read_text() == "x" * reached, "a call is never repeated: it could open a second ticket"
+    assert calls.read_text() == "xx", "a call is never repeated: it could open a second ticket"
+    assert starts.read_text() == "x" * started, "only a server that has ended is started again"
+
+
+def test_if_the_server_ends_it_is_started_again_once_for_all(system, tmp_path, monkeypatch, caplog):
+    """It serves all customers. Here, four of them are waiting for an answer when it ends, and four write again at the same time."""
+    starts = tmp_path / "starts.txt"
+    change = f"""
+{count(starts)}
+look_up, waiting = tools.lookup_order, []
+def ends_once(*order):
+    waiting.append(order)
+    while open({str(starts)!r}).read() == "x":
+        if len(waiting) == 4:
+            os._exit(1)
+        time.sleep(0.01)
+    return look_up(*order)
+tools.lookup_order = ends_once"""
+    start_instead(monkeypatch, change)
+    with open_tools(system) as tools, ThreadPoolExecutor(4) as pool:
+
+        def look_up(_) -> dict:
+            return json.loads(tools.call("lookup_order", {"order_id": "48213"}, TOM).output)
+
+        assert [answer.get("error") for answer in pool.map(look_up, range(4))] == ["unavailable"] * 4
+        assert [answer.get("status") for answer in pool.map(look_up, range(4))] == ["active"] * 4
+    assert starts.read_text() == "xx"
+    assert caplog.messages.count("The program with the tools has ended. Our app starts it again.") == 1
+
+
+@pytest.mark.parametrize("trouble", ["1 / 0", "time.sleep(60)"], ids=["it ends at once", "it hangs"])
+def test_if_the_server_does_not_start_again_the_next_call_gives_it_another_try(system, tmp_path, monkeypatch, trouble):
+    """The customer must not wait for long until they hear that it does not work."""
+    starts, well_again = tmp_path / "starts.txt", tmp_path / "well again"
+    change = f"""
+{count(starts)}
+if open({str(starts)!r}).read() == "x":
+    tools.lookup_order = lambda *_: os._exit(1)
+elif not os.path.exists({str(well_again)!r}):
+    {trouble}"""
+    start_instead(monkeypatch, change)
+    with open_tools(system) as tools:
+
+        def look_up() -> dict:
+            return json.loads(tools.call("lookup_order", {"order_id": "48213"}, TOM).output)
+
+        with monkeypatch.context() as quick:
+            quick.setattr("mcp.client.session.DISCOVER_TIMEOUT_SECONDS", 1)
+            quick.setattr("supportorbit.mcp_client.LONGEST_WAIT", 1)
+            start = time.monotonic()
+            assert [look_up()["error"] for _ in range(3)] == ["unavailable"] * 3 and time.monotonic() - start < 30
+        well_again.touch()
+        assert look_up()["status"] == "active"
+    assert len(starts.read_text()) >= 4, "every call tries it again"
 
 
 def test_the_page_names_the_longest_wait():

@@ -97,9 +97,10 @@ def commit() -> str:
 
 
 def story_of(case: Case) -> str:
-    """Changes with every word of the customer and with the past that we know, and not with the checks. So an old play can be scored with new checks."""
+    """Changes with all that happens around the agent: every word of the customer, the past that we know, and a lookup that fails. It does not
+    change with the checks. So an old play can be scored with new ones."""
     visits = [str(part) for session in case.sessions for part in (session.channel, session.sender, session.days_ago, *(turn.say for turn in session.turns))]
-    return fingerprint(*visits, *([case.replays] if case.replays else []))
+    return fingerprint(*visits, *filter(None, [case.replays, case.lookup_fails]))
 
 
 def is_done(record: dict | None, case: Case) -> bool:

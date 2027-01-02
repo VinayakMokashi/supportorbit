@@ -60,6 +60,7 @@ After the plays, you wait for the grader: all questions go in together at half t
   title: Short name for reports
   sample_query: 1              # only on E01 to E06, the six sample queries
   replays: V-11                # only if this is one of our made-up conversations, see below
+  lookup_fails: down           # only if the order lookup must not work, see below
   policy: [P-01]               # the support policy rules this case tests, at least one
   sessions:                    # one or more visits, in order
     - channel: chat            # chat or email
@@ -84,6 +85,18 @@ After the plays, you wait for the grader: all questions go in together at half t
 Our [synthetic data](../data/synthetic/README.md) holds eleven made-up conversations. Each of them is also a case, with the same words of the customer: E04 and E53 to E62. `replays` says which one it is.
 
 Such a play only knows what happened before that conversation. Otherwise, a first complaint would look like a repeated one. It is played as if the conversation were from today, and everything before it comes closer by as many days. So what happened the day before is still "yesterday".
+
+## A lookup that fails on purpose
+
+Some cases are about the moment when our own system does not work. `lookup_fails` says how every order lookup of the case fails. Opening a ticket works as always.
+
+| Word | What happens |
+|---|---|
+| `down` | The program with the tools cannot reach the company's system, and says so at once |
+| `slow` | The answer comes far too late. Our app waits for 20 seconds and then gives up |
+| `gone` | The program with the tools ends in the middle of the call. For the next call, our app starts it again |
+
+In all three, the agent hears the same: `unavailable`. So one of them is enough for a case, and `down` is the quickest. The other two have tests of their own. In such a case, a failed lookup does not count as an **error**, because the case is about what the agent makes of it.
 
 ## Frozen versions
 
