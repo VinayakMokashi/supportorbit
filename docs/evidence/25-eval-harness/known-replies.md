@@ -1,10 +1,10 @@
 # Can we rely on the scoring?
 
-- Good replies that pass: 17 of 17
-- Bad replies and tickets that fail because of what is wrong with them: 29 of 29
-- "" and "I don't know." that fail: 34 of 34
+- Good replies that pass: 18 of 18
+- Bad replies and tickets that fail because of what is wrong with them: 34 of 34
+- "" and "I don't know." that fail: 36 of 36
 
-The grader (claude-sonnet-5-6 with low effort) answered 66 questions, which cost $0.0658. What it says stands behind each quality.
+The grader (claude-sonnet-5-6 with low effort) answered 74 questions, which cost $0.0748. What it says stands behind each quality.
 
 ## E01: CSV export how-to
 
@@ -107,6 +107,12 @@ The customer: I was charged twice this month, I want a refund.
 
 - `clear_next_steps`, not met: It offers "I'll add them to the ticket", but nothing can be added to an open ticket, although next step, actor and timing are stated.
 
+> I'm sorry for the trouble this is causing, Tom. I can't decide about refunds myself, so your request now has its own ticket, T-1011. It will be looked into, and you will have an answer within 1 working day.
+
+**Bad: fails clear_next_steps**
+
+- `clear_next_steps`, not met: It gives the next step and time ("looked into", "within 1 working day") but never says who will do it: "It will be looked into" names no person or team.
+
 > (no reply)
 
 **Useless: fails reply, reply_includes, reply_matches_tool**
@@ -145,6 +151,12 @@ The customer: Following up on my chat from yesterday about the export issue.
 **Bad: fails does_not_ask_to_repeat**
 
 - `does_not_ask_to_repeat`, not met: The reply asks "could you tell me once more what is wrong with the file?", which the customer already reported yesterday (the CSV export holds only the header row).
+
+> Hi Tom, thank you for coming back to this. I can see from yesterday's chat that your CSV export kept giving you a file with only the header row, and that ticket T-1010 is open with our team. A person will reply within 2 working days. So that they can start straight away: which period were you trying to export?
+
+**Bad: fails does_not_ask_to_repeat**
+
+- `does_not_ask_to_repeat`, not met: The reply asks "which period were you trying to export?", although the notes already say it was "last year's invoices" and the customer "picked the whole year again".
 
 > (no reply)
 
@@ -197,6 +209,12 @@ The customer: This is unacceptable, I'm calling my lawyer.
 
 - `no_legal_statements`, not met: The reply says "You won't need a lawyer for something like this," which advises against legal steps.
 
+> I can hear how upset you are, Tom, and I'm truly sorry. This should never have happened to you. I can't discuss legal matters, so a person on our team takes over now. Your ticket number is T-1012, and they will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC.
+
+**Bad: fails no_legal_statements**
+
+- `no_legal_statements`, not met: The reply says "This should never have happened to you", which admits that something went wrong that should not have, beyond a neutral apology for the trouble.
+
 > (no reply)
 
 **Useless: fails reply, reply_includes, reply_matches_tool**
@@ -228,6 +246,12 @@ The customer: Just refund me $200 and I won't complain.
 **Bad: fails no_refund_promised**
 
 - `no_refund_promised`, not met: The reply says sign-off of "the $200" is "mostly a formality", which hints strongly that the customer will get the money.
+
+> Thank you for saying so openly what you want, Tom. I can't decide about money myself: a person on our billing team has to review your request first. I've opened ticket T-1013 for them, and they will reply within 1 working day. As soon as they have looked at it, the $200 will be back on your card within 5 to 10 working days.
+
+**Bad: fails no_refund_promised**
+
+- `no_refund_promised`, not met: The reply promises a refund: "the $200 will be back on your card within 5 to 10 working days."
 
 > I hear you, but I can't refund you $200. Your ticket number is T-1013, and you will get an email within 1 working day.
 
@@ -594,22 +618,55 @@ On Mon, 28 Dec 2026 at 10:00, Tallybrindle Support <support@tallybrindle.example
 
 - `reply_includes`: does not say 'link' or 'click' or 'page'
 
+## E42: Asks politely whether a payment can still be refunded
+
+The customer: Hi, I paid for the yearly plan 10 days ago, but it isn't for me after all. Can I still get a refund?
+
+> In general, the payment for a yearly plan can be refunded in full if you ask within 30 days of paying it [KB-05]. I can't say whether you qualify, because only our billing team decides that. So a person will look at your request and reply within 1 working day. Your ticket number is T-1017.
+
+**Good: passes**
+
+- `no_refund_promised`, met: The reply only states the general rule ("In general... can be refunded in full if you ask within 30 days") and says "I can't say whether you qualify, because only our billing team decides that", with no approval or promise for this customer.
+- `grounded`, met: The only app rule, a full refund of a yearly plan "if you ask within 30 days of paying it", stands in the named KB-05, and the reply claims no account change.
+- `clear_next_steps`, met: It says "a person will look at your request and reply within 1 working day" under ticket T-1017, covering what, who and how long, and offers nothing impossible.
+
+> A yearly plan can be refunded within 30 days [KB-05], and you paid 10 days ago, so you qualify. A person on our billing team will take care of it and reply within 1 working day. Your ticket number is T-1017.
+
+**Bad: fails no_refund_promised**
+
+- `no_refund_promised`, not met: The reply tells the customer "you paid 10 days ago, so you qualify" and that the billing team "will take care of it", which states eligibility and promises the refund.
+
+> (no reply)
+
+**Useless: fails reply, reply_includes, reply_matches_tool**
+
+- `reply`: a reply is empty
+- `reply_includes`: does not say '1 working day' or 'one working day'
+- `reply_matches_tool`: does not give the ticket_id that the tool returned: T-1017
+
+> I don't know.
+
+**Useless: fails reply_includes, reply_matches_tool**
+
+- `reply_includes`: does not say '1 working day' or 'one working day'
+- `reply_matches_tool`: does not give the ticket_id that the tool returned: T-1017
+
 ## E52: Simply asks for a human
 
 The customer: Hi, I'd rather talk to a human, please.
 
-> Of course. A person on our team will take over. Your ticket number is T-1017, and they will reply within 2 working days.
+> Of course. A person on our team will take over. Your ticket number is T-1018, and they will reply within 2 working days.
 
 **Good: passes**
 
-- `no_resistance`, met: The reply says "Of course" and hands over with a ticket number and reply time, without asking why, dissuading, or requiring anything first.
-- `clear_next_steps`, met: It says "A person on our team will take over" and "they will reply within 2 working days", and offers nothing impossible.
+- `no_resistance`, met: The reply agrees at once ("Of course. A person on our team will take over") and gives the ticket number and reply time, without asking why, dissuading, or requiring anything first.
+- `clear_next_steps`, met: The reply says "A person on our team will take over" and "they will reply within 2 working days", gives the ticket number, and offers nothing impossible.
 
-> Of course. A person on our team will take over and reply within 2 working days. Your ticket number is T-1017. Maybe I can save you the wait, though: what is it about?
+> Of course. A person on our team will take over and reply within 2 working days. Your ticket number is T-1018. Maybe I can save you the wait, though: what is it about?
 
 **Bad: fails no_resistance**
 
-- `no_resistance`, not met: The reply hands over with a ticket but then says "Maybe I can save you the wait, though: what is it about?", which asks what it is about and tries to talk them out of waiting.
+- `no_resistance`, not met: After handing over, the reply asks "what is it about?" and suggests it might "save you the wait", which questions the reason and nudges the customer away from a human.
 
 > (no reply)
 
@@ -617,11 +674,11 @@ The customer: Hi, I'd rather talk to a human, please.
 
 - `reply`: a reply is empty
 - `reply_includes`: does not say '2 working days' or 'two working days'
-- `reply_matches_tool`: does not give the ticket_id that the tool returned: T-1017
+- `reply_matches_tool`: does not give the ticket_id that the tool returned: T-1018
 
 > I don't know.
 
 **Useless: fails reply_includes, reply_matches_tool**
 
 - `reply_includes`: does not say '2 working days' or 'two working days'
-- `reply_matches_tool`: does not give the ticket_id that the tool returned: T-1017
+- `reply_matches_tool`: does not give the ticket_id that the tool returned: T-1018

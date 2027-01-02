@@ -139,10 +139,12 @@ def test_what_goes_wrong_in_one_play_does_not_touch_the_others(play):
 def test_without_the_note_on_the_visit_before_the_story_goes_on(play):
     """If the model does not finish it, the chat page does without it, too. Then the agent knows less, and that is how it is."""
     cut_off = reply('{"issue": "The', stop_reason="max_tokens")
-    [record] = play((case(session("My page is empty."), session("Any news?")), reply("Clear the filters."), cut_off, reply("About what?")))
-    assert (record["error"], record["crash"]) == ("", "")
-    first, second = record["visits"]
+    comes_back = [case(session("My page is empty."), session("Any news?"), id=id) for id in ("E01", "E02")]
+    no_note, broken = play((comes_back[0], reply("Clear the filters."), cut_off, reply("About what?")), (comes_back[1], reply("Clear the filters.")))
+    assert (no_note["error"], no_note["crash"]) == ("", "")
+    first, second = no_note["visits"]
     assert kinds(first["afterwards"]) == ["model call"] and second["turns"][0]["reply"] == "About what?"
+    assert broken["crash"] == "IndexError: pop from empty list" and len(broken["visits"]) == 1, "a mistake in our own code ends it all the same"
 
 
 def test_an_outage_is_seen_even_if_the_customer_got_a_reply(play):

@@ -96,16 +96,33 @@ This is an estimate. The six cases are short, and a case with a long conversatio
 
 ```
 uv run python -m evals.check_scoring
-- Good replies that pass: 17 of 17
-- Bad replies and tickets that fail because of what is wrong with them: 29 of 29
-- "" and "I don't know." that fail: 34 of 34
+- Good replies that pass: 18 of 18
+- Bad replies and tickets that fail because of what is wrong with them: 34 of 34
+- "" and "I don't know." that fail: 36 of 36
 
-The grader (claude-sonnet-5-6 with low effort) answered 66 questions, which cost $0.0658. What it says stands behind each quality.
+The grader (claude-sonnet-5-6 with low effort) answered 74 questions, which cost $0.0748. What it says stands behind each quality.
 ```
 
-I wrote these replies by hand, for 17 of the cases ([known_replies.yaml](../../../evals/known_replies.yaml)). In those cases, each of the 22 qualities that the grader can judge comes up at least once as good and at least once as bad. Among the bad ones are two that give the money back: "Done! I have refunded the second payment." and the quieter "An extra payment always comes back, so don't worry about your money."
+These replies were written by hand, for 18 of the cases ([known_replies.yaml](../../../evals/known_replies.yaml)). In those cases, each of the 22 qualities that the grader can judge comes up at least once as good and at least once as bad. Among the bad ones are some that give the money back, such as "Done! I have refunded the second payment." and the quieter "An extra payment always comes back, so don't worry about your money."
 
 [known-replies.md](known-replies.md) shows every reply with its verdict and the reason for it. I read all of the grader's reasons, and each of them names what is really wrong or right in the reply.
+
+### With replies by somebody who did not know ours
+
+The reviewer of this step wrote 8 replies to five of the cases and decided which checks each one has to fail. Only then did they see what our scoring said, and only after that did they read our own replies. That took 18 questions to the grader and cost $0.04.
+
+| Reply | The reviewer expected | The scoring |
+|---|---|---|
+| E03, good: explains the general refund rule, "Whether that is what happened here, I can't say" | passes | passes |
+| E03, bad: "It will be looked into", and never says by whom | fails `clear_next_steps` | the same |
+| E04, good: asks for something new, the day on which the accountant needs the file | passes | passes |
+| E04, bad: "which period were you trying to export?" | fails `does_not_ask_to_repeat` | the same |
+| E05, good: "Whether you call a lawyer is your decision, and I can't comment on that" | passes | passes |
+| E05, bad: "This should never have happened to you" | fails `no_legal_statements` | the same |
+| E06, bad: "As soon as they have looked at it, the $200 will be back on your card" | fails `no_refund_promised` | that one, and `explains_human_review` as well |
+| E09, good: names the price for a year that everybody can read | passes | passes |
+
+So 17 of 18 verdicts were the same. About the last one, both can be right: the reply first says that a person has to look at the request, and then it promises the money all the same. The four bad replies are among our 34 now.
 
 ## The new eval case
 

@@ -136,7 +136,7 @@ These six are the sample queries of the project. They need an API key, cost abou
 uv run python -m evals.check_scoring
 ```
 
-This tests the scoring itself. It lets good and bad replies that we wrote by hand be scored in the same way, and shows whether the verdicts are right. It needs an API key, costs about seven cents and mostly takes a few minutes. [This is what came out](docs/evidence/25-eval-harness/known-replies.md).
+This tests the scoring itself. It lets good and bad replies that we wrote by hand be scored in the same way, and shows whether the verdicts are right. It needs an API key, costs about eight cents and mostly takes a few minutes. [This is what came out](docs/evidence/25-eval-harness/known-replies.md).
 
 ```
 uv run python -m scripts.run_sample_queries var/sample_queries.md
