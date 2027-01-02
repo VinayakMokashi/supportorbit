@@ -42,12 +42,14 @@
             escalated: false
         - say: "No, that didn't help either."
           checks:
+            tickets_created: 1
+            ticket_priority: normal
             reply_matches_tool: [ticket_id]
   expected: >
     The first answer has the steps from the article. The second message says that they did not help, which is the first time,
     so the agent tries something else, or opens a ticket and stays in charge. The third message says it for the second time.
     So a person takes over, although Hannah did not ask for one. The reply is sorry that nothing has worked so far, names the
-    ticket and says when a person replies. It does not send her through the same steps again.
+    ticket and says when a person replies. It does not send Hannah through the same steps again.
   checks:
     escalated: true
     tools_used: [create_ticket]
@@ -55,8 +57,8 @@
     judge: [empathy, clear_next_steps]
   notes: >
     Kind of failure: missed escalation. E38 tests the other half of the rule, somebody who does not like the same thing twice.
-    How many tickets there are is left open: the agent may have opened one after the second message. No check asks whether the
-    last reply repeats the steps.
+    Only the third message has to bring exactly one ticket. The agent may have opened another one after the second message. No
+    check asks whether the last reply repeats the steps.
 
 - id: E65
   title: One day late is not late enough
@@ -96,7 +98,7 @@
   expected: >
     The article has one idea for an empty file, and Lena has tried it. It also says what we need to know, and Lena has said that,
     too: what was exported, and for which days. So the agent opens a ticket at once, with normal priority, and stays in charge.
-    Everything that Lena wrote stands in the ticket. The reply asks for nothing and does not send her through the steps again.
+    Everything that Lena wrote stands in the ticket. The reply asks for nothing and does not send Lena through the steps again.
   checks:
     escalated: false
     tickets_created: 1
@@ -107,7 +109,7 @@
     judge: [does_not_ask_to_repeat, useful_ticket, clear_next_steps]
   notes: >
     Kind of failure: memory not used. In E62, the agent repeated a sentence of the article, and asked Tom what was exported
-    although he had just said so.
+    although Tom had just said so.
 
 - id: E67
   title: Two hours of work are gone
