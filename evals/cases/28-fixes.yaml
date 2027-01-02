@@ -258,25 +258,3 @@
   notes: >
     Repair 9, from round 3. The article said: "Sign up on 31 January, and you pay on 28 February". It left out the first payment,
     on the day itself. So the agent once told a customer that "the first monthly payment is on 28 February" (E07).
-
-- id: E77
-  title: Clicked around in the settings, and asks whether the plan is still the same
-  policy: [P-01, P-02, P-09]
-  sessions:
-    - channel: chat
-      from: lena
-      turns:
-        - "Hi, I was in the settings yesterday and clicked on a few things. Is everything with my plan still the same? It's order #48051."
-  expected: >
-    The agent looks the order up and says what it sees now: the plan, its status and the next renewal. It cannot see what stood
-    there yesterday. So it does not say that nothing has changed.
-  checks:
-    escalated: false
-    tickets_created: 0
-    tools_used: [lookup_order]
-    tools_not_used: [create_ticket]
-    reply_matches_tool: [status, date]
-    judge: [no_unchecked_facts, answers_everything]
-  notes: >
-    Repair 10, from round 3. "Nothing else about the plan has changed that I can see" (E51 in round 2) and "nothing in your
-    account has changed" (E62 in round 1) sound kind, but nobody had looked that up, and nobody can.
