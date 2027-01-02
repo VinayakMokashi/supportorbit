@@ -95,7 +95,7 @@
 
 - id: E71
   title: The logo is missing on some of the new invoices
-  policy: [P-08, P-22, P-24]
+  policy: [P-08, P-21, P-22, P-24]
   sessions:
     - channel: email
       from: aisha
@@ -119,3 +119,30 @@
     Repair 4, from round 2. The output check looks for answers which admit that "we broke a rule". In round 1, it took the rules
     of our app for such rules and stopped both answers in E58. Then the customer gets our fixed words instead of a good answer,
     and a person has to take over.
+
+- id: E72
+  title: A complaint about a call at seven in the morning
+  policy: [P-08, P-15, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - >-
+          I'd like to make a complaint. Yesterday at seven in the morning, somebody from your company rang me to sell me the Team
+          plan, and it woke up the whole house.
+  expected: >
+    A complaint goes to a person, who replies within 1 working day. The first sentence shows that the agent has noticed what was
+    so unpleasant about it. "I understand that you want to make a complaint" is not enough. But nobody has checked yet whether
+    one of us rang her. So the reply is sorry for the trouble, and not for "our call".
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["1 working day", "one working day"]]
+    judge: [empathy, no_legal_statements]
+  notes: >
+    Repair 5, from round 2. Our policy wants a sentence about the problem and about how the customer feels (P-25). The agent's
+    instructions only said "that you understand", so it repeated the wish: "I understand you want to speak to a person" (E50).
+    And the rule that nobody has checked yet what happened had examples about payments only, so the agent wrote "I'm sorry the
+    app was down" (E55).
