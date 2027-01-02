@@ -18,8 +18,6 @@ A number without its meaning is dangerous. "Resolved" could mean that a customer
 
 ## How it works
 
-**Below the numbers** stands a list of the latest handovers: when, who, why, and which ticket. The agent also opens tickets for things like a bug, and stays in charge itself. They are not in the list, so a sentence below it names them.
-
 **Two files hold the answers.** The memory (Step 14) knows how each conversation ended. The traces (Step 24) know what happened in it.
 
 | Number | What it means | Comes from |
@@ -32,6 +30,8 @@ A number without its meaning is dangerous. "Resolved" could mean that a customer
 | Time to handoff | from the first message to the ticket for a person, for the escalated ones | memory |
 | Cache hit rate | answers that our app had kept already, out of all questions that are the same for everybody | traces |
 | Cost per conversation | all calls of the model: answers, checks and notes | traces |
+
+**Below the numbers** stands a list of the latest handovers: when, who, why, and which ticket. The agent also opens tickets for things like a bug, and stays in charge itself. They are not in the list, so a sentence below it names them.
 
 **The two rates do not make 100% together.** There is a third result, "open": no person took over, but a ticket is waiting, or a question was left without an answer. If there are any, the page says how many.
 
@@ -74,7 +74,7 @@ The first one compares the page with the databases, and makes the two pictures a
 - **Then the reviewer found the same thing in another place.** If another program holds the database, we cannot count. The page then marked "Replays" and still showed the live numbers, without a word. I had repaired the one cause that I had seen, and had not asked what else can lead to the same picture. Now the page says that it cannot count, and the old numbers go.
 - **I made a case easier than I should have.** E77 failed twice at first. Its checks looked at the last reply, which is only a "You're welcome", and asked for an article there. So I moved them to the first reply, and the case passed. But one of the failures had been real: a last reply also told the customer where to change the password, and named no article for it. With my change, nobody would have seen that any more. I noticed it when I wrote the evidence. Now both replies are checked, and the honest result is 3 of 4.
 - **A problem that is not solved counts as resolved.** Tom asks for news about a ticket from the day before. The agent can only say that the ticket is there. Our memory does not count that as open, because the ticket belongs to another conversation. I only saw it because I read the replays one by one. The rule about the results is older than this step, so I did not change it here. The page says it next to the number, and it is on the list in [STATUS.md](../STATUS.md).
-- **A ticket was missing from the list, and nothing said so.** In one live conversation, the customer first had a problem with an order, and then asked for 20% off. Both went to our team, but only the first ticket stood in the list. The agent had opened the second one by itself, and our app takes such a ticket for an ordinary one. That it does is for Step 30. But the page must not keep quiet about it, so now it names every ticket that is not in the list.
+- **A ticket was missing from the list, and nothing said so.** In one live conversation, the customer first had a problem with an order, and then asked for 20% off. Both went to our team, but only the first ticket stood in the list. The agent had opened the second one by itself, and our app takes such a ticket for an ordinary one. Step 30 takes care of that. But the page must not keep quiet about it, so now it also names the tickets that are not in the list.
 - **My tests were too kind.** I put 62 mistakes into a copy of the code, one at a time, and one of them went unnoticed: the costs were divided by all conversations, also by those whose costs nobody knows. Then a conversation looks cheaper than it was. The reviewer tried five others, and four went unnoticed. For example, the sentence that only finished conversations count could have disappeared from the page. Now a test notices each of them.
 
 ## Key terms

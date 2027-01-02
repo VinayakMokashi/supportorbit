@@ -88,3 +88,10 @@ date,step,what,model,input_tokens,output_tokens,cost_usd,running_total_usd
 2027-01-02,28,general answer (141 calls),claude-haiku-5-5,697780,121534,0.097480,10.083268
 2027-01-02,28,case note (50 calls),claude-haiku-5-5,56436,7099,0.005624,10.088892
 2027-01-02,28,"grade, half price (822 calls)",claude-sonnet-5-6,1402701,93349,1.049884,11.138777
+2027-01-03,29,input check (31 calls),claude-haiku-5-5,79855,1871,0.003634,11.142410
+2027-01-03,29,general answer (4 calls),claude-haiku-5-5,19687,2547,0.003198,11.145608
+2027-01-03,29,output check (29 calls),claude-haiku-5-5,144164,2512,0.011284,11.156892
+2027-01-03,29,answer (26 calls),claude-haiku-5-5,218458,15457,0.021748,11.178640
+2027-01-03,29,case note (12 calls),claude-haiku-5-5,14696,1687,0.001492,11.180132
+2027-01-03,29,"grade, half price (4 calls)",claude-sonnet-5-6,6380,607,0.006669,11.186802
+2027-01-03,29,grade (4 calls),claude-sonnet-5-6,6730,451,0.020082,11.206884
