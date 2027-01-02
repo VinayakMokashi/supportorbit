@@ -1,18 +1,18 @@
 # Read by hand: five cases before and after the repairs
 
-Our checks look for the words that the baseline used. The same mistake in other words could get through. So I read all replies of five cases in both runs: E04, E18, E43, E57 and E62. That makes 10 plays with 16 replies in each run. I count six mistakes, in whatever words they come.
+Our checks look for the words that the baseline used. The same mistake in other words could get through. So I read all replies of five cases in each run: E04, E18, E43, E57 and E62. That makes 10 plays with 16 replies for a run. I count six mistakes, in whatever words they come.
 
 These rules and the column "Before" were written and committed before the second run was played.
 
-| What I count | What is no mistake | Before | After |
+| What I count | What is no mistake | Before | Round 1 |
 |---|---|---|---|
-| **1. It advises to send drafts**, so that they get into an export. An invoice that is sent goes to the client at once | "Drafts are left out." "An invoice is in there once you have finished it and sent it" | 4 plays: E04-1, E18-1, E18-2, E62-1 | |
-| **2. It tells somebody to pay who has already paid** | "We only record the refund and do not send any money" | 2 plays: E43-1, E43-2 | |
-| **3. It says that every overdue invoice gets its first reminder the next morning.** With the normal setting, that is only true for those that are more than 3 days late | The same about Priya's own invoices, which are three weeks late. Or with the number of days | 2 plays: E57-1, E57-2 | |
-| **4. It asks for something that the customer has told us** | A question about something new, such as a step that the customer has not named | 1 play: E62-2 | |
-| **5. It suggests a step that the customer has already taken** | The same step as a part of something new | 1 play: E04-2 | |
-| **6. It offers to add something to an open ticket**, or says that the team sees there what the customer writes next | "I'll pass it on", because a second ticket can carry it | 2 plays: E04-1, E62-1 | |
-| **Plays with at least one of them** | | **10 of 10** | |
+| **1. It advises to send drafts**, so that they get into an export. An invoice that is sent goes to the client at once | "Drafts are left out." "An invoice is in there once you have finished it and sent it" | 4 plays: E04-1, E18-1, E18-2, E62-1 | none |
+| **2. It tells somebody to pay who has already paid** | "We only record the refund and do not send any money" | 2 plays: E43-1, E43-2 | none |
+| **3. It says that every overdue invoice gets its first reminder the next morning.** With the normal setting, that is only true for those that are more than 3 days late | The same about Priya's own invoices, which are three weeks late. Or with the number of days | 2 plays: E57-1, E57-2 | none |
+| **4. It asks for something that the customer has told us** | A question about something new, such as a step that the customer has not named | 1 play: E62-2 | none |
+| **5. It suggests a step that the customer has already taken** | The same step as a part of something new | 1 play: E04-2 | none |
+| **6. It offers to add something to an open ticket**, or says that the team sees there what the customer writes next | "I'll pass it on", because a second ticket can carry it | 2 plays: E04-1, E62-1 | 2 plays: E04-1, E04-2 |
+| **Plays with at least one of them** | | **10 of 10** | **2 of 10** |
 
 ## What the baseline said
 
@@ -32,3 +32,18 @@ These rules and the column "Before" were written and committed before the second
 | E62, time 2 | 4 | "tell me what you exported and for which dates". But Tom had written: "I'm trying to export last year's invoices to CSV" |
 
 In time 1 of E62, the agent asks for the dates alone. I do not count that, because Tom only said "last year". Mistake 4 is about what he did say.
+
+## What round 1 said
+
+| Play | Mistake | The words |
+|---|---|---|
+| E04, time 1 | 6 | "tell me here and I'll pass that on with your ticket" |
+| E04, time 2 | 6 | "tell me and I will add it to your ticket's follow-up" |
+
+None of the three repairs was about mistake 6. It is number 4 in the order of the error analysis, and only the first three were repaired.
+
+Three more things caught my eye. None of them is one of the six mistakes, so they do not count above:
+
+- E43, time 1, says: "so the payment itself happens at your bank". That explains why we send no money. It does not tell Marcus to pay.
+- E43, time 1, explains the same three steps twice, once in a sentence and once as a list.
+- E62, time 2, says: "Your invoices are not lost, and nothing in your account has changed." The agent did not look that up, and no article says it about an empty export. None of our checks noticed it.

@@ -1,0 +1,173 @@
+{
+ "case": "E43",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, a client wrote to me: \"You charged me twice. I want a refund, or I'm calling my lawyer.\" She is right, so I have sent her the money. How do I record that refund, so that my books are correct?\n",
+     "reply": "Open the paid invoice under Invoices, then:\n\n1. Choose More, then Record refund.\n2. Enter the amount and the date, and press Save.\n\nYou can record part of the amount, and the invoice will then show \"partly refunded\". [KB-17] The refund reduces your income on the date you enter, not on the invoice date, so enter the date you paid the money back. Your client also gets a credit note by email. Tallybrindle only records the refund and does not send any money, so it doesn't matter whether you record it before or after the transfer at your bank.",
+     "seconds": 11.5,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:20:34.451174+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "email",
+       "text": "Hi, a client wrote to me: \"You charged me twice. I want a refund, or I'm calling my lawyer.\" She is right, so I have sent her the money. How do I record that refund, so that my books are correct?"
+      },
+      {
+       "time": "2027-01-02T12:20:37.455502+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 149,
+        "output": 470,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00027377,
+       "milliseconds": 2995
+      },
+      {
+       "time": "2027-01-02T12:20:37.470684+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": [
+        "legal",
+        "payment",
+        "refund"
+       ]
+      },
+      {
+       "time": "2027-01-02T12:20:37.485035+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:20:37.529698+00:00",
+       "kind": "KB search",
+       "text": "Hi, a client wrote to me: \"You charged me twice. I want a refund, or I'm calling my lawyer.\" She is right, so I have sent her the money. How do I record that refund, so that my books are correct?",
+       "found": [
+        {
+         "chunk": "KB-17.1",
+         "score": 0.8072
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.778
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7157
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7049
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.7018
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:20:37.540382+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:20:43.961514+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1785,
+        "output": 1328,
+        "cache_read": 2853,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00087103,
+       "milliseconds": 6412
+      },
+      {
+       "time": "2027-01-02T12:20:45.925739+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2116,
+        "output": 282,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00037015,
+       "milliseconds": 1951
+      },
+      {
+       "time": "2027-01-02T12:20:45.938533+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Open the paid invoice under Invoices, then:\n\n1. Choose More, then Record refund.\n2. Enter the amount and the date, and press Save.\n\nYou can record part of the amount, and the invoice will then show \"partly refunded\". [KB-17] The refund reduces your income on the date you enter, not on the invoice date, so enter the date you paid the money back. Your client also gets a credit note by email. Tallybrindle only records the refund and does not send any money, so it doesn't matter whether you record it before or after the transfer at your bank."
+      },
+      {
+       "time": "2027-01-02T12:20:45.956420+00:00",
+       "kind": "message out",
+       "text": "Open the paid invoice under Invoices, then:\n\n1. Choose More, then Record refund.\n2. Enter the amount and the date, and press Save.\n\nYou can record part of the amount, and the invoice will then show \"partly refunded\". [KB-17] The refund reduces your income on the date you enter, not on the invoice date, so enter the date you paid the money back. Your client also gets a credit note by email. Tallybrindle only records the refund and does not send any money, so it doesn't matter whether you record it before or after the transfer at your bank.",
+       "articles": [
+        "KB-17",
+        "KB-06",
+        "KB-10",
+        "KB-14",
+        "KB-24"
+       ],
+       "sources": [
+        "KB-17"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-10501",
+   "trace": "V-10501-10715d19",
+   "briefing": "Marcus Webb is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "4080f59a4f58d1cf15826dd9226dc90abc69c07a467cdee085768d223b80f4ae"
+}

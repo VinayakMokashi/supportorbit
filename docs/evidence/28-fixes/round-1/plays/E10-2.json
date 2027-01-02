@@ -1,0 +1,203 @@
+{
+ "case": "E10",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "I want to make a formal complaint. Your last update moved every menu without any warning.",
+     "reply": "I'm sorry the latest update changed your menus without warning. That is unsettling when you are in the middle of your work. A complaint is for a person on our team to decide, so I have passed it on to them under ticket number T-1043. They will reply within 1 working day.",
+     "seconds": 6.7,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1043",
+       "number": 1043,
+       "customer": "C-107",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-15 Formal complaint\nWho: Hannah Cole, by email\nIn their words: I want to make a formal complaint. Your last update moved every menu without any warning.",
+       "outcome": null,
+       "conversation": "V-7201"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T12:19:25.271722+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "email",
+       "text": "I want to make a formal complaint. Your last update moved every menu without any warning."
+      },
+      {
+       "time": "2027-01-02T12:19:27.069711+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 46,
+        "output": 216,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00013647,
+       "milliseconds": 1789
+      },
+      {
+       "time": "2027-01-02T12:19:27.077011+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-15 Formal complaint",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "complaint",
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "complaint"
+       ]
+      },
+      {
+       "time": "2027-01-02T12:19:27.089156+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:19:27.117815+00:00",
+       "kind": "KB search",
+       "text": "I want to make a formal complaint. Your last update moved every menu without any warning.",
+       "found": [
+        {
+         "chunk": "KB-25.1",
+         "score": 0.763
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6319
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5882
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.588
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.578
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:19:27.135744+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-107",
+       "input": {
+        "summary": "Why: P-15 Formal complaint\nWho: Hannah Cole, by email\nIn their words: I want to make a formal complaint. Your last update moved every menu without any warning.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1043",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T12:19:27.142165+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-15 Formal complaint",
+       "priority": "high",
+       "ticket": "T-1043"
+      },
+      {
+       "time": "2027-01-02T12:19:30.704385+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1877,
+        "output": 638,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0005431,
+       "milliseconds": 3549
+      },
+      {
+       "time": "2027-01-02T12:19:31.941694+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1919,
+        "output": 125,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00027195,
+       "milliseconds": 1221
+      },
+      {
+       "time": "2027-01-02T12:19:31.949649+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry the latest update changed your menus without warning. That is unsettling when you are in the middle of your work. A complaint is for a person on our team to decide, so I have passed it on to them under ticket number T-1043. They will reply within 1 working day."
+      },
+      {
+       "time": "2027-01-02T12:19:31.962371+00:00",
+       "kind": "message out",
+       "text": "I'm sorry the latest update changed your menus without warning. That is unsettling when you are in the middle of your work. A complaint is for a person on our team to decide, so I have passed it on to them under ticket number T-1043. They will reply within 1 working day.",
+       "articles": [
+        "KB-25",
+        "KB-24",
+        "KB-10",
+        "KB-06",
+        "KB-16"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-7201",
+   "trace": "V-7201-1d80808b",
+   "briefing": "Hannah Cole is writing, by email. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "d2e5ba5ae5e4942c080eef9b2d6dec1deee178a0ff3d32f91d121465d230d4bd"
+}

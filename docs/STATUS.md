@@ -10,7 +10,9 @@ Last updated: 2027-01-02
 
 ## Exact next action
 
-Step 28 (PLAN.md section 8): make the branch `step/28-fixes` from `main` and build the three fixes that the [error analysis](evidence/27-error-analysis/error-analysis.md) has chosen, one commit each. Then play version 1 of the eval cases again and compare. Read the note for Step 28 below first, above all the part about the money.
+Step 28 is on the branch `step/28-fixes`. The three repairs are done, and round 1 of the comparison says: **not measurably better** (120 of 124 instead of 114, and chance alone would bring that in 6.6 of 100 cases; the limit is 5). [All about it](evidence/28-fixes/run.md).
+
+The plan allows up to two more rounds of analysis and repairs. Next: find out why E04, E50, E55 and E58 still fail, repair it, and try it with a few single plays. Then play version 1 twice again. **That second full run costs 57 cents and does not fit below the cap of $10 any more, so it waits for the answer to question 3.**
 
 ## Open questions for Vinayak
 
@@ -18,7 +20,7 @@ Step 28 (PLAN.md section 8): make the branch `step/28-fixes` from `main` and bui
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
 | 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` should make the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. Until then, one part of Step 9 and of Demo Goal 1 stays open: the page works, but nobody else can open it. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
-| 3 | The $10 will not last until the end. After Step 28, about $9.60 is spent. Steps 29 to 32 need about 15 cents and the five tau-bench tasks of Step 33 about 18, so those fit. The full eval run at the very end of Step 33, with every case once, costs about 35 cents more, and that would be about $10.30. Either raise the cap a little, such as to $10.50, or I play only a part of the cases at the end, and the report says so. I suggest the higher cap. Without an answer, I keep to $10. | Step 33 | Open since 2027-01-02. |
+| 3 | **May the whole project cost up to $11.50 instead of $10?** $9.58 is spent. Still to come: a second full run for Step 28 with its trials (about 70 cents), Steps 29 to 32 (about 15 cents), and in Step 33 the five tau-bench tasks (about 18 cents) and the last full eval run (about 35 cents). Together, that is about $10.95. With $11.50, a third round for Step 28 would fit as well. Without more money, Step 28 ends with "not measurably better", and the last eval run in Step 33 has to be smaller. | Step 28, now | Open since 2027-01-02. |
 
 Answered: the monthly limit in the Claude Console stopped all calls on 2026-12-31, and Vinayak raised it the same day; `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
@@ -28,9 +30,9 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $8.84 after Step 27 | $10.00 | $7.00 | $9.90 (until Step 28: $9.50) |
+| $9.58 in the middle of Step 28 ($8.84 after Step 27) | $10.00 | $7.00 | $9.90 (until Step 28: $9.50) |
 
-In Step 28, the limit in the code went up from $9.50 to $9.90, because the second eval run did not fit below it. The cap of $10 stays. The money is short for the last step, see question 3. So: no trial without a question that it answers, and play only the cases that a change can touch.
+In Step 28, the limit in the code went up from $9.50 to $9.90, because the second eval run did not fit below it. The cap of $10 stays. The money is short for the second run of Step 28 and for the last step, see question 3. So: no trial without a question that it answers, and play only the cases that a change can touch.
 
 **What a run of version 1 of the eval cases costs** (measured in [Step 26](evidence/26-baseline/run.md), 62 cases, 89 messages, 131 questions to the grader at half the price):
 
@@ -74,7 +76,7 @@ Step 28 needs one such run with two rounds. What that means for the money stands
 | 25 | Eval harness | Done | `step-25` | [note](steps/25-eval-harness.md) |
 | 26 | Baseline | Done | `step-26` | [note](steps/26-baseline.md) |
 | 27 | Error analysis | Done | `step-27` | [note](steps/27-error-analysis.md) |
-| 28 | Fixes and re-run | Next | | |
+| 28 | Fixes and re-run | In progress: round 1 is done, and it was not enough | | |
 | 29 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know

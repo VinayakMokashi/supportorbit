@@ -41,3 +41,36 @@ The second look alone was not good enough: "The CSV export that you explained to
 It costs little, because most messages get no second look: of 168 quick looks, 55 were followed by another one, and a single one of these by a third. One message got the right person for another reason than the list wants: an angry double charge with "nobody has told me why" counts as a repeated complaint now (P-16, 4 working hours) and not as a dispute about a payment (P-12, 1 working day). It had one long look, as before the repair, because a pattern matches. So the repair did not cause this.
 
 These are single measurements with messages that we have known since Step 18. They show that the repair does no harm there. They do not show how often the check errs with new messages.
+
+## Round 1: the same cases again
+
+Every case of version 1 was played twice more, with the three repairs (commit `5cb736f`). Nothing else was different: the same customers with the same past, the same way to play, the same models, the same checks. The run took 7 and a half minutes, and no play ended in an error.
+
+```
+$ uv run python -m evals.run --version 1 --folder var/evals/after28
+...
+118 of 124 plays passed (95.2%), 0 errors.
+This start cost $0.5686. The report is in var\evals\after28\report.md
+```
+
+Then the baseline got its points once more from the same code, so that both runs were judged alike. That was free, and no play came out differently. This command puts the two side by side:
+
+```
+$ uv run python -m evals.compare docs/evidence/28-fixes/before docs/evidence/28-fixes/round-1 --without E04:clear_next_steps E57:reply_excludes E62:reply_excludes
+```
+
+[What it says about each case](round-1/comparison.md) is saved next to the [report of the run](round-1/report.md). In short:
+
+| Plays that passed | Baseline | Round 1 | |
+|---|---|---|---|
+| The seven cases that failed because of what was repaired: E23, E32, E33, E37, E38, E57, E62 | 5 of 14 | 14 of 14 | +9 |
+| The other 55 cases | 109 of 110 | 106 of 110 | -3 |
+| **All 62 cases** | **114 of 124** | **120 of 124** | **+6** |
+
+**By the rule that was set before the run, this is not measurably better.** A gain counts if chance alone would bring one of this size in fewer than 5 of 100 cases. Here, it is 6.6 of 100.
+
+This table leaves out three checks that I wrote in Step 27, after reading the replies of the baseline. They look for the very words of the baseline, so they would make the repairs look better than they are. With them, it is 111 and 118 of 124.
+
+I also [read five cases by hand](read-by-hand.md), because our checks only know the words of the baseline. 10 of 10 plays had at least one of six mistakes before. In round 1, it is 2 of 10, and both times it is a mistake that nobody had repaired yet.
+
+So the repairs do what they should do. But other answers failed this time, and that ate up a third of the gain.

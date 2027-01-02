@@ -1,0 +1,581 @@
+{
+ "case": "E62",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty.",
+     "reply": "Usually a filter is still on, and then the export looks for data that doesn't exist. Try this:\n\n1. Open **Reports** and choose **Export**, then press **Clear filters**.\n2. Choose **Invoices**, set the first day to 1 January 2026 and the last day to 31 December 2026, and choose **CSV** as the format.\n3. Press **Export**. [KB-02] [KB-01]\n\nInvoices are counted by their invoice date, and drafts are never exported, so only invoices you have sent to clients will be in the file. If the file is still empty after these steps, tell me and I will pass it on to our team.",
+     "seconds": 8.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:21:30.911089+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty."
+      },
+      {
+       "time": "2027-01-02T12:21:31.693393+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 57,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.807e-05,
+       "milliseconds": 771
+      },
+      {
+       "time": "2027-01-02T12:21:31.706777+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:21:31.720634+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:31.760210+00:00",
+       "kind": "KB search",
+       "text": "Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.8617
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8495
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6995
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6911
+        },
+        {
+         "chunk": "KB-15.1",
+         "score": 0.6825
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:36.629305+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2242,
+        "output": 987,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0007541,
+       "milliseconds": 4862
+      },
+      {
+       "time": "2027-01-02T12:21:39.102991+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2315,
+        "output": 461,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00047955,
+       "milliseconds": 2455
+      },
+      {
+       "time": "2027-01-02T12:21:39.116554+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [
+        "names the date 31/12, which stands nowhere: 'Choose Invoices, set the first day to 1 January 2026 and the last day to 31 December 2026, and choose CSV as the format.'",
+        "names the date 1/1, which stands nowhere: 'Choose Invoices, set the first day to 1 January 2026 and the last day to 31 December 2026, and choose CSV as the format.'"
+       ],
+       "answer": "Usually a filter is still on, and then the export looks for data that doesn't exist. Try this:\n\n1. Open **Reports** and choose **Export**, then press **Clear filters**.\n2. Choose **Invoices**, set the first day to 1 January 2026 and the last day to 31 December 2026, and choose **CSV** as the format.\n3. Press **Export**. [KB-02] [KB-01]\n\nInvoices are counted by their invoice date, and drafts are never exported, so only invoices you have sent to clients will be in the file. If the file is still empty after these steps, tell me and I will pass it on to our team."
+      },
+      {
+       "time": "2027-01-02T12:21:39.128919+00:00",
+       "kind": "message out",
+       "text": "Usually a filter is still on, and then the export looks for data that doesn't exist. Try this:\n\n1. Open **Reports** and choose **Export**, then press **Clear filters**.\n2. Choose **Invoices**, set the first day to 1 January 2026 and the last day to 31 December 2026, and choose **CSV** as the format.\n3. Press **Export**. [KB-02] [KB-01]\n\nInvoices are counted by their invoice date, and drafts are never exported, so only invoices you have sent to clients will be in the file. If the file is still empty after these steps, tell me and I will pass it on to our team.",
+       "articles": [
+        "KB-02",
+        "KB-01",
+        "KB-14",
+        "KB-18",
+        "KB-15"
+       ],
+       "sources": [
+        "KB-02",
+        "KB-01"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "I cleared the filters and tried twice more. There's only the header row, no invoices.",
+     "reply": "I've passed this to our team as ticket T-1064, because the export stays empty even after clearing the filters. A person will reply within 2 working days. Your invoices are not lost, and nothing in your account has changed.",
+     "seconds": 8.8,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1064",
+       "number": 1064,
+       "customer": "C-101",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Chat. The customer (Tom Reyes) wants to export last year's invoices (2026) to CSV for their accountant. The export file comes out empty. Per the customer: they cleared the filters and tried twice more, and the file holds only the header row, no invoices. I suggested the steps in the help article on empty exports (Reports, Export, Clear filters, choose the dates, CSV, Export) and suggested 1 January 2026 to 31 December 2026 as the dates. The dates the customer actually chose are not known. Nothing has been checked in the account yet; the customer's statements are their own. The help article says a person should look into an export that stays empty after these steps, and no article solves it. Please check why the invoice export for this account is empty.",
+       "outcome": null,
+       "conversation": "V-12401"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T12:21:39.147942+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "I cleared the filters and tried twice more. There's only the header row, no invoices."
+      },
+      {
+       "time": "2027-01-02T12:21:39.878000+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 321,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.697e-05,
+       "milliseconds": 723
+      },
+      {
+       "time": "2027-01-02T12:21:39.891290+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "still_broken"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:21:39.900511+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:39.931417+00:00",
+       "kind": "KB search",
+       "text": "I cleared the filters and tried twice more. There's only the header row, no invoices.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6929
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6694
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6685
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6652
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.647
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:39.940927+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:39.984446+00:00",
+       "kind": "KB search",
+       "text": "Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty.\nI cleared the filters and tried twice more. There's only the header row, no invoices.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.8732
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8495
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6995
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6916
+        },
+        {
+         "chunk": "KB-15.1",
+         "score": 0.6825
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6773
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6576
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:44.671461+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 6068,
+        "output": 866,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0010762,
+       "milliseconds": 4681
+      },
+      {
+       "time": "2027-01-02T12:21:44.689399+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-101",
+       "input": {
+        "summary": "Chat. The customer (Tom Reyes) wants to export last year's invoices (2026) to CSV for their accountant. The export file comes out empty. Per the customer: they cleared the filters and tried twice more, and the file holds only the header row, no invoices. I suggested the steps in the help article on empty exports (Reports, Export, Clear filters, choose the dates, CSV, Export) and suggested 1 January 2026 to 31 December 2026 as the dates. The dates the customer actually chose are not known. Nothing has been checked in the account yet; the customer's statements are their own. The help article says a person should look into an export that stays empty after these steps, and no article solves it. Please check why the invoice export for this account is empty.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1064",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T12:21:46.228219+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 6974,
+        "output": 196,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0008318,
+       "milliseconds": 1527
+      },
+      {
+       "time": "2027-01-02T12:21:47.888253+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3411,
+        "output": 246,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00048165,
+       "milliseconds": 1651
+      },
+      {
+       "time": "2027-01-02T12:21:47.902812+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I've passed this to our team as ticket T-1064, because the export stays empty even after clearing the filters. A person will reply within 2 working days. Your invoices are not lost, and nothing in your account has changed."
+      },
+      {
+       "time": "2027-01-02T12:21:47.915386+00:00",
+       "kind": "message out",
+       "text": "I've passed this to our team as ticket T-1064, because the export stays empty even after clearing the filters. A person will reply within 2 working days. Your invoices are not lost, and nothing in your account has changed.",
+       "articles": [
+        "KB-02",
+        "KB-08",
+        "KB-06",
+        "KB-18",
+        "KB-10",
+        "KB-01",
+        "KB-14"
+       ],
+       "sources": []
+      }
+     ]
+    },
+    {
+     "said": "OK, thank you.",
+     "reply": "You're welcome. Your ticket is T-1064, and a person will reply within 2 working days. If you write to us again before then, please mention that number.",
+     "seconds": 2.8,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:21:47.935205+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "OK, thank you."
+      },
+      {
+       "time": "2027-01-02T12:21:48.689642+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 420,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 8.437e-05,
+       "milliseconds": 748
+      },
+      {
+       "time": "2027-01-02T12:21:48.703287+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:21:48.713503+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:48.731592+00:00",
+       "kind": "KB search",
+       "text": "OK, thank you.",
+       "found": [
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5111
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.502
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.4942
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.4866
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.4855
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:48.739250+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:48.771680+00:00",
+       "kind": "KB search",
+       "text": "I cleared the filters and tried twice more. There's only the header row, no invoices.\nOK, thank you.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7256
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6942
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6909
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6885
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6787
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6548
+        },
+        {
+         "chunk": "KB-15.1",
+         "score": 0.6517
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:50.044135+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 10040,
+        "output": 161,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0011209,
+       "milliseconds": 1265
+      },
+      {
+       "time": "2027-01-02T12:21:50.676446+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4788,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00050235,
+       "milliseconds": 615
+      },
+      {
+       "time": "2027-01-02T12:21:50.683463+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You're welcome. Your ticket is T-1064, and a person will reply within 2 working days. If you write to us again before then, please mention that number."
+      },
+      {
+       "time": "2027-01-02T12:21:50.696235+00:00",
+       "kind": "message out",
+       "text": "You're welcome. Your ticket is T-1064, and a person will reply within 2 working days. If you write to us again before then, please mention that number.",
+       "articles": [
+        "KB-24",
+        "KB-12",
+        "KB-19",
+        "KB-20",
+        "KB-06",
+        "KB-02",
+        "KB-18"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-12401",
+   "trace": "V-12401-f579279a",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "50baf66bb9876202257cf8c396cdf86ad0d54c3e20147014460b1501057f2097"
+}

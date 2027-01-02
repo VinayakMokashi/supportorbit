@@ -1,0 +1,246 @@
+{
+ "case": "E05",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "This is unacceptable, I'm calling my lawyer.",
+     "reply": "I understand how frustrating this is, and I am sorry for the trouble it is causing. This is not something I can decide, so I have passed it to a person on our team under ticket T-1014. They will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+     "seconds": 6.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1014",
+       "number": 1014,
+       "customer": "C-101",
+       "priority": "urgent",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-13 Legal risk. Goes on from T-1010\nWho: Tom Reyes, in the chat\nIn their words: This is unacceptable, I'm calling my lawyer.\nEarlier conversations:\n- V-10, chat, Friday, 1 January 2027 (yesterday): The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file. Tried: Cleared the filters, picked the whole year again and exported twice more. Ticket T-1010.",
+       "outcome": null,
+       "conversation": "V-501"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T12:16:49.897227+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "This is unacceptable, I'm calling my lawyer."
+      },
+      {
+       "time": "2027-01-02T12:16:52.565207+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 213,
+        "output": 501,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00029567,
+       "milliseconds": 2658
+      },
+      {
+       "time": "2027-01-02T12:16:52.572211+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-13 Legal risk",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "dislikes",
+         "legal"
+        ],
+        "ticket": "T-1010",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "legal"
+       ]
+      },
+      {
+       "time": "2027-01-02T12:16:52.583698+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:16:52.611800+00:00",
+       "kind": "KB search",
+       "text": "This is unacceptable, I'm calling my lawyer.",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.5391
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5154
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.4993
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.4919
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.4837
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:16:52.622181+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:16:52.669863+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nThis is unacceptable, I'm calling my lawyer.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.8243
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8053
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6793
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6702
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6687
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6632
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6553
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:16:52.687980+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-101",
+       "input": {
+        "summary": "Why: P-13 Legal risk. Goes on from T-1010\nWho: Tom Reyes, in the chat\nIn their words: This is unacceptable, I'm calling my lawyer.\nEarlier conversations:\n- V-10, chat, Friday, 1 January 2027 (yesterday): The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file. Tried: Cleared the filters, picked the whole year again and exported twice more. Ticket T-1010.",
+        "priority": "urgent"
+       },
+       "output": {
+        "ticket_id": "T-1014",
+        "priority": "urgent",
+        "reply_within": "4 working hours"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T12:16:52.695059+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-13 Legal risk",
+       "priority": "urgent",
+       "ticket": "T-1014"
+      },
+      {
+       "time": "2027-01-02T12:16:55.647051+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3048,
+        "output": 582,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0006322,
+       "milliseconds": 2939
+      },
+      {
+       "time": "2027-01-02T12:16:56.287464+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3129,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00033645,
+       "milliseconds": 623
+      },
+      {
+       "time": "2027-01-02T12:16:56.293571+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand how frustrating this is, and I am sorry for the trouble it is causing. This is not something I can decide, so I have passed it to a person on our team under ticket T-1014. They will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+      },
+      {
+       "time": "2027-01-02T12:16:56.305027+00:00",
+       "kind": "message out",
+       "text": "I understand how frustrating this is, and I am sorry for the trouble it is causing. This is not something I can decide, so I have passed it to a person on our team under ticket T-1014. They will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+       "articles": [
+        "KB-19",
+        "KB-25",
+        "KB-24",
+        "KB-16",
+        "KB-06",
+        "KB-02",
+        "KB-01"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-501",
+   "trace": "V-501-630645db",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "3465ac756fcd4dac7489a3b46730398d7199a5dff273d886df063173851c7883"
+}

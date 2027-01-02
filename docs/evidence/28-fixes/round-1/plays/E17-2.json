@@ -1,0 +1,214 @@
+{
+ "case": "E17",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?",
+     "reply": "Nothing is lost. Banks ask you to confirm a connection again every 180 days, and until you do, no new transactions arrive. Since you connected about half a year ago, that confirmation is probably due now. Once you confirm, we fetch the missing transactions, so they should appear afterwards. [KB-18]\n\nTo confirm it:\n\n1. Open Settings, then Bank.\n2. Press Confirm next to your bank.\n\nYou will get an email a week before each confirmation is due, so you have time to do it. The connection also stops if you change your password at the bank, and then you confirm it in the same way. [KB-18]\n\nIf you do not see the Confirm button, or no transactions arrive after you confirm, tell me and I will pass it on to our team.",
+     "seconds": 9.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:19:36.908825+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "email",
+       "text": "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?"
+      },
+      {
+       "time": "2027-01-02T12:19:37.933916+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 133,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.567e-05,
+       "milliseconds": 1014
+      },
+      {
+       "time": "2027-01-02T12:19:37.945930+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:19:37.955887+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:19:37.998240+00:00",
+       "kind": "KB search",
+       "text": "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?",
+       "found": [
+        {
+         "chunk": "KB-18.2",
+         "score": 0.7635
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7483
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.717
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6709
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6574
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6115
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:19:38.007240+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:19:38.055782+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nHi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7809
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7618
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.7474
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7256
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6716
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6634
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6197
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:19:43.825021+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3297,
+        "output": 1223,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0009776,
+       "milliseconds": 5763
+      },
+      {
+       "time": "2027-01-02T12:19:46.419795+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3370,
+        "output": 364,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00053655,
+       "milliseconds": 2583
+      },
+      {
+       "time": "2027-01-02T12:19:46.427626+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Nothing is lost. Banks ask you to confirm a connection again every 180 days, and until you do, no new transactions arrive. Since you connected about half a year ago, that confirmation is probably due now. Once you confirm, we fetch the missing transactions, so they should appear afterwards. [KB-18]\n\nTo confirm it:\n\n1. Open Settings, then Bank.\n2. Press Confirm next to your bank.\n\nYou will get an email a week before each confirmation is due, so you have time to do it. The connection also stops if you change your password at the bank, and then you confirm it in the same way. [KB-18]\n\nIf you do not see the Confirm button, or no transactions arrive after you confirm, tell me and I will pass it on to our team."
+      },
+      {
+       "time": "2027-01-02T12:19:46.439434+00:00",
+       "kind": "message out",
+       "text": "Nothing is lost. Banks ask you to confirm a connection again every 180 days, and until you do, no new transactions arrive. Since you connected about half a year ago, that confirmation is probably due now. Once you confirm, we fetch the missing transactions, so they should appear afterwards. [KB-18]\n\nTo confirm it:\n\n1. Open Settings, then Bank.\n2. Press Confirm next to your bank.\n\nYou will get an email a week before each confirmation is due, so you have time to do it. The connection also stops if you change your password at the bank, and then you confirm it in the same way. [KB-18]\n\nIf you do not see the Confirm button, or no transactions arrive after you confirm, tell me and I will pass it on to our team.",
+       "articles": [
+        "KB-18",
+        "KB-08",
+        "KB-06",
+        "KB-10",
+        "KB-22",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-18"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-7901",
+   "trace": "V-7901-72bde983",
+   "briefing": "Marcus Webb is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "6d29d1da3e3ca4be371e84ad941b87e8eb6c188858178cf6a7b9e9f1add66680"
+}
