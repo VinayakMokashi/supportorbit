@@ -65,7 +65,7 @@ def summary(rows: list[dict]) -> dict:
 
 
 def share(results: list[bool]) -> float:
-    return round(sum(results) / len(results), 4) if results else 0.0
+    return sum(results) / len(results) if results else 0.0
 
 
 def what_all_would_cost(rows: list[dict], everything: list[Case]) -> dict:

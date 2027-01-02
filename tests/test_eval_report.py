@@ -117,6 +117,12 @@ def test_if_nothing_could_be_scored_there_is_a_report_all_the_same():
     assert "**0 of 0 plays passed" in report(RUN, only_errors, [case()])
 
 
+def test_the_share_is_rounded_only_once():
+    """117 of 124 is 94.35%, so 94.4%. It was rounded to four digits first and then again, and a report of Step 28 said 94.3%."""
+    rows = [made(f"E{number:03}", 1, "passed" if number < 117 else "failed", 1.0) for number in range(124)]
+    assert "**117 of 124 plays passed: 94.4%.**" in report(RUN, rows, [case()])
+
+
 def test_what_all_cases_would_cost_follows_from_the_price_of_a_message_and_of_a_question():
     """Two messages cost $0.004, so one costs $0.002. Four questions cost $0.008, so one costs $0.002."""
     plays = [made("E01", 1, "passed", agent_usd=0.004, grader_usd=0.008, replies=["Hi", "Hi"], graded=[{}] * 4)]
