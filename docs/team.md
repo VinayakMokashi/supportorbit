@@ -41,7 +41,7 @@ The requirements belong to the course and are not copied into this repo.
 | Tests and evals | `pytest`, Playwright, our own eval runner |
 | Deployment | Hugging Face Space with a login |
 
-The reasons are in [PLAN.md, section 4](PLAN.md#4-stack-and-why). Budget: $10 for the whole build, plus up to $2 for running the deployed demo.
+The reasons are in [PLAN.md, section 4](PLAN.md#4-stack-and-why). Budget: $11.50 for the whole build (until Step 28: $10), plus up to $2 for running the deployed demo.
 
 ## The people we are building for
 

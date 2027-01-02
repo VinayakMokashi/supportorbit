@@ -160,9 +160,9 @@ def test_a_question_that_failed_has_no_answer_and_costs_nothing(tmp_path, troubl
 
 
 def test_questions_that_together_cost_too_much_are_not_handed_in(tmp_path):
-    llm, client = make(tmp_path, spent=9.6)
+    llm, client = make(tmp_path, spent=11.1)
     client.batches = FakeBatches({})
-    with pytest.raises(BudgetExceeded, match=r"\$9.60 spent, this would cost about \$0.31 more, and the limit is \$9.90"):
+    with pytest.raises(BudgetExceeded, match=r"\$11.10 spent, this would cost about \$0.31 more, and the limit is \$11.40"):
         llm.hand_in({"one": form("s", "?", {}, "low")}, model=GRADER, expected=0.31)
     assert client.batches.handed_in == {}
 

@@ -83,14 +83,14 @@ def test_below_seven_dollars_nothing_happens(log):
         log.check(HAIKU)
 
 
-@pytest.mark.parametrize("spent", [7.00, 9.89])
+@pytest.mark.parametrize("spent", [7.00, 11.39])
 def test_from_seven_dollars_it_warns(log, spent):
     booked(log, spent)
     with pytest.warns(UserWarning, match="budget is spent"):
         log.check(HAIKU)
 
 
-@pytest.mark.parametrize("spent", [9.90, 12.00])
+@pytest.mark.parametrize("spent", [11.40, 13.00])
 def test_at_the_limit_it_refuses(log, spent):
     booked(log, spent)
     with pytest.raises(BudgetExceeded):
@@ -99,7 +99,7 @@ def test_at_the_limit_it_refuses(log, spent):
 
 @pytest.mark.parametrize(("expected", "too_much"), [(0.49, False), (0.50, True), (3.00, True)])
 def test_what_many_calls_will_cost_counts_before_they_are_made(log, expected, too_much):
-    booked(log, 9.40)
+    booked(log, 10.90)
     with pytest.raises(BudgetExceeded, match="this would cost about") if too_much else pytest.warns(UserWarning):
         log.check(SONNET, expected)
 

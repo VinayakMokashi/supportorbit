@@ -14,11 +14,13 @@ Step 28 is on the branch `step/28-fixes`. The three repairs are done, and round 
 
 The plan allows up to two more rounds of analysis and repairs. The analysis for round 2 is done, and so are its three repairs (commits `2b3d2e6` and `b902218`, `9910966` and `89e6c91`, `aa455a9`). All three were tried with the real model, and they do what they should. With them, the whole free test suite passes (2,396 tests).
 
-What is left to do for round 2 is one thing: play version 1 twice again and compare. **That second full run costs 57 cents and does not fit below the cap of $10 any more, so it waits for the answer to question 3.**
+What is left to do for round 2 is one thing: play version 1 twice again and compare. Vinayak has raised the cap to $11.50, so the money for it is there.
 
-- **If the answer is yes:** put the new cap into `STOP_AT` ($0.10 below it), README, PLAN, CLAUDE.md and this file, commit, and wait for at least 1.2 GB of free memory. Then `uv run python -m evals.run --version 1 --folder var/evals/after28b`. Score `var/evals/baseline27` and `var/evals/after28` again from the same commit (the same command with their folder, free), compare with `evals.compare` and the three checks left out, read E04, E18, E43, E57 and E62 by hand, and save it all as `docs/evidence/28-fixes/round-2/`. The baseline is 114 of 124 there. By the rule, 121 would be a measurable gain, and 120, as in round 1, is not.
-- **If the answer is no:** Step 28 ends with "not measurably better", and the report says why there is no second run.
-- **Either way, after that:** the fresh review, the step note, and the closing of the step.
+1. Wait for at least 1.2 GB of free memory. Then `uv run python -m evals.run --version 1 --folder var/evals/after28b` (57 cents, about 8 minutes; not shortly before midnight UTC).
+2. Score `var/evals/baseline27` and `var/evals/after28` again from the same commit (the same command with their folder, free). Compare with `evals.compare`, and leave out the three checks. The baseline is 114 of 124 there. By the rule, 121 would be a measurable gain, and 120, as in round 1, is not.
+3. Read E04, E18, E43, E57 and E62 by hand, and every play that failed. Save it all as `docs/evidence/28-fixes/round-2/`.
+4. Play the new cases E63 to E73 once (about 5 cents).
+5. Then the fresh review, the step note, and the closing of the step.
 
 ## Open questions for Vinayak
 
@@ -26,9 +28,8 @@ What is left to do for round 2 is one thing: play version 1 twice again and comp
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
 | 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` should make the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. Until then, one part of Step 9 and of Demo Goal 1 stays open: the page works, but nobody else can open it. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
-| 3 | **May the whole project cost up to $11.50 instead of $10?** $9.68 is spent. Still to come: a second full run for Step 28 (57 cents, and about 5 for the new cases E63 to E73), Steps 29 to 32 (about 15 cents), and in Step 33 the five tau-bench tasks (about 18 cents) and the last full eval run (about 35 cents). Together, that is about $11. With $11.50, half a dollar stays as a reserve. If Step 28 needed a third round as well, that would be about 65 cents more, and I would ask again. Without more money, Step 28 ends with "not measurably better", and the last eval run in Step 33 has to be smaller. | Step 28, now | Open since 2027-01-02. |
 
-Answered: the monthly limit in the Claude Console stopped all calls on 2026-12-31, and Vinayak raised it the same day; `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
+Answered: the whole project may cost up to $11.50 instead of $10 (Vinayak on 2027-01-02, for the second full run of Step 28); the monthly limit in the Claude Console stopped all calls on 2026-12-31, and Vinayak raised it the same day; `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
 ## Spend
 
@@ -36,9 +37,9 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $9.68 in the middle of Step 28 ($8.84 after Step 27) | $10.00 | $7.00 | $9.90 (until Step 28: $9.50) |
+| $9.68 in the middle of Step 28 ($8.84 after Step 27) | $11.50 (until Step 28: $10) | $7.00 | $11.40 (until Step 28: $9.50) |
 
-In Step 28, the limit in the code went up from $9.50 to $9.90, because the second eval run did not fit below it. The cap of $10 stays. The money is short for the second run of Step 28 and for the last step, see question 3. So: no trial without a question that it answers, and play only the cases that a change can touch.
+Two full runs for Step 28 and a last one for Step 33 did not fit below $10. So I asked, and Vinayak raised the cap to $11.50. What is planned from here: the second full run for Step 28 (57 cents, and about 5 for the new cases E63 to E73), Steps 29 to 32 (about 15 cents), and in Step 33 the five tau-bench tasks (about 18 cents) and the last full eval run (about 35 cents). Together with the $9.68, that is about $11, so half a dollar stays as a reserve. Still: no trial without a question that it answers, and play only the cases that a change can touch.
 
 **What a run of version 1 of the eval cases costs** (measured in [Step 26](evidence/26-baseline/run.md), 62 cases, 89 messages, 131 questions to the grader at half the price):
 

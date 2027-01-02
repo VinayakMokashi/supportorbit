@@ -101,7 +101,7 @@ class SpendLog:
     def check(self, model: str, expected: float = 0.0) -> None:
         """Call this before spending. Stops a call that we could not count or cannot afford.
 
-        `expected` is only for many calls at once. One alone costs less than what is left between the limit and the $10.
+        `expected` is only for many calls at once. One alone costs less than what is left between the limit and the $11.50.
         """
         prices_of(model)
         total = self.total()
