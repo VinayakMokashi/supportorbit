@@ -11,7 +11,7 @@ You always pay in advance: each payment covers the month or the year that follow
 You are charged once a month, on the day of the month when you signed up.
 
 - Sign up on 15 March, and you pay on 15 March, 15 April, 15 May and so on.
-- If a month is too short, you pay on its last day. Sign up on 31 January, and you pay on 28 February (29 February in a leap year), then on 31 March.
+- If a month is too short, you pay on its last day. Sign up on 31 January, and you pay on 31 January, 28 February (29 February in a leap year), 31 March and so on.
 
 ## Yearly plans
 

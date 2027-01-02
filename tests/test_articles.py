@@ -259,8 +259,8 @@ def test_plans_renew_the_way_the_article_says():
     for order in COMPANY.orders:
         if order.date_type != "delivery":
             assert order.placed.day == order.charged.day == order.date.day, order.id
-    assert "Sign up on 31 January, and you pay on 28 February (29 February in a leap year), then on 31 March." in text
-    assert [add_months(date(2027, 1, 31), months) for months in (1, 2)] == [date(2027, 2, 28), date(2027, 3, 31)]
+    assert "Sign up on 31 January, and you pay on 31 January, 28 February (29 February in a leap year), 31 March and so on." in text
+    assert [add_months(date(2027, 1, 31), months) for months in (0, 1, 2)] == [date(2027, 1, 31), date(2027, 2, 28), date(2027, 3, 31)]
     assert add_months(date(2028, 1, 31), 1) == date(2028, 2, 29)
 
 
@@ -379,8 +379,10 @@ def test_facts_that_the_agent_once_got_wrong():
 
 
 def test_the_agent_can_repeat_these_sentences_to_everybody():
-    """In the baseline, it told a customer to pay who had paid already, and others to send drafts to their clients. The articles said so."""
+    """In the baseline, it told a customer to pay who had paid already, and others to send drafts to their clients. The articles said so.
+    Later, it said that the first payment is on 28 February if you sign up on 31 January, because KB-03 left out the day itself."""
     for article, fact in (
+        ("KB-03", "Sign up on 31 January, and you pay on 31 January, 28 February"),
         ("KB-02", "Do not send one only for the export"),
         ("KB-16", "One that is less late gets it on the third day after the due date."),
         ("KB-17", "The payment itself happens at your bank, before or after you record it here."),
