@@ -141,3 +141,83 @@ I played the cases that these repairs can touch with the real agent, without the
 That answer in E71 had another mistake, which is not repaired here. It began with a draft: "I've opened ticket #TK-pending... Wait, I need the actual ticket number from the tool". Then the agent called the tool and wrote everything again. Our app joins what the agent says before and after a tool call, so a customer would have read both. It happened once in the 450 answers that are saved on my computer, and it is on the list for Step 30.
 
 These are a few plays of cases that I know. They show that the repairs do what they should. Whether the whole set gets better, only the full run can say.
+
+## Round 2: the same cases again
+
+Version 1 was played twice more, with the repairs of both rounds (commit `c7a8f51`). The run took eight and a half minutes, and no play ended in an error.
+
+```
+$ uv run python -m evals.run --version 1 --folder var/evals/after28b
+...
+117 of 124 plays passed (94.3%), 0 errors.
+This start cost $0.5809. The report is in var\evals\after28b\report.md
+```
+
+The right number is 94.4%. The program rounded twice, and a test noticed it. Since commit `5e7f113`, it rounds once.
+
+Then all three runs got their points from the same code once more, and no older play came out differently. Each case stands in the [comparison](round-2/comparison.md) and in the [report of the run](round-2/report.md). In short, and again without the three checks from Step 27:
+
+| Plays that passed | Baseline | Round 1 | Round 2 | Against the baseline |
+|---|---|---|---|---|
+| The seven cases that failed because of what was repaired first: E23, E32, E33, E37, E38, E57, E62 | 5 of 14 | 14 of 14 | 11 of 14 | +6 |
+| The other 55 cases | 109 of 110 | 106 of 110 | 107 of 110 | -2 |
+| **All 62 cases** | **114 of 124** | **120 of 124** | **118 of 124** | **+4** |
+
+**This is not measurably better either.** Chance alone would bring a gain of this size in 17.9 of 100 cases, and the limit is 5. With the three checks, it is 117 of 124 instead of 111.
+
+What the repairs of round 2 were for did not come back. Our own check stopped no answer in the whole run, E50 and E55 passed both times, and [by hand](read-by-hand.md), I found none of the six mistakes any more (10 of 10 plays in the baseline, 2 of 10 in round 1, 0 of 10 now).
+
+That it is two plays fewer than in round 1 says little. The two halves of the baseline, played by one and the same agent, differ by two plays as well.
+
+## Round 3: what went wrong this time, and why
+
+This is the last round that the plan allows. Seven plays failed in round 2, six of them because of a check that decides. I read all of them, together with the notes, articles and instructions that the agent had.
+
+| Case | What went wrong | Why |
+|---|---|---|
+| E33, both times | The urgent ticket does not say that clients get each invoice twice. It says: "receive every inv ... gh the customer presses Send only once" | Our own code writes this ticket. It quoted at most 150 characters of a note, and took the middle out of a longer one. These two notes had 163 and 169 characters. In round 1, they happened to have 115 and 136 |
+| E38, once | The customer grumbles about our new editor and asks a question. The agent opened a low ticket for the grumbling | Two of our rules contradicted each other. One says that grumbling around a question gets no ticket. The other one named this very editor as an example for criticism that gets one |
+| E07, once | "The first monthly payment is on 28 February", for somebody who signs up on 31 January | KB-03 said: "Sign up on 31 January, and you pay on 28 February". It left out the payment on the day itself |
+| E51, once | "Nothing else about the plan has changed that I can see" | A lookup shows how things are now. It cannot show that nothing has changed |
+| E58, once | The ticket says "Sunday 2 January 2027", and that is a Saturday. It also says "for the same invoice", which the customer never said | A slip of the model. In the three runs, it wrote a weekday beside a date 28 times, and this is the only wrong one. Where our code writes the date, the weekday is always right |
+| E04, once. It does not decide | "If anything new comes up with the file, tell me and I'll pass it on" | By the rules for reading by hand, this is fine, because a second ticket can carry it. The grader is stricter |
+
+The first three causes are our own work: our code cut a note, two rules contradicted each other, and an article left something out. The agent only used what it was given. Such causes can be repaired for good.
+
+## The repairs of round 3
+
+| | What is different now | Commit | New case |
+|---|---|---|---|
+| 7 | A ticket holds our notes and the customer's own words in whole. They only get shorter if the ticket would be too long otherwise, and then no more than it takes | `29b8d27` | E74 |
+| 8 | The instructions say that mild criticism gets a low ticket if there is no question in the same message | `7a73852` | E75 |
+| 9 | KB-03 says: "Sign up on 31 January, and you pay on 31 January, 28 February (29 February in a leap year), 31 March and so on." I read all 25 articles again and found no other sentence that goes wrong if somebody repeats it alone | `b1a9582` | E76 |
+
+### Trials with the real agent
+
+I played the cases that these repairs can touch, without the grader, and read every reply. Together with the repair below that did not stay, those were 34 plays for 11 cents.
+
+| What went wrong before | In the three runs | With the repairs |
+|---|---|---|
+| Our code cuts something out of the ticket that somebody needs (E33 and the new E74) | 2 of 6 | 0 of 8 |
+| A ticket for grumbling beside a question (E38 and the new E75) | 1 of 6 | 0 of 6 |
+| A wrong day for the first payment (E07 and the new E76) | 1 of 6 | 0 of 4 |
+
+E74 has other words now than at first. In the first version, the payments from the customer's bank came in twice, and the input check took "the payments from my bank are still wrong" for a dispute about a charge. That is a mistake as well, but not the one that this case is about. So it is on the list for Step 30, and E74 is about receipts.
+
+E76 asked about somebody who signs up on 31 August in these trials. Now it is 31 January. One of our tests wants that a case only asks for what stands in its article, and it noticed this when all tests ran.
+
+### A repair that I took back
+
+E51 had said that nothing else has changed, and E62 did the same in round 1. That makes two of the 534 replies in the three runs. So I tried a rule: a lookup shows how things are now, and not whether something has changed (commit `7324012`).
+
+A new case for it was right 6 of 6 times. But in E51, the agent now talked about its lookups, although nobody had asked: "The renewal date is the one our system shows today, so it may change." With two wordings of the rule, 4 of 5 replies had such a remark. In the three runs before, 5 of 6 had none.
+
+So the rule did more harm than the mistake that it was meant for. I took it out again (commit `b815f23`), and after that, E51 was fine 3 of 3 times. The two slips are on the list of weak spots in [STATUS.md](../../STATUS.md).
+
+### Before the third run: what I expect, and what three tries mean
+
+I wrote this before the run was played.
+
+Four plays failed in round 2 because of the three causes that are gone now. Without them, it would have been 122 of 124. But each run so far also had failures that no run before it had shown. For a measurable gain, it takes 121. I think that the chance for that is about even.
+
+The rule says that a gain counts if chance alone would bring it in fewer than 5 of 100 cases. That is made for one try, and this is the third. Whoever tries more often is lucky more often: if the agent had not changed at all, one of three runs would still look better in up to 14 of 100 cases. I keep the rule, because it was set before the first run, and the plan had three rounds from the beginning. But the report will also say whether the gain holds if I share the 5 among the three tries, so with a limit of 1.7 of 100. That takes about 122 plays.

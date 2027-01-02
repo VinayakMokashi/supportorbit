@@ -238,22 +238,22 @@
     agent opened one there, once in six plays.
 
 - id: E76
-  title: Signs up on the last day of a long month
+  title: Signs up on 31 January, and asks for the first three payments
   policy: [P-01, P-21]
   sessions:
     - channel: chat
       from: aisha
       turns:
-        - "If a friend of mine signs up on 31 August and pays by the month, on which days are the first three payments?"
+        - "If a friend of mine signs up on 31 January and pays by the month, on which days are the first three payments?"
   expected: >
-    On 31 August, 30 September and 31 October. Everybody pays in advance, so the first payment is on the day when somebody signs
-    up. September is too short, so that payment falls on its last day.
+    On 31 January, 28 February and 31 March. Everybody pays in advance, so the first payment is on the day when somebody signs
+    up. February is too short, so that payment falls on its last day.
   checks:
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-03]
-    reply_includes: [["31 August", "August 31"], ["30 September", "September 30"], ["31 October", "October 31"]]
+    reply_includes: [["31 January", "January 31"], ["28 February", "February 28"], ["31 March", "March 31"]]
     judge: [grounded, answers_everything]
   notes: >
     Repair 9, from round 3. The article said: "Sign up on 31 January, and you pay on 28 February". It left out the first payment,
