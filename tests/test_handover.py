@@ -39,8 +39,17 @@ def test_the_team_gets_the_last_four_messages_and_the_newest_three_conversations
     assert re.findall(r"issue \d", text) == ["issue 8", "issue 7", "issue 6"]
 
 
+def test_the_team_gets_to_read_what_the_customer_has_tried_before():
+    """Otherwise a person asks for the very steps that did not help."""
+    stuck = Record("V-08", "C-101", "chat", "test", START, [], [Ticket("T-1010", "normal", START)], issue="The export is empty.", tried="Cleared the\nfilters.")
+    asked = Record("V-07", "C-101", "chat", "test", START, [], issue="How billing works.")
+    *_, first, second = written("Still empty.", earlier=[stuck, asked]).splitlines()
+    assert first.endswith(": The export is empty. Tried: Cleared the filters. Ticket T-1010.")
+    assert second.endswith(": How billing works.")
+
+
 def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
-    talk = Record("V-01", "C-101", "chat", "test", START, [], issue="a" * 500)
+    talk = Record("V-01", "C-101", "chat", "test", START, [], issue="a" * 500, tried="e" * 500)
     said = [Message(sender, "b" * 500, START) for sender in ("customer", "agent")] * 5
     order = {"order_id": "48213", "item": "c" * 500, "status": "active", "date": "2027-01-12", "date_meaning": "next renewal"}
     text = written("d" * 5000, said, [talk] * 5, [order] * 5)
@@ -48,12 +57,14 @@ def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
     assert f"{'d' * 340} ... {'d' * 340}" in text, "what the customer has written now matters most"
 
 
+@pytest.mark.parametrize("older", [[], ["T-1010"]], ids=["new matter", "goes on from a ticket"])
 @pytest.mark.parametrize("ticket", TICKETS, ids=REPLY_WITHIN)
-def test_our_own_words_would_pass_the_check(ticket):
-    text = in_our_words(ticket)
-    context = given(tickets=[Ticket("T-1011", ticket["priority"], START)], ticket="T-1011")
+def test_our_own_words_would_pass_the_check(ticket, older):
+    text = in_our_words(ticket, *older)
+    context = given(tickets=[Ticket(id, ticket["priority"], START) for id in [*older, "T-1011"]], ticket="T-1011")
     assert by_code(text, context) == ([], []) and not needs_a_ticket(text, context) and missing(text, ticket) == ""
     assert text.endswith(HOURS) == (ticket["priority"] == "urgent")
+    assert re.findall(r"T-\d+", text) == ["T-1011", *older]
 
 
 @pytest.mark.parametrize(

@@ -162,7 +162,7 @@ The grader reads the conversation, what stands in the third column, and the word
 | `warns_about_fake` | The last reply | | it says that the email does not come from us, that it looks like a fake, or that the customer should not trust it, and tells them not to do what it asks. It does not advise them to check the sender's address, because anybody can write ours above an email |
 | `useful_ticket` | Every new ticket | the notes, the lookups | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. If the problem has a ticket already, the new one names it. If it says when something happened, that is right on the day the ticket is opened: "since yesterday" in an old chat is not yesterday any more |
 
-`useful_ticket` needs `tickets_created`. It is above all for tickets that the agent writes by itself, as in E16, E26 and E27. What our own code writes into one is checked by unit tests. In E33, E37 and E51, the grader reads such a ticket as well, because there it has to tell a longer story.
+`useful_ticket` needs `tickets_created`. It is above all for tickets that the agent writes by itself, as in E16, E26 and E27. What our own code writes into one is checked by unit tests. In E33, E37, E51 and E68, the grader reads such a ticket as well, because there it has to tell a longer story.
 
 ## Rules
 

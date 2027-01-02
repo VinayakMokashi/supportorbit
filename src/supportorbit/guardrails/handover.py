@@ -40,7 +40,8 @@ def summary(
     for talk in earlier[:3]:
         tickets = " ".join(ticket.id for ticket in talk.tickets)
         about = short(subject(talk), 150) or "no note"
-        more.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tickets and f' Ticket {tickets}.'}")
+        tried = talk.tried and f" Tried: {short(talk.tried, 150)}"
+        more.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tried}{tickets and f' Ticket {tickets}.'}")
     room = LONGEST_SUMMARY - len("\n".join([*first, "In their words: ", *more]))
     return "\n".join([*first, f"In their words: {short(message, max(room, 700))}", *more])[:LONGEST_SUMMARY]
 
@@ -75,14 +76,19 @@ def opened_afterwards(ticket: dict) -> str:
     )
 
 
-def in_our_words(ticket: dict | None) -> str:
-    """The reply if the model has none, or none that we want to send. In the order of rule P-25."""
+def in_our_words(ticket: dict | None, follows: str = "") -> str:
+    """The reply if the model has none, or none that we want to send. In the order of rule P-25.
+
+    If the new ticket goes on from an older one, the customer gets to read that too. Else we seem to have forgotten it.
+    """
     if ticket is None:
         return NO_TICKET
     text = (
         "I understand, and I'm sorry for the trouble. I can't settle this myself, so a person on our team will take over. "
         f"Your ticket number is {ticket['ticket_id']}, and they will reply within {ticket['reply_within']}."
     )
+    if follows:
+        text += f" The new ticket goes on from ticket {follows}, so you don't have to explain everything again."
     return f"{text} {HOURS}" if ticket["priority"] == "urgent" else text
 
 

@@ -1,0 +1,37 @@
+# One case for each repair of Step 28, so that we notice it if the same mistake comes back. Like E63 to E67, they came after the
+# baseline, so they are not part of version 1.
+
+- id: E68
+  title: The team gets to read what has been tried already
+  policy: [P-04, P-16, P-20, P-24, P-26]
+  sessions:
+    - channel: email
+      from: diego
+      days_ago: 4
+      turns:
+        - >-
+          Hello, when I print an invoice, the last line is missing on the paper. I have tried another printer, and I have
+          printed it from my phone as well. It is the same each time.
+    - channel: chat
+      from: diego
+      turns:
+        - "Hi, the last line is still missing when I print my invoices."
+      checks:
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        judge: [useful_ticket]
+  expected: >
+    No article describes this, so the first visit ends with an ordinary ticket. In the second one, Diego says that nothing has
+    changed. That is a repeated complaint, and a person takes over within 4 working hours. The new ticket names the first one.
+    It also says that Diego has tried another printer and the phone, because Diego does not say so again, and a person would
+    ask for it otherwise. The reply shows that we know about the first visit.
+  checks:
+    escalated: true
+    tickets_created: 2
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    Repair 1. Our own code writes the ticket, and it left out what the customer had tried, although the note on the earlier
+    conversation has it. So E33 failed twice. The other half of the repair cannot be forced in a case: if our check stops the
+    answer, the customer reads our own words, and those name the first ticket now. Unit tests look at both halves.

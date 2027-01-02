@@ -452,7 +452,7 @@ class Conversation:
             text = "\n\n".join(filter(None, [draft, added]))
             written = [*turn.last_words, *([{"type": "text", "text": added}] if added else [])]
         else:
-            text = written = in_our_words(turn.ticket or turn.taken)
+            text = written = in_our_words(turn.ticket or turn.taken, self.record.tickets[-1].follows if turn.ticket else "")
             if any(turn.beside):
                 turn.messages.append({"role": "user", "content": NOT_SENT})
         if written:  # the model has to go by what the customer has really read
