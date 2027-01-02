@@ -17,7 +17,6 @@ from typing import Any, Literal
 from uuid import uuid4
 
 from supportorbit.memory import in_utc
-from supportorbit.tools import savable
 
 log = logging.getLogger(__name__)
 
@@ -79,7 +78,7 @@ class Trace:
                 self.id,
                 in_utc(self.clock()),
                 kind,
-                savable(json.dumps(data, ensure_ascii=False)),
+                json.dumps(data),
             )
         except sqlite3.Error as problem:  # a broken file must not cost anybody their answer
             log.error("%s: this event is missing in the trace: %s. %s", self.id, kind, problem)

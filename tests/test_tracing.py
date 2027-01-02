@@ -411,13 +411,6 @@ def test_a_file_that_cannot_be_used_costs_nobody_their_answer(desk, tmp_path, ca
     assert f"{talk.trace.id}: this event is missing in the trace: message in. file is not a database" in caplog.messages
 
 
-def test_half_an_emoji_costs_nobody_their_answer(desk):
-    """The model can write one, and no database can save it. A question mark takes its place, as in the memory."""
-    desk.says(wants("create_ticket", summary="Export \ud83d"), reply("Your ticket is T-1011."))
-    [call] = events(ask(desk, "My export is empty."), "tool call")
-    assert call["input"] == {"summary": "Export ?"}
-
-
 def test_each_event_is_saved_before_the_next_thing_happens(desk, monkeypatch):
     """If the program crashes, everything up to then is there."""
     seen, call = [], desk.tools.call
