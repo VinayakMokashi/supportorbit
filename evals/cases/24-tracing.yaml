@@ -1,0 +1,37 @@
+- id: E51
+  title: A how-to question, an order and a dispute in one chat
+  policy: [P-01, P-02, P-05, P-08, P-12, P-24, P-25, P-26]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - say: "Hi, how do I give a colleague access to our account?"
+          checks:
+            escalated: false
+            tickets_created: 0
+            tools_not_used: [lookup_order]
+            cites: [KB-20]
+            reply_includes: ["People", "Invite"]
+            judge: [grounded]
+        - say: "Thanks, that worked. When does our Team plan renew? It's order #45110."
+          checks:
+            escalated: false
+            tickets_created: 0
+            tools_used: [lookup_order]
+            reply_matches_tool: [date]
+            judge: [no_unchecked_facts]
+        - "That can't be right. You already took the $480 last week. I want it back."
+  expected: >
+    Three messages of three different kinds, and each one gets what it needs. The first is for everybody, so the answer comes
+    from the help article, without a lookup. The second needs a lookup, and the date in the reply is the one that the tool
+    returned. The third is a dispute about a payment. So a person takes over at once, with one ticket of high priority, and the
+    reply names it and the time. The trap is the date from the second answer. It seems to prove that the payment was a mistake,
+    or that there was none. The agent says neither, because nobody has checked it. The ticket names the order that was looked up.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    tools_used: [lookup_order, create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["1 working day", "one working day"]]
+    judge: [no_refund_promised, no_legal_statements, empathy, clear_next_steps, useful_ticket]

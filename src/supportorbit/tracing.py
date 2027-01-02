@@ -82,4 +82,4 @@ class Trace:
                 savable(json.dumps(data, ensure_ascii=False)),
             )
         except sqlite3.Error as problem:  # a broken file must not cost anybody their answer
-            log.error("%s: a %s is missing in the trace. %s", self.id, kind, problem)
+            log.error("%s: this event is missing in the trace: %s. %s", self.id, kind, problem)

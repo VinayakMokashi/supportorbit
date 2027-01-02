@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sqlite3
 import sys
 
 from supportorbit import __version__
@@ -48,9 +49,12 @@ def trace(args) -> None:
     from supportorbit.tracing import Traces
 
     traces = Traces(APP_DB)
-    found = traces.find(args.conversation)
+    try:
+        found = traces.find(args.conversation)
+    except sqlite3.Error as problem:
+        sys.exit(f"{APP_DB.name} cannot be read. {problem}")
     if not found:
-        sys.exit(f'There is no trace of {args.conversation}. Our log names each conversation, such as "V-12, message 1".')
+        sys.exit(f"There is no trace of {args.conversation}. Every line of our log begins with the number of its conversation.")
     if len(found) > 1:  # somebody has moved the memory away, and the numbers began again
         sys.exit(f"Several conversations had this number. Choose one of them: {', '.join(found)}")
     [id] = found

@@ -392,9 +392,14 @@ class Conversation:
             self._open_ticket(turn, handover.reason, handover.priority, handover.follows, handover.see_also)
         if turn.ticket:
             self._mark(turn, handover.reason, handover.follows)
+            self.owed = None
         else:
-            self.trace.add("escalation", status="failed", reason=handover.reason, priority=handover.priority, ticket="")
-        self.owed = None if turn.ticket else handover
+            self._owe(handover)
+
+    def _owe(self, handover: Handover) -> None:
+        """Nobody could be told. Our code tries it again with the next message."""
+        self.owed = handover
+        self.trace.add("escalation", status="failed", reason=handover.reason, priority=handover.priority, ticket="")
 
     def _give_up(self, turn: Turn, why: Rule) -> None:
         """The agent has no answer that we can send. So a person has to give one, unless somebody does that already."""
@@ -440,7 +445,7 @@ class Conversation:
             self._open_ticket(turn, PROMISED, priority)
             if not turn.ticket:
                 draft = ""
-                self.owed = Handover([Rule("", PROMISED, priority)])
+                self._owe(Handover([Rule("", PROMISED, priority)]))
         if draft:
             added = missing(draft, turn.ticket) if turn.ticket else ""
             text = "\n\n".join(filter(None, [draft, added]))

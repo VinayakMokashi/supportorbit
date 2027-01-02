@@ -11,7 +11,7 @@ from typing import get_args
 
 import pytest
 
-from supportorbit.agent import NOTICED
+from supportorbit.agent import NOTICED, PROMISED
 from supportorbit.cli import main
 from supportorbit.emails import OUR_ADDRESS
 from supportorbit.guardrails.handover import NO_TICKET, in_our_words
@@ -220,7 +220,7 @@ def test_no_model_call_is_missing(desk, whole):
     calls = events(whole, "model call")
     spent = desk.llm.spend.unbooked()
     assert len(calls) == len(desk.model.requests) + len(desk.model.checks) == len(spent)
-    assert [(call["purpose"], call["cost_usd"]) for call in calls] == [(call["purpose"], call["cost_usd"]) for call in spent]
+    assert [(call["purpose"], call["cost_usd"]) for call in calls] == [(call["purpose"], pytest.approx(call["cost_usd"])) for call in spent]
 
 
 def test_a_tool_call_says_what_went_in_what_came_out_and_for_whom(whole):
@@ -315,6 +315,14 @@ def test_if_nobody_can_be_told_that_is_on_record_as_well(desk):
     assert [(event["status"], event["ticket"]) for event in events(talk, "escalation")] == [("failed", ""), ("ok", "T-1011")]
 
 
+def test_a_promise_that_nobody_could_be_told_of_is_on_record_as_well(desk):
+    desk.tools.answers["create_ticket"] = AWAY
+    desk.says(reply("I'll pass this on to our team. A person will reply within 2 working days."))
+    talk = ask(desk, "Is there an app?")
+    [failed] = events(talk, "escalation")
+    assert (failed["status"], failed["reason"], failed["priority"]) == ("failed", PROMISED, "normal") and talk.owed
+
+
 def test_who_asks_again_about_the_same_thing_is_not_escalated_twice(desk):
     desk.tools.answers["create_ticket"] = HIGH
     desk.says(reply(HANDED_OVER), reply("A person has it already, with ticket T-1011."))
@@ -378,7 +386,7 @@ def test_a_file_that_cannot_be_used_costs_nobody_their_answer(desk, tmp_path, ca
     desk.says(reply("Hello."))
     talk = replace(desk, traces=Traces(tmp_path / "broken.db")).open("chat", "tom")
     assert talk.reply("Hello?").text == "Hello."
-    assert f"{talk.trace.id}: a message in is missing in the trace. file is not a database" in caplog.messages
+    assert f"{talk.trace.id}: this event is missing in the trace: message in. file is not a database" in caplog.messages
 
 
 def test_each_event_is_saved_before_the_next_thing_happens(desk, monkeypatch):
@@ -471,8 +479,14 @@ def test_every_language_stays_readable(desk, export, tmp_path):
 
 
 def test_a_number_that_nobody_has_gets_an_explanation(export):
-    with pytest.raises(SystemExit, match='There is no trace of V-99. Our log names each conversation, such as "V-12, message 1".'):
+    with pytest.raises(SystemExit, match="There is no trace of V-99. Every line of our log begins with the number of its conversation."):
         export("V-99")
+
+
+def test_a_file_that_cannot_be_read_gets_an_explanation(export, tmp_path):
+    (tmp_path / "app.db").write_text("This is no database. " * 100, encoding="utf-8")
+    with pytest.raises(SystemExit, match="app.db cannot be read. file is not a database"):
+        export("V-01")
 
 
 def test_if_two_conversations_have_the_number_the_command_asks_which_one(desk, export):

@@ -111,7 +111,8 @@ class TracedLLM(LLM):
         try:
             message = self._llm.create(purpose=purpose, model=model, effort=effort, **request)
             tokens = Tokens.from_usage(message.usage)
-            call |= {"status": "ok", "stop_reason": message.stop_reason, "tokens": asdict(tokens), "cost_usd": cost_of(model, tokens)}
+            cost = round(cost_of(model, tokens), 9)  # without the tiny error that computers make with such numbers
+            call |= {"status": "ok", "stop_reason": message.stop_reason, "tokens": asdict(tokens), "cost_usd": cost}
             return message
         except Exception as problem:
             call["error"] = str(problem)
