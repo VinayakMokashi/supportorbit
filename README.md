@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. Our code checks every message before the agent answers it, and every reply before the customer sees it. If a person has to take over, our code opens the ticket by itself. Everything that happens in a conversation is on record. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. Our code checks every message before the agent answers it, and every reply before the customer sees it. If a person has to take over, our code opens the ticket by itself. Everything that happens in a conversation is on record, and the support lead sees how many conversations the agent finished alone. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -100,6 +100,18 @@ The time begins when our app gets the message, and it ends when the answer is re
 
 The last box below an answer is called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had. That is about this one answer. For the whole conversation, use `supportorbit trace`.
 
+The second tab of the page, "Support lead", shows how the conversations went: how many the agent finished alone, how many went to a person, how often its tools worked, how long it took, what it cost, and the latest handovers with their tickets. Next to each number stands what it means. You choose which conversations it counts: live ones, test runs or replays. It counts anew each time you open the tab.
+
+![The tab "Support lead": eight numbers, each with its meaning below, and a list of the latest handovers](docs/evidence/29-dashboard/replays.png)
+
+On a new computer, that tab is empty. This fills it:
+
+```
+uv run python -m scripts.replay_conversations
+```
+
+The customers of eleven made-up conversations write their old messages once more, and the real agent answers them anew. It needs an API key, costs about three cents and takes about a minute. Then start the page, open "Support lead" and choose "Replays". [This is what came out](docs/evidence/29-dashboard/run.md).
+
 ```
 uv run python app.py --share
 ```
@@ -168,7 +180,7 @@ Every model call is counted. When the project has spent $14.90 in total, the cod
 
 | Folder | What is in it |
 |---|---|
-| `app.py` | The chat page |
+| `app.py` | The chat page, with the tab for the support lead |
 | `src/supportorbit/` | Everything behind it |
 | `data/kb/` | The help articles that the agent answers from. [Where they come from](data/kb/SOURCES.md) |
 | `data/synthetic/` | Made-up customers, orders, tickets and conversations. [What is in them](data/synthetic/README.md) |

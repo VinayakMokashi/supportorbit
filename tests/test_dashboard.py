@@ -109,9 +109,11 @@ def test_the_typical_time_is_the_one_in_the_middle(seconds, shown):
     assert typical([timedelta(seconds=number) for number in seconds]) == shown
 
 
-def test_conversations_without_a_trace_are_named():
+def test_conversations_without_a_trace_are_named_and_nobody_says_that_they_were_free():
     left_out = "4 conversations left no trace, and only the traces know about the tool calls, the cache and the costs."
-    assert left_out in as_html(replace(ELEVEN, traced=7), "live", NOW)
+    seven = replace(ELEVEN, traced=7)
+    assert left_out in as_html(seven, "live", NOW)
+    assert tiles(seven)["Cost per conversation"][:2] == ["0.49 cents", "3.41 cents for 7 conversations"]
     assert "no trace" not in as_html(ELEVEN, "live", NOW)
 
 

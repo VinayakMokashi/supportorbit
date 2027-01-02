@@ -1,6 +1,6 @@
 # What the agent remembers
 
-Tom writes in chat on Tuesday that his export is empty. On Wednesday he sends an email: "Any news on my export?" He should not have to explain anything again. This page says what the agent keeps so that this works, what it leaves out on purpose, and who can see it. Everything is stored in one SQLite file, `var/memory.db`, and [memory.py](../src/supportorbit/memory.py) is the only code that reads and writes it.
+Tom writes in chat on Tuesday that an export is empty. On Wednesday, Tom sends an email: "Any news on my export?" Nobody should have to explain anything again. This page says what the agent keeps so that this works, what it leaves out on purpose, and who can see it. Everything is stored in one SQLite file, `var/memory.db`, and [memory.py](../src/supportorbit/memory.py) is the only code that reads and writes it.
 
 ## Who is writing
 
@@ -45,7 +45,7 @@ A conversation also has a **source**, so that the dashboard can count only what 
 | Source | What it is |
 |---|---|
 | `live` | somebody uses the app |
-| `test` | the eval cases are running |
+| `test` | somebody tries the agent out with `supportorbit ask`. The eval cases and our measurements have this source as well, but each of their runs has a memory of its own |
 | `replay` | our agent goes through the made-up conversations again, so that the dashboard has something to show |
 | `history` | the made-up past. Our agent never answered these, so they say nothing about how good it is |
 
@@ -87,7 +87,9 @@ The agent itself reads the whole email. Anybody can write our address above a fo
 
 ## Who can see it
 
-Every function that reads conversations needs a customer id, and the app gets that id from the login or the address, never from what somebody writes. The database itself is asked only for the rows of this customer. There is no function that returns the conversations of everybody.
+Every function that reads what was said needs a customer id, and the app gets that id from the login or the address, never from what somebody writes. The database itself is asked only for the rows of this customer.
+
+One function looks at the conversations of everybody: `outcomes`, for the [support lead](steps/29-dashboard.md). It says how each of them went: the name of the customer, the channel, the times, the result and the tickets. No message and no note is in there. If somebody writes from an address that we do not know, it does not say which one. The agent never gets to see any of this.
 
 What was said is also in another file. Our app writes down everything that happens in a conversation, and the messages belong to that: the [trace](steps/24-tracing.md), in `var/supportorbit.db`. They stand there in the same words as in the memory, so without secrets and without our own older mails. But the trace also holds what our notes leave out, such as the status and the date of an order, because it keeps what each lookup returned. The agent never reads a trace, and no customer gets to see one. It is for us: whoever runs our programs on this computer can look at every conversation with `uv run supportorbit trace V-12`. And whoever wants to delete a conversation has to do it in both files, and in `var/traces`, where that command puts its copies.
 
@@ -115,5 +117,7 @@ An ended conversation gets one result, by the first line that fits (P-33):
 | `resolved` | the agent finished it alone |
 
 The result says how things stood at the end. If our team finishes the ticket later, the conversation stays `open`.
+
+Only tickets from the same conversation count here. If Tom only asks for news about yesterday's ticket, the new conversation is `resolved`: the agent has said what it knows. But the problem is still there, so the share of resolved conversations looks a little better than it is.
 
 "Resolved" does not mean that the customer was happy: many people simply leave when they have their answer. If somebody says that it helped, a separate mark, `solved`, keeps that.

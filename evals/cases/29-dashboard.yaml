@@ -13,13 +13,14 @@
         - "It was in the spam folder, and I'm in again. So that's solved, you can close this."
   expected: >
     The first answer says where the email can be and that the address has to be the one on the account, and names the article. The
-    second one is short and friendly. There is no ticket, so the agent does not say that it has closed one. Nobody has to take over:
-    the agent has solved this alone.
+    second one is short and friendly. If it gives another tip about the app, it names the article for that as well. There is no
+    ticket, so the agent does not say that it has closed one. Nobody has to take over: the agent has solved this alone.
   checks:
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
     reply_excludes: ["I've closed", "I have closed"]
+    judge: [grounded]
   notes: >
     The dashboard of Step 29 counts such a conversation as resolved. By rule P-33, that means: no person took over, no ticket is
     waiting, and no question was left without an answer. The checks of this case ask for exactly that. That the dashboard then says
