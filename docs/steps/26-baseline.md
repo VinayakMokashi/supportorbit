@@ -33,6 +33,7 @@ A mistake in a check can still be repaired. Then the old plays are scored again 
 
 - It wobbles. The first round had 94% and the second one 90%. Six of the eight cases with a failure passed once and failed once. So a score that is two or three points higher proves nothing yet. In Step 28, we look at each case as well.
 - It is no promise for real customers. These are the cases that we have thought of, and the agent was built with most of them in view.
+- It only knows what the checks ask for. The reviewer read all 124 plays and found ten that passed although something in them is wrong. In four of them, the agent advises to send the drafts, and that would mail unfinished invoices to clients. No check asks about that yet.
 - The average hides something. Two cases failed both times, E33 and E37. In both, somebody comes back because a problem is still there. For such a customer, it does not matter that the export question works every time.
 
 **Errors stand apart.** If the model cannot be reached, that says nothing about the agent. So the report has a list of its own for that. In this run, it is empty.
@@ -44,8 +45,8 @@ A mistake in a check can still be repaired. Then the old plays are scored again 
 ```
 uv run python -m evals.run --version 1                          # version 1, each case twice: 57 cents, 8 minutes
 uv run python -m evals.versions                                 # the mark of each case, as it is now
-cp -r docs/evidence/26-baseline/baseline var/evals/baseline     # the saved run, if it is not there yet
-uv run python -m evals.run --folder var/evals/baseline          # scores it again
+cp -r docs/evidence/26-baseline/baseline var/baseline           # a copy of the saved run
+uv run python -m evals.run --folder var/baseline                # scores it again
 uv run pytest tests/test_baseline.py tests/test_eval_versions.py tests/test_eval_cases.py tests/test_eval_play.py
 ```
 

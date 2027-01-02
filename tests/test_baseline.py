@@ -1,10 +1,13 @@
-"""The baseline that we saved: is it whole, and does its headline say the same as its raw rows?
+"""The baseline that we saved: is it whole, and do the plays, the rows and the report say the same?
 
 Here the numbers are worked out without the code that wrote the report.
 """
 
 import json
+import re
 from collections import Counter
+
+import pytest
 
 from evals.versions import versions
 from supportorbit.config import ROOT
@@ -19,6 +22,22 @@ def test_every_case_of_version_1_was_played_twice():
     assert RUN["version"] == 1 and "version 1 of the eval set" in REPORT
     assert len(ROWS) == len(wanted) and {(one["case"], one["time"]) for one in ROWS} == wanted
     assert {file.stem for file in (SAVED / "plays").iterdir()} == {f"{id}-{time}" for id, time in wanted}
+
+
+def test_the_rows_say_the_same_as_the_plays():
+    for one in ROWS:
+        visits = json.loads((SAVED / "plays" / f"{one['case']}-{one['time']}.json").read_text(encoding="utf-8"))["visits"]
+        turns = [turn for visit in visits for turn in visit["turns"]]
+        events = [event for part in (*turns, *({"events": visit["afterwards"]} for visit in visits)) for event in part["events"]]
+        assert [(turn["said"], turn["reply"]) for turn in turns] == [*zip(one["said"], one["replies"], strict=True)], one["case"]
+        assert sum(event.get("cost_usd", 0) for event in events) == pytest.approx(one["agent_usd"], abs=1e-6), one["case"]
+
+
+def test_the_table_and_the_costs_are_what_the_rows_say():
+    for id in versions()[1]:
+        passed = sum(one["result"] == "passed" for one in ROWS if one["case"] == id)
+        assert re.search(rf"^\| {id} \| .* \| {passed} of 2 \|", REPORT, re.M), id
+    assert f"These {len(ROWS)} plays cost ${sum(one['agent_usd'] + one['grader_usd'] for one in ROWS):.4f}: " in REPORT
 
 
 def test_the_headline_is_what_the_rows_say():

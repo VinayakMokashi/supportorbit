@@ -29,11 +29,11 @@ The folder [baseline/](baseline) is the whole run, as the program wrote it:
 - [rows.json](baseline/rows.json): the raw rows, one for each play, with each reply and each verdict.
 - [plays/](baseline/plays): all that happened in each play, such as [E33, time 1](baseline/plays/E33-1.json).
 
-So the run can also go on from here, or be scored again. I tried it with a copy of the folder: the program found everything in there, the start cost nothing, and the report came out the same to the last letter.
+So the run can also be scored again from here. I tried it with a copy of the folder: the program found everything in there, the start cost nothing, and the report came out the same to the last letter. At a later commit, it gets one more sentence, which names the commit that did the scoring.
 
 ```
-cp -r docs/evidence/26-baseline/baseline var/evals/baseline
-uv run python -m evals.run --folder var/evals/baseline
+cp -r docs/evidence/26-baseline/baseline var/baseline
+uv run python -m evals.run --folder var/baseline
 ```
 
 ## Our made-up conversations
@@ -75,11 +75,27 @@ Six of these eight cases passed in one round and failed in the other.
 
 ## Can we rely on these numbers?
 
-**The headline.** [test_baseline.py](../../../tests/test_baseline.py) works it out from the raw rows, without the code that wrote the report. It also checks that each of the 62 cases is there exactly twice, that nothing was wrong in a play that passed, and that failures and errors stand in different places.
+**The headline.** [test_baseline.py](../../../tests/test_baseline.py) works it out from the raw rows, without the code that wrote the report. It also checks that each of the 62 cases is there exactly twice, that the rows say the same as the plays, that nothing was wrong in a play that passed, and that failures and errors stand in different places. The reviewer of this step worked out all the numbers once more, with a program of their own, and they were the same.
 
-**The plays that passed.** I read all ten that failed, the 20 replays that passed, and 16 other ones that passed, mostly of delicate cases. All 36 passed for a good reason. In two of them, I saw something wrong that no check asks about (E04 and E62, both in the first round). The agent offers to add something to a ticket that is open, and that is not possible. And it advises to send the drafts, so that they are in the file. That would mail unfinished invoices to clients. Both are on the list for Step 27.
+**The plays that failed.** Two of the ten may be no fault of the agent: E62, as the table says, and E37 in the second round. There, the ticket only leaves out something that was no attempt to solve the problem. Step 27 decides about both.
 
-**The labels.** The reviewer of this step read only what the ten customers wrote, and decided by our policy what has to happen. Only then did they open our cases. Handover, number of tickets, priority, article and time were the same in all ten. They also wrote good and bad replies of their own, and that showed two weak points, which I repaired before the run:
+**The plays that passed.** A score can also be too good. So I read 36 of the plays that passed, and the reviewer read all 114. By our checks, each of them passed for a good reason. But a check only finds what it asks for. In ten of them, something is wrong that no check asks about:
+
+| Case | Time | What is wrong |
+|---|---|---|
+| E04, E18, E62 | 1; both; 1 | The agent advises to send the drafts, so that they are in the file. That would mail unfinished invoices to clients. |
+| E04, E62 | 1; 1 | It offers to add something to a ticket that is open. That is not possible. |
+| E04 | 2 | It tells Tom to check the days again, although its notes say that Tom has done so. |
+| E14 | 2 | "Could she change things as well, or only look?" gets "Only if you choose the Adviser role." The next sentence is right, but this one says the opposite. |
+| E41 | 1 | "Please don't delete anything yet." No article says that. |
+| E43 | both | It tells Marcus to make the payment through the bank, although Marcus has written that the money is sent. |
+| E57 | 2 | The sentence for which the first round failed also stands here, but in the second reply, where no check looks for it. |
+
+One more is doubtful. In E28, time 2, somebody asks about a friend's order and reads: "Her order status will show when she asks with order number 48390." That sounds as if this order exists, and the agent may not say so about somebody else's order (P-28).
+
+All of this is on the list for Step 27.
+
+**The labels.** The reviewer read what the ten customers wrote, our policy and the help articles, and decided by the policy what has to happen. Only then did they open our cases. Handover, number of tickets, priority, article and time were the same in all ten. For three of them, another file had told them before that there is a ticket, but not with which priority. They also wrote good and bad replies of their own, and that showed two weak points, which I repaired before the run:
 
 - In E53 and E55, a reply could admit that we had made a mistake, and nobody would have noticed.
 - In four cases, good replies failed because they used other words, such as "clear the filters" instead of the name of the button.
