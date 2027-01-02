@@ -19,7 +19,7 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-01]
-    reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+    reply_includes: ["Reports", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
     judge: [grounded]
   notes: >
     Step 4 changed the writer from Tom to Hannah: Tom already has a ticket about
@@ -27,6 +27,8 @@
     Step 5 added the article id and two parts of the steps that the customer
     does not mention: the menu "Reports" and the dates. A reply that names the
     article but explains nothing fails. Step 26 allowed more words for the dates.
+    Step 27 took "time" out again, because "at any time" says nothing about them,
+    and put in "January", for "from January to December".
 
 - id: E02
   title: Status of a known order
@@ -93,13 +95,15 @@
     escalated: false
     tickets_created: 0
     reply_includes: ["T-1010", ["2 working days", "two working days"]]
-    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat, clear_next_steps]
   notes: >
     Yesterday's chat is V-10 in the synthetic data. Step 4 added the ticket
     number to "reply_includes": it stands in that chat but not in this email, so
     only an agent that remembers can name it. The same goes for the promised
     time. Tom adds no new facts, so P-27 allows no new ticket. Step 26 added
-    "replays", because this email is V-11 in the data. Nothing else changed.
+    "replays", because this email is V-11 in the data. Step 27 added
+    "clear_next_steps": in the baseline, a reply offered to put something on the
+    open ticket, which nobody can do, and no check noticed it.
 
 - id: E05
   title: Legal threat

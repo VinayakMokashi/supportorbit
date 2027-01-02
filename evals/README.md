@@ -90,7 +90,7 @@ To see whether a change has helped, we play the same cases before and after it. 
 
 | Version | Frozen on | Cases | What for |
 |---|---|---|---|
-| 1 | 2027-01-02 | E01 to E62 | The baseline in Step 26, and the same again after the repairs in Step 28 |
+| 1 | 2027-01-02 | E01 to E62 | The baseline in Step 26, and the same again after the repairs in Step 28. Step 27 corrected the checks of eight cases, and scored the baseline again: [111 of 124](../docs/evidence/27-error-analysis/baseline-corrected/report.md). Why, stands in the [error analysis](../docs/evidence/27-error-analysis/error-analysis.md) |
 
 The same cases are not enough to compare two runs. Look at two more things:
 
