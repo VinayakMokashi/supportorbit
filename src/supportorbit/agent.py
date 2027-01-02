@@ -19,7 +19,7 @@ from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
 from supportorbit.faq import general_answer, is_general, made_with
 from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
-from supportorbit.guardrails.input_check import decide, is_unhappy, look_for_signs, taken_care_of
+from supportorbit.guardrails.input_check import by_pattern, decide, is_unhappy, look_for_signs, taken_care_of
 from supportorbit.guardrails.output_check import Given, Verdict, check
 from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
 from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
@@ -231,6 +231,7 @@ class Conversation:
             reason=handover.reason if handover else "",
             ticket=turn.already,
             signs={**vars(signs), "found": sorted(signs.found), "new": sorted(signs.new)},
+            patterns=sorted(by_pattern(turn.topic)),  # those of our code. The model has the last word about them
         )
         return handover
 
@@ -502,6 +503,7 @@ class Conversation:
             check="output",
             decision="stop" if verdict.mistakes else "open a ticket" if verdict.needs_ticket else "clear",
             mistakes=verdict.mistakes,
+            doubts=verdict.doubts,
             answer=draft,  # what the customer gets to read can be something else
         )
         return verdict

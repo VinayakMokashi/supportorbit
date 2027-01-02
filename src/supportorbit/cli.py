@@ -51,17 +51,18 @@ def trace(args) -> None:
     traces = Traces(APP_DB)
     try:
         found = traces.find(args.conversation)
+        if not found:
+            sys.exit(f"There is no trace of {args.conversation}. Our log shows the number of each conversation.")
+        if len(found) > 1:  # somebody has moved the memory away, and the numbers began again
+            sys.exit(f"Several conversations had this number. Choose one of them: {', '.join(found)}")
+        whole = traces.export(found[0])
+        file = TRACE_DIR / f"{whole['trace']}.json"
+        TRACE_DIR.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(whole, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     except sqlite3.Error as problem:
         sys.exit(f"{APP_DB.name} cannot be read. {problem}")
-    if not found:
-        sys.exit(f"There is no trace of {args.conversation}. Our log shows the number of each conversation.")
-    if len(found) > 1:  # somebody has moved the memory away, and the numbers began again
-        sys.exit(f"Several conversations had this number. Choose one of them: {', '.join(found)}")
-    [id] = found
-    file = TRACE_DIR / f"{id}.json"
-    TRACE_DIR.mkdir(parents=True, exist_ok=True)
-    whole = traces.export(id)
-    file.write_text(json.dumps(whole, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    except OSError as problem:  # another program has the file open, say
+        sys.exit(f"The trace cannot be saved. {problem}")
     print(f"{len(whole['events'])} events, saved in {file.relative_to(ROOT).as_posix()}")
 
 

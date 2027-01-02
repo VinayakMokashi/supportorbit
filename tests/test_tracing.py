@@ -157,8 +157,8 @@ def test_a_number_that_comes_again_does_not_bring_two_conversations_together(des
     second = ask(replace(desk, memory=memory), "Second", by="priya")
     assert first.record.id == second.record.id == "V-01" and first.trace.id != second.trace.id
     assert [event["text"] for event in events(first, "message in")] == ["First"]
-    assert desk.traces.find("V-01") == [first.trace.id, second.trace.id]
-    assert desk.traces.find(second.trace.id) == [second.trace.id] and desk.traces.find("V-0") == desk.traces.find("V-011") == []
+    assert desk.traces.find("V-01") == desk.traces.find("v-01") == [first.trace.id, second.trace.id]
+    assert desk.traces.find(second.trace.id) == desk.traces.find(second.trace.id.upper()) == [second.trace.id] and desk.traces.find("V-0") == desk.traces.find("V-011") == []
 
 
 def load_customers():
@@ -174,6 +174,12 @@ def test_the_messages_are_in_the_same_words_that_the_memory_keeps(whole):
     said = events(whole, "message in", "message out")
     assert [event["text"] for event in said] == [message.text for message in whole.record.messages]
     assert all((event["customer"], event["channel"]) == ("C-101", "chat") for event in said[::2])
+
+
+def test_somebody_unknown_is_on_record_with_their_address(desk):
+    desk.says(reply("Hello."))
+    [event] = events(ask(desk, "Hello?", by="ann@example.com"), "message in")
+    assert (event["customer"], event["channel"]) == ("unverified: ann@example.com", "email")
 
 
 def test_a_message_out_says_which_articles_the_agent_had_and_which_it_names(desk, monkeypatch):
@@ -197,6 +203,10 @@ def test_a_search_says_which_chunks_it_found_and_how_close_they_are(desk):
     assert search["text"] == "How do I export?"
     assert search["found"] == [{"chunk": hit.chunk.id, "score": pytest.approx(hit.score, abs=0.0001)} for hit in answer.hits]
     assert len(search["found"]) == 3, "all that there are"
+
+
+def test_the_second_search_is_on_record_with_its_own_words(whole):
+    assert [event["text"] for event in events(whole, "KB search")][:3] == ["How do I export?", "Where is 48213?", "How do I export?\nWhere is 48213?"]
 
 
 def test_an_answer_out_of_the_cache_leaves_a_hit_and_the_same_chunks(desk):
@@ -288,6 +298,7 @@ def test_the_input_check_says_what_it_found_and_what_follows(desk):
         "new": ["payment"],
         "general": False,
     }
+    assert decision["patterns"] == ["legal"], "the lawyer is a plain case, and the money is not"
 
 
 # --- a person takes over ------------------------------------------------------------------------------
@@ -369,6 +380,38 @@ def test_an_answer_that_was_stopped_is_on_record_with_the_reason(desk):
     assert events(talk, "message out")[0]["text"] == in_our_words(TICKET)
 
 
+def test_what_looked_wrong_at_first_is_on_record_even_if_the_answer_goes_out(desk):
+    """If the longer look was wrong, this is the only hint."""
+    desk.model.mistakes += [[{"passage": "You will love it.", "kind": "money", "why": "It hints at a gift.", "wrong": True}], []]
+    desk.says(reply("You will love it."))
+    _, decision = events(ask(desk, "Is there an app?"), "guardrail decision")
+    assert (decision["decision"], decision["mistakes"], decision["doubts"]) == ("clear", [], ["promises money: 'You will love it.'"])
+
+
+def test_an_answer_that_could_not_be_checked_is_on_record_as_well(desk):
+    desk.model.mistakes += [reply("", stop_reason="max_tokens")]
+    desk.says(reply("Hello."))
+    _, decision = events(ask(desk, "Hello?"), "guardrail decision")
+    assert (decision["decision"], decision["answer"]) == ("stop", "Hello.") and "could not be checked" in decision["mistakes"][0]
+
+
+def test_an_answer_that_could_not_be_saved_is_no_message_out(desk, monkeypatch):
+    """The customer reads an error instead. So the trace must not say that they got an answer."""
+    save = desk.memory.save
+
+    def fail(record):
+        if record.messages[-1].sender == "agent":
+            raise sqlite3.OperationalError("database is locked")
+        save(record)
+
+    monkeypatch.setattr(desk.memory, "save", fail)
+    desk.says(reply("Hello."))
+    talk = desk.open("chat", "tom")
+    with pytest.raises(sqlite3.OperationalError):
+        talk.reply("Hello?")
+    assert in_short(events(talk)[-1]) == "guardrail decision: output, clear"
+
+
 def test_an_answer_that_promises_a_person_leads_to_a_ticket(desk):
     desk.says(reply("I'll pass this on to our team. A person will reply within 2 working days."))
     talk = ask(desk, "Is there an app?")
@@ -409,6 +452,16 @@ def test_a_file_that_cannot_be_used_costs_nobody_their_answer(desk, tmp_path, ca
     talk = replace(desk, traces=Traces(tmp_path / "broken.db")).open("chat", "tom")
     assert talk.reply("Hello?").text == "Hello."
     assert f"{talk.trace.id}: this event is missing in the trace: message in. file is not a database" in caplog.messages
+
+
+def test_a_file_that_another_program_has_locked_keeps_nobody_waiting_for_long(desk, tmp_path, caplog):
+    trace = desk.traces.begin("V-01", desk.clock)
+    with closing(sqlite3.connect(tmp_path / "app.db", isolation_level=None)) as other:
+        other.execute("BEGIN IMMEDIATE")
+        begun = time.perf_counter()
+        trace.add("message in", text="Hello")
+        assert 0.3 < time.perf_counter() - begun < 3
+    assert f"{trace.id}: this event is missing in the trace: message in. database is locked" in caplog.messages
 
 
 def test_each_event_is_saved_before_the_next_thing_happens(desk, monkeypatch):
@@ -509,6 +562,24 @@ def test_a_number_that_nobody_has_gets_an_explanation(export):
 def test_a_file_that_cannot_be_read_gets_an_explanation(export, tmp_path):
     (tmp_path / "app.db").write_text("This is no database. " * 100, encoding="utf-8")
     with pytest.raises(SystemExit, match="app.db cannot be read. file is not a database"):
+        export("V-01")
+
+
+def test_so_does_one_that_breaks_off_in_the_middle(desk, export, monkeypatch):
+    def fail(*_):
+        raise sqlite3.DatabaseError("database disk image is malformed")
+
+    desk.traces.begin("V-01", desk.clock).add("message in", text="Hello")
+    monkeypatch.setattr(Traces, "export", fail)
+    with pytest.raises(SystemExit, match="app.db cannot be read. database disk image is malformed"):
+        export("V-01")
+
+
+def test_a_result_that_cannot_be_saved_gets_an_explanation(desk, export, tmp_path):
+    trace = desk.traces.begin("V-01", desk.clock)
+    trace.add("message in", text="Hello")
+    (tmp_path / "var" / "traces" / f"{trace.id}.json").mkdir(parents=True)
+    with pytest.raises(SystemExit, match="The trace cannot be saved."):
         export("V-01")
 
 

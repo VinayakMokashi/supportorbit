@@ -23,6 +23,7 @@ log = logging.getLogger(__name__)
 Kind = Literal[
     "message in", "guardrail decision", "cache lookup", "KB search", "model call", "tool call", "escalation", "message out"
 ]
+WAIT = 0.5  # seconds, if another program has locked the file. After that, the event is lost, because the customer is waiting, too
 TABLE = """
 CREATE TABLE IF NOT EXISTS events (
     number INTEGER PRIMARY KEY,  -- the order in which they happened
@@ -47,9 +48,9 @@ class Traces:
         return Trace(f"{conversation}-{uuid4().hex[:8]}", self, clock)
 
     def find(self, name: str) -> list[str]:
-        """The ids that fit, the oldest first. `name` is the number of a conversation, or a whole id."""
+        """The ids that fit, the oldest first. `name` is the number of a conversation, or a whole id, in capitals or not."""
         ids = [id for (id,) in self.run("SELECT trace FROM events GROUP BY trace ORDER BY min(number)")]
-        return [id for id in ids if name in (id, id.rpartition("-")[0])]
+        return [id for id in ids if name.upper() in (id.upper(), id.rpartition("-")[0])]
 
     def export(self, id: str) -> dict:
         """The whole conversation, in the order in which things happened."""
@@ -57,7 +58,7 @@ class Traces:
         return {"trace": id, "events": [{"time": time, "kind": kind, **json.loads(data)} for time, kind, data in rows]}
 
     def run(self, statement: str, *values: str) -> list[tuple]:
-        with closing(sqlite3.connect(self._file)) as db, db:
+        with closing(sqlite3.connect(self._file, timeout=WAIT)) as db, db:
             db.execute(TABLE)
             return db.execute(statement, values).fetchall()
 

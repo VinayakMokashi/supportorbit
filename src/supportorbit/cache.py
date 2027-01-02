@@ -1,8 +1,8 @@
 """Keeps what a question has led to, so that nobody has to wait twice for the same thing.
 
 There are two kinds of entries: what our search has found for a question, and the whole answer to a general one.
-`agent.py` decides what may get in here. The file never says who asked, and not even what: of each question, it keeps only
-a fingerprint.
+`agent.py` decides what may get in here. The cache never says who asked, and not even what: of each question, it keeps only
+a fingerprint. (The traces do say it, and they are in the same file.)
 """
 
 import hashlib
