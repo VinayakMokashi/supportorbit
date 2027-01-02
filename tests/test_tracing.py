@@ -479,7 +479,7 @@ def test_every_language_stays_readable(desk, export, tmp_path):
 
 
 def test_a_number_that_nobody_has_gets_an_explanation(export):
-    with pytest.raises(SystemExit, match="There is no trace of V-99. Every line of our log begins with the number of its conversation."):
+    with pytest.raises(SystemExit, match="There is no trace of V-99. Our log shows the number of each conversation."):
         export("V-99")
 
 
