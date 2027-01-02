@@ -7,7 +7,7 @@ from evals.report import report, row, summary, what_all_would_cost
 from tests.played import ARTICLES, ASKED, case, record, session, turn, visit
 
 KIND = case(judge=["empathy"], reply_includes=["sorry"])
-RUN = {"started": "2027-01-02T09:30:00+00:00", "agent": "the agent", "grader": "the grader", "commit": "abc1234"}
+RUN = {"started": "2027-01-02T09:30:00+00:00", "agent": "the agent", "grader": "the grader", "commit": "abc1234", "cases": ["E01", "E02"], "times": 3}
 
 
 def verdicts(case, record, met=True):
@@ -129,7 +129,7 @@ def test_what_all_cases_would_cost_follows_from_the_price_of_a_message_and_of_a_
 
 def test_the_report_has_every_case_and_shows_what_went_wrong():
     text = report(RUN, ROWS, [case(judge=["empathy"])])
-    assert "**3 of 5 plays passed: 60.0%.** Counted one time after the other, it was 100%, 50%, 0%." in text
+    assert "**3 of 5 plays passed: 60.0%.** Counted one time after the other, it was 100%, 50%, 0%.\n" in text
     assert "1 of 2 cases passed every time. In 1 of the plays, the model, the tools or the grader did not answer." in text
     assert "and the slowest 9.0. In 1 of the plays, our own check stopped an answer" in text
     assert "| E01 | About E01 | 2 of 2 | 2.0 | $0.0030 | an error |" in text
@@ -141,7 +141,12 @@ def test_the_report_has_every_case_and_shows_what_went_wrong():
     assert "commit abc1234" in text and "Saturday, 2 January 2027, 09:30 UTC" in text
 
 
+def test_a_report_that_is_not_complete_says_so():
+    """A plain "100%" would be a lie, if the cases that are hard were never played."""
+    assert "**1 of 1 plays passed: 100.0%.** **Plays that are missing: 5.**" in report(RUN, ROWS[:1], [case()])
+
+
 def test_if_all_is_well_the_report_says_so():
-    text = report(RUN, ROWS[:1], [case()])
+    text = report(RUN | {"cases": ["E01"], "times": 1}, ROWS[:1], [case()])
     assert "1 of 1 cases passed every time. There was no outage." in text and "Our own check stopped none of them." in text
     assert "## What went wrong\n\nNothing." in text

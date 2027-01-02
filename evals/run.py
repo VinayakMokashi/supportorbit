@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cases", nargs="*", help="such as E01 E05. Without any, all of them, or those of the run that goes on")
     parser.add_argument("--times", type=int, help="how often each case is played. Normally 3, or as often as in the run that goes on")
-    parser.add_argument("--folder", type=Path, help="the folder of a run that goes on, or a name for a new one")
+    parser.add_argument("--folder", type=Path, help="the folder of a run that goes on. For a new run with a name of your own, also name the cases")
     parser.add_argument("--now", action="store_true", help="ask the grader one question after the other, which is faster and costs twice as much")
     parser.add_argument("--at-once", type=int, default=4, help="how many plays at the same time. Normally 4")
     args = parser.parse_args(argv)
@@ -127,7 +127,10 @@ def main(argv: list[str] | None = None) -> None:
     if unknown := set(args.cases) - everything.keys():
         parser.error(f"There is no case {', '.join(sorted(unknown))}.")
     folder = args.folder or FOLDER / f"{datetime.now(UTC):%Y-%m-%d-%H%M%S}"
-    before = read(folder / "run.json") or {"cases": [*everything], "times": 3}
+    before = read(folder / "run.json")
+    if args.folder and not (before or args.cases):  # perhaps a typo, and every case three times is not cheap
+        parser.error(f"There is no run in {folder} that could go on. For a new one, name its cases.")
+    before = before or {"cases": [*everything], "times": 3}
     llm = LLM()
     spent = llm.spend.total()
     try:

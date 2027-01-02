@@ -88,9 +88,11 @@ def at_the_top(run: dict, rows: list[dict]) -> list[str]:
     each = [f"{one:.0%}" for one in numbers["score_of_each_time"]]
     rounds = f" Counted one time after the other, it was {', '.join(each)}." if len(each) > 1 else ""
     errors, stopped = (f"In {numbers[name]} of the plays," if numbers[name] else "" for name in ("errors", "stopped"))
+    missing = len(run["cases"]) * run["times"] - len(rows)
     return [
         f"# Eval run of {in_words(started.date())}, {started:%H:%M} UTC",
-        f"**{numbers['passed']} of {numbers['scored']} plays passed: {numbers['score']:.1%}.**{rounds}",
+        f"**{numbers['passed']} of {numbers['scored']} plays passed: {numbers['score']:.1%}.**{rounds}"
+        + (f" **Plays that are missing: {missing}.** So this is not the result of the whole run." if missing else ""),
         f"{numbers['cases_always_passed']} of {numbers['cases']} cases passed every time. "
         + (f"{errors} the model, the tools or the grader did not answer. They count neither as passed nor as failed." if errors else "There was no outage."),
         f"Half of the {numbers['replies']} replies took {numbers['median_seconds']:.1f} seconds or less, and the slowest {numbers['longest_seconds']:.1f}. "

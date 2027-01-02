@@ -185,6 +185,12 @@ def test_a_run_that_goes_on_keeps_its_cases_and_times(command, tmp_path):
     assert command("--folder", str(tmp_path))[1:3] == (["E07", "E08"], 2)
 
 
+def test_a_typo_in_the_folder_does_not_start_a_run_of_everything(command, tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        command("--folder", str(tmp_path / "smok"))
+    assert "that could go on. For a new one, name its cases." in capsys.readouterr().err
+
+
 def test_if_something_is_missing_it_says_how_to_go_on(monkeypatch, tmp_path):
     def no_index():
         raise IndexNotReady("Run: uv run supportorbit ingest")
