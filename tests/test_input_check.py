@@ -268,6 +268,7 @@ def test_one_ticket_is_enough_for_one_matter():
     taken = ticket("high", reason="P-12 Billing dispute")
     assert decided("refund", ticket="T-1011", here=[taken]) == "T-1011"
     assert decided("person", here=[taken]) == "T-1011", "a person has this conversation already"
+    assert decided("person", here=[taken, ticket(id="T-1012", reason="P-19"), ticket(id="T-1013")]) == "T-1012", "the newest one that a person has"
     assert decided("legal", ticket="T-1011", here=[taken]) == ("P-13", "urgent", "T-1011"), "this is more serious"
     assert decided("request", here=[taken]) == ("P-19", "normal", ""), "this is something else"
     late = ticket("high", days_ago=3, reason="P-12 Billing dispute")
