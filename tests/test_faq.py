@@ -37,7 +37,7 @@ def kept(tmp_path):
     """Every answer that is in the cache."""
 
     def kept():
-        db = sqlite3.connect(tmp_path / "cache.db")
+        db = sqlite3.connect(tmp_path / "app.db")
         found = [json.loads(value) for [value] in db.execute("SELECT value FROM cache WHERE kind = 'answer'")]
         db.close()
         return found

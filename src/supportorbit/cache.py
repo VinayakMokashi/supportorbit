@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any, Literal
 
-from supportorbit.config import CACHE
+from supportorbit.config import APP_DB
 
 log = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS cache (
 class Cache:
     """If the file cannot be used, nothing is found in it, and the agent goes on without it."""
 
-    def __init__(self, file: Path = CACHE):
+    def __init__(self, file: Path = APP_DB):
         self._file = file
         file.parent.mkdir(parents=True, exist_ok=True)
 

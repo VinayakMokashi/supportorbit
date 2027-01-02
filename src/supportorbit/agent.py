@@ -24,13 +24,14 @@ from supportorbit.guardrails.output_check import Given, Verdict, check
 from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
 from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
-from supportorbit.llm import LLM, Unfinished, text_of
+from supportorbit.llm import LLM, TracedLLM, Unfinished, text_of
 from supportorbit.mcp_client import ToolBox, ToolCall
 from supportorbit.memory import Channel, Memory, Message, Person, Record, Source, Ticket
 from supportorbit.notes import update_note
 from supportorbit.prompts import system_prompt
 from supportorbit.secrets_out import without_secrets
 from supportorbit.tools import REPLY_WITHIN
+from supportorbit.tracing import Trace, Traces
 
 log = logging.getLogger(__name__)
 
@@ -114,8 +115,10 @@ class Conversation:
     tools: ToolBox
     memory: Memory
     cache: Cache
+    traces: Traces
     clock: Callable[[], datetime]
     record: Record | None = None  # what the memory keeps of it
+    trace: Trace | None = None  # everything that happens in it, for us to read
     earlier: list[Record] = field(default_factory=list)  # the conversations before this one, the newest first
     system: str = ""  # our instructions
     briefing: str = ""  # what the model gets to know before the first message
@@ -142,6 +145,7 @@ class Conversation:
                 raise ConversationOver("This conversation is over. Please start a new one.")
             else:
                 self._save("customer", self._new(text))  # before the answer, because that may never come
+            self.trace.add("message in", customer=self.customer_id, channel=self.channel, text=self.record.messages[-1].text)
             self.unread.append(text)
             turn = self._read()
             handover = self._check_message(turn)
@@ -175,7 +179,8 @@ class Conversation:
             before = [talk for talk in newest if talk.ended and talk.id != record.id]
             self.earlier = newest_answered(before, EARLIER)
             self.last_question = "\n".join(subject(talk) for talk in newest_answered(before, 1)).strip()
-        self.record = record
+        self.record, self.trace = record, self.traces.begin(record.id, self.clock)
+        self.llm = TracedLLM(self.llm, self.trace)
 
     def _new(self, text: str) -> str:
         """What the memory keeps of a message, and what we search for."""
@@ -219,6 +224,14 @@ class Conversation:
         handover = together(self.owed, None if turn.already else decision)
         if is_general(turn.question, turn.before, signs) and not (handover or turn.news or self.calls):
             turn.cache = "miss"  # until we find its answer there
+        self.trace.add(
+            "guardrail decision",
+            check="input",
+            decision="escalate" if handover else "already escalated" if turn.already else "clear",
+            reason=handover.reason if handover else "",
+            ticket=turn.already,
+            signs={**vars(signs), "found": sorted(signs.found), "new": sorted(signs.new)},
+        )
         return handover
 
     def _add_articles(self, turn: Turn) -> None:
@@ -322,14 +335,18 @@ class Conversation:
         if found is None:
             hits = self.index.search(text, k)
             self.cache.put(turn.made_with, "search", same(text), k, value=[(hit.chunk.id, hit.score) for hit in hits])
-            return hits
-        chunks = {chunk.id: chunk for chunk in self.index.chunks}
-        return [Hit(chunks[id], score) for id, score in found]
+        else:
+            chunks = {chunk.id: chunk for chunk in self.index.chunks}
+            hits = [Hit(chunks[id], score) for id, score in found]
+        self.trace.add("KB search", text=text, found=[{"chunk": hit.chunk.id, "score": round(hit.score, 4)} for hit in hits])
+        return hits
 
     def _look_up(self, turn: Turn, kind: Kind, *question: str | int) -> Any | None:
-        """What the cache has, or None. Every look into it leaves a line in the log."""
+        """What the cache has, or None. Every look into it leaves a line in the log and an event in the trace."""
         found = self.cache.get(turn.made_with, kind, *question)
-        log.info("%s: %s cache %s.", self._place(), kind, "miss" if found is None else "hit")
+        result = "miss" if found is None else "hit"
+        log.info("%s: %s cache %s.", self._place(), kind, result)
+        self.trace.add("cache lookup", cache=kind, result=result)
         return found
 
     def _use_tools(self, turn: Turn, content: list) -> None:
@@ -339,6 +356,7 @@ class Conversation:
             if block.type == "tool_use":
                 if block.name == "create_ticket" and turn.ticket:
                     output, failed = json.dumps(turn.ticket), False  # the model gets the one that is there already
+                    self._trace_call(block.name, block.input, turn.ticket, "not run")
                 else:
                     call = self._call(turn, block.name, block.input)
                     output, failed = call.output, call.failed
@@ -349,15 +367,20 @@ class Conversation:
     def _call(self, turn: Turn, name: str, input: dict) -> ToolCall:
         call = self.tools.call(name, input, self.customer_id, self.record.id)
         self.calls.append(call)
-        result = {} if call.failed else json.loads(call.output)
+        output = json.loads(call.output)
+        self._trace_call(call.name, call.input, output, "failed" if call.failed else "ok")
+        result = {} if call.failed else output
         if "ticket_id" in result:
             turn.ticket = result
             self.record.tickets.append(Ticket(result["ticket_id"], result["priority"], self.clock()))
-            if result["priority"] in ("high", "urgent"):  # nothing that stays with the agent gets one of these
-                self._mark(turn, turn.handover or NOTICED)
+            if result["priority"] in ("high", "urgent") and not turn.handover:  # nothing that stays with the agent gets one of these
+                self._mark(turn, NOTICED)
         if "status" in result:
             self.looked_up.append(result)
         return call
+
+    def _trace_call(self, name: str, input: dict, output: dict, status: str) -> None:
+        self.trace.add("tool call", tool=name, customer=self.customer_id, input=input, output=output, status=status)
 
     # --- a person takes over ---
 
@@ -369,6 +392,8 @@ class Conversation:
             self._open_ticket(turn, handover.reason, handover.priority, handover.follows, handover.see_also)
         if turn.ticket:
             self._mark(turn, handover.reason, handover.follows)
+        else:
+            self.trace.add("escalation", status="failed", reason=handover.reason, priority=handover.priority, ticket="")
         self.owed = None if turn.ticket else handover
 
     def _give_up(self, turn: Turn, why: Rule) -> None:
@@ -380,8 +405,9 @@ class Conversation:
 
     def _mark(self, turn: Turn, reason: str, follows: str = "") -> None:
         turn.handover = reason
-        self.record.tickets[-1] = replace(self.record.tickets[-1], reason=reason, follows=follows)
+        ticket = self.record.tickets[-1] = replace(self.record.tickets[-1], reason=reason, follows=follows)
         self.record.escalated = True
+        self.trace.add("escalation", status="ok", reason=reason, priority=ticket.priority, ticket=ticket.id)
 
     def _open_ticket(self, turn: Turn, reason: str, priority: str, follows: str = "", see_also: str = "") -> None:
         """Our code does this, and the model is not asked."""
@@ -435,9 +461,11 @@ class Conversation:
         if turn.refused:
             self._end_after_refusal()
         calls, self.calls = self.calls, []
+        sources = named_in(text, self.articles)
+        self.trace.add("message out", text=text, articles=[*titles(turn.hits)], sources=[*sources])
         return Reply(
             text=text,
-            sources=named_in(text, self.articles),
+            sources=sources,
             hits=turn.hits,
             calls=calls,
             news=turn.news,
@@ -459,11 +487,19 @@ class Conversation:
     def _judge(self, turn: Turn, draft: str) -> Verdict:
         """What nobody has checked does not get out."""
         try:
-            return check(draft, self._given(turn), self.llm)
+            verdict = check(draft, self._given(turn), self.llm)
         except RuntimeError as problem:
             if not turn.ticket and not isinstance(problem, Unfinished):
                 raise  # no internet, say. The customer can send the message again
-            return Verdict([f"could not be checked: {problem}"])
+            verdict = Verdict([f"could not be checked: {problem}"])
+        self.trace.add(
+            "guardrail decision",
+            check="output",
+            decision="stop" if verdict.mistakes else "open a ticket" if verdict.needs_ticket else "clear",
+            mistakes=verdict.mistakes,
+            stopped=draft if verdict.mistakes else "",  # nobody else gets to read it, and it stands nowhere else
+        )
+        return verdict
 
     def _given(self, turn: Turn) -> Given:
         tickets = [ticket for talk in (self.record, *self.earlier) for ticket in talk.tickets]
