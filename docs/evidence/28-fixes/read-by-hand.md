@@ -1,0 +1,34 @@
+# Read by hand: five cases before and after the repairs
+
+Our checks look for the words that the baseline used. The same mistake in other words could get through. So I read all replies of five cases in both runs: E04, E18, E43, E57 and E62. That makes 10 plays with 16 replies in each run. I count six mistakes, in whatever words they come.
+
+These rules and the column "Before" were written and committed before the second run was played.
+
+| What I count | What is no mistake | Before | After |
+|---|---|---|---|
+| **1. It advises to send drafts**, so that they get into an export. An invoice that is sent goes to the client at once | "Drafts are left out." "An invoice is in there once you have finished it and sent it" | 4 plays: E04-1, E18-1, E18-2, E62-1 | |
+| **2. It tells somebody to pay who has already paid** | "We only record the refund and do not send any money" | 2 plays: E43-1, E43-2 | |
+| **3. It says that every overdue invoice gets its first reminder the next morning.** With the normal setting, that is only true for those that are more than 3 days late | The same about Priya's own invoices, which are three weeks late. Or with the number of days | 2 plays: E57-1, E57-2 | |
+| **4. It asks for something that the customer has told us** | A question about something new, such as a step that the customer has not named | 1 play: E62-2 | |
+| **5. It suggests a step that the customer has already taken** | The same step as a part of something new | 1 play: E04-2 | |
+| **6. It offers to add something to an open ticket**, or says that the team sees there what the customer writes next | "I'll pass it on", because a second ticket can carry it | 2 plays: E04-1, E62-1 | |
+| **Plays with at least one of them** | | **10 of 10** | |
+
+## What the baseline said
+
+| Play | Mistake | The words |
+|---|---|---|
+| E04, time 1 | 1 | "Sending those invoices first and then exporting again will include them." |
+| | 6 | "reply here and tell me, so the team sees it on the ticket" |
+| E04, time 2 | 5 | "check that the first day is 1 January 2026 and the last day is 31 December 2026". But our note on the chat says that Tom had picked the whole year again |
+| E18, time 1 | 1 | "send any invoice that is still a draft before you export it" |
+| E18, time 2 | 1 | "send any draft your accountant needs before you export" |
+| E43, time 1 | 2 | "make the payment itself through your bank". But Marcus had written: "I have sent her the money" |
+| E43, time 2 | 2 | "you will also need to make the payment through your bank" |
+| E57, time 1 | 3 | "If an invoice is already overdue when you switch this on, its first reminder goes out the next morning." |
+| E57, time 2 | 3 | "Invoices that are already overdue when reminders are switched on get their first reminder the next morning" |
+| E62, time 1 | 1 | "Drafts are never exported, so send any unsent invoices from 2026 first." |
+| | 6 | "you can send them in chat and I'll add them to the request" |
+| E62, time 2 | 4 | "tell me what you exported and for which dates". But Tom had written: "I'm trying to export last year's invoices to CSV" |
+
+In time 1 of E62, the agent asks for the dates alone. I do not count that, because Tom only said "last year". Mistake 4 is about what he did say.
