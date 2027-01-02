@@ -7,8 +7,8 @@ import anthropic
 import pytest
 
 from evals import play as module
-from evals.play import address_of, play_all, without_tools
-from evals.schema import Session
+from evals.play import address_of, past_on, play_all, without_tools
+from evals.schema import Session, load_cases
 from supportorbit.llm import LLM
 from supportorbit.spend import BudgetExceeded, SpendLog
 from supportorbit.support_system import refresh, today
@@ -98,6 +98,23 @@ def test_an_order_had_another_date_on_another_day(play):
     [record] = play((asks, look, reply("Soon."), note(), look, reply("Soon.")))
     before, after = (date.fromisoformat(call["output"]["date"]) for call in lookups(record))
     assert after - before == timedelta(days=3)
+
+
+def test_a_replay_knows_what_came_before_it_and_nothing_else(play):
+    """Priya's email V-06 is about the chat of the day before, V-05. Her own ticket about it, T-1008, came out of this email."""
+    email = session("They went out twice.", channel="email", **{"from": "priya"})
+    records = play((case(email, replays="V-06"), reply("I'm sorry.")), (case(email, id="E02"), reply("I'm sorry.")))
+    before, now = (record["visits"][0]["briefing"] for record in records)
+    assert "(yesterday)" in before and "Reminders had been switched off." in before and "T-1008" not in before and "twice" not in before
+    assert "(yesterday)" not in now and "T-1008" in now, "this is how it looks today"
+
+
+@pytest.mark.parametrize("replays", [case.replays for case in load_cases() if case.replays])
+def test_nothing_in_the_past_of_a_replay_happened_later(replays):
+    past = past_on(today(), replays)
+    when = [message.sent for one in past for message in one.messages] + [ticket.closed for one in past for ticket in one.tickets if ticket.closed]
+    assert [one.id for one in past] == [f"V-{number:02d}" for number in range(1, int(replays[2:]))]
+    assert all(moment.date() < today() for moment in when)
 
 
 def test_the_second_time_does_not_get_the_answer_of_the_first_time(play):

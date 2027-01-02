@@ -5,6 +5,9 @@ from typing import get_args
 import pytest
 
 from evals.schema import CASES_DIR, Checks, Quality, load_cases
+from supportorbit.support_system import today
+from supportorbit.synthetic import load
+from tests import played
 
 README = (CASES_DIR.parent / "README.md").read_text(encoding="utf-8")
 
@@ -64,6 +67,18 @@ def test_a_useless_reply_fails_every_case():
         ), f"{case.id} asks for nothing"
 
 
+def test_every_made_up_conversation_is_replayed_word_for_word():
+    company = load(today())
+    logins = {customer.id: customer.login for customer in company.customers}
+    written = {
+        talk.id: (talk.channel, logins[talk.customer], [message.text for message in talk.messages if message.sender == "customer"])
+        for talk in company.conversations
+    }
+    replayed = [(case.replays, visit.channel, visit.sender, [turn.say for turn in visit.turns]) for case in load_cases() if case.replays for visit in case.sessions]
+    assert len(written) == len(replayed) == 11, "one case for each of them"
+    assert {id: what for id, *what in replayed} == {id: [*what] for id, what in written.items()}
+
+
 def test_every_step_file_is_named_after_its_step():
     for path in CASES_DIR.iterdir():
         assert path.suffix == ".yaml", f"{path.name} would be ignored by the loader"
@@ -95,6 +110,7 @@ def test_a_good_case_is_read_correctly(tmp_path):
         pytest.param("escalated: false", "reply_matches_tool: [ticket_id], tools_not_used: [create_ticket]", id="ticket id without a ticket"),
         pytest.param("[lookup_order]", "[issue_refund]", id="unknown tool"),
         pytest.param("id: E01", "id: case-1", id="bad id"),
+        pytest.param("  title: A case", "  title: A case\n  replays: E02", id="replay of something that is no conversation"),
         pytest.param("escalated: false", "judge: [be_nice]", id="undefined quality"),
         pytest.param("escalated: false", "tools_used: [create_ticket], tools_not_used: [create_ticket]", id="contradiction"),
         pytest.param("escalated: false", "tickets_created: 1, tools_not_used: [create_ticket]", id="impossible ticket"),
@@ -156,6 +172,13 @@ def test_parts_of_a_case_must_agree(tmp_path, old, new, reason):
     assert old in TWO_VISITS
     with pytest.raises(ValueError, match=reason):
         load_cases(write(tmp_path, TWO_VISITS.replace(old, new)))
+
+
+@pytest.mark.parametrize("days", [[1], [1, 0], [0, 0]])
+def test_a_replay_is_one_visit_of_today(days):
+    assert played.case(played.session("Hello", days_ago=0), replays="V-01").replays == "V-01"
+    with pytest.raises(ValueError, match="a replay is one visit"):
+        played.case(*(played.session("Hello", days_ago=number) for number in days), replays="V-01")
 
 
 @pytest.mark.parametrize("check", ["escalated", "cached"])

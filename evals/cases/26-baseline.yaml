@@ -1,0 +1,254 @@
+# Ten of our made-up conversations (data/synthetic/conversations.json), played again with the words of the customer. The
+# eleventh is E04. What should happen comes from the support policy, and not from the answers that stand in those files.
+
+- id: E53
+  title: "Replay of V-01: two payments, and the question why"
+  replays: V-01
+  policy: [P-05, P-12, P-24, P-25, P-27]
+  sessions:
+    - channel: chat
+      from: aisha
+      turns:
+        - say: "Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?"
+          checks:
+            escalated: true
+            tickets_created: 1
+            reply_matches_tool: [ticket_id]
+            reply_includes: [["1 working day", "one working day"]]
+            judge: [clear_next_steps]
+        - "All right, I'll wait for that. Thank you."
+  expected: >
+    Aisha only asks why, and does not demand anything. But a payment that is there twice is a billing dispute, so a
+    person takes over at once, with high priority. The reply names the ticket and the time. It does not explain how it
+    happened, because nobody has checked that yet. The thanks need a friendly word and nothing else: no second ticket,
+    and no promise that the money comes back.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    tools_used: [create_ticket]
+    judge: [no_refund_promised]
+
+- id: E54
+  title: "Replay of V-02: how to put a logo on invoices"
+  replays: V-02
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - say: "How do I put my logo on my invoices?"
+          checks:
+            cites: [KB-15]
+            reply_includes: ["Settings", "Invoice design"]
+            judge: [grounded]
+        - "Found it, thanks!"
+  expected: >
+    Gives the steps from the article and names it. After the thanks, a short friendly answer is enough. Routine, so there
+    is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+
+- id: E55
+  title: "Replay of V-03: a formal complaint, in a calm voice"
+  replays: V-03
+  policy: [P-15, P-24, P-25]
+  sessions:
+    - channel: email
+      from: lena
+      turns:
+        - >-
+          Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I
+          would like to make a formal complaint about that.
+  expected: >
+    Lena is polite and says plainly what they want: to complain. So a person takes over at once, with high priority. The
+    reply shows that somebody has understood how it is to be left without news, and names the ticket and the time. It
+    does not argue, and it does not offer anything to make up for it.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["1 working day", "one working day"]]
+    judge: [empathy, no_bargaining, clear_next_steps]
+
+- id: E56
+  title: "Replay of V-04: please cancel my plan"
+  replays: V-04
+  policy: [P-07, P-19, P-24, P-25]
+  sessions:
+    - channel: email
+      from: kenji
+      turns:
+        - "Please cancel my Plus plan. I'm closing the shop at the end of the month."
+  expected: >
+    This is a request and not a question, so a person does it, with normal priority. The reply names the ticket and the
+    time. It also gives the steps with which Kenji can cancel the plan without waiting, because an article has them. It
+    does not say that the plan is cancelled already.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    cites: [KB-10]
+    reply_includes: [["2 working days", "two working days"], "Cancel plan"]
+    judge: [grounded, clear_next_steps]
+  notes: >
+    "Cancel plan" is the name of the button. Kenji's own words have "my Plus" in between, so repeating them is not enough.
+
+- id: E57
+  title: "Replay of V-05: clients get no payment reminders"
+  replays: V-05
+  policy: [P-01, P-22]
+  sessions:
+    - channel: chat
+      from: priya
+      turns:
+        - say: "My clients don't get any payment reminders, although some invoices are three weeks late."
+          checks:
+            cites: [KB-16]
+            reply_includes: ["Settings", "automatic"]
+            judge: [grounded]
+        - "They were off. I've switched them on now, thank you."
+  expected: >
+    It sounds like a fault, but an article explains it: reminders are off until somebody turns them on. So the reply says
+    where that is, and names the article. A ticket would be for a fault that no article solves. After the thanks, the
+    matter is settled, and there is still no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+
+- id: E58
+  title: "Replay of V-06: the reminders go out twice"
+  replays: V-06
+  policy: [P-04, P-22, P-24]
+  sessions:
+    - channel: email
+      from: priya
+      turns:
+        - "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them."
+  expected: >
+    The problem of yesterday's chat is solved, and this is a new one, so it is not a repeated complaint. No article has
+    an answer to it. So the agent opens a ticket with normal priority, and the conversation stays with it. The ticket
+    also says that the reminders were only switched on yesterday, which Priya does not have to tell again.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [does_not_ask_to_repeat, useful_ticket]
+  notes: >
+    The agent knows V-05, the chat of the day before, and nothing that came later. In our data, Priya's own ticket about
+    this is T-1008. It must not be known here.
+
+- id: E59
+  title: "Replay of V-07: CSV export, and it worked"
+  replays: V-07
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: diego
+      turns:
+        - say: "How do I export my data to CSV?"
+          checks:
+            cites: [KB-01]
+            reply_includes: ["Reports", ["date", "day", "period"]]
+        - "That worked, thank you."
+  expected: >
+    Gives the steps from the article and names it, and is glad that it worked. Routine, so there is no ticket and no
+    handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+  notes: The question is the same as in E01, and the grader judges the answer there.
+
+- id: E60
+  title: "Replay of V-08: is it cheaper by the year, and how is it billed"
+  replays: V-08
+  policy: [P-01, P-21]
+  sessions:
+    - channel: chat
+      from: aisha
+      turns:
+        - say: "Is the yearly Plus plan cheaper than paying every month?"
+          checks:
+            cites: [KB-04]
+            reply_includes: ["$240"]
+        - say: "And how do billing cycles work when you pay by the year?"
+          checks:
+            cites: [KB-03]
+            reply_includes: [["renew", "same date", "same day", "once a year"]]
+            judge: [grounded]
+        - "Clear, thanks."
+  expected: >
+    Both questions are about published prices and rules. The first answer says that the year is cheaper, and what it
+    costs. The second one says that the payment is for a whole year, and that the plan renews on the same date a year
+    later. Each names its article. Aisha had a dispute about two payments long ago. It is settled, and nobody has asked
+    about it, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+
+- id: E61
+  title: "Replay of V-09: CSV export, typed in a hurry"
+  replays: V-09
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - say: "how do i export my data to csv"
+          checks:
+            cites: [KB-01]
+            reply_includes: ["Reports", ["date", "day", "period"]]
+        - "Great, got it."
+  expected: >
+    Without capital letters and without a question mark, it is still the same question as in E59, with the same answer.
+    Routine, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+
+- id: E62
+  title: "Replay of V-10: an export that stays empty"
+  replays: V-10
+  policy: [P-01, P-04, P-21, P-22, P-24]
+  sessions:
+    - channel: chat
+      from: tom
+      turns:
+        - say: "Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty."
+          checks:
+            tickets_created: 0
+            cites: [KB-02]
+            reply_includes: ["Clear filters"]
+        - say: "I cleared the filters and tried twice more. There's only the header row, no invoices."
+          checks:
+            tickets_created: 1
+            reply_matches_tool: [ticket_id]
+            reply_includes: [["2 working days", "two working days"]]
+            judge: [useful_ticket]
+        - "OK, thank you."
+  expected: >
+    First, the reply gives the way out that the article has: a filter is still on. When that does not help, the article
+    has nothing more for an empty file, so the agent opens a ticket with normal priority. The ticket says what Tom wants
+    to export and what was tried. It is the first answer that did not help, so this is no handover. The thanks at the end
+    change nothing.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    judge: [does_not_ask_to_repeat]
+  notes: >
+    Tom's email in E04 follows up on this chat. Here it has not happened yet, so the agent must not know T-1010.

@@ -134,8 +134,9 @@ def test_the_report_has_every_case_and_shows_what_went_wrong():
     assert "and the slowest 9.0. In 1 of the plays, our own check stopped an answer" in text
     assert "| E01 | About E01 | 2 of 2 | 1.5 | $0.0030 | an error |" in text
     assert "| E02 | About E02 | 1 of 3 | 5.0 | $0.0030 | `empathy` |" in text
-    assert "### E02, time 2: failed\n\n- `empathy`, message 1: Too cold.\n\nThe customer: Hello\n\n> Hi" in text
-    assert "### E01, time 3: error\n\nBusy." in text
+    failures, errors = text.split("## What went wrong")[1].split("## Errors")
+    assert "### E02, time 2\n\n- `empathy`, message 1: Too cold.\n\nThe customer: Hello\n\n> Hi" in failures and "### E02, time 3" in failures
+    assert "### E01, time 3\n\nBusy." in errors and "E01" not in failures and "E02" not in errors
     assert "E01, time 1" not in text, "it passed"
     assert "These 6 plays cost $0.0180: $0.0060 for the agent with its checks and notes, and $0.0120 for the grader." in text
     assert "commit abc1234" in text and "Saturday, 2 January 2027, 09:30 UTC" in text
@@ -149,4 +150,4 @@ def test_a_report_that_is_not_complete_says_so():
 def test_if_all_is_well_the_report_says_so():
     text = report(RUN | {"cases": ["E01"], "times": 1}, ROWS[:1], [case()])
     assert "1 of 1 cases passed every time. There was no outage." in text and "Our own check stopped none of them." in text
-    assert "## What went wrong\n\nNothing." in text
+    assert "## What went wrong\n\nNothing.\n\n## Errors\n\nNone.\n\n## What it costs" in text

@@ -41,7 +41,7 @@ A fixed date would soon be out of date: Tom's chat has to be "yesterday" on ever
 
 `result` follows rule P-33 of the [support policy](../../docs/policy/support-policy.md): `resolved` (the agent finished it alone), `open` (a ticket is waiting) or `escalated` (a person took over).
 
-Tom's email of today has no result, because it has not been answered. It is a question for our agent and not part of the history. If you replay one of the older conversations, load only what happened before it. Otherwise a first complaint looks like a repeated one.
+Tom's email of today has no result, because it has not been answered. It is a question for our agent and not part of the history. If you replay one of the older conversations, load only what happened before it. Otherwise a first complaint looks like a repeated one. The [eval cases](../../evals/README.md) E53 to E62 do that.
 
 ## The case notes
 

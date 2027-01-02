@@ -97,7 +97,8 @@ def at_the_top(run: dict, rows: list[dict]) -> list[str]:
         + (f"{errors} the model, the tools or the grader did not answer. They count neither as passed nor as failed." if errors else "There was no outage."),
         f"Half of the {numbers['replies']} replies took {numbers['median_seconds']:.1f} seconds or less, and the slowest {numbers['longest_seconds']:.1f}. "
         + (f"{stopped} our own check stopped an answer, and the customer got our words instead." if stopped else "Our own check stopped none of them."),
-        f"The agent: {run['agent']}. The grader: {run['grader']}. The code: commit {run['commit']}.",
+        f"The agent: {run['agent']}. The grader: {run['grader']}. The code: commit {run['commit']}."
+        + (f" The cases: version {run['version']} of the eval set." if run.get("version") else ""),
     ]
 
 
@@ -116,15 +117,15 @@ def every_case(rows: list[dict]) -> list[str]:
 
 
 def what_went_wrong(rows: list[dict]) -> list[str]:
-    parts = ["## What went wrong"]
-    for one in rows:
-        if one["result"] == "passed":
-            continue
-        parts.append(f"### {one['case']}, time {one['time']}: {one['result']}")
-        problems = [f"- {', '.join(filter(None, [f'`{it["check"]}`', it['place']]))}: {it['why']}" for it in one["problems"]]
-        parts.append("\n".join(problems) or one["error"])
-        parts += [f"The customer: {said}\n\n{quoted(reply)}" for said, reply in zip(one["said"], one["replies"], strict=True)]
-    return parts if len(parts) > 1 else [*parts, "Nothing."]
+    """Failures and errors apart from each other, because an error says nothing about the agent."""
+    failed, errors = ([part for one in rows if one["result"] == result for part in in_full(one)] for result in ("failed", "error"))
+    return ["## What went wrong", *(failed or ["Nothing."]), "## Errors", *(errors or ["None."])]
+
+
+def in_full(one: dict) -> list[str]:
+    problems = [f"- {', '.join(filter(None, [f'`{it["check"]}`', it['place']]))}: {it['why']}" for it in one["problems"]]
+    said = [f"The customer: {said}\n\n{quoted(reply)}" for said, reply in zip(one["said"], one["replies"], strict=True)]
+    return [f"### {one['case']}, time {one['time']}", "\n".join(problems) or one["error"], *said]
 
 
 def quoted(text: str) -> str:

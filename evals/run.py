@@ -1,6 +1,7 @@
 """Plays the eval cases with the real agent, scores them, and writes a report.
 
-    uv run python -m evals.run                              every case, three times
+    uv run python -m evals.run                              every case, twice
+    uv run python -m evals.run --version 1                  the cases of a frozen version, twice
     uv run python -m evals.run E01 E05 --times 1            only these two, once
     uv run python -m evals.run --folder var/evals/NAME      goes on with a run
 
@@ -21,6 +22,7 @@ from evals.grader import EFFORT, articles_now, grade, questions
 from evals.play import play_all
 from evals.report import report, row, summary
 from evals.schema import Case, load_cases
+from evals.versions import version_of, versions
 from supportorbit.cache import fingerprint
 from supportorbit.config import AGENT_EFFORT, AGENT_MODEL, GRADER_MODEL, ROOT, VAR_DIR
 from supportorbit.faq import CODE
@@ -28,6 +30,7 @@ from supportorbit.kb.index import Index, IndexNotReady, open_index
 from supportorbit.llm import LLM
 
 FOLDER = VAR_DIR / "evals"
+TIMES = 2  # more would be better, but our money has to last until the last step
 
 
 def run(folder: Path, cases: list[Case], times: int, index: Index, llm: LLM, now: bool = False, at_once: int = 4) -> list[dict]:
@@ -35,8 +38,9 @@ def run(folder: Path, cases: list[Case], times: int, index: Index, llm: LLM, now
     about = read(folder / "run.json") or begin(folder, index)
     about["cases"] = sorted({*about["cases"], *(case.id for case in cases)}, key=number_of)
     about["times"] = max(about["times"], times)
-    write(folder / "run.json", about)
     by_id = {case.id: case for case in load_cases()} | {case.id: case for case in cases}
+    about["version"] = version_of([by_id[id] for id in about["cases"]])
+    write(folder / "run.json", about)
     wanted = [(by_id[id], time) for time in range(1, about["times"] + 1) for id in about["cases"]]
 
     def file_of(id: str, time: int) -> Path:
@@ -93,8 +97,9 @@ def commit() -> str:
 
 
 def story_of(case: Case) -> str:
-    """Changes with every word of the customer, and not with the checks. So an old play can be scored with new checks."""
-    return fingerprint(*(str(part) for session in case.sessions for part in (session.channel, session.sender, session.days_ago, *(turn.say for turn in session.turns))))
+    """Changes with every word of the customer and with the past that we know, and not with the checks. So an old play can be scored with new checks."""
+    visits = [str(part) for session in case.sessions for part in (session.channel, session.sender, session.days_ago, *(turn.say for turn in session.turns))]
+    return fingerprint(*visits, *([case.replays] if case.replays else []))
 
 
 def is_done(record: dict | None, case: Case) -> bool:
@@ -120,7 +125,8 @@ def write(file: Path, content: dict) -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cases", nargs="*", help="such as E01 E05. Without any, all of them, or those of the run that goes on")
-    parser.add_argument("--times", type=int, help="how often each case is played. Normally 3, or as often as in the run that goes on")
+    parser.add_argument("--version", type=int, choices=[*versions()], help="all cases of this frozen version of the eval set")
+    parser.add_argument("--times", type=int, help=f"how often each case is played. Normally {TIMES}, or as often as in the run that goes on")
     parser.add_argument("--folder", type=Path, help="the folder of a run that goes on. For a new run with a name of your own, also name the cases")
     parser.add_argument("--now", action="store_true", help="ask the grader one question after the other, which is faster and costs at least twice as much")
     parser.add_argument("--at-once", type=int, default=4, help="how many plays at the same time. Normally 4")
@@ -129,14 +135,15 @@ def main(argv: list[str] | None = None) -> None:
     everything = {case.id: case for case in load_cases()}
     if unknown := set(args.cases) - everything.keys():
         parser.error(f"There is no case {', '.join(sorted(unknown))}.")
+    args.cases += [*versions()[args.version]] if args.version else []
     folder = args.folder or FOLDER / f"{datetime.now(UTC):%Y-%m-%d-%H%M%S}"
     llm = LLM()
     spent = llm.spend.total()
     try:
         before = read(folder / "run.json")
-        if args.folder and not (before or args.cases):  # perhaps a typo, and every case three times is not cheap
+        if args.folder and not (before or args.cases):  # perhaps a typo, and every case twice is not cheap
             parser.error(f"There is no run in {folder} that could go on. For a new one, name its cases.")
-        before = before or {"cases": [*everything], "times": 3}
+        before = before or {"cases": [*everything], "times": TIMES}
         index = open_index()
         index.search("The search model loads now, and not in four plays at once.")
         cases = [everything[id] for id in args.cases or before["cases"]]

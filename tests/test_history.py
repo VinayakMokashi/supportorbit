@@ -47,6 +47,14 @@ def test_new_conversations_get_numbers_after_the_made_up_ones(memory):
     assert memory.start("C-107", "chat", "live", "Hi", NOW).id == "V-12"
 
 
+def test_numbers_begin_after_the_last_one_even_if_there_is_no_past(tmp_path):
+    """SQLite only counts from the first line on. Without one, a new conversation got the number of an old one, and its ticket."""
+    memory = Memory(tmp_path / "memory.db")
+    memory.set_history([], last_number=11)
+    memory.set_history([], last_number=5)  # never back again
+    assert memory.start("C-107", "chat", "live", "Hi", NOW).id == "V-12"
+
+
 def test_the_next_day_the_past_moves_along_and_our_own_conversations_stay(memory):
     ours = memory.start(TOM, "email", "live", "Any news?", NOW)
     ours.issue = "Asks for news."

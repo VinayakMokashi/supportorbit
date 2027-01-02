@@ -239,6 +239,8 @@ class Memory:
                 )
                 self._save(db, record)
                 self._end(db, record.messages[-1].sent, "number = ?", number_of(record))
+            # SQLite begins to count with the first conversation. Without any, there is no line to change yet.
+            db.execute("INSERT INTO sqlite_sequence SELECT 'conversations', 0 WHERE NOT EXISTS (SELECT * FROM sqlite_sequence WHERE name = 'conversations')")
             db.execute("UPDATE sqlite_sequence SET seq = max(seq, ?) WHERE name = 'conversations'", (last_number,))
 
     def end_silent(self, now: datetime) -> None:

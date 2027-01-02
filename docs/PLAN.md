@@ -183,7 +183,7 @@ supportorbit/
 | Unit tests (`uv run pytest`) | No | Tools, memory, cache, guardrail rules, chunking, retrieval with the real local embedding model, the agent loop with a scripted fake model | Every step |
 | Live tests (`uv run pytest -m live`) | Cents | Real model calls for the behaviours a step adds | Steps that change agent behaviour, and every Demo Goal |
 | UI tests (Playwright) | Cents | The app starts, a question gets an answer, panels and badges appear; takes the screenshots | UI steps and every Demo Goal |
-| Eval suite (`uv run python -m evals.run`) | Target: at most $0.80 per full run, measured at Step 25 | Every case in `evals/cases/`, scored, three repetitions | From Step 25 on |
+| Eval suite (`uv run python -m evals.run`) | Target: at most $0.80 per full run, measured at Step 25 | Every case in `evals/cases/`, scored, two repetitions (three until Step 26, see there) | From Step 25 on |
 
 "The whole test suite" at a Demo Goal means all four kinds that exist by then, plus a fresh-clone check that the README still works.
 
@@ -452,14 +452,14 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (1):** the customer simply asks for a human (hand over without resistance).
 
 #### Step 26. Baseline (spec task 26)
-- **Build:** A replay case for every synthetic conversation not already covered: the customer's turns are replayed and the expected behaviour is labelled by hand. A replay may only see what happened before that conversation, or a first complaint would look like a repeated one. Freeze this set as version 1. Run the full suite and save the baseline report: score, timestamp, each case's result, model, commit and cost.
+- **Build:** A replay case for every synthetic conversation not already covered: the customer's turns are replayed and the expected behaviour is labelled by hand. A replay may only see what happened before that conversation, or a first complaint would look like a repeated one. Freeze this set as version 1. Run the full suite and save the baseline report: score, timestamp, each case's result, model, commit and cost. **Changed on 2027-01-02:** each case is played twice, not three times. One round of all cases costs about $0.24, and $1.27 is left until the code refuses. Three rounds here and three more in Step 28 would cost more than that.
 - **Test:** The run completes. The headline score is recomputed from the raw rows. Errors are listed apart from failures.
 - **Done when:** The suite runs against the synthetic conversations and produces a baseline score.
 - **Evidence:** The saved baseline report.
 - **New eval cases (at least 2):** the conversation replays.
 
 #### Step 27. Error analysis (spec task 27)
-- **Build:** A table of every case that failed, or failed in at least one of its three runs. For each: the category (search missed the article, wrong tool call, escalation missed, invented order detail, too slow, or a mistake in the case or scorer itself), the root cause with proof from the saved record, the proposed fix and its priority. Then the top three fixes to the agent are chosen. Mistakes in a case or scorer are corrected and the saved baseline is re-scored; they do not count among the three. If fewer than three real failures remain, I add harder cases, freeze version 2 and run the unfixed agent on it, as described under "Honest scores" in section 6.
+- **Build:** A table of every case that failed in at least one of its runs. For each: the category (search missed the article, wrong tool call, escalation missed, invented order detail, too slow, or a mistake in the case or scorer itself), the root cause with proof from the saved record, the proposed fix and its priority. Then the top three fixes to the agent are chosen. Mistakes in a case or scorer are corrected and the saved baseline is re-scored; they do not count among the three. If fewer than three real failures remain, I add harder cases, freeze version 2 and run the unfixed agent on it, as described under "Honest scores" in section 6.
 - **Test:** A reviewer checks that every failing case from the baseline is in the table and that each root cause points to evidence.
 - **Done when:** Every failing case has a category, a root cause and a prioritised fix.
 - **Evidence:** The error-analysis table.
@@ -467,7 +467,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 
 #### Step 28. Fixes and re-run (spec task 28)
 - **Build:** The top three fixes, one commit each. Then the same frozen set that produced the baseline (version 1, or version 2 if one was needed) is run again with the same settings, and an after-fixes report compares each case before and after.
-- **Test:** The full suite, three runs per case. The report shows the overall change and, per case, whether it was fixed, broken or unchanged, with a note on how much of the change could be noise.
+- **Test:** The full suite, two runs per case, as in Step 26. The report shows the overall change and, per case, whether it was fixed, broken or unchanged, with a note on how much of the change could be noise.
 - **Done when:** The score improves measurably over the baseline on the same case set. If it does not, the report says so, I try up to two more rounds of analysis and fixes, then stop and ask.
 - **Evidence:** The before and after report with the score difference.
 - **New eval cases (at least 1):** one regression case per fix.
@@ -534,7 +534,7 @@ A short closing report follows Step 33.
 | Windows trouble running the MCP server process alongside Gradio | Keep the MCP client on its own background thread. If stdio still misbehaves, try the SDK's HTTP transport on localhost and record the change. |
 | Chroma or fastembed will not install on this PC | Swap in a small NumPy-based store or a different local embedding library behind the same function names. Record it in the step note. |
 | Claude Haiku 5.5 rejects non-default sampling settings such as `temperature` | Our code never sends them. tau-bench does by default, so Step 33 starts with a one-task smoke run and adjusts its settings or, within budget, uses another model. |
-| Answers vary from run to run, so scores wobble | Three runs per case; report the range; compare the same frozen case set before and after. |
+| Answers vary from run to run, so scores wobble | Two runs per case (there is no money for three); report the range; compare the same frozen case set before and after. |
 | The baseline score is already near perfect | Harder cases and a version 2 baseline, as in section 6. Never weaken the agent. |
 | An eval run costs more than estimated | Measured at Step 25 before any full run; brought under $0.80 first. |
 | The Gradio share link is blocked by antivirus or the network | Record what happened, keep the local screenshot, ask Vinayak. |

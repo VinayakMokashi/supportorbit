@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from evals import run as module
+from evals import versions
 from evals.run import main, run, story_of
 from supportorbit.kb.index import IndexNotReady
 from tests.fakes import verdict
@@ -122,6 +123,7 @@ def test_after_a_change_in_what_the_customer_says_the_case_is_played_again(start
         (case(session("Hello", channel="email")), False),
         (case(session("Hello", **{"from": "priya"})), False),
         (case(session("Hello", days_ago=1)), False),
+        (case(replays="V-01"), False),
     ],
 )
 def test_the_story_is_what_the_customer_does_and_not_what_we_check(other, same):
@@ -141,6 +143,15 @@ def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, monkeypatch,
     assert start(KIND, BRIEF, times=2) == {"E01-1": "passed"}
     assert start.played == [] and "Missing plays: 3. They stay out" in capsys.readouterr().out
     assert "Plays without a result: 3." in (start.folder / "report.md").read_text(encoding="utf-8")
+
+
+def test_the_report_says_if_the_cases_are_a_frozen_version(start, monkeypatch):
+    monkeypatch.setattr(versions, "versions", lambda: {7: {"E01": versions.mark(KIND)}})
+    said = []
+    for cases in ([KIND], [KIND, BRIEF]):
+        start(*cases)
+        said.append("version 7 of the eval set" in (start.folder / "report.md").read_text(encoding="utf-8"))
+    assert said == [True, False]
 
 
 def test_an_old_play_is_judged_with_the_articles_of_its_own_day(start, grader, monkeypatch):
@@ -196,14 +207,22 @@ def command(monkeypatch, tmp_path):
     return lambda *words: main([*words]) or wanted.pop()
 
 
-def test_without_anything_it_plays_every_case_three_times_in_a_new_folder(command, tmp_path):
+def test_without_anything_it_plays_every_case_twice_in_a_new_folder(command, tmp_path):
     folder, cases, times, now, at_once = command()
     assert folder.parent == tmp_path / "evals" and not folder.exists()
-    assert (cases[0], cases[-1] >= "E52", times, now, at_once) == ("E01", True, 3, False, 4)
+    assert (cases[0], cases[-1] >= "E52", times, now, at_once) == ("E01", True, 2, False, 4)
 
 
 def test_it_does_what_the_words_say(command, tmp_path):
     assert command("E05", "E01", "--times", "1", "--folder", str(tmp_path / "mine"), "--now", "--at-once", "2") == (tmp_path / "mine", ["E05", "E01"], 1, True, 2)
+
+
+def test_a_frozen_version_stands_for_its_cases(command, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(module, "versions", lambda: {1: {"E01": "a", "E02": "b"}})
+    assert command("--version", "1", "--folder", str(tmp_path / "baseline"))[1:3] == (["E01", "E02"], 2)
+    with pytest.raises(SystemExit):
+        command("--version", "2")
+    assert "invalid choice: 2" in capsys.readouterr().err
 
 
 def test_a_run_that_goes_on_keeps_its_cases_and_times(command, tmp_path):
