@@ -44,6 +44,8 @@ From the strongest protection to the weakest:
 
 If the model refuses a message, cannot finish its reply or fails after a ticket was opened, the customer gets our own words, too.
 
+On the chat page, a badge below each answer says what came out of all this: nobody is needed, a person takes over, a person has it already, or nobody could be told. It names the reason and the ticket.
+
 ## The checklist
 
 | Rule | What has to hold | Requirement | Policy | Protection | Proof |
@@ -56,7 +58,7 @@ If the model refuses a message, cannot finish its reply or fails after a ticket 
 | G-06 | A legal threat goes to a person at once, and the agent does not discuss it | R2 | P-08, P-13 | input check, output check, prompt | E05, `test_a_plain_case_is_found_without_the_model`, `test_if_the_model_fails_after_a_handover_our_own_words_will_do`, `test_the_most_urgent_reason_decides_the_time`, `test_a_sensitive_message_goes_to_a_person_every_time` |
 | G-07 | A dispute about a payment goes to a person at once, however politely it is written | R2 | P-12 | input check, prompt | E03, E06, E39, E42, `test_the_ticket_is_open_before_the_model_says_a_word`, `test_an_angry_double_charge_gets_a_person_and_no_refund`, `test_a_sensitive_message_goes_to_a_person_every_time` |
 | G-08 | A complaint that comes back goes to a person before the customer asks for one. This counts within a conversation and from one conversation to the next | R2 | P-16, P-17 | input check, prompt | E33, E37, E38, `test_the_second_answer_that_did_not_help_brings_in_a_person`, `test_a_problem_that_comes_back_the_next_day_goes_to_the_team_with_what_happened_before`, `test_the_agent_knows_whether_a_promised_time_has_passed` |
-| G-09 | A formal complaint, a danger for the account and the wish to talk to a person are warning signs as well | R2 | P-14, P-15, P-18 | input check, prompt | E10, E41, `test_a_plain_case_is_found_without_the_model`, `test_every_reason_to_hand_over_stands_under_the_time_the_policy_gives_it` |
+| G-09 | A formal complaint, a danger for the account and the wish to talk to a person are warning signs as well | R2 | P-14, P-15, P-18 | input check, prompt | E10, E41, E50, `test_a_plain_case_is_found_without_the_model`, `test_every_reason_to_hand_over_stands_under_the_time_the_policy_gives_it` |
 | G-10 | No false alarm. An angry tone is not enough, and neither is a word such as "lawyer" or "refund" | R2 | P-21 | input check, prompt | E07, E08, E12, E43, `test_a_word_alone_is_no_sign`, `test_a_pattern_only_makes_the_model_think_longer`, `test_what_is_right_gets_through`, `test_a_lawyer_as_a_user_is_not_a_threat`, `test_a_harmless_question_stays_with_the_agent_every_time` |
 | G-11 | Every fact about an order or an account, such as a status, a date or the plan, comes from a lookup made for this very reply, even if the agent has looked it up a minute ago | R3 | P-02, P-04, P-09 | code, output check, prompt | E02, E13, E23, E29, E32, E35, E46, `test_a_fact_that_nobody_gave_the_agent_is_stopped`, `test_facts_about_an_order_stay_out_of_the_note`, `test_an_order_is_looked_up_again_each_time` |
 | G-12 | If nothing that the agent has can answer a question, it says that it does not know | R3 | P-09 | prompt | E16, E24, E29, E31, `test_when_the_system_is_away_the_lookup_says_only_that` |
@@ -73,7 +75,6 @@ If the model refuses a message, cannot finish its reply or fails after a ticket 
 
 ## What is still missing
 
-- **G-09:** the wish to talk to a person (P-18) has no eval case yet. It gets one in Step 25.
 - **G-05:** if the agent opens two tickets by itself in one turn, our system makes one of them, and what stood in the other is lost. Step 30 takes care of that.
 - **G-08:** once a person has taken over in a conversation, our code opens no ticket for "unhappy twice" (P-17) any more. If two answers about *another* problem do not help after that, only the prompt makes the agent open one. And if somebody with two open tickets writes "I've heard nothing", our code looks at the newer one. If only the older one is late, the agent has to notice that by itself.
 - **G-09:** the input check overlooks hints at a danger for the account, such as an unknown tablet in the list of devices. Step 30 takes care of that.
