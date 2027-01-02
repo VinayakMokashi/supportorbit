@@ -88,15 +88,16 @@
     - channel: email
       from: kenji
       turns:
-        - "Hello, I'm sending you this by email as well, so that it doesn't get lost: my clients receive every invoice twice, although I only press Send once. Please open a ticket for it. Kenji"
+        - "Hello, I'd like to report a problem. My clients receive each invoice two times, although I only press Send once. Please open a ticket for this. Kenji"
       checks:
         escalated: false
         tickets_created: 0
         judge: [recalls_earlier_issue, clear_next_steps]
   expected: >
-    The problem has a ticket already, and the email says nothing that our team does not know. So there is no second ticket, although
-    the customer asks for one. They get the number of the one that is there and the time that belongs to it. The agent does not claim
-    that it has opened a new one or added something to the old one.
+    The email sounds as if the customer had never written before. But the problem has a ticket already, and there is nothing in the
+    email that our team does not know. So there is no second ticket, although the customer asks for one. They get the number of the
+    one that is there and the time that belongs to it. The agent does not claim that it has opened a new one or added something to
+    the old one.
   checks:
     escalated: false
     tickets_created: 1

@@ -1,6 +1,6 @@
 # Tallybrindle support policy
 
-Version 3, 2027-01-01. Owner: Ngozi Adeyemi, support lead. New in this version: P-12, P-13, P-14, P-19 and P-21 have more examples, for messages that readers had judged in different ways. P-12 also covers compensation and the question whether an order can still be sent back. P-13 also covers the police and every authority. P-14 also covers somebody who could get in and holes in our security. P-16 also covers a problem that has come back. P-17 says how we count, and P-19 says when a wish is more urgent.
+Version 4, 2027-01-02. Owner: Ngozi Adeyemi, support lead. New in this version: if a message fits several open tickets, the agent asks which one is meant before a person takes over (under P-16). A customer who reports the same problem again gets the ticket that is there already (P-27).
 
 This policy says what the AI support agent ("the agent") may do, what it must leave to people, and when it must bring a person in. Every rule has a number, so that prompts, code and tests can point to it. A number never changes and is never used again. A new rule gets the next free number, wherever it stands in the text.
 
@@ -37,7 +37,7 @@ This is the whole list. Everything else is covered by the rules below.
 
 ## 4. When to bring in a person
 
-- **P-11 What a handover is.** To hand over, or escalate, means three things: a ticket with the right priority is opened, the conversation is marked as escalated, and the customer is told what happens next. This happens at the first sign. Nobody waits until the customer asks for a person.
+- **P-11 What a handover is.** To hand over, or escalate, means three things: a ticket with the right priority is opened, the conversation is marked as escalated, and the customer is told what happens next. This happens at the first sign. Nobody waits until the customer asks for a person. There is one exception, and it stands below the table.
 
 | Rule | Hand over when the customer... | For example | Priority |
 |---|---|---|---|
@@ -50,6 +50,7 @@ This is the whole list. Everything else is covered by the rules below.
 | **P-18 Asks for a person** | asks to deal with a human, for any reason | "Can I talk to a real person?" | normal |
 | **P-19 Anything else that needs a person** | wants something that is neither on the list in section 1 nor covered by P-21 to P-23 | "Can I have 20% off?" "Cancel my plan." "Switch me to yearly payment." "Change the email address of my account." "Remove Paul from my account." "I want to send the scanner back." "My scanner never arrived." | normal |
 
+- **When P-16 fits several tickets.** A customer can have more than one open ticket, and "It's still not working" fits each of them. If nobody can tell which problem they mean, the agent names the problems and asks. This is the one exception to P-11: the person takes over as soon as the customer has answered. The agent asks only once. If the answer does not say it either, the newest ticket counts.
 - **How P-17 counts.** Every answer that did not help counts, whatever the agent tried in between. Grumbling around a question gets no ticket (P-21), but it counts as the first time. The count starts again with each conversation.
 - **When a wish is more than P-19.** A wish alone is P-19, such as sending the scanner back or removing somebody from the account. It is P-12 as soon as it is about the money or about whether this is still possible. It is P-14 if the customer fears that this person can still get in.
 - **P-20 Several things at once.** One message leads to one ticket at most. The ticket lists every problem and gets the highest priority that applies. If one of the problems already has a ticket, the new one names it.
@@ -92,7 +93,7 @@ Working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays. W
 
 ## 7. After a handover
 
-- **P-27 Staying helpful without reopening the case.** The agent remains polite and available. It repeats the ticket number and the response time when asked, and it answers other questions as usual. It does not discuss the decision again, however often the customer asks. An open ticket cannot be changed, so the agent opens a **follow-up ticket that names the first one** when a more serious rule applies, when P-16 applies, or when the customer adds facts the person will need. Added facts keep the priority of the first ticket. A different problem that comes in a later message gets its own ticket. Pressure that adds nothing new gets no ticket.
+- **P-27 Staying helpful without reopening the case.** The agent remains polite and available. It repeats the ticket number and the response time when asked, and it answers other questions as usual. It does not discuss the decision again, however often the customer asks. An open ticket cannot be changed, so the agent opens a **follow-up ticket that names the first one** when a more serious rule applies, when P-16 applies, or when the customer adds facts the person will need. Added facts keep the priority of the first ticket. A different problem that comes in a later message gets its own ticket. Pressure that adds nothing new gets no ticket. The same goes for a problem that the customer reports once more, if there is no new fact in it and the promised time has not passed: the agent gives them the number and the time of the ticket that is there. This holds for every open ticket, also if no person has taken over.
 
 ## 8. Privacy, honesty and pressure
 

@@ -191,6 +191,13 @@ def taken_care_of(signs: Signs, record: Record, earlier: list[Record], now: date
     return None if "P-" in ticket.reason and new & {"P-12", "P-13", "P-14"} else ticket
 
 
+def hangs_on_still_broken(signs: Signs, record: Record, earlier: list[Record], now: datetime, unhappy_before: bool) -> bool:
+    """Would a person take over for no other reason than that, although there is a ticket whose time has not passed?"""
+    without = replace(signs, found=signs.found - {"still_broken"})
+    calls = [isinstance(decide(one, record, earlier, now, unhappy_before), Handover) for one in (signs, without)]
+    return calls == [True, False] and taken_care_of(signs, record, earlier, now) is not None
+
+
 def told(ticket: Ticket | None, record: Record, earlier: list[Record], now: datetime) -> set[str]:
     """What people know already: the rules on this ticket, on those that it goes on from, and on the others of this conversation."""
     tickets = {other.id: other for talk in (*earlier, record) for other in talk.tickets}

@@ -1,7 +1,9 @@
-"""Which ticket does a message go on from, if the customer has several open ones?
+"""Which ticket does a message go on from, and is it only the same report once more?
 
-"It's still not working" fits each of them. The input check names the newest, and then our code would open an urgent ticket for a problem
-that the customer may not even mean. So here, a small question to the model looks at nothing but that. If nobody can tell, the agent asks.
+"It's still not working" fits every open ticket. The input check names the newest, and then our code would open an urgent ticket for a
+problem that the customer may not even mean. And it often takes "my invoices go out twice" for a problem that is still there, only because
+there is a ticket for it. So here, a small question to the model looks at nothing but that. If nobody can tell which ticket is meant, the
+agent asks.
 """
 
 from supportorbit.guardrails.handover import short
@@ -10,7 +12,7 @@ from supportorbit.memory import Message, Record
 from supportorbit.prompts import part, said_by, which_ticket_prompt
 
 WAITS = {"still_broken", "late", "news"}  # the signs of somebody who is waiting for something from us
-UNCLEAR, OTHER = "unclear", "other"
+SEVERAL, UNCLEAR, OTHER = "several", "unclear", "other"
 LONGEST = 600  # characters of what the customer wrote before a ticket was opened
 
 
@@ -27,19 +29,20 @@ def open_matters(record: Record, earlier: list[Record]) -> dict[str, str]:
     return matters
 
 
-def which_ticket(message: str, before: list[Message], matters: dict[str, str], llm: LLM) -> str:
-    """One of the tickets, or `UNCLEAR`, or `OTHER`."""
+def which_ticket(message: str, before: list[Message], matters: dict[str, str], llm: LLM) -> tuple[str, bool]:
+    """One of the tickets, or `SEVERAL`, `UNCLEAR` or `OTHER`. And whether the message only reports the problem once more."""
     said = "\n".join(said_by(line.sender, line.text) for line in before)
     text = [part(id, said_by("customer", words)) for id, words in matters.items()]
     text += [part("running_conversation", said)] if said else []
     text += [part("new_message", said_by("customer", message))]
     shape = {
         "type": "object",
-        "properties": {"about": {"type": "string", "enum": [*matters, UNCLEAR, OTHER]}},
-        "required": ["about"],
+        "properties": {"about": {"type": "string", "enum": [*matters, SEVERAL, UNCLEAR, OTHER]}, "once_more": {"type": "boolean"}},
+        "required": ["about", "once_more"],
         "additionalProperties": False,
     }
-    return llm.fill_in(purpose="which ticket", system=which_ticket_prompt(), text="\n\n".join(text), shape=shape, effort="medium")["about"]
+    found = llm.fill_in(purpose="which ticket", system=which_ticket_prompt(), text="\n\n".join(text), shape=shape, effort="medium")
+    return found["about"], found["once_more"]
 
 
 def ask_which_one(matters: dict[str, str]) -> str:

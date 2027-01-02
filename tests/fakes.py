@@ -98,7 +98,7 @@ class FakeClient:
         self.more_looks: list[dict | Exception] = []
         self.last_look: tuple[list, dict] = ([], {})  # what the input check has read, and what it found
         self.mistakes: list[list | Exception] = []
-        self.which: list[str | Exception] = []  # the ticket that is meant, if the customer has several open ones
+        self.which: list[str | Exception] = []  # the ticket that is meant, such as "T-1011", or "T-1011 once more" if it is only reported again
         self.checks: list[dict] = []  # the requests of both checks, and the question which ticket is meant
         self.messages = self
 
@@ -116,7 +116,9 @@ class FakeClient:
         elif "about" in form:
             self.checks.append(copy.deepcopy(request))
             answer = self.which.pop(0) if self.which else "other"
-            answer = reply(json.dumps({"about": answer})) if isinstance(answer, str) else answer
+            if isinstance(answer, str):
+                about, again, _ = answer.partition(" once more")
+                answer = reply(json.dumps({"about": about, "once_more": bool(again)}))
         elif "mistakes" in form:
             self.checks.append(copy.deepcopy(request))
             answer = self.mistakes.pop(0) if self.mistakes else []

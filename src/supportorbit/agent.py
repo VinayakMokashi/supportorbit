@@ -19,7 +19,7 @@ from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
 from supportorbit.faq import general_answer, is_general, made_with
 from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, is_there_already, missing, opened_afterwards, priority_of, summary
-from supportorbit.guardrails.input_check import RULE_FOR, Signs, by_pattern, decide, is_unhappy, look_for_signs, newest_for, taken_care_of
+from supportorbit.guardrails.input_check import RULE_FOR, Signs, by_pattern, decide, hangs_on_still_broken, is_unhappy, look_for_signs, newest_for, taken_care_of
 from supportorbit.guardrails.output_check import Given, Verdict, check
 from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
 from supportorbit.guardrails.which_ticket import OTHER, UNCLEAR, WAITS, ask_which_one, open_matters, which_ticket
@@ -230,7 +230,7 @@ class Conversation:
         """The input check: why a person has to take over, if one has to. It also finds the questions that are the same for everybody."""
         now = self.clock()
         signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm, self.unhappy)
-        signs = self._find_ticket(turn, signs)
+        signs = self._find_ticket(turn, signs, now)
         turn.unhappy = (is_unhappy(signs) or is_unhappy(Signs(self.put_off))) and not turn.put_off  # so that it counts once
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
@@ -250,22 +250,29 @@ class Conversation:
         )
         return handover
 
-    def _find_ticket(self, turn: Turn, signs: Signs) -> Signs:
-        """Somebody who waits for several answers can mean any of them. If nobody can tell which one, we ask, but never twice in a row."""
+    def _find_ticket(self, turn: Turn, signs: Signs, now: datetime) -> Signs:
+        """Somebody who waits for several answers can mean any of them. If nobody can tell which one, we ask, but never twice in a row.
+
+        And before a person is called for a problem that is still there, we look whether the customer says that at all. If they only
+        report it once more, the ticket that is there is enough (rule P-27)."""
         matters, needs_a_person = open_matters(self.record, self.earlier), signs.found & RULE_FOR.keys()
-        if len(matters) < 2 or self.owed or not (self.put_off or signs.found & WAITS and not needs_a_person):
+        fits_several = len(matters) > 1 and (self.put_off or signs.found & WAITS and not needs_a_person)
+        if self.owed or not (fits_several or hangs_on_still_broken(signs, self.record, self.earlier, now, self.unhappy)):
             return signs
         try:
-            about = which_ticket(turn.topic, turn.before, matters, self.llm)
+            about, once_more = which_ticket(turn.topic, turn.before, matters, self.llm)
         except RuntimeError as problem:
             log.warning("%s: nobody has looked which ticket is meant. %s", self._place(), problem)
-            about = UNCLEAR if self.put_off else OTHER
+            about, once_more = UNCLEAR if self.put_off else OTHER, False
         if about == OTHER and not (self.put_off and needs_a_person):
             return signs
-        if about == UNCLEAR and not self.put_off:
+        if about == UNCLEAR and fits_several and not self.put_off:
             log.info("%s: it is unclear which ticket is meant: %s.", self._place(), ", ".join(matters))
             turn.asks_which, turn.put_off = ask_which_one(matters), signs.found
             return replace(signs, ticket="")
+        if once_more and about in matters and not self.put_off:
+            log.info("%s: the problem of ticket %s is only reported once more.", self._place(), about)
+            return replace(signs, found=signs.found - {"still_broken"}, ticket=about)
         newest = signs.ticket if signs.ticket in matters else [*matters][-1]
         return replace(signs, found=signs.found | self.put_off, ticket=about if about in matters else newest)
 

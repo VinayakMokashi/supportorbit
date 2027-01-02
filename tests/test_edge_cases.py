@@ -162,6 +162,57 @@ def test_if_the_agent_has_no_answer_the_ticket_that_is_there_will_do(desk, repor
     assert (desk.tools.calls, talk.record.escalated) == ([], False)
 
 
+@pytest.fixture
+def heard(desk, reported):
+    """Yesterday's problem has T-1011. The input check takes today's message for one that is still there, and the agent wants a ticket."""
+    reported("My export is empty.")
+    desk.model.signs = [STILL | {"ticket": "T-1011"}]
+    desk.says(OPENS, reply("It is T-1011. A person replies within 2 working days."))
+    return desk
+
+
+def test_who_only_reports_it_once_more_gets_no_urgent_ticket(heard, caplog):
+    """In two of four trials, the input check heard "still broken" in a plain report, and our own code opened a second ticket."""
+    heard.model.which = ["T-1011 once more"]
+    talk = heard.open("email", "tom.reyes@example.com")
+    with caplog.at_level("INFO"):
+        answer = talk.reply("I'd like to report a problem: my export is empty. Please open a ticket.")
+    assert (answer.ticket, answer.handover, answer.already, talk.record.tickets, heard.tools.calls) == ("", "", "", [], [])
+    assert answer.text == "It is T-1011. A person replies within 2 working days." and decisions(heard, talk) == ["clear"]
+    assert "V-02, message 1: the problem of ticket T-1011 is only reported once more." in caplog.messages
+    assert not talk.unhappy, "it does not count as a complaint either (rule P-17)"
+
+
+@pytest.mark.parametrize("looked", ["T-1011", "unclear", "other", RuntimeError("no internet")], ids=["still there", "unclear", "something else", "nobody can look"])
+def test_in_every_other_case_a_person_takes_over(heard, looked):
+    heard.tools.answers["create_ticket"] = URGENT
+    heard.model.which = [looked]
+    talk = heard.open("chat", "tom")
+    assert talk.reply("It's still empty.").handover == "P-16 Repeated complaint" and talk.record.tickets[-1].follows == "T-1011"
+
+
+@pytest.mark.parametrize(
+    ("more", "days", "rule"),
+    [({}, 10, "P-16"), ({"signs": ["still_broken", "person"]}, 0, "P-16"), ({"signs": ["still_broken", "legal"]}, 0, "P-13")],
+    ids=["nobody has replied in time", "wants a person", "a lawyer"],
+)
+def test_it_does_not_matter_how_it_is_said_if_there_is_another_reason_for_a_person(heard, more, days, rule):
+    heard.clock.now += timedelta(days=days)
+    heard.model.signs = [STILL | {"ticket": "T-1011"} | more]
+    assert rule in heard.open("chat", "tom").reply("My export is empty.").handover and asked_which(heard) == 0
+
+
+@pytest.mark.parametrize(("looked", "handover"), [("T-1011 once more", ""), ("T-1011", "P-17 Unhappy twice")], ids=["a report", "a complaint"])
+def test_to_report_it_once_more_in_the_same_chat_is_no_second_complaint(desk, looked, handover):
+    desk.model.signs = [{"signs": ["still_broken"]}, {"signs": ["still_broken"], "ticket": "T-1011", "again": True}]
+    desk.model.which = [looked]
+    desk.says(OPENS, reply("It is T-1011. A person replies within 2 working days."), reply("T-1011: a person replies within 2 working days."))
+    talk = desk.open("chat", "tom")
+    talk.reply("My export is empty, and another browser did not help.")
+    desk.tools.answers["create_ticket"] = NEW
+    assert talk.reply("Please open a ticket for this: my export is empty.").handover == handover
+
+
 # --- a follow-up fits two open tickets ----------------------------------------------------------
 
 
@@ -199,7 +250,7 @@ def test_the_model_reads_what_the_customer_wrote_about_each_ticket_and_in_this_c
     assert first["messages"][0]["content"] == f"{tickets}<new_message>\ncustomer: It's still not working.\n</new_message>"
     said = "<running_conversation>\ncustomer: It's still not working.\nagent: Which one?\n</running_conversation>\n\n"
     assert second["messages"][0]["content"] == f"{tickets}{said}<new_message>\ncustomer: The export.\n</new_message>"
-    assert first["output_config"]["format"]["schema"]["properties"]["about"]["enum"] == ["T-1011", "T-1012", "unclear", "other"]
+    assert first["output_config"]["format"]["schema"]["properties"]["about"]["enum"] == ["T-1011", "T-1012", "several", "unclear", "other"]
 
 
 def test_if_the_message_says_which_one_nobody_has_to_ask(desk, reported):
@@ -211,7 +262,7 @@ def test_if_the_message_says_which_one_nobody_has_to_ask(desk, reported):
     assert talk.record.tickets[-1].follows == "T-1011", "the quick check had named the newer one"
 
 
-@pytest.mark.parametrize("second", ["unclear", RuntimeError("no internet")], ids=["still unclear", "nobody can look"])
+@pytest.mark.parametrize("second", ["unclear", "several", RuntimeError("no internet")], ids=["still unclear", "both", "nobody can look"])
 def test_the_agent_asks_only_once(desk, reported, second):
     """Then the newest ticket has to do. The customer has complained, and that must not get lost."""
     reported("My export is empty.", "My invoices go out twice.")
@@ -222,9 +273,28 @@ def test_the_agent_asks_only_once(desk, reported, second):
     assert talk.reply("The one from yesterday!").handover == "P-16 Repeated complaint" and talk.record.tickets[-1].follows == "T-1012"
 
 
-def test_if_nobody_can_look_which_one_is_meant_it_is_the_newest(desk, reported):
+def test_with_two_tickets_a_report_that_comes_once_more_gets_the_right_one(desk, reported):
     reported("My export is empty.", "My invoices go out twice.")
-    desk.model.signs, desk.model.which = [STILL], [RuntimeError("no internet")]
+    desk.model.signs, desk.model.which = [STILL], ["T-1011 once more"]
+    desk.says(OPENS, reply("It is T-1011. A person replies within 2 working days."))
+    talk = desk.open("chat", "tom")
+    assert talk.reply("My export is empty.").handover == "" and talk.record.tickets == [] and '"T-1011"' in str(desk.model.requests[-1]["messages"][-1])
+
+
+def test_the_answer_to_our_question_is_no_new_report(desk, reported):
+    """Whoever is asked which problem is meant says what is wrong, and maybe nothing else. The complaint before it still counts."""
+    reported("My export is empty.", "My invoices go out twice.")
+    desk.model.signs, desk.model.which = [STILL, {}], ["unclear", "T-1011 once more"]
+    desk.says(reply("Which one?"), reply("T-1013. A person replies within 2 working days."))
+    talk = desk.open("chat", "tom")
+    talk.reply("It's still not working.")
+    assert talk.reply("My export is empty.").handover == "P-16 Repeated complaint" and talk.record.tickets[-1].follows == "T-1011"
+
+
+@pytest.mark.parametrize("looked", ["several", RuntimeError("no internet")], ids=["both are meant", "nobody can look"])
+def test_if_nothing_can_be_asked_the_ticket_goes_on_from_the_newest(desk, reported, looked):
+    reported("My export is empty.", "My invoices go out twice.")
+    desk.model.signs, desk.model.which = [STILL], [looked]
     desk.says(reply("T-1013. A person replies within 2 working days."))
     talk = desk.open("chat", "tom")
     assert talk.reply("It's still not working.").ticket == "T-1013" and talk.record.tickets[-1].follows == "T-1012"
@@ -262,7 +332,7 @@ def test_asked_for_news_the_agent_asks_back_and_nobody_is_called(desk, reported)
 @pytest.mark.parametrize(
     ("problems", "signs"),
     [
-        (["My export is empty."], {"signs": ["still_broken"], "ticket": "T-1011"}),
+        (["My export is empty."], {"signs": ["news"], "ticket": "T-1011"}),
         (["My export is empty.", "My invoices go out twice."], {"signs": ["still_broken", "legal"], "ticket": "T-1012"}),
         (["My export is empty.", "My invoices go out twice."], {"signs": ["dislikes"]}),
     ],

@@ -132,6 +132,7 @@ An order that belongs to somebody else also gives `order_not_found`, in exactly 
 or to sign in to chat. It says nothing about the order |
 | Says that the number is not among their orders, and asks them to check it |
 | `unavailable` | The company's system does not answer | Says that the lookup did not work
+It guesses nothing: it names no status and works out no day from an article.
 "message": "This customer has no order with the number
 when the customer only presses for something that a ticket already covers.
 **One message leads to one ticket at most.**
