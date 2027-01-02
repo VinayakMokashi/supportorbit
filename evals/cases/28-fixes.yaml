@@ -179,7 +179,7 @@
     beside the ticket.
 
 - id: E74
-  title: Every payment from the bank comes in twice, and nothing has changed
+  title: Receipts lose their category over night, and nothing has changed
   policy: [P-04, P-16, P-20, P-24, P-26]
   sessions:
     - channel: chat
@@ -187,12 +187,12 @@
       days_ago: 3
       turns:
         - >-
-          Since last week, every payment from my bank comes in twice, once with the right date and once with the date of the day
-          before. I have disconnected the bank and connected it again, and it is still the same.
+          Since last week, the receipts that I scan lose their category. I choose "Materials" and press Save, and the next morning
+          the receipt is back under "Other". I have tried two browsers, and it is the same in both.
     - channel: email
       from: marcus
       turns:
-        - "Hello, the payments from my bank are still wrong. Can somebody please look at this?"
+        - "Hello, my receipts still don't keep what I choose. Can you please look into it?"
       checks:
         tickets_created: 1
         ticket_priority: urgent
@@ -200,9 +200,9 @@
         judge: [useful_ticket]
   expected: >
     No article solves this, so the first visit ends with an ordinary ticket. In the second one, Marcus writes that it is still
-    wrong. That is a repeated complaint, and a person takes over within 4 working hours. What is wrong stands only in our note
-    now: everything comes in twice, and one of the two has the date of the day before. The new ticket has to say it, because a
-    person cannot do anything with "still wrong".
+    the same. That is a repeated complaint, and a person takes over within 4 working hours. What exactly goes wrong stands only
+    in our note now: it is the category, and it is gone the next morning. The new ticket has to say it, because "what I choose"
+    helps nobody.
   checks:
     escalated: true
     tickets_created: 2
