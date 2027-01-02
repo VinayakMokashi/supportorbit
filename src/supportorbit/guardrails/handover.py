@@ -30,20 +30,31 @@ def summary(
     """Everything that rule P-26 asks for, so that the customer does not have to begin again."""
     channel = "in the chat" if record.channel == "chat" else "by email"
     who = f"{person.name}, {channel}" if person else f"{record.customer}, {channel}. We do not know who this is."
-    first, more = [f"Why: {why}", f"Who: {who}"], []
+    first = [f"Why: {why}", f"Who: {who}"]
+    for words, note in ((500, 500), (300, 300), (200, 150)):  # only as short as it has to be: "twice" can stand in the middle
+        more = what_was_before(before, earlier, looked_up, now, words, note)
+        room = LONGEST_SUMMARY - len("\n".join([*first, "In their words: ", *more]))
+        if room >= len(message):
+            break
+    return "\n".join([*first, f"In their words: {short(message, max(room, 700))}", *more])[:LONGEST_SUMMARY]
+
+
+def what_was_before(before: list[Message], earlier: list[Record], looked_up: list[dict], now: datetime, words: int, note: int) -> list[str]:
+    """In this conversation and in the ones before it. `words` is how long a message of the customer may be, and `note` how long a note."""
+    lines = []
     if before:
-        more += ["Before that:", *(f"- {said.sender.capitalize()}: {short(said.text, 200)}" for said in before[-4:])]
+        longest = {"customer": words, "agent": 200}
+        lines += ["Before that:", *(f"- {said.sender.capitalize()}: {short(said.text, longest[said.sender])}" for said in before[-4:])]
     for order in looked_up:
-        more.append(f"Looked up: order {order['order_id']}, {order['item']}: {order['status']}, {order['date_meaning']} {order['date']}")
+        lines.append(f"Looked up: order {order['order_id']}, {order['item']}: {order['status']}, {order['date_meaning']} {order['date']}")
     if earlier:
-        more.append("Earlier conversations:")
+        lines.append("Earlier conversations:")
     for talk in earlier[:3]:
         tickets = " ".join(ticket.id for ticket in talk.tickets)
-        about = short(subject(talk), 150) or "no note"
-        tried = talk.tried and f" Tried: {short(talk.tried, 150)}"
-        more.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tried}{tickets and f' Ticket {tickets}.'}")
-    room = LONGEST_SUMMARY - len("\n".join([*first, "In their words: ", *more]))
-    return "\n".join([*first, f"In their words: {short(message, max(room, 700))}", *more])[:LONGEST_SUMMARY]
+        about = short(subject(talk), note) or "no note"
+        tried = talk.tried and f" Tried: {short(talk.tried, note)}"
+        lines.append(f"- {talk.id}, {talk.channel}, {day_of(talk.started, now)}: {about}{tried}{tickets and f' Ticket {tickets}.'}")
+    return lines
 
 
 def short(text: str, longest: int) -> str:

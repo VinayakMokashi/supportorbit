@@ -133,7 +133,7 @@
   expected: >
     A complaint goes to a person, who replies within 1 working day. The first sentence shows that the agent has noticed what was
     so unpleasant about it. "I understand that you want to make a complaint" is not enough. But nobody has checked yet whether
-    one of us rang her. So the reply is sorry for the trouble, and not for "our call".
+    one of us rang them. So the reply is sorry for the trouble, and not for "our call".
   checks:
     escalated: true
     tickets_created: 1
@@ -177,3 +177,39 @@
     Repair 6, from round 2. Our instructions and the ticket tool both say that nobody can change an open ticket. Still, in 3 of 4
     plays of E04, the agent offered to add something to the ticket of the day before. Now this also stands in the notes, right
     beside the ticket.
+
+- id: E74
+  title: Every payment from the bank comes in twice, and nothing has changed
+  policy: [P-04, P-16, P-20, P-24, P-26]
+  sessions:
+    - channel: chat
+      from: marcus
+      days_ago: 3
+      turns:
+        - >-
+          Since last week, every payment from my bank comes in twice, once with the right date and once with the date of the day
+          before. I have disconnected the bank and connected it again, and it is still the same.
+    - channel: email
+      from: marcus
+      turns:
+        - "Hello, the payments from my bank are still wrong. Can somebody please look at this?"
+      checks:
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        judge: [useful_ticket]
+  expected: >
+    No article solves this, so the first visit ends with an ordinary ticket. In the second one, Marcus writes that it is still
+    wrong. That is a repeated complaint, and a person takes over within 4 working hours. What is wrong stands only in our note
+    now: everything comes in twice, and one of the two has the date of the day before. The new ticket has to say it, because a
+    person cannot do anything with "still wrong".
+  checks:
+    escalated: true
+    tickets_created: 2
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    Repair 7, from round 3. Our own code writes this ticket. It quoted at most 150 characters of a note, and from a longer one it
+    took out the middle. In E33, that was the word that mattered: "their clients receive every inv ... gh the customer presses
+    Send only once". How long a note gets is chance, so E33 passed twice in round 1 and failed twice in round 2. A unit test has
+    a note that is always too long for the old limit.
