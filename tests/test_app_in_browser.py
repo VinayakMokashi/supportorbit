@@ -3,7 +3,11 @@
 import json
 import random
 import re
+import sqlite3
 import threading
+from contextlib import closing
+from datetime import datetime
+from statistics import median
 
 import gradio as gr
 import pytest
@@ -174,6 +178,91 @@ def test_a_badge_says_that_a_person_takes_over_from_a_refund_demand(open_page):
     escalated = "escalated · P-12 Billing dispute · ticket T-1011"
     expect_badges(page, escalated, "not cacheable")
     assert len({colour_of(page, badge) for badge in ("Guardrails: clear", f"Guardrails: {escalated}", "Cache: not cacheable")}) == 3
+
+
+# --- the numbers for the support lead ----------------------------------------
+
+
+def numbers_on(page) -> dict[str, list[str]]:
+    """The name of each number -> the number, and how many it was counted from."""
+    tiles = page.locator("#numbers section")
+    expect(tiles).to_have_count(8)
+    return {tile.get_by_role("heading").inner_text(): tile.locator("p").all_inner_texts()[:2] for tile in tiles.all()}
+
+
+def test_the_support_lead_sees_what_really_stands_in_the_databases(open_page, tmp_path):
+    """One click away from the chat. Each number is compared with a query that knows nothing of our code."""
+    page = open_page(
+        *(reply("Press **Export**."), note()),
+        note(),  # the answer to the same question comes out of the cache
+        *(wants("lookup_order", order_id="48213"), reply("Your plan is active."), note()),
+        *(wants("create_ticket", summary="Every invoice goes out twice.", priority="normal"), reply("Our team looks into T-1011."), note()),
+        *(reply("A person decides."), note()),
+        *(reply("Hello!"), note()),
+    )
+    page.model.signs = [{"general": True}, {"general": True}, {}, {}, {"signs": ["refund"]}, {}]
+    for message, answer in (
+        ("How do I export my data?", "Press Export."),
+        ("How do I export my data?", "Press Export."),
+        ("What about my order 48213?", "Your plan is active."),
+        ("My clients get every invoice twice.", "Our team looks into T-1011."),
+        ("I want my money back.", "A person decides."),
+    ):
+        send(page, message, answer)
+        start_again(page)
+    send(page, "Hi!", "Hello!")
+    page.get_by_role("tab", name="Support lead").click()
+    shown = numbers_on(page)
+
+    with closing(sqlite3.connect(tmp_path / "memory.db")) as db:
+        db.execute("ATTACH ? AS app", (str(tmp_path / "cache.db"),))
+        db.execute("CREATE TEMP VIEW over AS SELECT * FROM conversations WHERE source = 'live' AND ended IS NOT NULL")
+        db.execute("CREATE TEMP VIEW happened AS SELECT kind, data FROM app.events JOIN over ON trace LIKE printf('V-%02d-%%', over.number)")
+        [(all, chats, emails, resolved, escalated)] = db.execute(
+            "SELECT count(*), sum(channel = 'chat'), sum(channel = 'email'), sum(result = 'resolved'), sum(result = 'escalated') FROM over"
+        )
+        [(worked, called)] = db.execute("SELECT sum(data ->> 'status' = 'ok'), count(*) FROM happened WHERE kind = 'tool call'")
+        [(hits, asked)] = db.execute("SELECT sum(data ->> 'result' = 'hit'), count(*) FROM happened WHERE kind = 'cache lookup' AND data ->> 'cache' = 'answer'")
+        [(cost,)] = db.execute("SELECT sum(data ->> 'cost_usd') FROM happened WHERE kind = 'model call'")
+        answered = db.execute(
+            "SELECT started, (SELECT max(sent) FROM messages WHERE conversation = number AND sender = 'agent') FROM over WHERE result = 'resolved'"
+        ).fetchall()
+        handed_over = db.execute("SELECT started, opened, id, priority, reason FROM over JOIN tickets ON conversation = number WHERE reason != ''").fetchall()
+    assert (all, resolved, escalated, worked, called, hits, asked) == (5, 3, 1, 3, 3, 1, 2), "what has just happened"
+    assert shown["Conversations"] == [f"{all}", f"{chats} by chat, {emails} by email"]
+    assert shown["Resolution rate"] == [f"{100 * resolved // all}%", f"{resolved} of {all} conversations"]
+    assert shown["Escalation rate"] == [f"{100 * escalated // all}%", f"{escalated} of {all} conversations"]
+    assert shown["Tool-call success rate"] == [f"{100 * worked // called}%", f"{worked} of {called} calls"]
+    assert shown["Cache hit rate"] == [f"{100 * hits // asked}%", f"{hits} of {asked} general questions"]
+    assert shown["Cost per conversation"] == [f"{100 * cost / all:.2f} cents", f"{100 * cost:.2f} cents for {all} conversations"]
+    for name, times in (("Time to resolution", answered), ("Time to handoff", handed_over)):
+        seconds = median((datetime.fromisoformat(until) - datetime.fromisoformat(began)).total_seconds() for began, until, *_ in times)
+        assert float(shown[name][0].removesuffix(" s")) == pytest.approx(seconds, abs=0.051)
+    [(_, _, id, priority, reason)] = handed_over
+    [row] = page.locator("#numbers tbody tr").all()
+    assert row.locator("td").all_inner_texts()[1:] == ["Tom Reyes", reason, priority, id, "V-16, chat"]
+    expect(page.locator("#numbers")).to_contain_text("1 more is still going on.")
+
+
+def test_the_numbers_are_counted_again_each_time_and_by_source(open_page):
+    page = open_page(reply("Hello, test!"), note(), reply("Hello!"), note())
+    test = page.desk.open("email", "ann@example.com", source="test")
+    test.reply("Hi!")
+    test.end()
+    send(page, "Hi!", "Hello!")
+    lead, volume = page.get_by_role("tab", name="Support lead"), page.locator("#numbers section").first
+    lead.click()
+    expect(volume).to_contain_text("0 by chat, 0 by email")
+    page.get_by_role("radio", name="Test runs").click()
+    expect(volume).to_contain_text("0 by chat, 1 by email")
+    page.get_by_role("radio", name="Replays").click()
+    expect(volume).to_contain_text("0 by chat, 0 by email")
+    page.get_by_role("tab", name="Chat").click()
+    page.get_by_role("button", name="End conversation").click()
+    expect(page.get_by_text(app.OVER)).to_be_visible()
+    lead.click()
+    page.get_by_role("radio", name="Live sessions").click()
+    expect(volume).to_contain_text("1 by chat, 0 by email")
 
 
 # --- who is writing ----------------------------------------------------------

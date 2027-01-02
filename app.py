@@ -1,4 +1,4 @@
-"""The chat page. `uv run python app.py` starts it, and Ctrl+C stops it."""
+"""The page with the chat and the numbers for the support lead. `uv run python app.py` starts it, and Ctrl+C stops it."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from time import perf_counter
 
 import gradio as gr
 
+from supportorbit import dashboard
 from supportorbit.agent import Conversation, ConversationOver, Reply
 from supportorbit.briefing import ENDED, day_of, what_we_know
 from supportorbit.config import secret, show_log
@@ -19,7 +20,8 @@ from supportorbit.desk import BadAddress, Desk, open_desk
 from supportorbit.kb.answer import UnusableMessage, titles
 from supportorbit.kb.index import IndexNotReady
 from supportorbit.mcp_client import ToolCall
-from supportorbit.memory import Channel
+from supportorbit.memory import Channel, Source
+from supportorbit.metrics import count
 from supportorbit.support_system import today
 from supportorbit.synthetic import load
 
@@ -28,8 +30,9 @@ ABOUT = (
     "to be, and write a message. Under each answer, the first badge says whether a person takes over (\"escalated\") or the "
     "assistant stays in charge (\"clear\"). It also stays in charge if it opens a ticket for our team, about a bug for "
     "example. The second badge says whether the answer came from our cache (\"hit\"), because somebody had asked the same "
-    "before. The agent trace shows what the assistant knew and did. Everybody who opens this page shares the same made-up "
-    "customers, so please type nothing private. The tickets are saved, but no person reads them."
+    "before. The agent trace shows what the assistant knew and did. \"Support lead\" shows how all conversations went. "
+    "Everybody who opens this page shares the same made-up customers, so please type nothing private. The tickets are saved, "
+    "but no person reads them."
 )
 SORRY = "Sorry, something went wrong on our side. Please try again in a minute."
 OVER = "This conversation has ended. Your next message starts a new one."
@@ -112,30 +115,42 @@ def page(desk: Desk) -> gr.Blocks:
         clean = gr.Chatbot([], examples=examples(channel, login))
         return clean, gr.Dropdown(visible=chat), gr.Textbox(visible=not chat), gr.Markdown(orders_to_ask_about(login), visible=chat)
 
+    # --- the numbers for the support lead ---
+
+    def count_again(source: Source) -> str:
+        """Each time that somebody opens them, or asks for other conversations."""
+        now = desk.clock()
+        return dashboard.as_html(count(desk.memory, desk.traces, source, now), source, now)
+
     with gr.Blocks(title="Tallybrindle support", analytics_enabled=False) as page:
-        gr.Markdown(f"# Tallybrindle support\n\n{ABOUT}")
-        talk, waiting = gr.State(), gr.State()  # the running conversation, and the message that needs an answer
-        with gr.Row():
-            with gr.Column(scale=1, min_width=240):
-                channel = gr.Radio([("Chat", "chat"), ("Email", "email")], value="chat", label="How do you write to us?")
-                login = gr.Dropdown([(person.name, person.login) for person in company.customers], value=first.login, label="Signed in as")
-                sender = gr.Textbox(first.email, label="From", info="Any address. We know only those of our customers.", visible=False)
-                orders = gr.Markdown(orders_to_ask_about(first.login))
-                new_button = gr.Button("New session")
-                end_button = gr.Button("End conversation", interactive=False)
-            with gr.Column(scale=4, min_width=320):
-                chat = gr.Chatbot(
-                    examples=examples("chat", first.login),
-                    height="65vh",
-                    show_label=False,
-                    buttons=[],
-                    allow_tags=False,
-                    latex_delimiters=[],
-                    elem_id="chat",
-                )
-                box = gr.Textbox(
-                    placeholder="Type a message...", show_label=False, max_lines=10, submit_btn=True, autofocus=True, elem_id="message"
-                )
+        gr.Markdown("# Tallybrindle support")
+        with gr.Tab("Chat"):
+            gr.Markdown(ABOUT)
+            talk, waiting = gr.State(), gr.State()  # the running conversation, and the message that needs an answer
+            with gr.Row():
+                with gr.Column(scale=1, min_width=240):
+                    channel = gr.Radio([("Chat", "chat"), ("Email", "email")], value="chat", label="How do you write to us?")
+                    login = gr.Dropdown([(person.name, person.login) for person in company.customers], value=first.login, label="Signed in as")
+                    sender = gr.Textbox(first.email, label="From", info="Any address. We know only those of our customers.", visible=False)
+                    orders = gr.Markdown(orders_to_ask_about(first.login))
+                    new_button = gr.Button("New session")
+                    end_button = gr.Button("End conversation", interactive=False)
+                with gr.Column(scale=4, min_width=320):
+                    chat = gr.Chatbot(
+                        examples=examples("chat", first.login),
+                        height="60vh",
+                        show_label=False,
+                        buttons=[],
+                        allow_tags=False,
+                        latex_delimiters=[],
+                        elem_id="chat",
+                    )
+                    box = gr.Textbox(
+                        placeholder="Type a message...", show_label=False, max_lines=10, submit_btn=True, autofocus=True, elem_id="message"
+                    )
+        with gr.Tab("Support lead") as lead:
+            source = gr.Radio([(name, source) for source, (name, _) in dashboard.SOURCES.items()], value="live", label="Which conversations?")
+            numbers = gr.HTML(elem_id="numbers")
 
         controls = [channel, login, sender, box, new_button, end_button]
         private = {"api_visibility": "private", "concurrency_limit": AT_ONCE}
@@ -149,6 +164,8 @@ def page(desk: Desk) -> gr.Blocks:
         end_button.click(lock, None, controls, **quiet).then(end, [talk, waiting, chat], [talk, chat, *controls], **quiet)
         login.change(lambda login: customers[login].email, login, sender, **quiet)
         gr.on([channel.change, login.change], other_sender, [channel, login], [chat, login, sender, orders], **quiet)
+        # Whoever opens the tab can choose at once. Otherwise, a click while we count would be lost, and the numbers would belong to something else.
+        gr.on([lead.select, source.change], count_again, source, numbers, trigger_mode="always_last", **quiet)
     return page
 
 
@@ -281,7 +298,7 @@ def used(calls: list[ToolCall]) -> str:
 
 def start(desk: Desk, login: tuple[str, str] | None = None, **options) -> tuple[str, str | None]:
     """Start the page. Returns its address on this computer, and the public link if there is one."""
-    options = {"head": OWN_MEDIA, "css": STYLE, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
+    options = {"head": OWN_MEDIA, "css": STYLE + dashboard.STYLE, "footer_links": [], "run_history": False, "enable_monitoring": False, **options}
     _, address, link = page(desk).launch(auth=login, **options)
     return address, link
 

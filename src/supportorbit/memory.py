@@ -1,7 +1,8 @@
 """What the agent remembers: who is who, and what was said in every conversation.
 
-docs/memory.md explains what is kept, what is left out, and why. Every function that reads a
-conversation needs a customer id, so nobody can get to see the conversation of somebody else.
+docs/memory.md explains what is kept, what is left out, and why. Every function that reads what was
+said needs a customer id, so nobody can get to see the conversation of somebody else. `outcomes` looks at
+the conversations of everybody, but it only says how they went.
 """
 
 import sqlite3
@@ -139,6 +140,20 @@ class Record:
     ended: datetime | None = None
     result: Result | None = None
     saves: int = 0  # how often it was saved. This is how the memory notices an old copy
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """How one conversation went, for the support lead. Nothing in here was written by a customer or by the agent."""
+
+    id: str
+    name: str  # of the customer. Empty if nobody has checked who was writing
+    channel: Channel
+    started: datetime
+    ended: datetime | None  # None as long as it goes on
+    result: Result | None
+    answered: datetime | None  # when the agent wrote for the last time
+    tickets: list[Ticket]
 
 
 class Memory:
@@ -323,8 +338,30 @@ class Memory:
             ).fetchall()
             return [self._read(db, row) for row in rows]
 
+    def outcomes(self, source: Source, now: datetime) -> list[Outcome]:
+        """How every conversation from this source went, the oldest first."""
+        with self._open() as db:
+            self._end_silent(db, now)
+            rows = db.execute(
+                "SELECT conversations.*, name, (SELECT max(sent) FROM messages WHERE conversation = number AND sender = 'agent') AS answered"
+                " FROM conversations LEFT JOIN customers ON id = customer WHERE source = ? ORDER BY number",
+                (source,),
+            ).fetchall()
+            return [
+                Outcome(
+                    id=name_of(row["number"]),
+                    name=row["name"] or "",
+                    channel=row["channel"],
+                    started=datetime.fromisoformat(row["started"]),
+                    ended=moment(row["ended"]),
+                    result=row["result"],
+                    answered=moment(row["answered"]),
+                    tickets=self._tickets(db, row["number"]),
+                )
+                for row in rows
+            ]
+
     def _read(self, db: sqlite3.Connection, row: sqlite3.Row) -> Record:
-        tickets = db.execute("SELECT * FROM tickets WHERE conversation = ? ORDER BY opened, id", (row["number"],))
         return Record(
             id=name_of(row["number"]),
             customer=row["customer"],
@@ -332,10 +369,7 @@ class Memory:
             source=row["source"],
             started=datetime.fromisoformat(row["started"]),
             messages=[Message(sender, text, datetime.fromisoformat(sent)) for sender, text, sent in self._messages(db, row["number"])],
-            tickets=[
-                Ticket(t["id"], t["priority"], datetime.fromisoformat(t["opened"]), moment(t["closed"]), t["reason"], t["follows"])
-                for t in tickets
-            ],
+            tickets=self._tickets(db, row["number"]),
             issue=row["issue"],
             tried=row["tried"],
             summary=row["summary"],
@@ -350,6 +384,13 @@ class Memory:
 
     def _messages(self, db: sqlite3.Connection, number: int) -> sqlite3.Cursor:
         return db.execute("SELECT sender, text, sent FROM messages WHERE conversation = ? ORDER BY position", (number,))
+
+    def _tickets(self, db: sqlite3.Connection, number: int) -> list[Ticket]:
+        rows = db.execute("SELECT * FROM tickets WHERE conversation = ? ORDER BY opened, id", (number,))
+        return [
+            Ticket(row["id"], row["priority"], datetime.fromisoformat(row["opened"]), moment(row["closed"]), row["reason"], row["follows"])
+            for row in rows
+        ]
 
 
 def name_of(number: int) -> str:
