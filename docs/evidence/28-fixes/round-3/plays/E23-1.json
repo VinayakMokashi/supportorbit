@@ -1,0 +1,417 @@
+{
+ "case": "E23",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "When does my plan renew? The receipt says Order #46965.",
+     "reply": "Your Plus plan is active, and the next renewal is on 4 September 2027. It is a yearly plan, so you pay once a year on that date. You can also see the next payment under **Settings**, then **Billing**. [KB-03]",
+     "seconds": 4.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:37:16.140503+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "When does my plan renew? The receipt says Order #46965."
+      },
+      {
+       "time": "2027-01-02T15:37:17.056434+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 40,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.637e-05,
+       "milliseconds": 906
+      },
+      {
+       "time": "2027-01-02T15:37:17.063444+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:37:17.075534+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:17.105160+00:00",
+       "kind": "KB search",
+       "text": "When does my plan renew? The receipt says Order #46965.",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.735
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7321
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.73
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7299
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7008
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:18.222431+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 1882,
+        "output": 92,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00027129,
+       "milliseconds": 1111
+      },
+      {
+       "time": "2027-01-02T15:37:18.237255+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-107",
+       "input": {
+        "order_id": "46965"
+       },
+       "output": {
+        "order_id": "46965",
+        "item": "Plus plan, yearly",
+        "status": "active",
+        "date": "2027-09-04",
+        "date_meaning": "next renewal"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:37:19.353468+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2034,
+        "output": 76,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00027849,
+       "milliseconds": 1106
+      },
+      {
+       "time": "2027-01-02T15:37:20.495985+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1890,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00021344,
+       "milliseconds": 1134
+      },
+      {
+       "time": "2027-01-02T15:37:20.507922+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your Plus plan is active, and the next renewal is on 4 September 2027. It is a yearly plan, so you pay once a year on that date. You can also see the next payment under **Settings**, then **Billing**. [KB-03]"
+      },
+      {
+       "time": "2027-01-02T15:37:20.523307+00:00",
+       "kind": "message out",
+       "text": "Your Plus plan is active, and the next renewal is on 4 September 2027. It is a yearly plan, so you pay once a year on that date. You can also see the next payment under **Settings**, then **Billing**. [KB-03]",
+       "articles": [
+        "KB-11",
+        "KB-07",
+        "KB-10",
+        "KB-09",
+        "KB-03"
+       ],
+       "sources": [
+        "KB-03"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "Thanks. And what is the status of 46 965 right now?",
+     "reply": "Order 46965 is still active. It is your Plus plan, yearly, and the next renewal is on 4 September 2027. [KB-11]",
+     "seconds": 5.3,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:37:20.562272+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "Thanks. And what is the status of 46 965 right now?"
+      },
+      {
+       "time": "2027-01-02T15:37:21.445239+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 157,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.907e-05,
+       "milliseconds": 868
+      },
+      {
+       "time": "2027-01-02T15:37:21.460119+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:37:21.471118+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:21.498523+00:00",
+       "kind": "KB search",
+       "text": "Thanks. And what is the status of 46 965 right now?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6285
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.5831
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.5539
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5527
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5499
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:21.507671+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:21.544735+00:00",
+       "kind": "KB search",
+       "text": "When does my plan renew? The receipt says Order #46965.\nThanks. And what is the status of 46 965 right now?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.753
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7299
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7104
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7008
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6975
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6909
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.673
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:22.759264+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 4756,
+        "output": 104,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00056469,
+       "milliseconds": 1207
+      },
+      {
+       "time": "2027-01-02T15:37:22.773710+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-107",
+       "input": {
+        "order_id": "46965"
+       },
+       "output": {
+        "order_id": "46965",
+        "item": "Plus plan, yearly",
+        "status": "active",
+        "date": "2027-09-04",
+        "date_meaning": "next renewal"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:37:24.175893+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4920,
+        "output": 47,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00055259,
+       "milliseconds": 1390
+      },
+      {
+       "time": "2027-01-02T15:37:25.773567+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3401,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036454,
+       "milliseconds": 1587
+      },
+      {
+       "time": "2027-01-02T15:37:25.782322+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Order 46965 is still active. It is your Plus plan, yearly, and the next renewal is on 4 September 2027. [KB-11]"
+      },
+      {
+       "time": "2027-01-02T15:37:25.794322+00:00",
+       "kind": "message out",
+       "text": "Order 46965 is still active. It is your Plus plan, yearly, and the next renewal is on 4 September 2027. [KB-11]",
+       "articles": [
+        "KB-11",
+        "KB-18",
+        "KB-12",
+        "KB-24",
+        "KB-09",
+        "KB-10"
+       ],
+       "sources": [
+        "KB-11"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-2301",
+   "trace": "V-2301-29d5e680",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "db92ab1ae845823a2062b5eb50eaaff44e404cfae447ae98a3fa64895b0af760"
+}

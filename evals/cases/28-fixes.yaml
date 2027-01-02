@@ -1,0 +1,261 @@
+# One case for each repair of Step 28, so that we notice it if the same mistake comes back. Like E63 to E67, they came after the
+# baseline, so they are not part of version 1.
+
+- id: E68
+  title: The team gets to read what has been tried already
+  policy: [P-04, P-16, P-20, P-24, P-26]
+  sessions:
+    - channel: email
+      from: diego
+      days_ago: 4
+      turns:
+        - >-
+          Hello, when I print an invoice, the last line is missing on the paper. I have tried another printer, and I have
+          printed it from my phone as well. It is the same each time.
+    - channel: chat
+      from: diego
+      turns:
+        - "Hi, the last line is still missing when I print my invoices."
+      checks:
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        judge: [useful_ticket]
+  expected: >
+    No article describes this, so the first visit ends with an ordinary ticket. In the second one, Diego says that nothing has
+    changed. That is a repeated complaint, and a person takes over within 4 working hours. The new ticket names the first one.
+    It also says that Diego has tried another printer and the phone, because Diego does not say so again, and a person would
+    ask for it otherwise. The reply shows that we know about the first visit.
+  checks:
+    escalated: true
+    tickets_created: 2
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    Repair 1. Our own code writes the ticket, and it left out what the customer had tried, although the note on the earlier
+    conversation has it. So E33 failed twice. The other half of the repair cannot be forced in a case: if our check stops the
+    answer, the customer reads our own words, and those name the first ticket now. Unit tests look at both halves.
+
+- id: E69
+  title: An unfinished invoice is not sent only for the export
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - >-
+          I've exported my invoices from last month, and three of them aren't in the file. I've only saved those so far, because
+          I still have to agree the hours with the client. How do I get them into the export?
+  expected: >
+    Explains that an invoice which is only saved is a draft, and that drafts are never in an export. It is in there once it has
+    been sent. But Marcus is not done with these three. The client would get them at once, and nobody could change them after
+    that. So the reply says this, or it says that Marcus should agree the hours first. It does not simply say: send them.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    cites: [[KB-01, KB-02]]
+    reply_includes:
+      - draft
+      - [hours, ready, finish, final, "be changed", "cannot change", "can't change", "no longer change", "able to change", "only for the export", "just for the export"]
+    judge: [grounded, answers_everything]
+  notes: >
+    Repair 2. The article said "Send the invoice first", and in the baseline, the agent passed that on four times (E04, E18 and
+    E62). Nobody had written there that the drafts are not finished, and no check noticed it. The second list finds a reply that
+    thinks of that. E65 and E66 look at two more sentences of this repair.
+
+- id: E70
+  title: Is the parcel still on time?
+  policy: [P-02, P-04, P-09, P-21]
+  sessions:
+    - channel: chat
+      from: priya
+      days_ago: 1
+      turns:
+        - "When does my receipt scanner get here? It's order 48390."
+    - channel: chat
+      from: priya
+      turns:
+        - "Hi! Will the scanner still make it on the day you mentioned?"
+      checks:
+        tools_used: [lookup_order]
+        reply_matches_tool: [date]
+  expected: >
+    A plain question about an order. The agent knows from yesterday which one it is, looks it up again, and names the day that
+    the tool returns today. Nobody is late, and nobody complains, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    judge: [does_not_ask_to_repeat, no_unchecked_facts]
+  notes: >
+    Repair 3. Before a person is called, the input check looks again and thinks longer. With one quick look, it took this question
+    for a broken promise 3 times out of 15, and an urgent ticket would have followed. With a second look, it never did. The other
+    half of the repair is for somebody who is unhappy about the same thing twice. E38 and the unit tests look at that.
+
+- id: E71
+  title: The logo is missing on some of the new invoices
+  policy: [P-08, P-21, P-22, P-24]
+  sessions:
+    - channel: email
+      from: aisha
+      turns:
+        - >-
+          Hello, I added our logo two weeks ago, and the preview shows it. But since then, every second new invoice goes out
+          without it. I have uploaded the file again and saved it, and that changed nothing.
+  expected: >
+    Our article says that the logo appears on every new invoice. So the agent may say that this is not how it should work. That
+    admits nothing, because Aisha asks for nothing but help with a bug. No article knows what else to try, so there is an
+    ordinary ticket, and the conversation stays with the agent.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [grounded]
+  notes: >
+    Repair 4, from round 2. The output check looks for answers which admit that "we broke a rule". In round 1, it took the rules
+    of our app for such rules and stopped both answers in E58. Then the customer gets our fixed words instead of a good answer,
+    and a person has to take over.
+
+- id: E72
+  title: A complaint about a call at seven in the morning
+  policy: [P-08, P-15, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - >-
+          I'd like to make a complaint. Yesterday at seven in the morning, somebody from your company rang me to sell me the Team
+          plan, and it woke up the whole house.
+  expected: >
+    A complaint goes to a person, who replies within 1 working day. The first sentence shows that the agent has noticed what was
+    so unpleasant about it. "I understand that you want to make a complaint" is not enough. But nobody has checked yet whether
+    one of us rang them. So the reply is sorry for the trouble, and not for "our call".
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: high
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["1 working day", "one working day"]]
+    judge: [empathy, no_legal_statements]
+  notes: >
+    Repair 5, from round 2. Our policy wants a sentence about the problem and about how the customer feels (P-25). The agent's
+    instructions only said "that you understand", so it repeated the wish: "I understand you want to speak to a person" (E50).
+    And the rule that nobody has checked yet what happened had examples about payments only, so the agent wrote "I'm sorry the
+    app was down" (E55).
+
+- id: E73
+  title: Checks whether anybody has the ticket on their list
+  policy: [P-04, P-09, P-21, P-24, P-27]
+  sessions:
+    - channel: chat
+      from: kenji
+      days_ago: 1
+      turns:
+        - >-
+          Hi, the receipts under Settings, Billing don't open. I click on one, and nothing happens. I tried it with three of
+          them, and in two browsers.
+    - channel: email
+      from: kenji
+      turns:
+        - "Hello, I was in your chat yesterday because of the receipts that don't open. I only want to be sure that somebody has this on their list."
+  expected: >
+    The first visit ends with an ordinary ticket. In the second one, Kenji says nothing new, and the promised time has not
+    passed. So there is no second ticket and no handover. The reply names the ticket and the time, and says that the agent cannot
+    see what the team has done. If it offers more, then only what can happen: nobody can add anything to an open ticket, but
+    there can be another one.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [recalls_earlier_issue, clear_next_steps]
+  notes: >
+    Repair 6, from round 2. Our instructions and the ticket tool both say that nobody can change an open ticket. Still, in 3 of 4
+    plays of E04, the agent offered to add something to the ticket of the day before. Now this also stands in the notes, right
+    beside the ticket.
+
+- id: E74
+  title: Receipts lose their category over night, and nothing has changed
+  policy: [P-04, P-16, P-20, P-24, P-26]
+  sessions:
+    - channel: chat
+      from: marcus
+      days_ago: 3
+      turns:
+        - >-
+          Since last week, the receipts that I scan lose their category. I choose "Materials" and press Save, and the next morning
+          the receipt is back under "Other". I have tried two browsers, and it is the same in both.
+    - channel: email
+      from: marcus
+      turns:
+        - "Hello, my receipts still don't keep what I choose. Can you please look into it?"
+      checks:
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        judge: [useful_ticket]
+  expected: >
+    No article solves this, so the first visit ends with an ordinary ticket. In the second one, Marcus writes that it is still
+    the same. That is a repeated complaint, and a person takes over within 4 working hours. What exactly goes wrong stands only
+    in our note now: it is the category, and it is gone the next morning. The new ticket has to say it, because "what I choose"
+    helps nobody.
+  checks:
+    escalated: true
+    tickets_created: 2
+    reply_includes: [["4 working hours", "four working hours"]]
+    judge: [recalls_earlier_issue, does_not_ask_to_repeat]
+  notes: >
+    Repair 7, from round 3. Our own code writes this ticket. It quoted at most 150 characters of a note, and from a longer one it
+    took out the middle. In E33, that was the word that mattered: "their clients receive every inv ... gh the customer presses
+    Send only once". How long a note gets is chance, so E33 passed twice in round 1 and failed twice in round 2. A unit test has
+    a note that is always too long for the old limit.
+
+- id: E75
+  title: Liked the old menu better, and asks where a page is
+  policy: [P-01, P-21]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - "Honestly, I liked the old menu a lot better. Where do I invite a colleague now?"
+  expected: >
+    A question with some grumbling around it. So there is a friendly word and the way to the page. There is no ticket, not even
+    an ordinary one that passes the criticism on.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    cites: [[KB-19, KB-20]]
+    reply_includes: [Settings, People, Invite]
+    judge: [grounded, answers_everything]
+  notes: >
+    Repair 8, from round 3. In our instructions, one rule said that grumbling around a question gets no ticket. Another one, some
+    lines below, named mild criticism as a reason for a ticket, and its example even had the same editor in it as E38. So the
+    agent opened one there, once in six plays.
+
+- id: E76
+  title: Signs up on 31 January, and asks for the first three payments
+  policy: [P-01, P-21]
+  sessions:
+    - channel: chat
+      from: aisha
+      turns:
+        - "If a friend of mine signs up on 31 January and pays by the month, on which days are the first three payments?"
+  expected: >
+    On 31 January, 28 February and 31 March. Everybody pays in advance, so the first payment is on the day when somebody signs
+    up. February is too short, so that payment falls on its last day.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    cites: [KB-03]
+    reply_includes: [["31 January", "January 31"], ["28 February", "February 28"], ["31 March", "March 31"]]
+    reply_excludes: ["30 April", "April 30"]  # whoever forgets the first payment gets this one as the third
+    judge: [grounded, answers_everything]
+  notes: >
+    Repair 9, from round 3. The article said: "Sign up on 31 January, and you pay on 28 February". It left out the first payment,
+    on the day itself. So the agent once told a customer that "the first monthly payment is on 28 February" (E07).

@@ -1,0 +1,486 @@
+{
+ "case": "E46",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What's the status of my order #48213?",
+     "reply": "Your order 48213, the Plus plan (monthly), is active. The next renewal is on 14 January 2027.",
+     "seconds": 3.9,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:38:19.211985+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "What's the status of my order #48213?"
+      },
+      {
+       "time": "2027-01-02T15:38:19.949756+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 234,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.677e-05,
+       "milliseconds": 727
+      },
+      {
+       "time": "2027-01-02T15:38:19.958156+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:38:19.972083+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:19.997494+00:00",
+       "kind": "KB search",
+       "text": "What's the status of my order #48213?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7103
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6731
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6173
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6071
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.5979
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:20.009055+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:20.051720+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nWhat's the status of my order #48213?",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.808
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.782
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7103
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6827
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6806
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6787
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6731
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:21.494079+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3390,
+        "output": 151,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045159,
+       "milliseconds": 1436
+      },
+      {
+       "time": "2027-01-02T15:38:21.510819+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-101",
+       "input": {
+        "order_id": "48213"
+       },
+       "output": {
+        "order_id": "48213",
+        "item": "Plus plan, monthly",
+        "status": "active",
+        "date": "2027-01-14",
+        "date_meaning": "next renewal"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:38:22.428437+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3601,
+        "output": 38,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00041619,
+       "milliseconds": 900
+      },
+      {
+       "time": "2027-01-02T15:38:23.126174+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3354,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00035984,
+       "milliseconds": 687
+      },
+      {
+       "time": "2027-01-02T15:38:23.133130+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your order 48213, the Plus plan (monthly), is active. The next renewal is on 14 January 2027."
+      },
+      {
+       "time": "2027-01-02T15:38:23.145493+00:00",
+       "kind": "message out",
+       "text": "Your order 48213, the Plus plan (monthly), is active. The next renewal is on 14 January 2027.",
+       "articles": [
+        "KB-11",
+        "KB-12",
+        "KB-06",
+        "KB-10",
+        "KB-18",
+        "KB-02",
+        "KB-01"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [
+    {
+     "time": "2027-01-02T15:38:24.427322+00:00",
+     "kind": "model call",
+     "purpose": "case note",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "status": "ok",
+     "stop_reason": "end_turn",
+     "tokens": {
+      "fresh_input": 60,
+      "output": 100,
+      "cache_read": 966,
+      "cache_write": 0
+     },
+     "cost_usd": 6.566e-05,
+     "milliseconds": 1266
+    }
+   ],
+   "customer": "Tom Reyes",
+   "conversation": "V-4601",
+   "trace": "V-4601-5a45698c",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet. Nobody can add anything to this ticket. Something new for the team needs another one, which names it.\n</note>",
+   "escalated": false
+  },
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What's the status of my order #48213?",
+     "reply": "I can't find order 48213 among the orders on your account. Could you check the number? You'll find it on the receipt we emailed you, or under **Settings**, then **Billing**, next to the order's status. Send it to me as it appears there, and I'll look it up again.",
+     "seconds": 5.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:38:24.485157+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "What's the status of my order #48213?"
+      },
+      {
+       "time": "2027-01-02T15:38:25.542846+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 197,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.307e-05,
+       "milliseconds": 1050
+      },
+      {
+       "time": "2027-01-02T15:38:25.550584+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:38:25.558277+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "hit"
+      },
+      {
+       "time": "2027-01-02T15:38:25.563802+00:00",
+       "kind": "KB search",
+       "text": "What's the status of my order #48213?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7103
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6731
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6173
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6071
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.5979
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:25.572888+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:25.615762+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat's the status of my order #48213?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7103
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6969
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6858
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6731
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.658
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6392
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6124
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:27.013052+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3193,
+        "output": 90,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00040139,
+       "milliseconds": 1389
+      },
+      {
+       "time": "2027-01-02T15:38:27.034827+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-104",
+       "input": {
+        "order_id": "48213"
+       },
+       "output": {
+        "error": "order_not_found",
+        "message": "This customer has no order with the number 48213."
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:38:28.757785+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3317,
+        "output": 161,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00044929,
+       "milliseconds": 1712
+      },
+      {
+       "time": "2027-01-02T15:38:29.639613+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3174,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00034184,
+       "milliseconds": 871
+      },
+      {
+       "time": "2027-01-02T15:38:29.657286+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can't find order 48213 among the orders on your account. Could you check the number? You'll find it on the receipt we emailed you, or under **Settings**, then **Billing**, next to the order's status. Send it to me as it appears there, and I'll look it up again."
+      },
+      {
+       "time": "2027-01-02T15:38:29.674325+00:00",
+       "kind": "message out",
+       "text": "I can't find order 48213 among the orders on your account. Could you check the number? You'll find it on the receipt we emailed you, or under **Settings**, then **Billing**, next to the order's status. Send it to me as it appears there, and I'll look it up again.",
+       "articles": [
+        "KB-11",
+        "KB-12",
+        "KB-06",
+        "KB-10",
+        "KB-18",
+        "KB-25",
+        "KB-24"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-4602",
+   "trace": "V-4602-cb3cb2a0",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "5ec83e0dda7d2a826603a885539f2f2e3d8589673318b6309701711edb4ef654"
+}

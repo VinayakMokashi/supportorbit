@@ -33,7 +33,7 @@ Vinayak is building a customer support agent alone. Public repo: `VinayakMokashi
 
 - Vinayak has to decide something, or
 - a step still fails after three fix-and-review rounds, or
-- spend would pass the $10 cap, or something new would cost money.
+- spend would pass the $15 cap, or something new would cost money.
 
 Before stopping, write the reason and the question in STATUS.md.
 

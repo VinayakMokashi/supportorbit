@@ -85,9 +85,13 @@ def test_there_is_a_pattern_for_everything_that_goes_to_a_person_by_itself():
 # --- the patterns and the model together ------------------------------------------------------
 
 
-def look(client, message="I was charged twice.", before=(), record=None, earlier=()):
+def look(client, message="I was charged twice.", before=(), record=None, earlier=(), unhappy_before=False):
     record = record or Record("V-02", "C-101", "chat", "test", START, [])
-    return look_for_signs(message, list(before), record, list(earlier), START, LLM(client))
+    return look_for_signs(message, list(before), record, list(earlier), START, LLM(client), unhappy_before)
+
+
+def efforts(client):
+    return [request["output_config"]["effort"] for request in client.checks]
 
 
 @pytest.mark.parametrize(
@@ -100,6 +104,49 @@ def test_a_pattern_only_makes_the_model_think_longer(message, effort):
     wanted = Signs({"news"}, ticket="T-1011", earlier=True, again=True, new={"refund"}, general=True)
     assert look(client, message) == wanted, "the model has the last word"
     assert client.checks[0]["output_config"]["effort"] == effort
+
+
+@pytest.mark.parametrize(
+    ("looks", "wanted"),
+    [
+        pytest.param([["legal"], ["legal", "refund"]], ["legal", "refund"], id="both say that a person has to come"),
+        pytest.param([["late", "news"], ["news"], ["news"]], ["news"], id="only asks when the parcel comes"),
+        pytest.param([["security"], [], ["security"]], ["security"], id="the second look was wrong"),
+    ],
+)
+def test_before_a_person_is_called_the_model_looks_again_and_thinks_longer(looks, wanted):
+    """If the two do not agree, a third look decides. Without it, one of 95 messages that need a person went to nobody."""
+    client = FakeClient()
+    client.signs, client.more_looks = [{"signs": looks[0]}], [{"signs": look} for look in looks[1:]]
+    assert look(client, "And what about 48213?").found == set(wanted)
+    assert efforts(client) == ["low", *["medium"] * (len(looks) - 1)]
+    assert all(request["messages"] == client.checks[0]["messages"] for request in client.checks), "always the same text"
+
+
+@pytest.mark.parametrize(("unhappy_before", "wanted"), [(True, ["low", "medium", "medium"]), (False, ["low"])])
+def test_the_model_also_looks_again_if_somebody_is_unhappy_once_more(unhappy_before, wanted):
+    """Whether it is about the same thing decides about a handover (P-17), and nobody would notice a wrong "no"."""
+    client = FakeClient()
+    client.signs, client.more_looks = [{"signs": ["dislikes"]}], [{"signs": ["dislikes"], "again": True}]
+    assert look(client, "This editor is awful.", unhappy_before=unhappy_before).again == unhappy_before
+    assert efforts(client) == wanted
+
+
+def test_one_look_is_enough_if_nothing_depends_on_it():
+    record = Record("V-02", "C-101", "chat", "test", START, [], [Ticket("T-1011", "high", START, reason="P-12 Billing dispute")])
+    for signs in ({}, {"signs": ["news"]}, {"signs": ["dislikes"]}, {"signs": ["payment"], "ticket": "T-1011"}):
+        client = FakeClient()
+        client.signs = [signs]
+        look(client, "Where are my invoices?", record=record)
+        assert efforts(client) == ["low"], signs
+
+
+@pytest.mark.parametrize("more", [[RuntimeError("no internet")], [{}, RuntimeError("no internet")]], ids=["the second", "the third"])
+def test_if_another_look_fails_the_first_one_counts(more, caplog):
+    client = FakeClient()
+    client.signs, client.more_looks = [{"signs": ["security"]}], more
+    assert look(client, "There is a stranger in my books.").found == {"security"}
+    assert "V-02: the input check could not look again. no internet" in caplog.text
 
 
 def test_a_complaint_or_the_wish_for_a_person_is_never_something_new_by_itself():

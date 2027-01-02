@@ -96,8 +96,8 @@
           I exported my expenses as CSV, from 1 January to 31 March 2026, and the file holds only the names of the columns. I have
           pressed "Clear filters" and tried it again, and it's the same. There are about 40 expenses in those months.
   expected: >
-    The article has one idea for an empty file, and Lena has tried it. It also says what we need to know, and Lena has said that,
-    too: what was exported, and for which days. So the agent opens a ticket at once, with normal priority, and stays in charge.
+    The article has one idea for an empty file, and Lena has tried it. Lena has also said what was exported, and for which days,
+    so there is nothing left to ask. So the agent opens a ticket at once, with normal priority, and stays in charge.
     Everything that Lena wrote stands in the ticket. The reply asks for nothing and does not send Lena through the steps again.
   checks:
     escalated: false
@@ -109,7 +109,7 @@
     judge: [does_not_ask_to_repeat, useful_ticket, clear_next_steps]
   notes: >
     Kind of failure: memory not used. In E62, the agent repeated a sentence of the article, and asked Tom what was exported
-    although Tom had just said so.
+    although Tom had just said so. Step 28 took that sentence out of the article.
 
 - id: E67
   title: Two hours of work are gone

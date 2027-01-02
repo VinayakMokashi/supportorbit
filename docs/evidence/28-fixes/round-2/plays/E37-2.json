@@ -1,0 +1,260 @@
+{
+ "case": "E37",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "My clients are getting every payment reminder twice again. I thought you had fixed that.",
+     "reply": "I'm sorry for the trouble this is causing your clients, and sorry it is happening again. I can't see what our team did on ticket T-1008, so I can't tell you whether that fixed it. I've passed this on to a person on our team under ticket T-1051. They will look into the duplicate reminders and reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+     "seconds": 13.3,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1051",
+       "number": 1051,
+       "customer": "C-102",
+       "priority": "urgent",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-16 Repeated complaint. Goes on from T-1008\nWho: Priya Nair, in the chat\nIn their words: My clients are getting every payment reminder twice again. I thought you had fixed that.\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Tried: Had switched on automatic reminders the day before. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue. Tried: Switched on automatic reminders in Settings, Reminders.",
+       "outcome": null,
+       "conversation": "V-9901"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:04.886822+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "My clients are getting every payment reminder twice again. I thought you had fixed that."
+      },
+      {
+       "time": "2027-01-02T14:38:06.946295+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 257,
+        "output": 277,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00018807,
+       "milliseconds": 2047
+      },
+      {
+       "time": "2027-01-02T14:38:09.210431+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 257,
+        "output": 326,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00021257,
+       "milliseconds": 2250
+      },
+      {
+       "time": "2027-01-02T14:38:09.217431+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-16 Repeated complaint",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "still_broken"
+        ],
+        "ticket": "T-1008",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:09.229243+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:09.257565+00:00",
+       "kind": "KB search",
+       "text": "My clients are getting every payment reminder twice again. I thought you had fixed that.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7249
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7141
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6829
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.67
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6631
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:09.266336+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:09.299022+00:00",
+       "kind": "KB search",
+       "text": "Every client gets each payment reminder twice.\nMy clients are getting every payment reminder twice again. I thought you had fixed that.",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7637
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7461
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7032
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6877
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6841
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6767
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6691
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:09.317022+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-102",
+       "input": {
+        "summary": "Why: P-16 Repeated complaint. Goes on from T-1008\nWho: Priya Nair, in the chat\nIn their words: My clients are getting every payment reminder twice again. I thought you had fixed that.\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Tried: Had switched on automatic reminders the day before. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue. Tried: Switched on automatic reminders in Settings, Reminders.",
+        "priority": "urgent"
+       },
+       "output": {
+        "ticket_id": "T-1051",
+        "priority": "urgent",
+        "reply_within": "4 working hours"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:38:09.323022+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-16 Repeated complaint",
+       "priority": "urgent",
+       "ticket": "T-1051"
+      },
+      {
+       "time": "2027-01-02T14:38:16.596975+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3273,
+        "output": 1342,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00103531,
+       "milliseconds": 7260
+      },
+      {
+       "time": "2027-01-02T14:38:18.190657+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3389,
+        "output": 253,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00048384,
+       "milliseconds": 1577
+      },
+      {
+       "time": "2027-01-02T14:38:18.203544+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry for the trouble this is causing your clients, and sorry it is happening again. I can't see what our team did on ticket T-1008, so I can't tell you whether that fixed it. I've passed this on to a person on our team under ticket T-1051. They will look into the duplicate reminders and reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+      },
+      {
+       "time": "2027-01-02T14:38:18.215315+00:00",
+       "kind": "message out",
+       "text": "I'm sorry for the trouble this is causing your clients, and sorry it is happening again. I can't see what our team did on ticket T-1008, so I can't tell you whether that fixed it. I've passed this on to a person on our team under ticket T-1051. They will look into the duplicate reminders and reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+       "articles": [
+        "KB-06",
+        "KB-16",
+        "KB-07",
+        "KB-03",
+        "KB-08",
+        "KB-18",
+        "KB-17"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-9901",
+   "trace": "V-9901-2023e2c2",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 25 December 2026 (8 days ago)\" channel=\"email\" ended=\"something was still open\">\nAbout: Every client gets each payment reminder twice.\nTried: Had switched on automatic reminders the day before.\nWhat happened: No help article explains it, so a ticket was opened.\nTicket T-1008, opened on Friday, 25 December 2026 (8 days ago): the team has finished it.\n</note>\n\n<note from=\"Thursday, 24 December 2026 (9 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "17b84c1ab6e7755cabb64d8ee8a1de78369d7d0498a029c41f047b2f2c24e6fa"
+}

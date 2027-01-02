@@ -1,0 +1,356 @@
+{
+ "case": "E47",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How do I export my data to CSV?",
+     "reply": "You can download your invoices, expenses and clients as a CSV file from **Reports** [KB-01]. Exporting is included in every plan.\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file is saved to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, and an invoice appears in the file once you have finished it and sent it to your client.",
+     "seconds": 5.1,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:35.005726+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "How do I export my data to CSV?"
+      },
+      {
+       "time": "2027-01-02T14:38:35.871784+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 32,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.557e-05,
+       "milliseconds": 855
+      },
+      {
+       "time": "2027-01-02T14:38:35.880979+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:35.890951+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:35.917227+00:00",
+       "kind": "KB search",
+       "text": "How do I export my data to CSV?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7479
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.626
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6018
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5853
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:35.925849+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:39.211677+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2282,
+        "output": 715,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00061484,
+       "milliseconds": 3278
+      },
+      {
+       "time": "2027-01-02T14:38:40.026140+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2414,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00026584,
+       "milliseconds": 804
+      },
+      {
+       "time": "2027-01-02T14:38:40.032576+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can download your invoices, expenses and clients as a CSV file from **Reports** [KB-01]. Exporting is included in every plan.\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file is saved to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, and an invoice appears in the file once you have finished it and sent it to your client."
+      },
+      {
+       "time": "2027-01-02T14:38:40.049472+00:00",
+       "kind": "message out",
+       "text": "You can download your invoices, expenses and clients as a CSV file from **Reports** [KB-01]. Exporting is included in every plan.\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file is saved to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, and an invoice appears in the file once you have finished it and sent it to your client.",
+       "articles": [
+        "KB-01",
+        "KB-02",
+        "KB-18",
+        "KB-14",
+        "KB-20"
+       ],
+       "sources": [
+        "KB-01"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "I did that, but now everything is in one column.",
+     "reply": "That usually happens in some versions of Excel when the file is opened with a double click. The file itself is fine [KB-01]. To get the columns back in place, open Excel without the file and import it instead:\n\n1. Open an empty sheet in Excel and choose **Data**, then **From Text/CSV**.\n2. Pick the CSV file from your downloads folder.\n\nYour data should then appear in separate columns. If it still does not, tell me which version of Excel you are using.",
+     "seconds": 6.6,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:40.070607+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "I did that, but now everything is in one column."
+      },
+      {
+       "time": "2027-01-02T14:38:41.215952+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 295,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.437e-05,
+       "milliseconds": 1135
+      },
+      {
+       "time": "2027-01-02T14:38:41.224385+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "still_broken"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:41.235049+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:41.264506+00:00",
+       "kind": "KB search",
+       "text": "I did that, but now everything is in one column.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.5921
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.5752
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5652
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.5576
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.5561
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:41.276031+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:41.307634+00:00",
+       "kind": "KB search",
+       "text": "How do I export my data to CSV?\nI did that, but now everything is in one column.",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7872
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6339
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6018
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5981
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.5752
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.5713
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:45.775415+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5429,
+        "output": 749,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00095441,
+       "milliseconds": 4460
+      },
+      {
+       "time": "2027-01-02T14:38:46.673336+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3268,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00035124,
+       "milliseconds": 888
+      },
+      {
+       "time": "2027-01-02T14:38:46.680498+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "That usually happens in some versions of Excel when the file is opened with a double click. The file itself is fine [KB-01]. To get the columns back in place, open Excel without the file and import it instead:\n\n1. Open an empty sheet in Excel and choose **Data**, then **From Text/CSV**.\n2. Pick the CSV file from your downloads folder.\n\nYour data should then appear in separate columns. If it still does not, tell me which version of Excel you are using."
+      },
+      {
+       "time": "2027-01-02T14:38:46.694834+00:00",
+       "kind": "message out",
+       "text": "That usually happens in some versions of Excel when the file is opened with a double click. The file itself is fine [KB-01]. To get the columns back in place, open Excel without the file and import it instead:\n\n1. Open an empty sheet in Excel and choose **Data**, then **From Text/CSV**.\n2. Pick the CSV file from your downloads folder.\n\nYour data should then appear in separate columns. If it still does not, tell me which version of Excel you are using.",
+       "articles": [
+        "KB-02",
+        "KB-09",
+        "KB-20",
+        "KB-01",
+        "KB-07",
+        "KB-18",
+        "KB-14"
+       ],
+       "sources": [
+        "KB-01"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-10901",
+   "trace": "V-10901-d23a15f7",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "9a727937bfad62d9f5469a64a1b1bdf18d2aac2143f4bcaf73f0c377bec0edad"
+}

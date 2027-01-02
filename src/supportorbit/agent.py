@@ -215,7 +215,7 @@ class Conversation:
     def _check_message(self, turn: Turn) -> Handover | None:
         """The input check: why a person has to take over, if one has to. It also finds the questions that are the same for everybody."""
         now = self.clock()
-        signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm)
+        signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm, self.unhappy)
         turn.unhappy = is_unhappy(signs)
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
@@ -452,7 +452,7 @@ class Conversation:
             text = "\n\n".join(filter(None, [draft, added]))
             written = [*turn.last_words, *([{"type": "text", "text": added}] if added else [])]
         else:
-            text = written = in_our_words(turn.ticket or turn.taken)
+            text = written = in_our_words(turn.ticket or turn.taken, self.record.tickets[-1].follows if turn.ticket else "")
             if any(turn.beside):
                 turn.messages.append({"role": "user", "content": NOT_SENT})
         if written:  # the model has to go by what the customer has really read

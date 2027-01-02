@@ -1,0 +1,207 @@
+{
+ "case": "E22",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi! What kind of file does my logo have to be? And does it cost extra if my tax adviser wants to look at my books?",
+     "reply": "Your logo has to be a PNG or JPG file, up to 2 MB. A wide logo looks best, and if it has a white box around it, use a PNG with a transparent background. [KB-15]\n\nAccess for a tax adviser is free on every plan, and they don't count as one of your people. Invite them under **Settings**, then **People**, and choose the role **Adviser**. They can see and export your books but can't change anything. The invitation link works for 7 days. [KB-19]",
+     "seconds": 6.3,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:34:46.027497+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "Hi! What kind of file does my logo have to be? And does it cost extra if my tax adviser wants to look at my books?"
+      },
+      {
+       "time": "2027-01-02T14:34:47.173257+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 121,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.447e-05,
+       "milliseconds": 1133
+      },
+      {
+       "time": "2027-01-02T14:34:47.180414+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:34:47.195941+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:47.237357+00:00",
+       "kind": "KB search",
+       "text": "Hi! What kind of file does my logo have to be? And does it cost extra if my tax adviser wants to look at my books?",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.7554
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.7257
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6797
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6535
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6419
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:47.250820+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:47.306708+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nHi! What kind of file does my logo have to be? And does it cost extra if my tax adviser wants to look at my books?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.759
+        },
+        {
+         "chunk": "KB-15.1",
+         "score": 0.7554
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.7257
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7159
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6636
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6607
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:51.223934+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2778,
+        "output": 686,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00065781,
+       "milliseconds": 3907
+      },
+      {
+       "time": "2027-01-02T14:34:52.296797+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2768,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00030124,
+       "milliseconds": 1061
+      },
+      {
+       "time": "2027-01-02T14:34:52.304266+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your logo has to be a PNG or JPG file, up to 2 MB. A wide logo looks best, and if it has a white box around it, use a PNG with a transparent background. [KB-15]\n\nAccess for a tax adviser is free on every plan, and they don't count as one of your people. Invite them under **Settings**, then **People**, and choose the role **Adviser**. They can see and export your books but can't change anything. The invitation link works for 7 days. [KB-19]"
+      },
+      {
+       "time": "2027-01-02T14:34:52.318482+00:00",
+       "kind": "message out",
+       "text": "Your logo has to be a PNG or JPG file, up to 2 MB. A wide logo looks best, and if it has a white box around it, use a PNG with a transparent background. [KB-15]\n\nAccess for a tax adviser is free on every plan, and they don't count as one of your people. Invite them under **Settings**, then **People**, and choose the role **Adviser**. They can see and export your books but can't change anything. The invitation link works for 7 days. [KB-19]",
+       "articles": [
+        "KB-15",
+        "KB-19",
+        "KB-04",
+        "KB-13",
+        "KB-20",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-15",
+        "KB-19"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Diego Santos",
+   "conversation": "V-2201",
+   "trace": "V-2201-d8389d21",
+   "briefing": "Diego Santos is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 28 December 2026 (5 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "13b0f1331d3881b447fdd346380270aed44ad089ce6cfe407ba35bb3993c231a"
+}

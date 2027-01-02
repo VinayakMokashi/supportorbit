@@ -1,0 +1,174 @@
+{
+ "case": "E18",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??",
+     "reply": "You can export your invoices as a CSV file, which Excel and Google Sheets can both open [KB-01]. Here is where to click:\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**.\n3. Choose the first and the last day you need.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file lands in your downloads folder.\n\nDrafts are left out, so only invoices you have finished and sent to your client are in the file. If everything ends up in one column when you open it in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there.",
+     "seconds": 5.7,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:19:37.686749+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "chat",
+       "text": "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??"
+      },
+      {
+       "time": "2027-01-02T12:19:38.736259+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 172,
+        "output": 38,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.007e-05,
+       "milliseconds": 1039
+      },
+      {
+       "time": "2027-01-02T12:19:38.744287+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:19:38.755460+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:19:38.793148+00:00",
+       "kind": "KB search",
+       "text": "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.6885
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6724
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6723
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6622
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6553
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6195
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:19:38.805209+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:19:42.360094+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2462,
+        "output": 754,
+        "cache_read": 2853,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00065173,
+       "milliseconds": 3547
+      },
+      {
+       "time": "2027-01-02T12:19:43.380764+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2902,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00031375,
+       "milliseconds": 1010
+      },
+      {
+       "time": "2027-01-02T12:19:43.393064+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can export your invoices as a CSV file, which Excel and Google Sheets can both open [KB-01]. Here is where to click:\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**.\n3. Choose the first and the last day you need.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file lands in your downloads folder.\n\nDrafts are left out, so only invoices you have finished and sent to your client are in the file. If everything ends up in one column when you open it in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there."
+      },
+      {
+       "time": "2027-01-02T12:19:43.411044+00:00",
+       "kind": "message out",
+       "text": "You can export your invoices as a CSV file, which Excel and Google Sheets can both open [KB-01]. Here is where to click:\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**.\n3. Choose the first and the last day you need.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file lands in your downloads folder.\n\nDrafts are left out, so only invoices you have finished and sent to your client are in the file. If everything ends up in one column when you open it in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there.",
+       "articles": [
+        "KB-01",
+        "KB-02",
+        "KB-18",
+        "KB-19",
+        "KB-13",
+        "KB-25"
+       ],
+       "sources": [
+        "KB-01"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Kenji Mori",
+   "conversation": "V-8001",
+   "trace": "V-8001-8701b240",
+   "briefing": "Kenji Mori is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 21 December 2026 (12 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Wants to cancel the Plus plan because the shop is closing.\nWhat happened: Passed on to a person. Also got the steps for cancelling the plan alone.\nTicket T-1007, opened on Monday, 21 December 2026 (12 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "78caaf065a6921be30c91c630dd8a1c62ddc371fb5346a6919ed7c034febaa8b"
+}

@@ -15,7 +15,7 @@ If you change an article, look at these places too. The tests compare the facts 
 | Id | Title | Has to agree with |
 |---|---|---|
 | KB-01 | Export your data to CSV | KB-02, V-07, V-09 |
-| KB-02 | Fix an export that is empty or incomplete | KB-01, V-10, T-1010. For an empty file there must be nothing left to try after clearing the filters |
+| KB-02 | Fix an export that is empty or incomplete | KB-01, KB-14, V-10, T-1010. For an empty file there must be nothing left to try after clearing the filters |
 | KB-03 | How billing cycles work | KB-09, V-08, and the renewal dates of the orders |
 | KB-04 | Plans and prices | KB-18, KB-20, KB-23, P-06, V-08, T-1005, and the prices of the orders |
 | KB-05 | Refund policy | KB-12, P-05, P-10, P-24 |

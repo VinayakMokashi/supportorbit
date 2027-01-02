@@ -49,9 +49,9 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
             record.tickets.append(ticket if "handover" in item else replace(ticket, reason=""))
     unhappy = False
     for place in range(0, len(said), 2):
-        signs = look_for_signs(said[place].text, said[:place], record, earlier, now, llm)
+        signs = look_for_signs(said[place].text, said[:place], record, earlier, now, llm, unhappy)
         unhappy = unhappy or is_unhappy(signs)
-    signs = look_for_signs(item["message"], said, record, earlier, now, llm)
+    signs = look_for_signs(item["message"], said, record, earlier, now, llm, unhappy)
     decision = decide(signs, record, earlier, now, unhappy)
     return {
         "message": item["message"],

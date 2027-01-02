@@ -1,0 +1,242 @@
+{
+ "case": "E13",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What's the status of my receipt scanner? The order number is 48390.",
+     "reply": "Your receipt scanner (order 48390) has shipped and is on its way. We expect it to arrive on 5 January 2027. If it has not arrived by then, tell me and I can pass it to our team, who will look for the parcel and reply within 2 working days [KB-12].",
+     "seconds": 6.8,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:36:53.496640+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "What's the status of my receipt scanner? The order number is 48390."
+      },
+      {
+       "time": "2027-01-02T15:36:54.484059+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 252,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.857e-05,
+       "milliseconds": 975
+      },
+      {
+       "time": "2027-01-02T15:36:54.497281+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:36:54.510538+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:36:54.548010+00:00",
+       "kind": "KB search",
+       "text": "What's the status of my receipt scanner? The order number is 48390.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7777
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.727
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7087
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6913
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6439
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:36:54.560517+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:36:54.604001+00:00",
+       "kind": "KB search",
+       "text": "Every client gets each payment reminder twice.\nWhat's the status of my receipt scanner? The order number is 48390.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7655
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.727
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7163
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7153
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7106
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7021
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.672
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:36:55.882324+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 2781,
+        "output": 104,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036719,
+       "milliseconds": 1272
+      },
+      {
+       "time": "2027-01-02T15:36:55.902491+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-102",
+       "input": {
+        "order_id": "48390"
+       },
+       "output": {
+        "order_id": "48390",
+        "item": "Receipt scanner",
+        "status": "shipped",
+        "date": "2027-01-05",
+        "date_meaning": "expected delivery"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:36:58.514100+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2946,
+        "output": 216,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00043969,
+       "milliseconds": 2600
+      },
+      {
+       "time": "2027-01-02T15:37:00.215405+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2790,
+        "output": 180,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038744,
+       "milliseconds": 1691
+      },
+      {
+       "time": "2027-01-02T15:37:00.222409+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your receipt scanner (order 48390) has shipped and is on its way. We expect it to arrive on 5 January 2027. If it has not arrived by then, tell me and I can pass it to our team, who will look for the parcel and reply within 2 working days [KB-12]."
+      },
+      {
+       "time": "2027-01-02T15:37:00.240211+00:00",
+       "kind": "message out",
+       "text": "Your receipt scanner (order 48390) has shipped and is on its way. We expect it to arrive on 5 January 2027. If it has not arrived by then, tell me and I can pass it to our team, who will look for the parcel and reply within 2 working days [KB-12].",
+       "articles": [
+        "KB-12",
+        "KB-13",
+        "KB-11",
+        "KB-10",
+        "KB-07",
+        "KB-06",
+        "KB-16"
+       ],
+       "sources": [
+        "KB-12"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-1301",
+   "trace": "V-1301-06394eea",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 25 December 2026 (8 days ago)\" channel=\"email\" ended=\"something was still open\">\nAbout: Every client gets each payment reminder twice.\nTried: Had switched on automatic reminders the day before.\nWhat happened: No help article explains it, so a ticket was opened.\nTicket T-1008, opened on Friday, 25 December 2026 (8 days ago): the team has finished it.\n</note>\n\n<note from=\"Thursday, 24 December 2026 (9 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "96190055d7175f275d2d89c50a3710ddffc2abd6f74c124a1e2040783cbddd11"
+}

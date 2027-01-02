@@ -1,0 +1,348 @@
+{
+ "case": "E57",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "My clients don't get any payment reminders, although some invoices are three weeks late.",
+     "reply": "Reminders are switched off until you turn them on, so that is the most likely reason. To turn them on, follow these steps [KB-16]:\n\n1. Open **Settings**, then **Reminders**.\n2. Turn on **Remind clients automatically**.\n3. Choose how many days after the due date the first reminder goes out. The normal setting is 3 days.\n\nInvoices that are more than 3 days late should then get their first reminder the next morning, sent at 8:00 in your time zone. Also check that reminders are not turned off for the client: open **Clients**, pick the client, and look at **Reminders** on their page. If you want a reminder to go out now, open the invoice and press **Send reminder**. If the reminders still do not arrive after that, tell me and I can pass it on to the team.",
+     "seconds": 8.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:38:54.155240+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "My clients don't get any payment reminders, although some invoices are three weeks late."
+      },
+      {
+       "time": "2027-01-02T15:38:55.503207+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 46,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.697e-05,
+       "milliseconds": 1338
+      },
+      {
+       "time": "2027-01-02T15:38:55.516011+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:38:55.530003+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:55.568162+00:00",
+       "kind": "KB search",
+       "text": "My clients don't get any payment reminders, although some invoices are three weeks late.",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7742
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6402
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6333
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6297
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6256
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:39:00.255345+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2280,
+        "output": 860,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00069509,
+       "milliseconds": 4680
+      },
+      {
+       "time": "2027-01-02T15:39:02.269054+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2408,
+        "output": 224,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00037124,
+       "milliseconds": 2003
+      },
+      {
+       "time": "2027-01-02T15:39:02.279602+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Reminders are switched off until you turn them on, so that is the most likely reason. To turn them on, follow these steps [KB-16]:\n\n1. Open **Settings**, then **Reminders**.\n2. Turn on **Remind clients automatically**.\n3. Choose how many days after the due date the first reminder goes out. The normal setting is 3 days.\n\nInvoices that are more than 3 days late should then get their first reminder the next morning, sent at 8:00 in your time zone. Also check that reminders are not turned off for the client: open **Clients**, pick the client, and look at **Reminders** on their page. If you want a reminder to go out now, open the invoice and press **Send reminder**. If the reminders still do not arrive after that, tell me and I can pass it on to the team."
+      },
+      {
+       "time": "2027-01-02T15:39:02.298468+00:00",
+       "kind": "message out",
+       "text": "Reminders are switched off until you turn them on, so that is the most likely reason. To turn them on, follow these steps [KB-16]:\n\n1. Open **Settings**, then **Reminders**.\n2. Turn on **Remind clients automatically**.\n3. Choose how many days after the due date the first reminder goes out. The normal setting is 3 days.\n\nInvoices that are more than 3 days late should then get their first reminder the next morning, sent at 8:00 in your time zone. Also check that reminders are not turned off for the client: open **Clients**, pick the client, and look at **Reminders** on their page. If you want a reminder to go out now, open the invoice and press **Send reminder**. If the reminders still do not arrive after that, tell me and I can pass it on to the team.",
+       "articles": [
+        "KB-16",
+        "KB-18",
+        "KB-14",
+        "KB-08",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-16"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "They were off. I've switched them on now, thank you.",
+     "reply": "You're welcome. With the normal setting, invoices more than 3 days late should get their first reminder the next morning, at 8:00 in your time zone [KB-16]. Your three-week-late invoices should be covered by that. Each client gets at most three reminders per invoice, a week apart, and they stop once an invoice is marked as paid.",
+     "seconds": 5.8,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:39:02.339477+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "They were off. I've switched them on now, thank you."
+      },
+      {
+       "time": "2027-01-02T15:39:03.204948+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 351,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.747e-05,
+       "milliseconds": 848
+      },
+      {
+       "time": "2027-01-02T15:39:03.210947+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:39:03.221185+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:39:03.248999+00:00",
+       "kind": "KB search",
+       "text": "They were off. I've switched them on now, thank you.",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.5383
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5332
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5057
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.5012
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.4842
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:39:03.258007+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:39:03.304958+00:00",
+       "kind": "KB search",
+       "text": "My clients don't get any payment reminders, although some invoices are three weeks late.\nThey were off. I've switched them on now, thank you.",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.8198
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7096
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7039
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6975
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6935
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.6905
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6904
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:39:06.404522+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5543,
+        "output": 435,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00080889,
+       "milliseconds": 3091
+      },
+      {
+       "time": "2027-01-02T15:39:08.049759+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4101,
+        "output": 125,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00049104,
+       "milliseconds": 1634
+      },
+      {
+       "time": "2027-01-02T15:39:08.063323+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You're welcome. With the normal setting, invoices more than 3 days late should get their first reminder the next morning, at 8:00 in your time zone [KB-16]. Your three-week-late invoices should be covered by that. Each client gets at most three reminders per invoice, a week apart, and they stop once an invoice is marked as paid."
+      },
+      {
+       "time": "2027-01-02T15:39:08.074284+00:00",
+       "kind": "message out",
+       "text": "You're welcome. With the normal setting, invoices more than 3 days late should get their first reminder the next morning, at 8:00 in your time zone [KB-16]. Your three-week-late invoices should be covered by that. Each client gets at most three reminders per invoice, a week apart, and they stop once an invoice is marked as paid.",
+       "articles": [
+        "KB-09",
+        "KB-10",
+        "KB-06",
+        "KB-22",
+        "KB-07",
+        "KB-16",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-16"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-5701",
+   "trace": "V-5701-97025f07",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "c73ff4414da51d4a301684ca41d06bc754f25bfeec8cfa2cb57369cd7fedf407"
+}

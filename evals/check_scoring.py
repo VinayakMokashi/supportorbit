@@ -67,12 +67,13 @@ class Script(LLM):
 
     def __init__(self, replies: list[Good]):
         super().__init__()
-        self.replies, self.calls, self.facts, self.said = [*replies], [], {}, []
+        self.replies, self.calls, self.facts, self.said, self.read = [*replies], [], {}, [], []
 
     def create(self, *, purpose: str, messages: list[dict], **others) -> Message:
-        if purpose == "input check":  # a new message of the customer begins with it
-            self.now = self.replies.pop(0)
-            self.calls = [{"type": "tool_use", "id": f"call-{number}", **call} for number, call in enumerate(self.now.calls)]
+        if purpose == "input check":  # a new message of the customer begins with it. But our app can look at the same one again
+            if messages != self.read:
+                self.read, self.now = messages, self.replies.pop(0)
+                self.calls = [{"type": "tool_use", "id": f"call-{number}", **call} for number, call in enumerate(self.now.calls)]
             signs = {"signs": self.now.signs, "ticket": "", "earlier": False, "again": False, "new": [], "general": self.now.general}
             return written(json.dumps(signs))
         if purpose == "output check":

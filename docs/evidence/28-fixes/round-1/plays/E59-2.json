@@ -1,0 +1,352 @@
+{
+ "case": "E59",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How do I export my data to CSV?",
+     "reply": "You can export your invoices, expenses or clients as a CSV file. Exporting is part of every plan. [KB-01]\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**. Each export holds one kind of data, so export twice if you need both.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file lands in your downloads folder.\n\nIf everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there.",
+     "seconds": 5.6,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:21:21.878793+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "How do I export my data to CSV?"
+      },
+      {
+       "time": "2027-01-02T12:21:22.586337+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 32,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.557e-05,
+       "milliseconds": 697
+      },
+      {
+       "time": "2027-01-02T12:21:22.593332+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:21:22.605333+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:22.638098+00:00",
+       "kind": "KB search",
+       "text": "How do I export my data to CSV?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7479
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.626
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6018
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5853
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:22.647099+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:26.264080+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2282,
+        "output": 752,
+        "cache_read": 2853,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00063273,
+       "milliseconds": 3609
+      },
+      {
+       "time": "2027-01-02T12:21:27.473461+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2426,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00026615,
+       "milliseconds": 1192
+      },
+      {
+       "time": "2027-01-02T12:21:27.486948+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can export your invoices, expenses or clients as a CSV file. Exporting is part of every plan. [KB-01]\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**. Each export holds one kind of data, so export twice if you need both.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file lands in your downloads folder.\n\nIf everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there."
+      },
+      {
+       "time": "2027-01-02T12:21:27.503351+00:00",
+       "kind": "message out",
+       "text": "You can export your invoices, expenses or clients as a CSV file. Exporting is part of every plan. [KB-01]\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**. Each export holds one kind of data, so export twice if you need both.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file lands in your downloads folder.\n\nIf everything ends up in one column when you open the file in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and pick the file there.",
+       "articles": [
+        "KB-01",
+        "KB-02",
+        "KB-18",
+        "KB-14",
+        "KB-20"
+       ],
+       "sources": [
+        "KB-01"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "That worked, thank you.",
+     "reply": "Glad it worked, Diego. If you need anything else with Tallybrindle, just ask here.",
+     "seconds": 3.3,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:21:27.521242+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "That worked, thank you."
+      },
+      {
+       "time": "2027-01-02T12:21:28.674909+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 303,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.267e-05,
+       "milliseconds": 1146
+      },
+      {
+       "time": "2027-01-02T12:21:28.681418+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:21:28.691193+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:28.713939+00:00",
+       "kind": "KB search",
+       "text": "That worked, thank you.",
+       "found": [
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5216
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5197
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5182
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.513
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.5098
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:28.722541+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:28.751544+00:00",
+       "kind": "KB search",
+       "text": "How do I export my data to CSV?\nThat worked, thank you.",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8363
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7826
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6826
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6377
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6304
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6265
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6141
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:29.815041+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5365,
+        "output": 105,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0006254,
+       "milliseconds": 1056
+      },
+      {
+       "time": "2027-01-02T12:21:30.768783+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3664,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038995,
+       "milliseconds": 938
+      },
+      {
+       "time": "2027-01-02T12:21:30.782448+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Glad it worked, Diego. If you need anything else with Tallybrindle, just ask here."
+      },
+      {
+       "time": "2027-01-02T12:21:30.795271+00:00",
+       "kind": "message out",
+       "text": "Glad it worked, Diego. If you need anything else with Tallybrindle, just ask here.",
+       "articles": [
+        "KB-24",
+        "KB-10",
+        "KB-06",
+        "KB-18",
+        "KB-17",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Diego Santos",
+   "conversation": "V-12101",
+   "trace": "V-12101-03592a83",
+   "briefing": "Diego Santos is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "8f596e4c64db460066c042c9cab094839c946518a5b9ac8fbce162b8fa7181bc"
+}

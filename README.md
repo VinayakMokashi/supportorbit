@@ -130,7 +130,7 @@ uv run python -m evals.run E01 E02 E03 E04 E05 E06
 
 This plays [eval cases](evals/README.md) with the real agent, each of them twice, and scores them. Most of it is checked by code: whether there is a ticket, which tools ran, what the reply has to say. Where somebody has to judge, such as whether a reply shows empathy, a second and stronger model does that. The report goes into a new folder below `var/evals/`, with every case, the score, the times and the costs.
 
-These six are the sample queries of the project. They need an API key, cost about four cents and take two to three minutes. [This is what came out](docs/evidence/25-eval-harness/smoke-run.md) when each of them was played three times. Without any names, the command plays all the cases, which costs about 60 cents and takes about eight minutes. Our [first run of all of them](docs/evidence/26-baseline/run.md) is the baseline that later changes are measured against. 89.5% of the plays passed, and the [error analysis](docs/evidence/27-error-analysis/error-analysis.md) says why the others did not.
+These six are the sample queries of the project. They need an API key, cost about four cents and take two to three minutes. [This is what came out](docs/evidence/25-eval-harness/smoke-run.md) when each of them was played three times. Without any names, the command plays all the cases, which costs about 75 cents and takes about eleven minutes. Our [first run of all of them](docs/evidence/26-baseline/run.md) is the baseline that later changes are measured against. 89.5% of the plays passed, and the [error analysis](docs/evidence/27-error-analysis/error-analysis.md) says why the others did not. After nine repairs, it was 95.2%. By the rule that we had set before, that gain could still be luck: [this is how we know](docs/evidence/28-fixes/run.md).
 
 ```
 uv run python -m evals.check_scoring
@@ -162,7 +162,7 @@ uv run python scripts/measure_cache.py var/cache_times
 
 This asks ten general questions without and with the cache, and times every part of the way to an answer. It also lets some of our made-up customers ask their old questions again, to see how many answers come out of the cache. It needs an API key, costs about three cents and takes about three minutes. [This is what came out](docs/evidence/21-cache-measurement/results.md): with the cache, an answer takes 1.8 seconds instead of 5.2.
 
-Every model call is counted. When the project has spent $9.50 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
+Every model call is counted. When the project has spent $14.90 in total, the code refuses to make more calls. That total starts from [docs/spend-ledger.csv](docs/spend-ledger.csv), which lists what each finished step cost, so a new clone starts from there too. The limit is `STOP_AT` in `src/supportorbit/config.py`.
 
 ## Find your way around
 

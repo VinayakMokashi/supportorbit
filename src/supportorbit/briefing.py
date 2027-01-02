@@ -25,6 +25,7 @@ NOTES = (
     "now, and that you cannot see what they were told before. You cannot see either what our team has done since then. "
     "So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it."
 )
+NO_CHANGES = "Nobody can add anything to this ticket. Something new for the team needs another one, which names it."
 ENDED = {
     "escalated": "a person took over",
     "open": "something was still open",
@@ -62,7 +63,7 @@ def what_we_know(record: Record, now: datetime, newer: list[Record]) -> list[str
         lines.append("The customer said that this helped.")
     told_later = " ".join(message.text for talk in newer for message in talk.messages if message.sender == "agent")
     for ticket in record.tickets:
-        lines.append(promise(ticket, now))
+        lines.append(promise(ticket, now) if ticket.closed else f"{promise(ticket, now)} {NO_CHANGES}")
         told = any(message.sender == "agent" and message.sent >= ticket.opened for message in record.messages)
         if not told and not re.search(rf"\b{ticket.id}\b", told_later):
             lines.append("The customer does not know about this ticket: our app failed before it could tell them.")

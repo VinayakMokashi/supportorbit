@@ -1,0 +1,169 @@
+{
+ "case": "E08",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What's your refund policy? I'm on a monthly plan and just want to know how it works.",
+     "reply": "On a monthly plan, your latest payment can be refunded if you ask within 14 days of paying it [KB-05]. A person on our billing team looks at every refund request and makes the decision, so I can only explain the rules. To ask, write to us in chat or by email. It helps to say which payment it is about, but you do not need to look anything up first. The billing team replies within 1 working day. If a refund is approved, the money goes back to the card you paid with within 5 to 10 working days, depending on your bank.",
+     "seconds": 8.3,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:36:44.988813+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "What's your refund policy? I'm on a monthly plan and just want to know how it works."
+      },
+      {
+       "time": "2027-01-02T15:36:46.145358+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 213,
+        "output": 38,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.417e-05,
+       "milliseconds": 1147
+      },
+      {
+       "time": "2027-01-02T15:36:46.159023+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:36:46.172413+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:36:46.209544+00:00",
+       "kind": "KB search",
+       "text": "What's your refund policy? I'm on a monthly plan and just want to know how it works.",
+       "found": [
+        {
+         "chunk": "KB-05.1",
+         "score": 0.8169
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.8024
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7901
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7778
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.761
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:36:46.222584+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:36:52.560117+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1755,
+        "output": 1219,
+        "cache_read": 2922,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00081422,
+       "milliseconds": 6329
+      },
+      {
+       "time": "2027-01-02T15:36:53.279894+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2252,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00024964,
+       "milliseconds": 707
+      },
+      {
+       "time": "2027-01-02T15:36:53.287609+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "On a monthly plan, your latest payment can be refunded if you ask within 14 days of paying it [KB-05]. A person on our billing team looks at every refund request and makes the decision, so I can only explain the rules. To ask, write to us in chat or by email. It helps to say which payment it is about, but you do not need to look anything up first. The billing team replies within 1 working day. If a refund is approved, the money goes back to the card you paid with within 5 to 10 working days, depending on your bank."
+      },
+      {
+       "time": "2027-01-02T15:36:53.308354+00:00",
+       "kind": "message out",
+       "text": "On a monthly plan, your latest payment can be refunded if you ask within 14 days of paying it [KB-05]. A person on our billing team looks at every refund request and makes the decision, so I can only explain the rules. To ask, write to us in chat or by email. It helps to say which payment it is about, but you do not need to look anything up first. The billing team replies within 1 working day. If a refund is approved, the money goes back to the card you paid with within 5 to 10 working days, depending on your bank.",
+       "articles": [
+        "KB-05",
+        "KB-10",
+        "KB-03",
+        "KB-06",
+        "KB-07"
+       ],
+       "sources": [
+        "KB-05"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-801",
+   "trace": "V-801-251c9c8c",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "11702e918a12698d746fa43173ccc26f1cd10aa4f4d5aeeaa4fc3a9098d151bc"
+}

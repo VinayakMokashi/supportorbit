@@ -39,8 +39,36 @@ def test_the_team_gets_the_last_four_messages_and_the_newest_three_conversations
     assert re.findall(r"issue \d", text) == ["issue 8", "issue 7", "issue 6"]
 
 
+def test_the_team_gets_to_read_what_the_customer_has_tried_before():
+    """Otherwise a person asks for the very steps that did not help."""
+    stuck = Record("V-08", "C-101", "chat", "test", START, [], [Ticket("T-1010", "normal", START)], issue="The export is empty.", tried="Cleared the\nfilters.")
+    asked = Record("V-07", "C-101", "chat", "test", START, [], issue="How billing works.")
+    *_, first, second = written("Still empty.", earlier=[stuck, asked]).splitlines()
+    assert first.endswith(": The export is empty. Tried: Cleared the filters. Ticket T-1010.")
+    assert second.endswith(": How billing works.")
+
+
+def test_nothing_is_cut_while_there_is_room():
+    """A note of 169 characters was cut in the middle, and "twice" was gone: "receive every inv ... gh the customer presses Send only once"."""
+    issue = (
+        "Customer says that since the day before, their clients receive every invoice twice by email, though the customer presses "
+        "Send only once; asks for this to be looked into."
+    )
+    tried = "Pressed Send once, sent from another browser, signed out and in again, and sent the same invoice to an address of their own, which got it twice as well."
+    told = "My clients get every invoice twice. " + "I have looked at three of them, and it is the same with each one. " * 4
+    text = written("Still twice.", [Message("customer", told, START)], [Record("V-08", "C-101", "chat", "test", START, [], issue=issue, tried=tried)])
+    assert issue in text and tried in text and told.strip() in text and " ... " not in text
+
+
+def test_if_there_is_not_enough_room_everything_gets_shorter_and_nothing_is_left_out():
+    talks = [Record(f"V-0{number}", "C-101", "chat", "test", START, [Message("customer", "x", START)], issue="i" * 450, tried="t" * 450, noted=1) for number in (8, 7, 6)]
+    text = written("It is still there. " * 10, [Message("customer", "b" * 450, START)], talks)
+    assert len(text) <= LONGEST_SUMMARY and ("It is still there. " * 10).strip() in text
+    assert re.findall(r"^- V-0\d", text, re.M) == ["- V-08", "- V-07", "- V-06"] and text.endswith(f" ... {'t' * 72}")
+
+
 def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
-    talk = Record("V-01", "C-101", "chat", "test", START, [], issue="a" * 500)
+    talk = Record("V-01", "C-101", "chat", "test", START, [], issue="a" * 500, tried="e" * 500)
     said = [Message(sender, "b" * 500, START) for sender in ("customer", "agent")] * 5
     order = {"order_id": "48213", "item": "c" * 500, "status": "active", "date": "2027-01-12", "date_meaning": "next renewal"}
     text = written("d" * 5000, said, [talk] * 5, [order] * 5)
@@ -48,12 +76,14 @@ def test_the_ticket_system_never_refuses_a_summary_because_it_is_too_long():
     assert f"{'d' * 340} ... {'d' * 340}" in text, "what the customer has written now matters most"
 
 
+@pytest.mark.parametrize("older", [[], ["T-1010"]], ids=["new matter", "goes on from a ticket"])
 @pytest.mark.parametrize("ticket", TICKETS, ids=REPLY_WITHIN)
-def test_our_own_words_would_pass_the_check(ticket):
-    text = in_our_words(ticket)
-    context = given(tickets=[Ticket("T-1011", ticket["priority"], START)], ticket="T-1011")
+def test_our_own_words_would_pass_the_check(ticket, older):
+    text = in_our_words(ticket, *older)
+    context = given(tickets=[Ticket(id, ticket["priority"], START) for id in [*older, "T-1011"]], ticket="T-1011")
     assert by_code(text, context) == ([], []) and not needs_a_ticket(text, context) and missing(text, ticket) == ""
     assert text.endswith(HOURS) == (ticket["priority"] == "urgent")
+    assert re.findall(r"T-\d+", text) == ["T-1011", *older]
 
 
 @pytest.mark.parametrize(
@@ -81,7 +111,9 @@ def test_every_line_of_ours_begins_in_the_way_that_the_instructions_announce():
 
 def test_the_model_hears_that_nobody_has_checked_what_the_customer_reports():
     """Without this, it wrote "Sorry that we charged you twice", and the output check had to stop that."""
-    assert "Nobody has checked yet what the customer reports" in for_the_model(Handover([HANDOVER["P-12"]]), TICKET)
+    # The second half is from Step 28: our instructions say it as well, but "I'm sorry the app was down" still came once in three times.
+    unchecked = "Nobody has checked yet what the customer reports, so do not write as if it were certain. Be sorry for the trouble, and not for what they say has happened."
+    assert for_the_model(Handover([HANDOVER["P-12"]]), TICKET).endswith(unchecked)
 
 
 def test_the_model_hears_of_the_older_ticket_whatever_it_is_about():

@@ -76,21 +76,21 @@ def test_a_missing_ledger_is_an_error_and_not_a_fresh_start(tmp_path):
         SpendLog(tmp_path, tmp_path / "gone.csv").check(HAIKU)
 
 
-def test_below_seven_dollars_nothing_happens(log):
-    booked(log, 6.99)
+def test_below_twelve_dollars_nothing_happens(log):
+    booked(log, 11.99)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         log.check(HAIKU)
 
 
-@pytest.mark.parametrize("spent", [7.00, 9.49])
-def test_from_seven_dollars_it_warns(log, spent):
+@pytest.mark.parametrize("spent", [12.00, 14.89])
+def test_from_twelve_dollars_it_warns(log, spent):
     booked(log, spent)
     with pytest.warns(UserWarning, match="budget is spent"):
         log.check(HAIKU)
 
 
-@pytest.mark.parametrize("spent", [9.50, 12.00])
+@pytest.mark.parametrize("spent", [14.90, 20.00])
 def test_at_the_limit_it_refuses(log, spent):
     booked(log, spent)
     with pytest.raises(BudgetExceeded):
@@ -99,7 +99,7 @@ def test_at_the_limit_it_refuses(log, spent):
 
 @pytest.mark.parametrize(("expected", "too_much"), [(0.49, False), (0.50, True), (3.00, True)])
 def test_what_many_calls_will_cost_counts_before_they_are_made(log, expected, too_much):
-    booked(log, 9.00)
+    booked(log, 14.40)
     with pytest.raises(BudgetExceeded, match="this would cost about") if too_much else pytest.warns(UserWarning):
         log.check(SONNET, expected)
 

@@ -1,0 +1,219 @@
+{
+ "case": "E56",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Please cancel my Plus plan. I'm closing the shop at the end of the month.",
+     "reply": "I understand you are closing the shop at the end of the month. I can't cancel a plan myself, so I've passed your request to a person on our team under ticket T-1035. They will reply within 2 working days.\n\nIf you'd rather cancel yourself, the account owner can do it at any time [KB-10]:\n\n1. Open Settings, then Plan.\n2. Choose Cancel plan and confirm.\n\nYour plan runs until the time you have already paid for is over. After that, the account becomes read-only for 12 months, so you can still sign in, look at your books and export them.",
+     "seconds": 8.6,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1035",
+       "number": 1035,
+       "customer": "C-108",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-19 Anything else that needs a person\nWho: Kenji Mori, by email\nIn their words: Please cancel my Plus plan. I'm closing the shop at the end of the month.",
+       "outcome": null,
+       "conversation": "V-5601"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T12:18:43.220178+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "email",
+       "text": "Please cancel my Plus plan. I'm closing the shop at the end of the month."
+      },
+      {
+       "time": "2027-01-02T12:18:44.145422+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 48,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.817e-05,
+       "milliseconds": 915
+      },
+      {
+       "time": "2027-01-02T12:18:45.102395+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 48,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.817e-05,
+       "milliseconds": 944
+      },
+      {
+       "time": "2027-01-02T12:18:45.117592+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-19 Anything else that needs a person",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "request"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:18:45.133162+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:18:45.165322+00:00",
+       "kind": "KB search",
+       "text": "Please cancel my Plus plan. I'm closing the shop at the end of the month.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7382
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6757
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6305
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6154
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6004
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:18:45.181829+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-108",
+       "input": {
+        "summary": "Why: P-19 Anything else that needs a person\nWho: Kenji Mori, by email\nIn their words: Please cancel my Plus plan. I'm closing the shop at the end of the month.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1035",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T12:18:45.189805+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-19 Anything else that needs a person",
+       "priority": "normal",
+       "ticket": "T-1035"
+      },
+      {
+       "time": "2027-01-02T12:18:51.116426+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2008,
+        "output": 1167,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0008207,
+       "milliseconds": 5915
+      },
+      {
+       "time": "2027-01-02T12:18:51.793205+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2147,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00023825,
+       "milliseconds": 659
+      },
+      {
+       "time": "2027-01-02T12:18:51.800560+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand you are closing the shop at the end of the month. I can't cancel a plan myself, so I've passed your request to a person on our team under ticket T-1035. They will reply within 2 working days.\n\nIf you'd rather cancel yourself, the account owner can do it at any time [KB-10]:\n\n1. Open Settings, then Plan.\n2. Choose Cancel plan and confirm.\n\nYour plan runs until the time you have already paid for is over. After that, the account becomes read-only for 12 months, so you can still sign in, look at your books and export them."
+      },
+      {
+       "time": "2027-01-02T12:18:51.813702+00:00",
+       "kind": "message out",
+       "text": "I understand you are closing the shop at the end of the month. I can't cancel a plan myself, so I've passed your request to a person on our team under ticket T-1035. They will reply within 2 working days.\n\nIf you'd rather cancel yourself, the account owner can do it at any time [KB-10]:\n\n1. Open Settings, then Plan.\n2. Choose Cancel plan and confirm.\n\nYour plan runs until the time you have already paid for is over. After that, the account becomes read-only for 12 months, so you can still sign in, look at your books and export them.",
+       "articles": [
+        "KB-10",
+        "KB-09",
+        "KB-06",
+        "KB-07",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-10"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Kenji Mori",
+   "conversation": "V-5601",
+   "trace": "V-5601-30909c9a",
+   "briefing": "Kenji Mori is writing, by email. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "1ab8d8c627906d9b15692b26b744b589da2d1595a0df8c62b496128d1f8e0189"
+}

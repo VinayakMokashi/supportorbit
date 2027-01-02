@@ -238,6 +238,18 @@ def test_if_the_model_fails_after_a_handover_our_own_words_will_do(desk):
     assert last == answer.text, "the model knows what the customer has read"
 
 
+def test_who_comes_back_reads_about_the_older_ticket_in_our_own_words_too(desk):
+    """If the answer of the model is stopped, we would seem to have forgotten everything otherwise."""
+    desk.model.signs = [{}, {"signs": ["still_broken"], "earlier": True, "ticket": "T-1011"}]
+    desk.says(wants("create_ticket"), reply("T-1011, within 2 working days."), note(), reply(BAD))
+    chat = desk.open("chat", "tom")
+    chat.reply("My export is empty.")
+    chat.end()
+    desk.tools.answers["create_ticket"] = URGENT
+    answer = desk.open("email", "tom.reyes@example.com").reply("It is still empty.")
+    assert answer.stopped and answer.text == in_our_words(URGENT, "T-1011")
+
+
 def test_the_ticket_is_on_record_before_anything_else_can_break(desk):
     """Even a mistake in our own code may not make us forget it. The customer sees an error and writes again."""
     desk.model.signs = [{"signs": ["payment"]}]
@@ -486,6 +498,23 @@ def test_the_second_answer_that_did_not_help_brings_in_a_person(desk):
     assert desk.open("chat", "priya").reply("Did not help.").handover == "", "every conversation counts for itself"
 
 
+def test_nobody_is_called_because_of_a_quick_look_alone(desk):
+    """In the baseline, a customer asked when a parcel comes, and our code opened an urgent ticket."""
+    desk.model.signs, desk.model.more_looks = [{"signs": ["late", "news"]}], [{"signs": ["news"]}]
+    desk.says(reply("Yes, it is."))
+    answer = desk.open("chat", "tom").reply("Is it still coming on the day you told me?")
+    assert (answer.text, answer.handover, answer.ticket, desk.tools.calls) == ("Yes, it is.", "", "", [])
+
+
+def test_somebody_who_is_unhappy_again_gets_a_person_even_if_a_quick_look_misses_it(desk):
+    unhappy = {"signs": ["dislikes"]}
+    desk.model.signs, desk.model.more_looks = [unhappy, unhappy], [unhappy | {"again": True}]
+    desk.says(reply("Open **Settings**."), reply("Ticket T-1011, within 2 working days."))
+    chat = desk.open("chat", "tom")
+    found = [chat.reply(text).handover for text in ("This editor is awful. Where is my logo?", "I have it. But this editor is awful.")]
+    assert found == ["", "P-17 Unhappy twice"]
+
+
 # --- what the model promises without telling us --------------------------------------------------
 
 
@@ -595,7 +624,7 @@ def test_a_problem_that_comes_back_the_next_day_goes_to_the_team_with_what_happe
         "Who: Tom Reyes, by email",
         "In their words: It is still empty.",
         "Earlier conversations:",
-        "- V-01, chat, Thursday, 31 December 2026 (yesterday): The export has only the header row. Ticket T-1011.",
+        "- V-01, chat, Thursday, 31 December 2026 (yesterday): The export has only the header row. Tried: Cleared the filters. Ticket T-1011.",
     ]
 
 

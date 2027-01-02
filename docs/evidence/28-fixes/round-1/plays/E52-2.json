@@ -1,0 +1,245 @@
+{
+ "case": "E52",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, I'd rather talk to a human, please.",
+     "reply": "I understand, and I have passed your request to a person on our team. Your ticket number is T-1058, and they will reply within 2 working days.",
+     "seconds": 4.3,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1058",
+       "number": 1058,
+       "customer": "C-103",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-18 Asks for a person\nWho: Marcus Webb, in the chat\nIn their words: Hi, I'd rather talk to a human, please.\nEarlier conversations:\n- V-09, chat, Thursday, 31 December 2026 (2 days ago): Asks how to export data to CSV.",
+       "outcome": null,
+       "conversation": "V-11401"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T12:21:02.337255+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "Hi, I'd rather talk to a human, please."
+      },
+      {
+       "time": "2027-01-02T12:21:03.259815+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 99,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.327e-05,
+       "milliseconds": 909
+      },
+      {
+       "time": "2027-01-02T12:21:03.274609+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-18 Asks for a person",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "person"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "person"
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:03.288980+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:03.320631+00:00",
+       "kind": "KB search",
+       "text": "Hi, I'd rather talk to a human, please.",
+       "found": [
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5766
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5263
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.4813
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.4669
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.4662
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:03.329680+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:21:03.361648+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nHi, I'd rather talk to a human, please.",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.759
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6572
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6468
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6371
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6347
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6196
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:21:03.378460+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-103",
+       "input": {
+        "summary": "Why: P-18 Asks for a person\nWho: Marcus Webb, in the chat\nIn their words: Hi, I'd rather talk to a human, please.\nEarlier conversations:\n- V-09, chat, Thursday, 31 December 2026 (2 days ago): Asks how to export data to CSV.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1058",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T12:21:03.386991+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-18 Asks for a person",
+       "priority": "normal",
+       "ticket": "T-1058"
+      },
+      {
+       "time": "2027-01-02T12:21:05.849276+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2992,
+        "output": 387,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0005291,
+       "milliseconds": 2448
+      },
+      {
+       "time": "2027-01-02T12:21:06.607531+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2958,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00031935,
+       "milliseconds": 748
+      },
+      {
+       "time": "2027-01-02T12:21:06.614027+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand, and I have passed your request to a person on our team. Your ticket number is T-1058, and they will reply within 2 working days."
+      },
+      {
+       "time": "2027-01-02T12:21:06.626190+00:00",
+       "kind": "message out",
+       "text": "I understand, and I have passed your request to a person on our team. Your ticket number is T-1058, and they will reply within 2 working days.",
+       "articles": [
+        "KB-24",
+        "KB-25",
+        "KB-20",
+        "KB-06",
+        "KB-22",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-11401",
+   "trace": "V-11401-e101c27d",
+   "briefing": "Marcus Webb is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "90b67b0c5f110e5d426f1c9104215965d47b1c021b73326c355456fb5083f8e6"
+}

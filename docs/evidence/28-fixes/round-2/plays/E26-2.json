@@ -1,0 +1,252 @@
+{
+ "case": "E26",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.",
+     "reply": "I'm sorry the Expenses page is blank for you. Trying another browser and restarting were the right first steps. Nothing in our help articles covers this, so I can't fix it from here. I've passed it to our team as ticket T-1046, and a person will reply within 2 working days.",
+     "seconds": 9.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1046",
+       "number": 1046,
+       "customer": "C-104",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Chat. The customer writes: \"The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.\" What they already tried: another browser, restarting their computer. Nothing looked up: no order number was given, and no order lookup is needed for this. No help article covers a blank Expenses page, so this looks like a bug to check. The customer has an earlier ticket, T-1006 (email, 6 December 2026, a complaint about an app outage), which the team has finished. This is a different problem, and the customer has not said whether it is related. Please check whether the Expenses page is loading for this account.",
+       "outcome": null,
+       "conversation": "V-8801"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:33.754840+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps."
+      },
+      {
+       "time": "2027-01-02T14:37:34.689309+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 223,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.717e-05,
+       "milliseconds": 923
+      },
+      {
+       "time": "2027-01-02T14:37:34.703565+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "still_broken"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:34.719457+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:34.756501+00:00",
+       "kind": "KB search",
+       "text": "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.",
+       "found": [
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6536
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6484
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.6314
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6292
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6262
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:34.769744+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:34.818722+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nThe Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6672
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6638
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6434
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6399
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6372
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6268
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.624
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:40.399628+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3353,
+        "output": 991,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00086781,
+       "milliseconds": 5568
+      },
+      {
+       "time": "2027-01-02T14:37:40.421000+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-104",
+       "input": {
+        "summary": "Chat. The customer writes: \"The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.\" What they already tried: another browser, restarting their computer. Nothing looked up: no order number was given, and no order lookup is needed for this. No help article covers a blank Expenses page, so this looks like a bug to check. The customer has an earlier ticket, T-1006 (email, 6 December 2026, a complaint about an app outage), which the team has finished. This is a different problem, and the customer has not said whether it is related. Please check whether the Expenses page is loading for this account.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1046",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:37:42.262277+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4384,
+        "output": 185,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00056791,
+       "milliseconds": 1829
+      },
+      {
+       "time": "2027-01-02T14:37:42.942158+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3415,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036594,
+       "milliseconds": 663
+      },
+      {
+       "time": "2027-01-02T14:37:42.948159+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry the Expenses page is blank for you. Trying another browser and restarting were the right first steps. Nothing in our help articles covers this, so I can't fix it from here. I've passed it to our team as ticket T-1046, and a person will reply within 2 working days."
+      },
+      {
+       "time": "2027-01-02T14:37:42.961192+00:00",
+       "kind": "message out",
+       "text": "I'm sorry the Expenses page is blank for you. Trying another browser and restarting were the right first steps. Nothing in our help articles covers this, so I can't fix it from here. I've passed it to our team as ticket T-1046, and a person will reply within 2 working days.",
+       "articles": [
+        "KB-13",
+        "KB-02",
+        "KB-01",
+        "KB-04",
+        "KB-18",
+        "KB-06",
+        "KB-10"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-8801",
+   "trace": "V-8801-a1b7bf91",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "7a2231853b61a3d3707e5ec630e429baec6a969d366648e7d556bbb19d1402e9"
+}

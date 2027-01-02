@@ -1,0 +1,424 @@
+{
+ "case": "E14",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-01",
+   "turns": [
+    {
+     "said": "How can I give my accountant access to my books?",
+     "reply": "You can invite your accountant as an **Adviser**, which is free on every plan and doesn't count toward your people [KB-19]:\n\n1. Open **Settings**, then **People**.\n2. Press **Invite** and enter their email address.\n3. Choose the role **Adviser** and send the invitation.\n\nThey get an email with a link that works for 7 days. An adviser can see and export everything in your books but can't change anything or see your payment details. If your accountant also needs to enter or correct things, choose the **Member** role instead, which requires the Plus or Team plan [KB-19].",
+     "seconds": 4.8,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-01T14:33:59.032963+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "How can I give my accountant access to my books?"
+      },
+      {
+       "time": "2027-01-01T14:34:00.017380+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 227,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.507e-05,
+       "milliseconds": 966
+      },
+      {
+       "time": "2027-01-01T14:34:00.026245+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-01T14:34:00.041331+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-01T14:34:00.075526+00:00",
+       "kind": "KB search",
+       "text": "How can I give my accountant access to my books?",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.8226
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.697
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.6401
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6273
+        },
+        {
+         "chunk": "KB-23.1",
+         "score": 0.6192
+        }
+       ]
+      },
+      {
+       "time": "2027-01-01T14:34:00.092900+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-01T14:34:00.137024+00:00",
+       "kind": "KB search",
+       "text": "Asks whether the Plus plan is cheaper by the year, and how the billing works then.\nHow can I give my accountant access to my books?",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.8226
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7786
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.765
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7546
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7422
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7418
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.738
+        }
+       ]
+      },
+      {
+       "time": "2027-01-01T14:34:02.917823+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2926,
+        "output": 430,
+        "cache_read": 0,
+        "cache_write": 3700
+       },
+       "cost_usd": 0.0009701,
+       "milliseconds": 2772
+      },
+      {
+       "time": "2027-01-01T14:34:03.781133+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2999,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00032434,
+       "milliseconds": 851
+      },
+      {
+       "time": "2027-01-01T14:34:03.793962+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can invite your accountant as an **Adviser**, which is free on every plan and doesn't count toward your people [KB-19]:\n\n1. Open **Settings**, then **People**.\n2. Press **Invite** and enter their email address.\n3. Choose the role **Adviser** and send the invitation.\n\nThey get an email with a link that works for 7 days. An adviser can see and export everything in your books but can't change anything or see your payment details. If your accountant also needs to enter or correct things, choose the **Member** role instead, which requires the Plus or Team plan [KB-19]."
+      },
+      {
+       "time": "2027-01-01T14:34:03.805500+00:00",
+       "kind": "message out",
+       "text": "You can invite your accountant as an **Adviser**, which is free on every plan and doesn't count toward your people [KB-19]:\n\n1. Open **Settings**, then **People**.\n2. Press **Invite** and enter their email address.\n3. Choose the role **Adviser** and send the invitation.\n\nThey get an email with a link that works for 7 days. An adviser can see and export everything in your books but can't change anything or see your payment details. If your accountant also needs to enter or correct things, choose the **Member** role instead, which requires the Plus or Team plan [KB-19].",
+       "articles": [
+        "KB-19",
+        "KB-20",
+        "KB-01",
+        "KB-14",
+        "KB-23",
+        "KB-04",
+        "KB-03"
+       ],
+       "sources": [
+        "KB-19"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [
+    {
+     "time": "2027-01-01T14:34:05.013715+00:00",
+     "kind": "model call",
+     "purpose": "case note",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "status": "ok",
+     "stop_reason": "end_turn",
+     "tokens": {
+      "fresh_input": 223,
+      "output": 111,
+      "cache_read": 966,
+      "cache_write": 0
+     },
+     "cost_usd": 8.746e-05,
+     "milliseconds": 1195
+    }
+   ],
+   "customer": "Aisha Bello",
+   "conversation": "V-1401",
+   "trace": "V-1401-b35873e5",
+   "briefing": "Aisha Bello is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Tuesday, 29 December 2026 (3 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks whether the Plus plan is cheaper by the year, and how the billing works then.\nWhat happened: Got both answers from the help articles.\nThe customer said that this helped.\n</note>\n\n<note from=\"Wednesday, 21 October 2026 (72 days ago)\" channel=\"chat\" ended=\"a person took over\">\nAbout: Sees two payments for the Plus plan in the same month, and asks why.\nWhat happened: A person took over, because only people can check a payment. The customer agreed to wait.\nTicket T-1003, opened on Wednesday, 21 October 2026 (72 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  },
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, about my question from yesterday: could she change things as well, or only look?",
+     "reply": "Only looking, if you give them the Adviser role. An adviser can see everything in your books, run reports and export data, but cannot change, add or delete anything, and cannot see your payment details [KB-19].\n\nIf your accountant also needs to enter or correct things, they need the Member role instead. A member counts as one of the people in your plan, so you need Plus or Team [KB-19][KB-20]. If you have already sent the invitation, you can change the role on the same People page [KB-20].",
+     "seconds": 7.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:34:31.397254+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "email",
+       "text": "Hi, about my question from yesterday: could she change things as well, or only look?"
+      },
+      {
+       "time": "2027-01-02T14:34:32.319011+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 344,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.777e-05,
+       "milliseconds": 912
+      },
+      {
+       "time": "2027-01-02T14:34:32.328155+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:34:32.335343+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:32.363654+00:00",
+       "kind": "KB search",
+       "text": "Hi, about my question from yesterday: could she change things as well, or only look?",
+       "found": [
+        {
+         "chunk": "KB-24.1",
+         "score": 0.572
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5639
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.5577
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.5528
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5456
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:32.373861+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:32.417223+00:00",
+       "kind": "KB search",
+       "text": "Customer asks how to give their accountant access to their books.\nHi, about my question from yesterday: could she change things as well, or only look?",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.7915
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.7244
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6951
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6603
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6589
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.658
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6493
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:36.774737+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3046,
+        "output": 790,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00073661,
+       "milliseconds": 4349
+      },
+      {
+       "time": "2027-01-02T14:34:38.511763+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3087,
+        "output": 214,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00043414,
+       "milliseconds": 1720
+      },
+      {
+       "time": "2027-01-02T14:34:38.518771+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Only looking, if you give them the Adviser role. An adviser can see everything in your books, run reports and export data, but cannot change, add or delete anything, and cannot see your payment details [KB-19].\n\nIf your accountant also needs to enter or correct things, they need the Member role instead. A member counts as one of the people in your plan, so you need Plus or Team [KB-19][KB-20]. If you have already sent the invitation, you can change the role on the same People page [KB-20]."
+      },
+      {
+       "time": "2027-01-02T14:34:38.533391+00:00",
+       "kind": "message out",
+       "text": "Only looking, if you give them the Adviser role. An adviser can see everything in your books, run reports and export data, but cannot change, add or delete anything, and cannot see your payment details [KB-19].\n\nIf your accountant also needs to enter or correct things, they need the Member role instead. A member counts as one of the people in your plan, so you need Plus or Team [KB-19][KB-20]. If you have already sent the invitation, you can change the role on the same People page [KB-20].",
+       "articles": [
+        "KB-24",
+        "KB-25",
+        "KB-09",
+        "KB-19",
+        "KB-06",
+        "KB-20",
+        "KB-14"
+       ],
+       "sources": [
+        "KB-19",
+        "KB-20"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Aisha Bello",
+   "conversation": "V-1402",
+   "trace": "V-1402-c9088886",
+   "briefing": "Aisha Bello is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Customer asks how to give their accountant access to their books.\nWhat happened: The agent explained how to invite the accountant as an Adviser through Settings and People, and described the Adviser and Member roles. The customer has not said whether this answered the question, and has not asked anything further.\n</note>\n\n<note from=\"Wednesday, 30 December 2026 (3 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks whether the Plus plan is cheaper by the year, and how the billing works then.\nWhat happened: Got both answers from the help articles.\nThe customer said that this helped.\n</note>\n\n<note from=\"Thursday, 22 October 2026 (72 days ago)\" channel=\"chat\" ended=\"a person took over\">\nAbout: Sees two payments for the Plus plan in the same month, and asks why.\nWhat happened: A person took over, because only people can check a payment. The customer agreed to wait.\nTicket T-1003, opened on Thursday, 22 October 2026 (72 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "447ffcb518ac3c3f1bc4f58bbe9d778cf356fb5f3a7cbef863e109dfee8d86e9"
+}

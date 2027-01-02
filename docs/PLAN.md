@@ -25,8 +25,8 @@ Answered on 2026-12-30:
 
 | Topic | Decision |
 |---|---|
-| Model | "Pick one yourself", any provider, total cost must stay under $10 |
-| Budget | $10 cap for the whole build. Stop and ask if it would be exceeded |
+| Model | "Pick one yourself", any provider, total cost must stay under $10 (since 2027-01-02: $15) |
+| Budget | $10 cap for the whole build. Stop and ask if it would be exceeded. On 2027-01-02, in Step 28, I asked twice. Vinayak raised it to $11.50, and then to $15 |
 | Tooling style | Lightweight and hand-built: no agent framework, no NeMo Guardrails, no Langfuse |
 | Deployment | Hugging Face Space protected by a login |
 | Process | The build rules in [CLAUDE.md](../CLAUDE.md) |
@@ -49,7 +49,7 @@ Answered on 2026-12-30: (1) confirmed; (2) key saved in `.env` and tested with a
 | # | Question | My default | Why |
 |---|---|---|---|
 | 1 | Which model? | **Claude Haiku 5.5** for the agent. **Claude Sonnet 5.6** only as the grader in evals. | Haiku 5.5 costs $0.10 per million input tokens and $0.50 per million output tokens (price list dated 2026-12-10, to be re-checked at Step 3). That is roughly a fifth of a cent per customer message. A grader should not be the same model it is grading. |
-| 2 | How is the $10 split? | Steps 3 to 24: $1.50. Eval runs: $4.00. Steps 29 to 32: $0.75. tau-bench: $1.25. Reserve: $2.50. | My estimate for the whole build is $4 to $8. These are estimates until Step 25 measures a real eval run. The code refuses new model calls at $9.50. |
+| 2 | How is the $10 split? | Steps 3 to 24: $1.50. Eval runs: $4.00. Steps 29 to 32: $0.75. tau-bench: $1.25. Reserve: $2.50. | My estimate for the whole build is $4 to $8. These are estimates until Step 25 measures a real eval run. The code refuses new model calls at $9.50. (Changed three times on 2027-01-02, in Step 28: first to $9.90, because the second eval run did not fit below $9.50. Then to $11.40, and then to $14.90, when Vinayak raised the cap to $11.50 and to $15 for two more runs.) |
 | 3 | What is the pretend product? | **Tallybrindle**, a fictional online bookkeeping and invoicing app. Subscription orders have a renewal date; hardware orders (a receipt scanner) have a delivery date. | It makes "export to CSV", billing cycles and order #48213 all natural. My first choice was TidyLedger. The Step 1 check found a real bookkeeping business using that name, so I renamed it. For Tallybrindle I found no website, no GitHub repo and no search result. |
 | 4 | Commit email | GitHub's no-reply address for your account, set only in this repo | The repo is public, so your Gmail address would otherwise be visible in every commit. |
 | 5 | When does the public repo appear? | Step 2: I create `VinayakMokashi/supportorbit` as public with `gh` and push. Step 1 is committed locally and pushed with Step 2. | The spec puts repo setup in task 2. The repo does not exist on GitHub today (I checked). |
@@ -195,7 +195,7 @@ supportorbit/
 
 **Evidence.** Each task in the spec names proof it expects (a log, a transcript, a screenshot). That proof is saved in `docs/evidence/NN-name/` and linked from the step note. Transcripts and numbers are pasted from real runs, with the date and model.
 
-**Budget control.** Every model call in our code goes through one function that records tokens and cost from the API's own usage numbers. It warns at $7 and refuses at $9.50. The total per step is committed in `docs/spend-ledger.csv` and shown in STATUS.md. tau-bench calls the API through its own code, so its cost is measured separately and added to the ledger by hand.
+**Budget control.** Every model call in our code goes through one function that records tokens and cost from the API's own usage numbers. It warns at $12 and refuses at $14.90 (until Step 28: at $7 and $9.50). The total per step is committed in `docs/spend-ledger.csv` and shown in STATUS.md. tau-bench calls the API through its own code, so its cost is measured separately and added to the ledger by hand.
 
 **Honest scores.** Step 28 needs the eval score to go up after fixes. The rules that keep that honest:
 
@@ -538,7 +538,7 @@ A short closing report follows Step 33.
 | The baseline score is already near perfect | Harder cases and a version 2 baseline, as in section 6. Never weaken the agent. |
 | An eval run costs more than estimated | Measured at Step 25 before any full run; brought under $0.80 first. |
 | The Gradio share link is blocked by antivirus or the network | Record what happened, keep the local screenshot, ask Vinayak. |
-| Spend runs ahead of plan | Warning at $7, hard stop at $9.50, committed ledger, total shown in STATUS.md after each step. |
+| Spend runs ahead of plan | Warning at $12, hard stop at $14.90 (until Step 28: $7 and $9.50), committed ledger, total shown in STATUS.md after each step. |
 | A secret slips into git | `.gitignore`, a key scan before each push, and files are staged by name. |
 | The spec gets into the repo | It sits outside this repo. A test fails if `requirements.md` or `tasks.md` is ever tracked. Docs paraphrase; only the six customer messages are quoted. |
 

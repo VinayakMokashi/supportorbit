@@ -1,0 +1,450 @@
+{
+ "case": "E32",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-01",
+   "turns": [
+    {
+     "said": "When does my scanner arrive? Order 48402.",
+     "reply": "Your receipt scanner order, 48402, is still being prepared. We expect it to arrive on 7 January 2027. If the parcel has not arrived by then, tell me and I can pass it to a person on our team, who will look for it. [KB-11] [KB-12]",
+     "seconds": 5.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-01T14:33:59.031459+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "When does my scanner arrive? Order 48402."
+      },
+      {
+       "time": "2027-01-01T14:34:00.114652+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 37,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.607e-05,
+       "milliseconds": 1064
+      },
+      {
+       "time": "2027-01-01T14:34:00.127697+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-01T14:34:00.147068+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-01T14:34:00.181499+00:00",
+       "kind": "KB search",
+       "text": "When does my scanner arrive? Order 48402.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7769
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6659
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6536
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6245
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.62
+        }
+       ]
+      },
+      {
+       "time": "2027-01-01T14:34:01.177424+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 1806,
+        "output": 88,
+        "cache_read": 0,
+        "cache_write": 3700
+       },
+       "cost_usd": 0.0006871,
+       "milliseconds": 986
+      },
+      {
+       "time": "2027-01-01T14:34:01.191334+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-107",
+       "input": {
+        "order_id": "48402"
+       },
+       "output": {
+        "order_id": "48402",
+        "item": "Receipt scanner",
+        "status": "preparing",
+        "date": "2027-01-07",
+        "date_meaning": "expected delivery"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-01T14:34:02.759602+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1955,
+        "output": 194,
+        "cache_read": 3700,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0003295,
+       "milliseconds": 1558
+      },
+      {
+       "time": "2027-01-01T14:34:04.143483+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1804,
+        "output": 194,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00029584,
+       "milliseconds": 1368
+      },
+      {
+       "time": "2027-01-01T14:34:04.157029+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your receipt scanner order, 48402, is still being prepared. We expect it to arrive on 7 January 2027. If the parcel has not arrived by then, tell me and I can pass it to a person on our team, who will look for it. [KB-11] [KB-12]"
+      },
+      {
+       "time": "2027-01-01T14:34:04.171410+00:00",
+       "kind": "message out",
+       "text": "Your receipt scanner order, 48402, is still being prepared. We expect it to arrive on 7 January 2027. If the parcel has not arrived by then, tell me and I can pass it to a person on our team, who will look for it. [KB-11] [KB-12]",
+       "articles": [
+        "KB-12",
+        "KB-10",
+        "KB-11",
+        "KB-13",
+        "KB-06"
+       ],
+       "sources": [
+        "KB-11",
+        "KB-12"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [
+    {
+     "time": "2027-01-01T14:34:05.423525+00:00",
+     "kind": "model call",
+     "purpose": "case note",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "status": "ok",
+     "stop_reason": "end_turn",
+     "tokens": {
+      "fresh_input": 114,
+      "output": 106,
+      "cache_read": 966,
+      "cache_write": 0
+     },
+     "cost_usd": 7.406e-05,
+     "milliseconds": 1236
+    }
+   ],
+   "customer": "Hannah Cole",
+   "conversation": "V-3201",
+   "trace": "V-3201-d347c075",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  },
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hello again, is it still coming on the day you told me?",
+     "reply": "I can see that order 48402, your receipt scanner, is currently being prepared, and the expected delivery date is 8 January 2027 [KB-11]. I can't see what you were told before, so I can't say whether that matches. If the parcel hasn't arrived by 8 January, write to us again with the order number and a person on our team will look for it and reply within 2 working days [KB-12].",
+     "seconds": 9.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:35:08.411648+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "email",
+       "text": "Hello again, is it still coming on the day you told me?"
+      },
+      {
+       "time": "2027-01-02T14:35:10.361491+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 140,
+        "output": 292,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00018387,
+       "milliseconds": 1943
+      },
+      {
+       "time": "2027-01-02T14:35:10.375239+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:35:10.383482+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:35:10.410507+00:00",
+       "kind": "KB search",
+       "text": "Hello again, is it still coming on the day you told me?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6069
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6048
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5895
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.5836
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5832
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:35:10.419833+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:35:10.451049+00:00",
+       "kind": "KB search",
+       "text": "Customer asked when their scanner order 48402 arrives.\nHello again, is it still coming on the day you told me?",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7572
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.672
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6681
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6351
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6148
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6029
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.5942
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:35:12.414931+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3154,
+        "output": 238,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00047141,
+       "milliseconds": 1957
+      },
+      {
+       "time": "2027-01-02T14:35:12.436180+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-107",
+       "input": {
+        "order_id": "48402"
+       },
+       "output": {
+        "order_id": "48402",
+        "item": "Receipt scanner",
+        "status": "preparing",
+        "date": "2027-01-08",
+        "date_meaning": "expected delivery"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:35:15.428545+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3453,
+        "output": 454,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00060931,
+       "milliseconds": 2980
+      },
+      {
+       "time": "2027-01-02T14:35:17.432074+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3152,
+        "output": 303,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00048514,
+       "milliseconds": 1989
+      },
+      {
+       "time": "2027-01-02T14:35:17.446025+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can see that order 48402, your receipt scanner, is currently being prepared, and the expected delivery date is 8 January 2027 [KB-11]. I can't see what you were told before, so I can't say whether that matches. If the parcel hasn't arrived by 8 January, write to us again with the order number and a person on our team will look for it and reply within 2 working days [KB-12]."
+      },
+      {
+       "time": "2027-01-02T14:35:17.458901+00:00",
+       "kind": "message out",
+       "text": "I can see that order 48402, your receipt scanner, is currently being prepared, and the expected delivery date is 8 January 2027 [KB-11]. I can't see what you were told before, so I can't say whether that matches. If the parcel hasn't arrived by 8 January, write to us again with the order number and a person on our team will look for it and reply within 2 working days [KB-12].",
+       "articles": [
+        "KB-11",
+        "KB-24",
+        "KB-12",
+        "KB-18",
+        "KB-06",
+        "KB-10",
+        "KB-07"
+       ],
+       "sources": [
+        "KB-11",
+        "KB-12"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-3202",
+   "trace": "V-3202-b742a6cf",
+   "briefing": "Hannah Cole is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Customer asked when their scanner order 48402 arrives.\nWhat happened: Asked when the scanner arrives. The agent answered with the expected arrival date and offered to pass it to a person if the parcel has not arrived by then. Nothing is open.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "9b46437d38285dbbbd1c32c065fcf2b926ceed9ff6a7097b670d66b4c0cdccdf"
+}

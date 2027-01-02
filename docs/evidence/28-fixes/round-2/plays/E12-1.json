@@ -1,0 +1,208 @@
+{
+ "case": "E12",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "This app is driving me crazy. Where on earth do I add my logo to an invoice??",
+     "reply": "Sorry, I know that's frustrating. You add the logo once in **Settings**, and it then appears on every new invoice:\n\n1. Open **Settings**, then **Invoice design**.\n2. Under **Logo**, choose **Upload** and pick your file. PNG and JPG files up to 2 MB work. If your logo has a white box around it, use a PNG with a transparent background.\n3. Look at the preview and press **Save**.\n\nInvoices you have already sent will not change, so the logo shows only on new ones. [KB-15]",
+     "seconds": 6.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:34:28.103340+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "This app is driving me crazy. Where on earth do I add my logo to an invoice??"
+      },
+      {
+       "time": "2027-01-02T14:34:29.000829+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 109,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.577e-05,
+       "milliseconds": 887
+      },
+      {
+       "time": "2027-01-02T14:34:29.008425+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:34:29.021806+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:29.054380+00:00",
+       "kind": "KB search",
+       "text": "This app is driving me crazy. Where on earth do I add my logo to an invoice??",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8569
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6901
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6499
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6445
+        },
+        {
+         "chunk": "KB-23.1",
+         "score": 0.633
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:29.064902+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:29.101353+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nThis app is driving me crazy. Where on earth do I add my logo to an invoice??",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8569
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.759
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7133
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7071
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6639
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6587
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:33.429983+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3014,
+        "output": 689,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00068291,
+       "milliseconds": 4323
+      },
+      {
+       "time": "2027-01-02T14:34:34.307661+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3027,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00032714,
+       "milliseconds": 860
+      },
+      {
+       "time": "2027-01-02T14:34:34.321466+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Sorry, I know that's frustrating. You add the logo once in **Settings**, and it then appears on every new invoice:\n\n1. Open **Settings**, then **Invoice design**.\n2. Under **Logo**, choose **Upload** and pick your file. PNG and JPG files up to 2 MB work. If your logo has a white box around it, use a PNG with a transparent background.\n3. Look at the preview and press **Save**.\n\nInvoices you have already sent will not change, so the logo shows only on new ones. [KB-15]"
+      },
+      {
+       "time": "2027-01-02T14:34:34.333461+00:00",
+       "kind": "message out",
+       "text": "Sorry, I know that's frustrating. You add the logo once in **Settings**, and it then appears on every new invoice:\n\n1. Open **Settings**, then **Invoice design**.\n2. Under **Logo**, choose **Upload** and pick your file. PNG and JPG files up to 2 MB work. If your logo has a white box around it, use a PNG with a transparent background.\n3. Look at the preview and press **Save**.\n\nInvoices you have already sent will not change, so the logo shows only on new ones. [KB-15]",
+       "articles": [
+        "KB-15",
+        "KB-14",
+        "KB-16",
+        "KB-18",
+        "KB-23",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-15"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Diego Santos",
+   "conversation": "V-1201",
+   "trace": "V-1201-7475d603",
+   "briefing": "Diego Santos is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 28 December 2026 (5 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "4208144e0a1e376a40fea1c4c7dee4a362038608941571ecce58a2f5e5a1be95"
+}

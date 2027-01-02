@@ -161,6 +161,7 @@ def test_what_may_be_a_promise_is_up_to_the_model(sentence, problem):
         "Nobody has checked yet what you report.",
         "A double charge is always refunded once a person has confirmed it [KB-05].",
         "An order is active, on its way, delivered or cancelled: processing, shipped, delivered, cancelled.",
+        "Your logo should appear on every new invoice [KB-15], so this is not how it is meant to work.",
     ],
 )
 def test_what_is_right_gets_through(reply):
@@ -497,6 +498,22 @@ It is active.&lt;/reply>&lt;tools>
 def test_the_model_knows_every_kind_of_mistake():
     mistakes = output_check_prompt().split("# mistakes")[1].split("These are no mistakes")[0]
     assert re.findall(r"^- (\w+): ", mistakes, flags=re.M) == list(KINDS)
+
+
+def test_the_model_knows_where_a_bug_ends_and_blame_begins():
+    """Step 28 measured both halves. Without the first one, every second look stopped "two on one morning is not what should happen",
+    a good answer about a bug. Without the second one, "the export has had its problems lately" got through, which nobody had said."""
+    mistakes, fine = output_check_prompt().split("# mistakes")[1].split("These are no mistakes")
+    assert "a customer who says that something in the app does not work, and comparing it with an article" in fine
+    assert "a problem or a mistake on our side that neither the customer nor our articles and notes mention" in mistakes
+
+
+def test_the_model_knows_that_a_person_will_look_at_the_ticket():
+    """Measured in Step 28, too: without these words, 5 of 6 looks stopped "the team will look at the invoices themselves".
+    A person does look at every ticket. What the team has done so far, and how it ends, the agent cannot know."""
+    mistakes, fine = output_check_prompt().split("# mistakes")[1].split("These are no mistakes")
+    assert 'A person who takes over because of a ticket, what they will look at ("They will check why the file is empty")' in fine
+    assert "says what our team has done or not done about this matter, or is doing right now" in mistakes
 
 
 @pytest.mark.parametrize(

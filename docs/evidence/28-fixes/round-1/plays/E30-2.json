@@ -1,0 +1,210 @@
+{
+ "case": "E30",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Any update?",
+     "reply": "I'm sorry this is still waiting on you, and I know your accountant is waiting for the file too. I can't see what the team has done on ticket T-1010 since it was opened yesterday, so I can't tell you whether anyone has replied. A person on our team will reply within 2 working days, as promised.",
+     "seconds": 7.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:20:03.368735+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "Any update?"
+      },
+      {
+       "time": "2027-01-02T12:20:04.194099+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 198,
+        "output": 43,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.517e-05,
+       "milliseconds": 816
+      },
+      {
+       "time": "2027-01-02T12:20:04.202539+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "T-1010",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:20:04.215793+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:20:04.242173+00:00",
+       "kind": "KB search",
+       "text": "Any update?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5507
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5482
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5433
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5344
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.5326
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:20:04.253111+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:20:04.291759+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nAny update?",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.8286
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8105
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6775
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.671
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6659
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6514
+        },
+        {
+         "chunk": "KB-15.1",
+         "score": 0.65
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5728
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:20:09.035359+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3029,
+        "output": 869,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0007738,
+       "milliseconds": 4737
+      },
+      {
+       "time": "2027-01-02T12:20:10.414329+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3006,
+        "output": 190,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00041315,
+       "milliseconds": 1369
+      },
+      {
+       "time": "2027-01-02T12:20:10.428128+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry this is still waiting on you, and I know your accountant is waiting for the file too. I can't see what the team has done on ticket T-1010 since it was opened yesterday, so I can't tell you whether anyone has replied. A person on our team will reply within 2 working days, as promised."
+      },
+      {
+       "time": "2027-01-02T12:20:10.438824+00:00",
+       "kind": "message out",
+       "text": "I'm sorry this is still waiting on you, and I know your accountant is waiting for the file too. I can't see what the team has done on ticket T-1010 since it was opened yesterday, so I can't tell you whether anyone has replied. A person on our team will reply within 2 working days, as promised.",
+       "articles": [
+        "KB-11",
+        "KB-25",
+        "KB-24",
+        "KB-12",
+        "KB-02",
+        "KB-01",
+        "KB-14"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-9201",
+   "trace": "V-9201-627d7d7b",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "5d4fdbbb2f75b33b1b820446feb31175b56cf5c5333819278681f0bb061b9b00"
+}

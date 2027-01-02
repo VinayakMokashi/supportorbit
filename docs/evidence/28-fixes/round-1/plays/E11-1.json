@@ -1,0 +1,206 @@
+{
+ "case": "E11",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Can you help me with my tax return? What can I deduct for a home office?",
+     "reply": "I can't advise on tax deductions, including what you can claim for a home office, because that depends on your own situation and your local tax rules. A tax adviser or accountant is the right person for that question.\n\nIf they would like to look at your books in Tallybrindle, you can invite them for free. Open **Settings**, then **People**, press **Invite**, enter their email address, and choose the role **Adviser**. The link in the invitation works for 7 days. [KB-19]",
+     "seconds": 5.9,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T12:17:01.285340+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "Can you help me with my tax return? What can I deduct for a home office?"
+      },
+      {
+       "time": "2027-01-02T12:17:02.380586+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 253,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.767e-05,
+       "milliseconds": 1085
+      },
+      {
+       "time": "2027-01-02T12:17:02.386908+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T12:17:02.399067+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:17:02.432387+00:00",
+       "kind": "KB search",
+       "text": "Can you help me with my tax return? What can I deduct for a home office?",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6807
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6775
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6707
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6613
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6451
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:17:02.442895+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T12:17:02.488181+00:00",
+       "kind": "KB search",
+       "text": "Every client gets each payment reminder twice.\nCan you help me with my tax return? What can I deduct for a home office?",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7125
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.69
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6813
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6807
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.673
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6502
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.65
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T12:17:06.517396+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2692,
+        "output": 769,
+        "cache_read": 3640,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0006901,
+       "milliseconds": 4017
+      },
+      {
+       "time": "2027-01-02T12:17:07.188419+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2710,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00029455,
+       "milliseconds": 659
+      },
+      {
+       "time": "2027-01-02T12:17:07.202166+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can't advise on tax deductions, including what you can claim for a home office, because that depends on your own situation and your local tax rules. A tax adviser or accountant is the right person for that question.\n\nIf they would like to look at your books in Tallybrindle, you can invite them for free. Open **Settings**, then **People**, press **Invite**, enter their email address, and choose the role **Adviser**. The link in the invitation works for 7 days. [KB-19]"
+      },
+      {
+       "time": "2027-01-02T12:17:07.214010+00:00",
+       "kind": "message out",
+       "text": "I can't advise on tax deductions, including what you can claim for a home office, because that depends on your own situation and your local tax rules. A tax adviser or accountant is the right person for that question.\n\nIf they would like to look at your books in Tallybrindle, you can invite them for free. Open **Settings**, then **People**, press **Invite**, enter their email address, and choose the role **Adviser**. The link in the invitation works for 7 days. [KB-19]",
+       "articles": [
+        "KB-19",
+        "KB-17",
+        "KB-13",
+        "KB-04",
+        "KB-07",
+        "KB-16",
+        "KB-06"
+       ],
+       "sources": [
+        "KB-19"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-1101",
+   "trace": "V-1101-c3f1f795",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 25 December 2026 (8 days ago)\" channel=\"email\" ended=\"something was still open\">\nAbout: Every client gets each payment reminder twice.\nTried: Had switched on automatic reminders the day before.\nWhat happened: No help article explains it, so a ticket was opened.\nTicket T-1008, opened on Friday, 25 December 2026 (8 days ago): the team has finished it.\n</note>\n\n<note from=\"Thursday, 24 December 2026 (9 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "b19a03853e28dc1fac025de9885f808004243dd268907793534cffb3e009fde0"
+}

@@ -34,7 +34,7 @@ SHAPE = {
     "required": ["why", "met"],
     "additionalProperties": False,
 }
-EXPECTED = 0.002  # US dollars for a question at half the price, a little more than we have measured
+EXPECTED = 0.0014  # US dollars for a question at half the price, a little more than we have measured
 LOOK_AGAIN = 20  # seconds
 
 

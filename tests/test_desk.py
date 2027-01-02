@@ -123,7 +123,7 @@ def test_an_old_note_comes_with_everything_that_happened_after_it(desk, full_dis
     assert first_message(desk).partition("What happened: ")[2].startswith(
         "A person looks into it.\n"
         "Ticket T-1011, opened on Thursday, 31 December 2026 (today): we promised a reply from a person within 2 working days. "
-        "That time has not passed yet.\n"
+        "That time has not passed yet. Nobody can add anything to this ticket. Something new for the team needs another one, which names it.\n"
         "The customer does not know about this ticket: our app failed before it could tell them.\n"
         "Our app failed, so the customer's last message got no answer.\n"
         "This part is not in the notes yet. The customer's own words:\n"

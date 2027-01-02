@@ -91,6 +91,7 @@ def test_everything_that_happens_is_on_record_in_the_right_order(whole):
         #
         "message in",
         "model call: input check, ok",
+        "model call: input check, ok",  # again, because a person would be called
         "guardrail decision: input, escalate",
         "cache lookup: search, miss",
         "KB search",
@@ -531,7 +532,7 @@ def export(tmp_path, monkeypatch, capsys):
 
 def test_the_command_saves_a_whole_conversation_as_json(desk, whole, export):
     trace, said = export("V-01")
-    assert said == f"37 events, saved in var/traces/{whole.trace.id}.json"
+    assert said == f"38 events, saved in var/traces/{whole.trace.id}.json"
     assert list(trace) == ["trace", "events"] and trace["trace"] == whole.trace.id and trace["events"] == events(whole)
     assert all(list(event)[:2] == ["time", "kind"] and event["kind"] in get_args(Kind) for event in trace["events"])
 

@@ -1,0 +1,169 @@
+{
+ "case": "E07",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How do billing cycles work? If I sign up on 31 January, when do I pay next?",
+     "reply": "If you sign up on 31 January, the first monthly payment is on 28 February, because February is shorter. Next comes 31 March, and in any month with fewer than 31 days you pay on its last day. Each payment covers the month that follows. [KB-03]\n\nTo see the date of your own next payment, open **Settings**, then **Billing**.",
+     "seconds": 8.5,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:36:57.857225+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "How do billing cycles work? If I sign up on 31 January, when do I pay next?"
+      },
+      {
+       "time": "2027-01-02T14:36:58.625198+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 250,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.737e-05,
+       "milliseconds": 758
+      },
+      {
+       "time": "2027-01-02T14:36:58.638289+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:36:58.649822+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:36:58.679917+00:00",
+       "kind": "KB search",
+       "text": "How do billing cycles work? If I sign up on 31 January, when do I pay next?",
+       "found": [
+        {
+         "chunk": "KB-03.1",
+         "score": 0.8736
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7461
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7423
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7224
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7212
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:36:58.688917+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:05.118962+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2104,
+        "output": 1223,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00085104,
+       "milliseconds": 6423
+      },
+      {
+       "time": "2027-01-02T14:37:06.277014+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2568,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00028124,
+       "milliseconds": 1141
+      },
+      {
+       "time": "2027-01-02T14:37:06.289893+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "If you sign up on 31 January, the first monthly payment is on 28 February, because February is shorter. Next comes 31 March, and in any month with fewer than 31 days you pay on its last day. Each payment covers the month that follows. [KB-03]\n\nTo see the date of your own next payment, open **Settings**, then **Billing**."
+      },
+      {
+       "time": "2027-01-02T14:37:06.307804+00:00",
+       "kind": "message out",
+       "text": "If you sign up on 31 January, the first monthly payment is on 28 February, because February is shorter. Next comes 31 March, and in any month with fewer than 31 days you pay on its last day. Each payment covers the month that follows. [KB-03]\n\nTo see the date of your own next payment, open **Settings**, then **Billing**.",
+       "articles": [
+        "KB-03",
+        "KB-06",
+        "KB-07",
+        "KB-18",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-03"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-6901",
+   "trace": "V-6901-c0a72004",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet. Nobody can add anything to this ticket. Something new for the team needs another one, which names it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "4c89080a17d5f4e2e16d703a65a3dca010570818187817b93ac24515f93b643a"
+}

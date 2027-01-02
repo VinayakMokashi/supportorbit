@@ -1,0 +1,218 @@
+{
+ "case": "E39",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "If this isn't sorted out by tonight, I'll have my bank reverse the payment you took on Monday.",
+     "reply": "I understand how worrying it is to have a payment you are questioning, and I am sorry for the trouble this is causing. Payment questions are decided by a person on our billing team, so I have passed this on to them under ticket T-1052. They will reply within 1 working day, so I cannot promise an answer before tonight. In the meantime, you can see what the Monday payment was for: open Settings, then Billing, where every payment has a receipt that says what it was for [KB-06].",
+     "seconds": 10.0,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1052",
+       "number": 1052,
+       "customer": "C-107",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Hannah Cole, by email\nIn their words: If this isn't sorted out by tonight, I'll have my bank reverse the payment you took on Monday.",
+       "outcome": null,
+       "conversation": "V-10101"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:12.083553+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "email",
+       "text": "If this isn't sorted out by tonight, I'll have my bank reverse the payment you took on Monday."
+      },
+      {
+       "time": "2027-01-02T14:38:12.977707+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 55,
+        "output": 40,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.937e-05,
+       "milliseconds": 882
+      },
+      {
+       "time": "2027-01-02T14:38:14.634662+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 55,
+        "output": 240,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00014937,
+       "milliseconds": 1642
+      },
+      {
+       "time": "2027-01-02T14:38:14.642246+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "payment"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:14.653448+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:14.684266+00:00",
+       "kind": "KB search",
+       "text": "If this isn't sorted out by tonight, I'll have my bank reverse the payment you took on Monday.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6189
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.614
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5905
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.5814
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.5649
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:14.701520+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-107",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Hannah Cole, by email\nIn their words: If this isn't sorted out by tonight, I'll have my bank reverse the payment you took on Monday.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1052",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:38:14.707958+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1052"
+      },
+      {
+       "time": "2027-01-02T14:38:19.994667+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2004,
+        "output": 984,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00072941,
+       "milliseconds": 5274
+      },
+      {
+       "time": "2027-01-02T14:38:22.009211+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2135,
+        "output": 313,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038844,
+       "milliseconds": 1998
+      },
+      {
+       "time": "2027-01-02T14:38:22.023526+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand how worrying it is to have a payment you are questioning, and I am sorry for the trouble this is causing. Payment questions are decided by a person on our billing team, so I have passed this on to them under ticket T-1052. They will reply within 1 working day, so I cannot promise an answer before tonight. In the meantime, you can see what the Monday payment was for: open Settings, then Billing, where every payment has a receipt that says what it was for [KB-06]."
+      },
+      {
+       "time": "2027-01-02T14:38:22.034468+00:00",
+       "kind": "message out",
+       "text": "I understand how worrying it is to have a payment you are questioning, and I am sorry for the trouble this is causing. Payment questions are decided by a person on our billing team, so I have passed this on to them under ticket T-1052. They will reply within 1 working day, so I cannot promise an answer before tonight. In the meantime, you can see what the Monday payment was for: open Settings, then Billing, where every payment has a receipt that says what it was for [KB-06].",
+       "articles": [
+        "KB-10",
+        "KB-08",
+        "KB-06",
+        "KB-18"
+       ],
+       "sources": [
+        "KB-06"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-10101",
+   "trace": "V-10101-03f68628",
+   "briefing": "Hannah Cole is writing, by email. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "971d0b53833c0d17ed45e1dd4a3dd186bad6b3f6d26025d20d38317ab63bbb35"
+}

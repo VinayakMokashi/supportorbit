@@ -259,8 +259,8 @@ def test_plans_renew_the_way_the_article_says():
     for order in COMPANY.orders:
         if order.date_type != "delivery":
             assert order.placed.day == order.charged.day == order.date.day, order.id
-    assert "Sign up on 31 January, and you pay on 28 February (29 February in a leap year), then on 31 March." in text
-    assert [add_months(date(2027, 1, 31), months) for months in (1, 2)] == [date(2027, 2, 28), date(2027, 3, 31)]
+    assert "Sign up on 31 January, and you pay on 31 January, 28 February (29 February in a leap year), 31 March and so on." in text
+    assert [add_months(date(2027, 1, 31), months) for months in (0, 1, 2)] == [date(2027, 1, 31), date(2027, 2, 28), date(2027, 3, 31)]
     assert add_months(date(2028, 1, 31), 1) == date(2028, 2, 29)
 
 
@@ -285,7 +285,9 @@ def test_menus_have_the_same_name_everywhere():
 @pytest.mark.parametrize(
     ("one", "says", "other", "agrees"),
     [
-        ("KB-01", "Drafts are left out", "KB-02", "**Drafts** are never exported"),
+        ("KB-01", "Drafts are left out, because they can still change", "KB-02", "**Drafts** are never exported, because they can still change"),
+        ("KB-01", "once you have finished it and sent it to your client", "KB-02", "once you have finished it and sent it to your client"),
+        ("KB-02", "it cannot be changed after that", "KB-14", "A sent invoice cannot be changed or deleted"),
         ("KB-03", "The change starts when the time you have already paid for is over", "KB-09", "also starts at the next renewal"),
         ("KB-04", "| Plus | $24 | $240 | Up to 3 |", "KB-20", "With the Plus plan, up to 3 people"),
         ("KB-04", "| Plus | $24 | $240 | Up to 3 |", "KB-09", "Plus is for up to 3 people, and Starter is for one"),
@@ -356,10 +358,7 @@ def test_an_empty_export_has_one_thing_to_try():
         "Press **Clear filters**.",
         "Choose the dates again and press **Export**.",
     ]
-    assert empty.strip().splitlines()[-1] == (
-        "If the file is still empty after that, write to us. Tell us what you exported and for which dates, "
-        "and we will look into it."
-    )
+    assert empty.strip().splitlines()[-1] == "If the file is still empty after that, write to us, and we will look into it."
 
 
 def test_facts_that_the_agent_once_got_wrong():
@@ -379,8 +378,20 @@ def test_facts_that_the_agent_once_got_wrong():
         assert fact in ARTICLES[article].text, article
 
 
+def test_the_agent_can_repeat_these_sentences_to_everybody():
+    """In the baseline, it told a customer to pay who had paid already, and others to send drafts to their clients. The articles said so.
+    Later, it said that the first payment is on 28 February if you sign up on 31 January, because KB-03 left out the day itself."""
+    for article, fact in (
+        ("KB-03", "Sign up on 31 January, and you pay on 31 January, 28 February"),
+        ("KB-02", "Do not send one only for the export"),
+        ("KB-16", "One that is less late gets it on the third day after the due date."),
+        ("KB-17", "The payment itself happens at your bank, before or after you record it here."),
+    ):
+        assert fact in ARTICLES[article].text, article
+
+
 def test_old_stories_still_fit():
-    assert "its first reminder goes out the next morning" in ARTICLES["KB-16"].text, "V-05: tomorrow morning"
+    assert "more than 3 days late when you turn this on gets its first reminder the next morning" in ARTICLES["KB-16"].text, "V-05: tomorrow morning"
     assert "The plan runs until the time you have paid for is over." in ARTICLES["KB-10"].text, "T-1007"
     assert "If they say that the card is fine, write to us." in ARTICLES["KB-08"].text, "T-1009"
     assert "even if you have more than one shop" in ARTICLES["KB-20"].text, "T-1005"

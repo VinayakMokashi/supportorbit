@@ -13,10 +13,10 @@ AGENT_EFFORT = "high"  # how hard the model thinks; measured in docs/steps/03-sy
 GRADER_MODEL = "claude-sonnet-5-6"  # used only to grade evals, never to talk to customers
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"  # for search; free, runs on this computer. After a change, run `ingest`
 
-# US dollars for the whole project. The agreed limit is $10; stopping earlier leaves room
+# US dollars for the whole project. The agreed limit is $15 (until Step 28: $10); stopping earlier leaves room
 # for calls that are already on their way.
-WARN_AT = 7.00
-STOP_AT = 9.50
+WARN_AT = 12.00  # the plan ends at about $11.70, so from here on, it costs more than planned
+STOP_AT = 14.90  # ten cents are enough for that, because one call costs less than one cent
 
 # Everything the app writes while it runs. Not in git. The index and the model can be made
 # again at any time, but not the spend folder: it holds the costs that are not in the ledger yet.

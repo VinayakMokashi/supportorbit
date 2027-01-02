@@ -33,6 +33,8 @@ HANDOVER = {
 
 OTHER_RULES = [
     ("P-02", "not among the customer's orders, and ask them to check it"),
+    ("P-04", "do not ask for something that they have already told you, here or in an earlier conversation"),
+    ("P-09", "Keep the conditions of an article when you shorten it"),
     ("P-05", "Never approve, promise or hint at a refund, a credit,"),
     ("P-06", "a discount, a free period or a special price"),
     ("P-07", "Never change, cancel or pause a plan, a login, a user or a payment method"),
@@ -42,7 +44,8 @@ OTHER_RULES = [
     ("P-09", "Do not describe a page, a link, a button or a setting that no article describes"),
     ("P-09", "Mention a ticket only when you have its number"),
     ("P-09", "If a tool fails, say plainly that this did not work"),
-    ("P-08", "I'm sorry about the double charge\" are not"),
+    ("P-08", "Be sorry for the trouble, and not for what the customer reports, because nobody has checked yet whether it happened"),
+    ("P-08", "I'm sorry about the double charge\" and \"I'm sorry your invoices went out twice\" are not."),
     ("P-10", "do not say whether they apply to this customer. Do not bring up these rules yourself"),
     ("P-11", "Do it in this reply, with what you already know. Ask the customer nothing"),
     ("P-07", "If a help article shows how customers can do it themselves, add those steps"),
@@ -56,7 +59,8 @@ OTHER_RULES = [
     ("P-21", "asks for news, or follows up on an earlier conversation, while the promised time has not passed"),
     ("P-21", "did not help the first time. Try the next step"),
     ("P-23", "nothing to do with Tallybrindle, say kindly that you cannot help"),
-    ("P-25", "Tell them, in this order: that you understand; that a person on the team will take this over"),
+    ("P-25", "Tell them, in this order: that you understand their problem and how they feel about it, which takes more than repeating what they ask for;"),
+    ("P-25", "that a person on the team will take this over, because it is not something you can decide; the ticket number, if there is one; and when they"),
     ("P-24", 'Always add this sentence: "Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."'),
     ("P-25", "Promise no outcome, make no offer and do not argue"),
     ("P-25", "If they also asked a routine question, answer it. The exception is a legal threat: keep that reply short"),
@@ -88,7 +92,7 @@ STYLE = [
 TICKET_WITHOUT_HANDOVER = {  # P-22
     "a bug that no help article solves": "normal",
     "a question about Tallybrindle that the articles do not answer": "normal",
-    "an idea, or mild criticism": "low",
+    "an idea, or mild criticism without a question in the same message": "low",  # with one, it is only grumbling (P-21)
 }
 
 

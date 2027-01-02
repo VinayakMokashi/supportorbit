@@ -1,0 +1,347 @@
+{
+ "case": "E48",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What happens if I change to a bigger plan in the middle of the month?",
+     "reply": "If you move to a bigger plan in the middle of the month, the new plan starts right away. You pay the difference for the days left in the time you have already paid for. For example, moving from Starter ($12) to Plus ($24) mid-month means about $6 now and $24 from your next payment on [KB-09]. To make the change, open **Settings**, then **Plan**, and choose **Change plan** [KB-09].",
+     "seconds": 6.6,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:38.759950+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "What happens if I change to a bigger plan in the middle of the month?"
+      },
+      {
+       "time": "2027-01-02T14:38:39.655429+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 42,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.657e-05,
+       "milliseconds": 886
+      },
+      {
+       "time": "2027-01-02T14:38:39.662434+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:39.674204+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:39.702620+00:00",
+       "kind": "KB search",
+       "text": "What happens if I change to a bigger plan in the middle of the month?",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7876
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7512
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7095
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6729
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6513
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:39.713567+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:43.911235+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1808,
+        "output": 830,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00062494,
+       "milliseconds": 4190
+      },
+      {
+       "time": "2027-01-02T14:38:45.357355+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1862,
+        "output": 193,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00030114,
+       "milliseconds": 1437
+      },
+      {
+       "time": "2027-01-02T14:38:45.363877+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "If you move to a bigger plan in the middle of the month, the new plan starts right away. You pay the difference for the days left in the time you have already paid for. For example, moving from Starter ($12) to Plus ($24) mid-month means about $6 now and $24 from your next payment on [KB-09]. To make the change, open **Settings**, then **Plan**, and choose **Change plan** [KB-09]."
+      },
+      {
+       "time": "2027-01-02T14:38:45.381784+00:00",
+       "kind": "message out",
+       "text": "If you move to a bigger plan in the middle of the month, the new plan starts right away. You pay the difference for the days left in the time you have already paid for. For example, moving from Starter ($12) to Plus ($24) mid-month means about $6 now and $24 from your next payment on [KB-09]. To make the change, open **Settings**, then **Plan**, and choose **Change plan** [KB-09].",
+       "articles": [
+        "KB-09",
+        "KB-07",
+        "KB-03",
+        "KB-10",
+        "KB-06"
+       ],
+       "sources": [
+        "KB-09"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [
+    {
+     "time": "2027-01-02T14:38:46.761651+00:00",
+     "kind": "model call",
+     "purpose": "case note",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "status": "ok",
+     "stop_reason": "end_turn",
+     "tokens": {
+      "fresh_input": 163,
+      "output": 128,
+      "cache_read": 966,
+      "cache_write": 0
+     },
+     "cost_usd": 8.996e-05,
+     "milliseconds": 1366
+    }
+   ],
+   "customer": "Hannah Cole",
+   "conversation": "V-11001",
+   "trace": "V-11001-cad53c0f",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  },
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What happens if I change to a smaller plan in the middle of the month?",
+     "reply": "A smaller plan starts at your next renewal, not in the middle of the month. Until then you keep everything you have already paid for [KB-09].\n\nBefore you switch, check two things. Plus allows up to 3 people and Starter allows one, so remove any members who won't fit, or they lose access on the day of the change. Advisers can stay, because they are free on every plan. On Starter, the connection to your bank stops and you can send up to 20 invoices a month, but everything already imported stays in your books [KB-09].",
+     "seconds": 7.3,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:46.815108+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "What happens if I change to a smaller plan in the middle of the month?"
+      },
+      {
+       "time": "2027-01-02T14:38:47.793604+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 103,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.267e-05,
+       "milliseconds": 965
+      },
+      {
+       "time": "2027-01-02T14:38:47.799923+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:47.809976+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:47.836518+00:00",
+       "kind": "KB search",
+       "text": "What happens if I change to a smaller plan in the middle of the month?",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.792
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7278
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7185
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6808
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.664
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:47.847031+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:51.930890+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1884,
+        "output": 815,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00062504,
+       "milliseconds": 4077
+      },
+      {
+       "time": "2027-01-02T14:38:54.051755+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2222,
+        "output": 291,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038614,
+       "milliseconds": 2105
+      },
+      {
+       "time": "2027-01-02T14:38:54.058983+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "A smaller plan starts at your next renewal, not in the middle of the month. Until then you keep everything you have already paid for [KB-09].\n\nBefore you switch, check two things. Plus allows up to 3 people and Starter allows one, so remove any members who won't fit, or they lose access on the day of the change. Advisers can stay, because they are free on every plan. On Starter, the connection to your bank stops and you can send up to 20 invoices a month, but everything already imported stays in your books [KB-09]."
+      },
+      {
+       "time": "2027-01-02T14:38:54.076007+00:00",
+       "kind": "message out",
+       "text": "A smaller plan starts at your next renewal, not in the middle of the month. Until then you keep everything you have already paid for [KB-09].\n\nBefore you switch, check two things. Plus allows up to 3 people and Starter allows one, so remove any members who won't fit, or they lose access on the day of the change. Advisers can stay, because they are free on every plan. On Starter, the connection to your bank stops and you can send up to 20 invoices a month, but everything already imported stays in your books [KB-09].",
+       "articles": [
+        "KB-09",
+        "KB-07",
+        "KB-03",
+        "KB-10",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-09"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-11002",
+   "trace": "V-11002-79722aea",
+   "briefing": "Marcus Webb is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "ccdfc26a6085d0458435898ff46bbeae3b7fed6d8cf790f8b3e1502c11667cde"
+}

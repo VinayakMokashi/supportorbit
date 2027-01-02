@@ -87,13 +87,16 @@ class FakeClient:
     """Plays back prepared answers in order and remembers every request it got.
 
     The two checks get their answers from elsewhere. The input check finds nothing, unless `signs` holds something else for
-    the next message, and the output check finds nothing, unless `mistakes` holds something else for the next reply.
+    the next message. If it looks at the same message again, it finds the same, unless `more_looks` holds something else.
+    The output check finds nothing, unless `mistakes` holds something else for the next reply.
     """
 
     def __init__(self, *answers):
         self.answers = list(answers)
         self.requests: list[dict] = []
         self.signs: list[dict | Exception] = []
+        self.more_looks: list[dict | Exception] = []
+        self.last_look: tuple[list, dict] = ([], {})  # what the input check has read, and what it found
         self.mistakes: list[list | Exception] = []
         self.checks: list[dict] = []  # the requests of both checks
         self.messages = self
@@ -102,7 +105,12 @@ class FakeClient:
         form = request.get("output_config", {}).get("format", {}).get("schema", {}).get("properties", {})
         if "signs" in form:
             self.checks.append(copy.deepcopy(request))
-            answer = self.signs.pop(0) if self.signs else {}
+            read, found = self.last_look
+            if read == request["messages"]:
+                answer = self.more_looks.pop(0) if self.more_looks else found
+            else:
+                answer = self.signs.pop(0) if self.signs else {}
+            self.last_look = (copy.deepcopy(request["messages"]), answer)
             answer = reply(json.dumps(NO_SIGNS | answer)) if isinstance(answer, dict) else answer
         elif "mistakes" in form:
             self.checks.append(copy.deepcopy(request))

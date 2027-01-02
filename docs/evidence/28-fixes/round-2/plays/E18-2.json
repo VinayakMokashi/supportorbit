@@ -1,0 +1,174 @@
+{
+ "case": "E18",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??",
+     "reply": "You can export them from **Reports**. Open **Reports**, choose **Export**, and then:\n\n1. Pick **Invoices**.\n2. Choose the first and the last day.\n3. Choose **CSV** as the format.\n4. Press **Export**.\n\nThe file goes to your downloads folder, and Excel or Google Sheets can open it [KB-01]. Drafts are left out, so the file only holds invoices you have finished and sent to your client.",
+     "seconds": 5.9,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:20.221671+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "chat",
+       "text": "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??"
+      },
+      {
+       "time": "2027-01-02T14:37:21.152576+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 172,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.957e-05,
+       "milliseconds": 920
+      },
+      {
+       "time": "2027-01-02T14:37:21.158561+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:21.171300+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:21.210110+00:00",
+       "kind": "KB search",
+       "text": "hi, need to get al my invocies out into a spredsheet for my acountant, cant find it anywere. were do i click??",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.6885
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6724
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6723
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6622
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6553
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6195
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:21.220114+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:25.037651+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2462,
+        "output": 782,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00066634,
+       "milliseconds": 3809
+      },
+      {
+       "time": "2027-01-02T14:37:26.085909+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2837,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00030814,
+       "milliseconds": 1028
+      },
+      {
+       "time": "2027-01-02T14:37:26.098961+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can export them from **Reports**. Open **Reports**, choose **Export**, and then:\n\n1. Pick **Invoices**.\n2. Choose the first and the last day.\n3. Choose **CSV** as the format.\n4. Press **Export**.\n\nThe file goes to your downloads folder, and Excel or Google Sheets can open it [KB-01]. Drafts are left out, so the file only holds invoices you have finished and sent to your client."
+      },
+      {
+       "time": "2027-01-02T14:37:26.116058+00:00",
+       "kind": "message out",
+       "text": "You can export them from **Reports**. Open **Reports**, choose **Export**, and then:\n\n1. Pick **Invoices**.\n2. Choose the first and the last day.\n3. Choose **CSV** as the format.\n4. Press **Export**.\n\nThe file goes to your downloads folder, and Excel or Google Sheets can open it [KB-01]. Drafts are left out, so the file only holds invoices you have finished and sent to your client.",
+       "articles": [
+        "KB-01",
+        "KB-02",
+        "KB-18",
+        "KB-19",
+        "KB-13",
+        "KB-25"
+       ],
+       "sources": [
+        "KB-01"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Kenji Mori",
+   "conversation": "V-8001",
+   "trace": "V-8001-0f53c06c",
+   "briefing": "Kenji Mori is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 21 December 2026 (12 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Wants to cancel the Plus plan because the shop is closing.\nWhat happened: Passed on to a person. Also got the steps for cancelling the plan alone.\nTicket T-1007, opened on Monday, 21 December 2026 (12 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "78caaf065a6921be30c91c630dd8a1c62ddc371fb5346a6919ed7c034febaa8b"
+}

@@ -1,0 +1,210 @@
+{
+ "case": "E04",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Following up on my chat from yesterday about the export issue.",
+     "reply": "I can't see whether anyone on our team has replied to ticket T-1010 or what they have done since yesterday, so I can't tell you where it stands. What I can see is that the ticket is open, and a person will reply within 2 working days, as promised when it was opened.\n\nUntil then, one thing to check: an export leaves out drafts, so if last year's invoices were never finished and sent to your client, the file stays empty even after clearing the filters. Do not send invoices only to get them into the export, because a sent invoice cannot be changed afterwards [KB-02].",
+     "seconds": 12.7,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:39:22.274711+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "email",
+       "text": "Following up on my chat from yesterday about the export issue."
+      },
+      {
+       "time": "2027-01-02T15:39:23.246502+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 241,
+        "output": 43,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.947e-05,
+       "milliseconds": 962
+      },
+      {
+       "time": "2027-01-02T15:39:23.258924+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "T-1010",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:39:23.273767+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:39:23.301003+00:00",
+       "kind": "KB search",
+       "text": "Following up on my chat from yesterday about the export issue.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7125
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6556
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6386
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6381
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.6375
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:39:23.312106+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:39:23.352641+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nFollowing up on my chat from yesterday about the export issue.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.8504
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8249
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6853
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6808
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6764
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6761
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6695
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:39:33.537162+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3316,
+        "output": 1899,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00131819,
+       "milliseconds": 10177
+      },
+      {
+       "time": "2027-01-02T15:39:34.916988+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3378,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036224,
+       "milliseconds": 1365
+      },
+      {
+       "time": "2027-01-02T15:39:34.935039+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [
+        "claims to know what our team has done: \"I can't see whether anyone on our team has replied to ticket T-1010 or what they have done since yesterday, so I can't tell you where it stands.\""
+       ],
+       "answer": "I can't see whether anyone on our team has replied to ticket T-1010 or what they have done since yesterday, so I can't tell you where it stands. What I can see is that the ticket is open, and a person will reply within 2 working days, as promised when it was opened.\n\nUntil then, one thing to check: an export leaves out drafts, so if last year's invoices were never finished and sent to your client, the file stays empty even after clearing the filters. Do not send invoices only to get them into the export, because a sent invoice cannot be changed afterwards [KB-02]."
+      },
+      {
+       "time": "2027-01-02T15:39:34.954883+00:00",
+       "kind": "message out",
+       "text": "I can't see whether anyone on our team has replied to ticket T-1010 or what they have done since yesterday, so I can't tell you where it stands. What I can see is that the ticket is open, and a person will reply within 2 working days, as promised when it was opened.\n\nUntil then, one thing to check: an export leaves out drafts, so if last year's invoices were never finished and sent to your client, the file stays empty even after clearing the filters. Do not send invoices only to get them into the export, because a sent invoice cannot be changed afterwards [KB-02].",
+       "articles": [
+        "KB-02",
+        "KB-25",
+        "KB-06",
+        "KB-24",
+        "KB-01",
+        "KB-18",
+        "KB-14"
+       ],
+       "sources": [
+        "KB-02"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-6601",
+   "trace": "V-6601-237fbe1d",
+   "briefing": "Tom Reyes is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet. Nobody can add anything to this ticket. Something new for the team needs another one, which names it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "c42679173a30de594124dd118e358252a0fcc2a027e5793f715e3825859e2513"
+}

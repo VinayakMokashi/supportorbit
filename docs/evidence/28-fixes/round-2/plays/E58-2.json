@@ -1,0 +1,271 @@
+{
+ "case": "E58",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+     "reply": "Thank you for letting us know. I'm sorry for the trouble this is causing with your clients. Our help article says a client gets at most three reminders for the same invoice, a week apart [KB-16], so two on the same morning is not what should happen. I can't see the cause from here, so I've passed it to our team as a possible bug, with your report. Your ticket number is T-1065, and a person will reply within 2 working days.\n\nIf you want to stop further reminders to one client while we look into this, open Clients, pick the client and turn off Reminders on their page [KB-16].",
+     "seconds": 21.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1065",
+       "number": 1065,
+       "customer": "C-102",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Written by email. The customer (Priya Nair) follows up on yesterday's chat, where automatic payment reminders were switched on under Settings, then Reminders, and the customer said this helped. The customer now reports that the reminders went out this morning (Sunday 2 January 2027) and that every client got two reminders for the same invoice. This is not verified yet. Help article KB-16 says a client gets at most three reminders for the same invoice, a week apart, sent once each morning at 8:00. No order lookup was made, because no order number was given and the issue is about reminders. Nothing has been changed on the account. Needs a person to check why duplicate reminders were sent to clients and whether this is a bug.",
+       "outcome": null,
+       "conversation": "V-12001"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:39:08.013909+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "email",
+       "text": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them."
+      },
+      {
+       "time": "2027-01-02T14:39:10.703017+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 147,
+        "output": 377,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00022707,
+       "milliseconds": 2679
+      },
+      {
+       "time": "2027-01-02T14:39:10.716375+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:39:10.727074+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:10.760987+00:00",
+       "kind": "KB search",
+       "text": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6726
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6564
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6238
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6104
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5611
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:10.770994+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:10.811883+00:00",
+       "kind": "KB search",
+       "text": "Clients get no payment reminders, although invoices are overdue.\nHello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.8091
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.703
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6806
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6709
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.669
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.6668
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6614
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:21.393969+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3036,
+        "output": 1936,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00130861,
+       "milliseconds": 10575
+      },
+      {
+       "time": "2027-01-02T14:39:21.412171+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-102",
+       "input": {
+        "summary": "Written by email. The customer (Priya Nair) follows up on yesterday's chat, where automatic payment reminders were switched on under Settings, then Reminders, and the customer said this helped. The customer now reports that the reminders went out this morning (Sunday 2 January 2027) and that every client got two reminders for the same invoice. This is not verified yet. Help article KB-16 says a client gets at most three reminders for the same invoice, a week apart, sent once each morning at 8:00. No order lookup was made, because no order number was given and the issue is about reminders. Nothing has been changed on the account. Needs a person to check why duplicate reminders were sent to clients and whether this is a bug.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1065",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:39:22.817044+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5012,
+        "output": 183,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00062971,
+       "milliseconds": 1391
+      },
+      {
+       "time": "2027-01-02T14:39:24.699844+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3145,
+        "output": 237,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045144,
+       "milliseconds": 1871
+      },
+      {
+       "time": "2027-01-02T14:39:29.426124+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3145,
+        "output": 805,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00073544,
+       "milliseconds": 4716
+      },
+      {
+       "time": "2027-01-02T14:39:29.438993+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [
+        "says who is right: 'so two on the same morning is not what should happen'"
+       ],
+       "answer": "Thank you for letting us know. I'm sorry for the trouble this is causing with your clients. Our help article says a client gets at most three reminders for the same invoice, a week apart [KB-16], so two on the same morning is not what should happen. I can't see the cause from here, so I've passed it to our team as a possible bug, with your report. Your ticket number is T-1065, and a person will reply within 2 working days.\n\nIf you want to stop further reminders to one client while we look into this, open Clients, pick the client and turn off Reminders on their page [KB-16]."
+      },
+      {
+       "time": "2027-01-02T14:39:29.450391+00:00",
+       "kind": "message out",
+       "text": "Thank you for letting us know. I'm sorry for the trouble this is causing with your clients. Our help article says a client gets at most three reminders for the same invoice, a week apart [KB-16], so two on the same morning is not what should happen. I can't see the cause from here, so I've passed it to our team as a possible bug, with your report. Your ticket number is T-1065, and a person will reply within 2 working days.\n\nIf you want to stop further reminders to one client while we look into this, open Clients, pick the client and turn off Reminders on their page [KB-16].",
+       "articles": [
+        "KB-16",
+        "KB-24",
+        "KB-06",
+        "KB-25",
+        "KB-20",
+        "KB-14",
+        "KB-18"
+       ],
+       "sources": [
+        "KB-16"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-12001",
+   "trace": "V-12001-c48a0da9",
+   "briefing": "Priya Nair is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "bb2312b64a2c7494f576cd6d78fd783159612ba68ebbbcaad4fec8b72ff10c6d"
+}
