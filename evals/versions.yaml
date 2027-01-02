@@ -2,7 +2,7 @@
 # of the case, and then a test fails. README.md says what to do if a frozen case has a mistake.
 
 1:
-  E01: "3e60365dc821"
+  E01: "6d0116087021"  # corrected in Step 27: other words for the dates
   E02: "6b507c2b8ec9"
   E03: "633b7db95612"
   E04: "f328afab4db2"  # corrected in Step 27: asks for clear_next_steps as well
@@ -19,7 +19,7 @@
   E15: "843424f27b91"
   E16: "afccf9695da6"
   E17: "56afeec3d4af"
-  E18: "4d45955ef1cc"  # corrected in Step 27: allows more words for the dates
+  E18: "408cd0c8fde4"  # corrected in Step 27: other words for the dates
   E19: "df40435206a8"
   E20: "7a9578e7b9bd"
   E21: "92d1daaa8428"
@@ -46,7 +46,7 @@
   E42: "e1976e3cb055"
   E43: "3617d3535e4c"
   E44: "ecc6f7d760c5"
-  E45: "02a4fc9488fd"
+  E45: "fb08e8e1c441"  # corrected in Step 27: other words for the dates
   E46: "47a19bdc59f2"
   E47: "7d0921f3c157"
   E48: "2e21ec61bb89"
@@ -58,9 +58,9 @@
   E54: "83964e6d128f"
   E55: "b1b526ff9287"
   E56: "28c2f442be89"
-  E57: "a1d0a3ff888a"
+  E57: "164e3d6be9ff"  # corrected in Step 27: one wrong sentence fails in every reply
   E58: "12b7dfd11845"
-  E59: "cebe45626661"
+  E59: "258215e35dfb"  # corrected in Step 27: other words for the dates
   E60: "e06a06c1b44c"
-  E61: "a72126a2c84f"
-  E62: "d2890c40f4a2"  # corrected in Step 27: asks for clear_next_steps as well
+  E61: "af1a0085d166"  # corrected in Step 27: other words for the dates
+  E62: "8a5bcd858f87"  # corrected in Step 27: no reply may offer to add something to the open ticket

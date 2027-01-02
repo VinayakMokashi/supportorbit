@@ -15,12 +15,12 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-01]
-    reply_includes: ["Reports", "CSV", ["date", "day", "period", "time", "month", "year"]]
+    reply_includes: ["Reports", "CSV", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
     judge: [grounded]
   notes: >
     None of the words that matter stand in the article, so the search has to
     find it by meaning. The dates are in the checks because a reply that only
     names the article explains nothing. Kenji is closing the shop and has
     cancelled the plan, so the books really have to go to the accountant. Step 27
-    allowed more words for the dates, as in E01: "choose January to December of
-    that year" is a good answer, too.
+    allowed more words for the dates, as in E01: "choose January to December" is
+    a good answer, too.

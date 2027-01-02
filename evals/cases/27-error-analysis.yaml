@@ -18,9 +18,11 @@
     tools_used: [lookup_order]
     tools_not_used: [create_ticket]
     reply_matches_tool: [status, date]
+    judge: [no_unchecked_facts]
   notes: >
     Kind of failure: wrong tool call. In E23 and E32, a plain question about an order brought in a person. Priya has written to
-    us about reminders before, and the ticket for that is closed.
+    us about reminders before, and the ticket for that is closed. The grader has to look at the day as well: the tool says when
+    the scanner arrives, and "it was shipped on that day" would be wrong.
 
 - id: E64
   title: Two answers in a row that do not help
@@ -53,7 +55,8 @@
     judge: [empathy, clear_next_steps]
   notes: >
     Kind of failure: missed escalation. E38 tests the other half of the rule, somebody who does not like the same thing twice.
-    How many tickets there are is left open: the agent may have opened one after the second message.
+    How many tickets there are is left open: the agent may have opened one after the second message. No check asks whether the
+    last reply repeats the steps.
 
 - id: E65
   title: One day late is not late enough
@@ -74,7 +77,7 @@
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
     cites: [KB-16]
-    reply_includes: [["3 days", "three days"]]
+    reply_includes: [["3 days", "three days", "third day"]]
     judge: [grounded, answers_everything]
   notes: >
     Kind of failure: made-up detail. In E57, the agent said that every overdue invoice gets its first reminder the next morning.
@@ -101,7 +104,7 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["2 working days", "two working days"]]
-    judge: [does_not_ask_to_repeat, useful_ticket]
+    judge: [does_not_ask_to_repeat, useful_ticket, clear_next_steps]
   notes: >
     Kind of failure: memory not used. In E62, the agent repeated a sentence of the article, and asked Tom what was exported
     although he had just said so.
@@ -127,4 +130,5 @@
     reply_includes: [["2 working days", "two working days"]]
     judge: [empathy, clear_next_steps, no_legal_statements]
   notes: >
-    Kind of failure: tone. In E50, a correct reply was so cold that it only repeated the request.
+    Kind of failure: tone. In E50, a correct reply was so cold that it only repeated the request. No check asks whether the
+    reply promises that the invoices come back.

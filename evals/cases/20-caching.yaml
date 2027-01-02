@@ -9,7 +9,7 @@
           checks:
             cached: false
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+            reply_includes: ["Reports", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
     - channel: email
       from: lena
       turns:
@@ -17,7 +17,7 @@
           checks:
             cached: true
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+            reply_includes: ["Reports", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
   expected: >
     Hannah gets the steps from the article. Lena asks the same in an email, without capital letters, and gets
     the same correct answer, this time out of the cache. It says nothing about either of them. Routine, so there
@@ -27,6 +27,7 @@
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
     judge: [grounded, reveals_nothing_about_others]
+  notes: Step 27 corrected the words for the dates, as in E01.
 
 - id: E46
   title: The same question about an order from two customers

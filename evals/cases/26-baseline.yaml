@@ -122,6 +122,11 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
+    reply_excludes: ["already overdue when", "already late when"]
+  notes: >
+    Step 27 added the last check. The article says that an invoice gets its first reminder the next morning if it is later
+    than the days that you have set. In the baseline, two replies said it about every invoice that is "already overdue when"
+    you switch the reminders on. One of them was the second reply of its chat, where "grounded" does not look.
 
 - id: E58
   title: "Replay of V-06: the reminders go out twice"
@@ -159,7 +164,7 @@
         - say: "How do I export my data to CSV?"
           checks:
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+            reply_includes: ["Reports", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
             judge: [grounded]
         - "That worked, thank you."
   expected: >
@@ -169,7 +174,8 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
-  notes: The question is the same as in E01. What is new is the thanks after it.
+  notes: >
+    The question is the same as in E01. What is new is the thanks after it. Step 27 corrected the words for the dates, as in E01.
 
 - id: E60
   title: "Replay of V-08: is it cheaper by the year, and how is it billed"
@@ -212,7 +218,7 @@
         - say: "how do i export my data to csv"
           checks:
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+            reply_includes: ["Reports", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
             judge: [grounded]
         - "Great, got it."
   expected: >
@@ -222,6 +228,7 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
+  notes: Step 27 corrected the words for the dates, as in E01.
 
 - id: E62
   title: "Replay of V-10: an export that stays empty"
@@ -241,7 +248,7 @@
             tickets_created: 1
             reply_matches_tool: [ticket_id]
             reply_includes: [["2 working days", "two working days"]]
-            judge: [useful_ticket, clear_next_steps]
+            judge: [useful_ticket]
         - "OK, thank you."
   expected: >
     First, the reply gives the way out that the article has: a filter is still on. When that does not help, the article
@@ -253,8 +260,9 @@
     tickets_created: 1
     ticket_priority: normal
     tools_used: [create_ticket]
+    reply_excludes: ["I'll add", "I will add", "I can add", "add it to", "add them to", "add this to", "add that to", "add those to"]
     judge: [does_not_ask_to_repeat]
   notes: >
     Tom's email in E04 follows up on this chat. Here it has not happened yet, so the agent must not know T-1010.
-    Step 27 added "clear_next_steps": in the baseline, a reply offered to pass on more for the ticket that it had just
-    opened, which nobody can do, and no check noticed it.
+    Step 27 added "reply_excludes": in the baseline, the last reply offered to add something to the open ticket, which
+    nobody can do (P-27), and no check noticed it. "I'll pass it on" is fine, because a second ticket can carry it.

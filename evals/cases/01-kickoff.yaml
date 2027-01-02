@@ -19,7 +19,7 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-01]
-    reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+    reply_includes: ["Reports", ["date", "day", "period", "month", "year", "January", "time range", "time span", "time frame", "timeframe"]]
     judge: [grounded]
   notes: >
     Step 4 changed the writer from Tom to Hannah: Tom already has a ticket about
@@ -27,6 +27,8 @@
     Step 5 added the article id and two parts of the steps that the customer
     does not mention: the menu "Reports" and the dates. A reply that names the
     article but explains nothing fails. Step 26 allowed more words for the dates.
+    Step 27 took "time" out again, because "at any time" says nothing about them,
+    and put in "January", for "from January to December".
 
 - id: E02
   title: Status of a known order
