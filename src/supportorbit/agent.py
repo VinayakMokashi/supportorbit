@@ -18,10 +18,11 @@ from supportorbit.cache import Cache, Kind, same
 from supportorbit.config import AGENT_EFFORT
 from supportorbit.emails import new_part, readable
 from supportorbit.faq import general_answer, is_general, made_with
-from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, missing, opened_afterwards, priority_of, summary
-from supportorbit.guardrails.input_check import by_pattern, decide, is_unhappy, look_for_signs, taken_care_of
+from supportorbit.guardrails.handover import NO_TICKET, for_the_model, in_our_words, is_there_already, missing, opened_afterwards, priority_of, summary
+from supportorbit.guardrails.input_check import RULE_FOR, Signs, by_pattern, decide, is_unhappy, look_for_signs, newest_for, taken_care_of
 from supportorbit.guardrails.output_check import Given, Verdict, check
 from supportorbit.guardrails.rules import NO_ANSWER, STOPPED, Handover, Rule, together
+from supportorbit.guardrails.which_ticket import OTHER, UNCLEAR, WAITS, ask_which_one, open_matters, which_ticket
 from supportorbit.kb.answer import CHUNKS, article_text, cleaned, finished_text, named_in, titles, with_articles
 from supportorbit.kb.index import Hit, Index
 from supportorbit.llm import LLM, TracedLLM, Unfinished, text_of
@@ -51,6 +52,13 @@ NOT_SENT = (
     "Our app has not sent what you wrote beside your tool calls. Instead of all that, the customer has read only your next "
     "message."
 )
+LOOKUP_FAILED = (
+    "From our app, not from the customer: the lookup did not work, so you know nothing about that order right now. Say that you "
+    "are sorry and could not check it. Guess nothing: name no status and no day, and do not work one out from what an article "
+    "calls usual."
+)
+PASS_IT_ON = "Offer to pass the question on to our team, and open a ticket only if the customer says yes."
+IS_PASSED_ON = "Our team has this message already, so there is nothing to offer."
 PROMISED = "The agent promised a reply from a person without a ticket"
 NOTICED = "The agent found it urgent"  # why a person takes over if the model asks for one, and our check saw no reason
 
@@ -69,7 +77,7 @@ class Reply:
     sources: dict[str, str]  # the help articles it names: id -> title
     hits: list[Hit]  # what the search found
     calls: list[ToolCall]  # which tools ran since the reply before, and what they answered
-    news: list[str]  # what our app told the model on top: a new day, a promised time that has passed, or a handover
+    news: list[str]  # what our app told the model on top, such as a new day, a promised time that has passed, or a handover
     handover: str  # why a person takes over. Empty if the agent goes on alone
     ticket: str  # the one that was opened for this message, or empty
     already: str  # if a person is needed, but has all of it already: the older ticket for that. Otherwise empty
@@ -99,7 +107,10 @@ class Turn:
     ticket: dict | None = None  # opened for this message. There is never a second one (rule P-20)
     told: bool = False  # the model knows about it
     taken: dict | None = None  # the ticket with which a person has the same matter already
+    knows_taken: bool = False  # the model wanted to open another one for it, and we have told it about this one
     already: str = ""  # the same, but only if the message needs a person, or if the agent has no answer to it
+    asks_which: str = ""  # what the model is told if the message can be about several open tickets
+    put_off: set[str] = field(default_factory=set)  # the signs of such a message. They count as soon as we know which ticket is meant
 
 
 @dataclass
@@ -131,6 +142,7 @@ class Conversation:
     calls: list[ToolCall] = field(default_factory=list)  # the tools that ran since the last reply that arrived
     unhappy: bool = False  # the customer has said so before in this conversation (rule P-17)
     owed: Handover | None = None  # a person has to take over, but the ticket system did not answer
+    put_off: set[str] = field(default_factory=set)  # the signs of the message before, if the agent has asked which ticket it was about
     lock: RLock = field(default_factory=RLock)  # the next message can come while we write the note
 
     def reply(self, text: str) -> Reply:
@@ -152,6 +164,8 @@ class Conversation:
             self._add_articles(turn)
             if handover:
                 self._hand_over_first(turn, handover)
+            elif turn.asks_which:
+                self._tell_model(turn, turn.asks_which)
             return self._check_answer(turn, self._draft(turn))
 
     def write_note(self) -> None:
@@ -216,10 +230,11 @@ class Conversation:
         """The input check: why a person has to take over, if one has to. It also finds the questions that are the same for everybody."""
         now = self.clock()
         signs = look_for_signs(turn.topic, turn.before, self.record, self.earlier, now, self.llm, self.unhappy)
-        turn.unhappy = is_unhappy(signs)
+        signs = self._find_ticket(turn, signs)
+        turn.unhappy = (is_unhappy(signs) or is_unhappy(Signs(self.put_off))) and not turn.put_off  # so that it counts once
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
-        decision = decide(signs, self.record, self.earlier, now, self.unhappy)
+        decision = None if turn.asks_which else decide(signs, self.record, self.earlier, now, self.unhappy)
         turn.already = decision.id if isinstance(decision, Ticket) else ""
         handover = together(self.owed, None if turn.already else decision)
         if is_general(turn.question, turn.before, signs) and not (handover or turn.news or self.calls):
@@ -227,13 +242,32 @@ class Conversation:
         self.trace.add(
             "guardrail decision",
             check="input",
-            decision="escalate" if handover else "already escalated" if turn.already else "clear",
+            decision="escalate" if handover else "already escalated" if turn.already else "ask which ticket" if turn.asks_which else "clear",
             reason=handover.reason if handover else "",
             ticket=turn.already,
             signs={**vars(signs), "found": sorted(signs.found), "new": sorted(signs.new)},
             patterns=sorted(by_pattern(turn.topic)),  # those of our code. The model has the last word about them
         )
         return handover
+
+    def _find_ticket(self, turn: Turn, signs: Signs) -> Signs:
+        """Somebody who waits for several answers can mean any of them. If nobody can tell which one, we ask, but never twice in a row."""
+        matters, needs_a_person = open_matters(self.record, self.earlier), signs.found & RULE_FOR.keys()
+        if len(matters) < 2 or self.owed or not (self.put_off or signs.found & WAITS and not needs_a_person):
+            return signs
+        try:
+            about = which_ticket(turn.topic, turn.before, matters, self.llm)
+        except RuntimeError as problem:
+            log.warning("%s: nobody has looked which ticket is meant. %s", self._place(), problem)
+            about = UNCLEAR if self.put_off else OTHER
+        if about == OTHER and not (self.put_off and needs_a_person):
+            return signs
+        if about == UNCLEAR and not self.put_off:
+            log.info("%s: it is unclear which ticket is meant: %s.", self._place(), ", ".join(matters))
+            turn.asks_which, turn.put_off = ask_which_one(matters), signs.found
+            return replace(signs, ticket="")
+        newest = signs.ticket if signs.ticket in matters else [*matters][-1]
+        return replace(signs, found=signs.found | self.put_off, ticket=about if about in matters else newest)
 
     def _add_articles(self, turn: Turn) -> None:
         """What the model gets for the message: the briefing or what has changed, the articles, and the message itself."""
@@ -246,10 +280,13 @@ class Conversation:
         """The ticket is open before the model says a word."""
         self._hand_over(turn, handover)
         if turn.ticket:
-            turn.news.append(for_the_model(handover, turn.ticket))
-            turn.messages.append({"role": "user", "content": turn.news[-1]})
+            self._tell_model(turn, for_the_model(handover, turn.ticket))
             turn.told = True
             self._keep_so_far(turn)
+
+    def _tell_model(self, turn: Turn, line: str) -> None:
+        turn.news.append(line)
+        turn.messages.append({"role": "user", "content": line})
 
     def _draft(self, turn: Turn) -> str:
         """What the model wants to say. Nothing, if the customer has to get our own words."""
@@ -351,17 +388,26 @@ class Conversation:
         return found
 
     def _use_tools(self, turn: Turn, content: list) -> None:
-        """Run the tools that the model asked for, and add the results to the conversation."""
-        results = []
+        """Run the tools that the model asked for, and add the results to the conversation. Our app may have something to say about them."""
+        results, lines, knows_taken = [], [], turn.knows_taken  # what it asks for twice in one go, it has not read yet
         for block in content:
             if block.type == "tool_use":
-                if block.name == "create_ticket" and turn.ticket:
-                    output, failed = json.dumps(turn.ticket), False  # the model gets the one that is there already
-                    self._trace_call(block.name, block.input, turn.ticket, "not run")
+                there = turn.ticket or (None if knows_taken else turn.taken)
+                if block.name == "create_ticket" and there:
+                    output, failed = json.dumps(there), False  # the model gets the one that is there already
+                    self._trace_call(block.name, block.input, there, "not run")
+                    if not turn.ticket:
+                        turn.knows_taken = True
+                        lines.append(is_there_already(newest_for(there["ticket_id"], self.record, self.earlier), self.clock()))
                 else:
                     call = self._call(turn, block.name, block.input)
                     output, failed = call.output, call.failed
+                    if call.name == "lookup_order" and json.loads(output).get("error") == "unavailable":
+                        lines.append(f"{LOOKUP_FAILED} {IS_PASSED_ON if turn.ticket or turn.taken else PASS_IT_ON}")
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": output, "is_error": failed})
+        lines = [line for line in dict.fromkeys(lines) if line not in turn.news]  # a second try fails in the same way
+        turn.news += lines
+        results += [{"type": "text", "text": line} for line in lines]
         turn.messages += [{"role": "assistant", "content": content}, {"role": "user", "content": results}]
         turn.told = bool(turn.ticket)
 
@@ -372,8 +418,8 @@ class Conversation:
         self._trace_call(call.name, call.input, output, "failed" if call.failed else "ok")
         result = {} if call.failed else output
         if "ticket_id" in result:
-            turn.ticket = result
-            self.record.tickets.append(Ticket(result["ticket_id"], result["priority"], self.clock()))
+            older, turn.ticket, turn.taken = turn.taken, result, None  # the older one was not enough
+            self.record.tickets.append(Ticket(result["ticket_id"], result["priority"], self.clock(), follows=older["ticket_id"] if older else ""))
             if result["priority"] in ("high", "urgent") and not turn.handover:  # nothing that stays with the agent gets one of these
                 self._mark(turn, NOTICED)
         if "status" in result:
@@ -411,7 +457,8 @@ class Conversation:
 
     def _mark(self, turn: Turn, reason: str, follows: str = "") -> None:
         turn.handover = reason
-        ticket = self.record.tickets[-1] = replace(self.record.tickets[-1], reason=reason, follows=follows)
+        ticket = self.record.tickets[-1]
+        ticket = self.record.tickets[-1] = replace(ticket, reason=reason, follows=follows or ticket.follows)
         self.record.escalated = True
         self.trace.add("escalation", status="ok", reason=reason, priority=ticket.priority, ticket=ticket.id)
 
@@ -530,6 +577,7 @@ class Conversation:
         self.articles |= titles(turn.hits)
         self.last_question = turn.topic
         self.unhappy = self.unhappy or turn.unhappy
+        self.put_off = set() if turn.ticket else turn.put_off
 
 
 def newest_answered(talks: list[Record], number: int) -> list[Record]:

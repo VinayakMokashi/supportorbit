@@ -172,7 +172,7 @@ def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, u
             return ticket if ticket.reason and not ticket.closed else None
         return here[-1] if "P-18" in ids else None
     taken = taken_care_of(signs, record, earlier, now)
-    if taken and not any(more_serious(HANDOVER[id].priority, taken.priority) for id in ids - told(taken, record, earlier, now)):
+    if taken and taken.reason and not any(more_serious(HANDOVER[id].priority, taken.priority) for id in ids - told(taken, record, earlier, now)):
         return taken  # one ticket is enough (rule P-27)
     handover = together(Handover([HANDOVER[id] for id in sorted(ids)], ticket.id if ticket else ""))
     if signs.new and "P-16" not in ids:  # it is about something else, so the older ticket keeps its place
@@ -181,9 +181,9 @@ def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, u
 
 
 def taken_care_of(signs: Signs, record: Record, earlier: list[Record], now: datetime) -> Ticket | None:
-    """The ticket with which a person has all of this already, if their time to reply has not passed."""
+    """The ticket with which a person has all of this already, if their time to reply has not passed. The agent may have opened it by itself."""
     ticket = newest_for(signs.ticket, record, earlier)
-    if signs.new or not ticket or not ticket.reason or not still_in_time(ticket, now):
+    if signs.new or not ticket or not still_in_time(ticket, now):
         return None
     # A payment, a lawyer and a break-in are too serious to rely on what the model says about the ticket. So nobody may have been told
     # of them yet. But if the ticket names none of our rules, we cannot tell what it is about.

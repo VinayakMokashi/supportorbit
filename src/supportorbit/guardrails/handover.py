@@ -3,10 +3,10 @@
 import re
 from datetime import datetime
 
-from supportorbit.briefing import day_of, subject
+from supportorbit.briefing import NO_CHANGES, day_of, promise, subject
 from supportorbit.guardrails.output_check import times
 from supportorbit.guardrails.rules import MOST_SERIOUS_FIRST, Handover
-from supportorbit.memory import Message, Person, Record
+from supportorbit.memory import Message, Person, Record, Ticket
 from supportorbit.tools import LONGEST_SUMMARY, REPLY_WITHIN
 
 HOURS = "Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
@@ -77,6 +77,17 @@ def for_the_model(handover: Handover, ticket: dict) -> str:
         f"person takes over: give the number {ticket['ticket_id']}, and say that a person replies within "
         f"{ticket['reply_within']}. Nobody has checked yet what the customer reports, so do not write as if it were certain. "
         "Be sorry for the trouble, and not for what they say has happened."
+    )
+
+
+def is_there_already(ticket: Ticket, now: datetime) -> str:
+    """For the model, if it wants to open a ticket for a matter that has one. We cannot be sure of that, so it can insist."""
+    return (
+        f"From our app, not from the customer: we have not opened this ticket, because the matter has one already. {promise(ticket, now)} "
+        f"{NO_CHANGES} So compare the message with what the customer told us before. If there is a new fact in it that helps our team, or "
+        f"if it is about something else after all, use the ticket tool once more now, and name {ticket.id} in the summary. Otherwise "
+        "nobody on our team gets to read it. If they only report the same problem again, or ask for a ticket, that is no reason for a "
+        f"second one: give them the number {ticket.id} and its time, and do not say that you have passed anything on."
     )
 
 

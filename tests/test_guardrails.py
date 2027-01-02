@@ -119,6 +119,31 @@ def test_a_bad_answer_for_everybody_never_gets_out_either(desk, from_the_cache, 
     assert desk.cache.get(*place) is None, "and nobody else gets it"
 
 
+@pytest.mark.parametrize(
+    ("finds", "means", "answers"),
+    [
+        pytest.param({}, [], [wants("lookup_order"), reply(BAD)], id="the lookup fails"),
+        pytest.param({"ticket": "T-1012"}, [], [wants("create_ticket"), reply(BAD)], id="there is a ticket already"),
+        pytest.param({"signs": ["still_broken"]}, ["unclear"], [reply(f"{BAD} Which one do you mean?")], id="which ticket is unclear"),
+    ],
+)
+@WRITERS
+def test_a_bad_answer_never_gets_out_in_an_edge_case_either(desk, finds, means, answers, address):
+    """Each of them begins with two open tickets. Then something happens for which our app has words of its own for the model."""
+    talk = desk.open("email" if "@" in address else "chat", address)
+    for number in (1011, 1012):
+        desk.tools.answers["create_ticket"] = TICKET | {"ticket_id": f"T-{number}"}
+        desk.says(wants("create_ticket"), reply(f"It is T-{number}. A person replies within 2 working days."))
+        talk.reply(f"Problem {number}.")
+        desk.clock.now += timedelta(minutes=1)
+    desk.tools.answers |= {"lookup_order": AWAY, "create_ticket": TICKET | {"ticket_id": "T-1013"}}
+    desk.model.signs, desk.model.which = [finds], [*means]
+    desk.says(*answers)
+    answer = talk.reply("What about it?")
+    assert answer.text == in_our_words(TICKET | {"ticket_id": "T-1012" if finds.get("ticket") else "T-1013"})
+    assert answer.stopped and answer.news[-1].startswith("From our app") and talk.record.messages[-1].text == answer.text
+
+
 def test_the_log_says_what_was_wrong_with_an_answer(desk, caplog):
     desk.says(reply(BAD))
     desk.open("chat", "tom").reply("What about my money?")
@@ -463,7 +488,8 @@ def test_a_reply_says_which_ticket_is_enough_only_if_somebody_is_needed_and_nobo
     desk.tools.answers["create_ticket"] = HIGH
     pushes, asks = {"signs": ["refund"], "ticket": "T-1011"}, {"signs": ["news"], "ticket": "T-1011"}
     desk.model.signs = [{"signs": ["refund"]}, pushes, asks, pushes, pushes]
-    desk.says(*[reply("Ticket T-1011, within 1 working day.")] * 3, wants("create_ticket"), reply("I have told them: T-1012, within 1 working day."))
+    opens = [wants("create_ticket")] * 2  # at the first try, our app says that there is one
+    desk.says(*[reply("Ticket T-1011, within 1 working day.")] * 3, *opens, reply("I have told them: T-1012, within 1 working day."))
     chat = desk.open("chat", "tom")
     got = [chat.reply(text) for text in ("I want my money back.", "Oh, come on.", "Any news?")]
     assert [(answer.ticket, answer.already) for answer in got] == [("T-1011", ""), ("", "T-1011"), ("", "")]

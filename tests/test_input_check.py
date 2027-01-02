@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 from supportorbit.config import ROOT
-from supportorbit.guardrails.input_check import RULE_FOR, SHAPE, SIGNS, Signs, by_pattern, decide, is_unhappy, look_for_signs
+from supportorbit.guardrails.input_check import RULE_FOR, SHAPE, SIGNS, Signs, by_pattern, decide, is_unhappy, look_for_signs, taken_care_of
 from supportorbit.guardrails.rules import HANDOVER, Handover, together
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Record, Ticket
@@ -320,6 +320,18 @@ def test_one_ticket_is_enough_for_one_matter():
     assert decided("request", here=[taken]) == ("P-19", "normal", ""), "this is something else"
     late = ticket("high", days_ago=3, reason="P-12 Billing dispute")
     assert decided("refund", ticket="T-1011", before=[late]) == ("P-12", "high", "T-1011"), "nobody has kept the promise of that one"
+
+
+def test_a_ticket_that_the_agent_opened_by_itself_covers_the_matter_but_is_no_handover():
+    """A person replies to that one, too. So there is no second ticket for the same report. But whoever asks for a person gets one."""
+    talk = Record("V-01", "C-101", "chat", "test", START, [], [ticket()])
+    assert taken_care_of(Signs(ticket="T-1011"), talk, [], START) == talk.tickets[0]
+    assert decided("person", ticket="T-1011", here=[ticket()]) == ("P-18", "normal", "T-1011")
+    assert decided("payment", ticket="T-1011", here=[ticket()]) == ("P-12", "high", "T-1011")
+    assert taken_care_of(Signs(), talk, [], START) is None, "another matter"
+    assert taken_care_of(Signs({"request"}, "T-1011", new={"request"}), talk, [], START) is None, "something new as well"
+    late = Record("V-01", "C-101", "chat", "test", START, [], [ticket(days_ago=10)])
+    assert taken_care_of(Signs(ticket="T-1011"), late, [], START) is None, "nobody has replied in time"
 
 
 def test_who_is_unhappy_about_something_else_has_nobody_for_that():

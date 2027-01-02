@@ -86,7 +86,7 @@ def verdict(met: bool, why="Because."):
 class FakeClient:
     """Plays back prepared answers in order and remembers every request it got.
 
-    The two checks get their answers from elsewhere. The input check finds nothing, unless `signs` holds something else for
+    The checks get their answers from elsewhere. The input check finds nothing, unless `signs` holds something else for
     the next message. If it looks at the same message again, it finds the same, unless `more_looks` holds something else.
     The output check finds nothing, unless `mistakes` holds something else for the next reply.
     """
@@ -98,7 +98,8 @@ class FakeClient:
         self.more_looks: list[dict | Exception] = []
         self.last_look: tuple[list, dict] = ([], {})  # what the input check has read, and what it found
         self.mistakes: list[list | Exception] = []
-        self.checks: list[dict] = []  # the requests of both checks
+        self.which: list[str | Exception] = []  # the ticket that is meant, if the customer has several open ones
+        self.checks: list[dict] = []  # the requests of both checks, and the question which ticket is meant
         self.messages = self
 
     def create(self, **request):
@@ -112,6 +113,10 @@ class FakeClient:
                 answer = self.signs.pop(0) if self.signs else {}
             self.last_look = (copy.deepcopy(request["messages"]), answer)
             answer = reply(json.dumps(NO_SIGNS | answer)) if isinstance(answer, dict) else answer
+        elif "about" in form:
+            self.checks.append(copy.deepcopy(request))
+            answer = self.which.pop(0) if self.which else "other"
+            answer = reply(json.dumps({"about": answer})) if isinstance(answer, str) else answer
         elif "mistakes" in form:
             self.checks.append(copy.deepcopy(request))
             answer = self.mistakes.pop(0) if self.mistakes else []

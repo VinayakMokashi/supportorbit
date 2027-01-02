@@ -16,6 +16,10 @@ def input_check_prompt() -> str:
     return read("input_check.md")
 
 
+def which_ticket_prompt() -> str:
+    return read("which_ticket.md")
+
+
 def output_check_prompt() -> str:
     return read("output_check.md")
 
