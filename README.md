@@ -128,9 +128,9 @@ These tests call the real model. They need an API key and cost about four cents.
 uv run python -m evals.run E01 E02 E03 E04 E05 E06
 ```
 
-This plays [eval cases](evals/README.md) with the real agent, each of them three times, and scores them. Most of it is checked by code: whether there is a ticket, which tools ran, what the reply has to say. Where somebody has to judge, such as whether a reply shows empathy, a second and stronger model does that. The report goes into a new folder below `var/evals/`, with every case, the score, the times and the costs.
+This plays [eval cases](evals/README.md) with the real agent, each of them twice, and scores them. Most of it is checked by code: whether there is a ticket, which tools ran, what the reply has to say. Where somebody has to judge, such as whether a reply shows empathy, a second and stronger model does that. The report goes into a new folder below `var/evals/`, with every case, the score, the times and the costs.
 
-These six are the sample queries of the project. They need an API key, cost about five cents and take two to three minutes. [This is what came out](docs/evidence/25-eval-harness/smoke-run.md). Without any names, the command plays all the cases, which costs about 60 cents.
+These six are the sample queries of the project. They need an API key, cost about four cents and take two to three minutes. [This is what came out](docs/evidence/25-eval-harness/smoke-run.md). Without any names, the command plays all the cases, which costs about 50 cents.
 
 ```
 uv run python -m evals.check_scoring

@@ -1,6 +1,7 @@
 """A run can be stopped, go on, grow and be scored again. Here nothing is really played, and nothing costs money."""
 
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -130,6 +131,11 @@ def test_the_story_is_what_the_customer_does_and_not_what_we_check(other, same):
     assert (story_of(other) == story_of(case())) is same
 
 
+def test_the_plays_that_we_have_can_still_be_scored():
+    """Each of them is kept with the mark of its story. If all marks changed, every play would have to be paid for once more."""
+    assert story_of(case()) == "a61ee9575fb69eda66bbd633c2854b880c0ed09ec08fecaea359c2d694e669d6"
+
+
 @pytest.mark.parametrize("what", ["our code", "the help articles", "the made-up data"])
 def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, monkeypatch, tmp_path, capsys, what):
     """Otherwise the report would mix two agents. What is there can still be scored again."""
@@ -145,13 +151,14 @@ def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, monkeypatch,
     assert "Plays without a result: 3." in (start.folder / "report.md").read_text(encoding="utf-8")
 
 
-def test_the_report_says_if_the_cases_are_a_frozen_version(start, monkeypatch):
+def test_a_run_says_if_its_cases_are_a_frozen_version(start, monkeypatch):
     monkeypatch.setattr(versions, "versions", lambda: {7: {"E01": versions.mark(KIND)}})
-    said = []
-    for cases in ([KIND], [KIND, BRIEF]):
+    found = []
+    for cases in ([KIND], [KIND, BRIEF], [KIND]):  # the last start names only one of them, but the run still has both
         start(*cases)
-        said.append("version 7 of the eval set" in (start.folder / "report.md").read_text(encoding="utf-8"))
-    assert said == [True, False]
+        about, words = (json.loads((start.folder / "run.json").read_text(encoding="utf-8")), (start.folder / "report.md").read_text(encoding="utf-8"))
+        found.append((about["version"], re.findall("The cases: .*", words)))
+    assert found == [(7, ["The cases: version 7 of the eval set."]), (None, []), (None, [])]
 
 
 def test_an_old_play_is_judged_with_the_articles_of_its_own_day(start, grader, monkeypatch):
@@ -220,6 +227,7 @@ def test_it_does_what_the_words_say(command, tmp_path):
 def test_a_frozen_version_stands_for_its_cases(command, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(module, "versions", lambda: {1: {"E01": "a", "E02": "b"}})
     assert command("--version", "1", "--folder", str(tmp_path / "baseline"))[1:3] == (["E01", "E02"], 2)
+    assert command("E07", "--version", "1")[1] == ["E07", "E01", "E02"]
     with pytest.raises(SystemExit):
         command("--version", "2")
     assert "invalid choice: 2" in capsys.readouterr().err

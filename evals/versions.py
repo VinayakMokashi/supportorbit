@@ -32,6 +32,10 @@ def version_of(cases: list[Case]) -> int | None:
     return next((number for number, frozen in versions().items() if frozen == marks), None)
 
 
-if __name__ == "__main__":
+def main() -> None:
     for case in load_cases():
         print(f'  {case.id}: "{mark(case)}"')  # without the quotation marks, YAML takes some of them for numbers
+
+
+if __name__ == "__main__":
+    main()
