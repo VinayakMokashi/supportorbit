@@ -39,6 +39,13 @@ def test_cost(model, tokens, dollars):
     assert cost_of(model, tokens) == pytest.approx(dollars)
 
 
+def test_many_calls_at_once_cost_half(log):
+    tokens = Tokens(10_000, 1_000, 10_000, 1_000)
+    assert cost_of(SONNET, tokens, in_batch=True) == pytest.approx(cost_of(SONNET, tokens) / 2)
+    assert log.record(purpose="grade", model=SONNET, tokens=tokens, milliseconds=0, in_batch=True) == pytest.approx(0.01675)
+    assert log.total() == pytest.approx(0.01675)
+
+
 def test_a_model_without_a_price_is_refused():
     with pytest.raises(ValueError, match="No price is known"):
         cost_of("some-new-model", Tokens(1, 1))
@@ -88,6 +95,13 @@ def test_at_the_limit_it_refuses(log, spent):
     booked(log, spent)
     with pytest.raises(BudgetExceeded):
         log.check(HAIKU)
+
+
+@pytest.mark.parametrize(("expected", "too_much"), [(0.49, False), (0.50, True), (3.00, True)])
+def test_what_many_calls_will_cost_counts_before_they_are_made(log, expected, too_much):
+    booked(log, 9.00)
+    with pytest.raises(BudgetExceeded, match="this would cost about") if too_much else pytest.warns(UserWarning):
+        log.check(SONNET, expected)
 
 
 def test_booking_moves_calls_into_the_ledger_and_keeps_the_total(log):

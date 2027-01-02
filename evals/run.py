@@ -17,14 +17,13 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from evals.grader import EFFORT, grade, questions
+from evals.grader import EFFORT, articles_now, grade, questions
 from evals.play import play_all
 from evals.report import report, row, summary
 from evals.schema import Case, load_cases
 from supportorbit.cache import fingerprint
 from supportorbit.config import AGENT_EFFORT, AGENT_MODEL, GRADER_MODEL, ROOT, VAR_DIR
 from supportorbit.faq import CODE
-from supportorbit.kb.articles import load_articles
 from supportorbit.kb.index import Index, IndexNotReady, open_index
 from supportorbit.llm import LLM
 
@@ -49,9 +48,9 @@ def run(folder: Path, cases: list[Case], times: int, index: Index, llm: LLM, now
 
     missing = [(case, time) for case, time in wanted if not is_done(read(file_of(case.id, time)), case)]
     if missing and about["made_of"] != made_of(index):
-        print(f"{len(missing)} plays are missing. They stay out, because the agent is not the same any more as when this run began.")
+        print(f"Missing plays: {len(missing)}. They stay out, because the agent is not the same any more as when this run began.")
     elif missing:
-        print(f"{len(missing)} plays to go, {at_once} at once.", flush=True)
+        print(f"Plays to go: {len(missing)}, {at_once} at once.", flush=True)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as databases:
             play_all(missing, index, lambda case: llm, Path(databases), save, at_once)
 
@@ -67,7 +66,7 @@ def run(folder: Path, cases: list[Case], times: int, index: Index, llm: LLM, now
 
 def begin(folder: Path, index: Index) -> dict:
     """The help articles are kept as they are now, because the grader has to read the same ones as the agent."""
-    write(folder / "articles.json", {article.id: f"{article.title}\n{article.text}" for article in load_articles()})
+    write(folder / "articles.json", articles_now())
     return {
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "agent": f"{AGENT_MODEL} with {AGENT_EFFORT} effort",

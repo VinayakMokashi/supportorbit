@@ -18,6 +18,7 @@ from evals.schema import Case
 from evals.score import Place, places
 from supportorbit.cache import fingerprint
 from supportorbit.config import GRADER_MODEL
+from supportorbit.kb.articles import load_articles
 from supportorbit.llm import LLM, CallFailed, Message, Unfinished, filled_in, form
 from supportorbit.prompts import in_words, part
 from supportorbit.spend import Tokens, cost_of
@@ -63,6 +64,10 @@ class Question:
     def id(self) -> str:
         """Changes with every word that the grader reads. So a question is asked again only if something in it is new."""
         return fingerprint(GRADER_MODEL, EFFORT, PROMPT, self.text)
+
+
+def articles_now() -> dict[str, str]:
+    return {article.id: f"{article.title}\n{article.text}" for article in load_articles()}
 
 
 def questions(case: Case, record: dict, articles: dict[str, str]) -> list[Question]:

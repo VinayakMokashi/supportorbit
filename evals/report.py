@@ -91,7 +91,7 @@ def at_the_top(run: dict, rows: list[dict]) -> list[str]:
         f"# Eval run of {in_words(started.date())}, {started:%H:%M} UTC",
         f"**{numbers['passed']} of {numbers['scored']} plays passed: {numbers['score']:.1%}.**{rounds}",
         f"{numbers['cases_always_passed']} of {numbers['cases']} cases passed every time. "
-        f"{numbers['errors'] or 'No'} plays had an error, which counts neither as passed nor as failed.",
+        f"{numbers['errors'] or 'None'} of the plays had an error, which counts neither as passed nor as failed.",
         f"Half of the {numbers['replies']} replies took {numbers['median_seconds']:.1f} seconds or less, and the slowest {numbers['longest_seconds']:.1f}. "
         f"In {numbers['stopped'] or 'none'} of the plays, our own check stopped what the model wanted to say, and the customer got our words instead.",
         f"The agent: {run['agent']}. The grader: {run['grader']}. The code: commit {run['commit']}.",

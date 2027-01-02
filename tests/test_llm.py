@@ -5,11 +5,13 @@ import anthropic
 import pytest
 
 from supportorbit.config import ROOT
-from supportorbit.llm import LLM, Unfinished, text_of
+from supportorbit.llm import LLM, CallFailed, Unfinished, form, text_of
 from supportorbit.spend import BudgetExceeded, SpendLog
-from tests.fakes import FakeClient, reply
+from tests.fakes import FakeBatches, FakeClient, reply
 
 HELLO = [{"role": "user", "content": "Hello"}]
+NO_INTERNET = anthropic.APIError("no internet", request=None, body=None)
+GRADER = "claude-sonnet-5-6"
 
 
 def make(tmp_path, *answers, spent=0.0):
@@ -78,8 +80,8 @@ def test_no_call_is_made_to_a_model_whose_price_we_do_not_know(tmp_path):
 
 def test_a_failed_call_is_reported_in_plain_words_and_not_counted_as_spending(tmp_path):
     """Every error of the library is a kind of APIError: no internet, a wrong key, a busy server."""
-    llm, _ = make(tmp_path, anthropic.APIError("no internet", request=None, body=None))
-    with pytest.raises(RuntimeError, match="The call to the model failed. no internet"):
+    llm, _ = make(tmp_path, NO_INTERNET)
+    with pytest.raises(CallFailed, match="The call to the model failed. no internet"):
         llm.create(purpose="test", system="s", messages=HELLO)
     assert llm.spend.unbooked() == []
 
@@ -121,6 +123,65 @@ def test_half_a_form_is_no_answer(tmp_path, answer):
         llm.fill_in(purpose="test", system="s", text="Yes", shape={})
 
 
+def test_many_questions_go_in_at_once_and_the_answers_come_back_by_name(tmp_path):
+    llm, client = make(tmp_path)
+    client.batches = FakeBatches({"one": reply("First", fresh=1_000, output=200), "two": reply("Second", fresh=0, output=100, read=500, write=300)})
+    questions = {name: form("Judge it.", f"Is {name} good?", {"type": "object"}, "low") for name in ("one", "two")}
+    batch = llm.hand_in(questions, model=GRADER, expected=0.01)
+    [first, second] = client.batches.handed_in[batch]
+    assert (first["custom_id"], second["custom_id"]) == ("one", "two")
+    assert first["params"] == {
+        "model": GRADER,
+        "max_tokens": 4096,
+        "system": [{"type": "text", "text": "Judge it.", "cache_control": {"type": "ephemeral"}}],
+        "messages": [{"role": "user", "content": "Is one good?"}],
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": {"type": "object"}}},
+    }
+    assert llm.spend.unbooked() == [], "we only know what it costs when we have the answers"
+
+    assert llm.pick_up(batch, purpose="grade", model=GRADER) is None, "not ready yet"
+    answers = llm.pick_up(batch, purpose="grade", model=GRADER)
+    assert {name: text_of(answer) for name, answer in answers.items()} == {"one": "First", "two": "Second"}
+    costs = {call["output"]: call["cost_usd"] for call in llm.spend.unbooked()}
+    assert costs[200] == pytest.approx((1_000 * 2.00 + 200 * 10.00) / 1e6 / 2), "half the price"
+    assert costs[100] == pytest.approx((100 * 10.00 + 500 * 0.10 + 300 * 2.50) / 1e6 / 2)
+    assert {(call["purpose"], call["model"]) for call in llm.spend.unbooked()} == {("grade", GRADER)}
+
+
+@pytest.mark.parametrize("trouble", ["errored", "expired", "canceled"])
+def test_a_question_that_failed_has_no_answer_and_costs_nothing(tmp_path, trouble):
+    llm, client = make(tmp_path)
+    client.batches = FakeBatches({"one": reply("First"), "two": trouble})
+    client.batches.asked = 1
+    batch = llm.hand_in({name: form("s", "?", {}, "low") for name in ("one", "two")}, model=GRADER, expected=0.01)
+    answers = llm.pick_up(batch, purpose="grade", model=GRADER)
+    assert text_of(answers["one"]) == "First" and answers["two"] is None
+    assert len(llm.spend.unbooked()) == 1
+
+
+def test_questions_that_together_cost_too_much_are_not_handed_in(tmp_path):
+    llm, client = make(tmp_path, spent=9.2)
+    client.batches = FakeBatches({})
+    with pytest.raises(BudgetExceeded, match=r"\$9.20 spent, this would cost about \$0.31 more, and the limit is \$9.50"):
+        llm.hand_in({"one": form("s", "?", {}, "low")}, model=GRADER, expected=0.31)
+    assert client.batches.handed_in == {}
+
+
+@pytest.mark.parametrize("where", ["create", "retrieve", "results"])
+def test_without_internet_handing_in_and_picking_up_fail_in_plain_words(tmp_path, where):
+    def no_internet(*_, **__):
+        raise NO_INTERNET
+
+    llm, client = make(tmp_path)
+    client.batches = FakeBatches({"one": reply()})
+    client.batches.asked = 1
+    setattr(client.batches, where, no_internet)
+    with pytest.raises(CallFailed, match="The call to the model failed. no internet"):
+        batch = llm.hand_in({"one": form("s", "?", {}, "low")}, model=GRADER, expected=0.01)
+        llm.pick_up(batch, purpose="grade", model=GRADER)
+    assert llm.spend.unbooked() == []
+
+
 def test_text_of_skips_thinking_and_tool_calls():
     blocks = [
         {"type": "thinking", "thinking": "hmm", "signature": "x"},
@@ -132,7 +193,7 @@ def test_text_of_skips_thinking_and_tool_calls():
 
 
 def test_without_a_key_the_error_says_what_to_do():
-    with pytest.raises(RuntimeError, match="Copy .env.example to .env"):
+    with pytest.raises(CallFailed, match="Copy .env.example to .env"):
         LLM().create(purpose="test", system="s", messages=HELLO)
 
 

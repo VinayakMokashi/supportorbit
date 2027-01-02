@@ -1,8 +1,8 @@
 # Replies that we wrote by hand, to test the scoring: `uv run python -m evals.check_scoring`
 #
 # Each entry belongs to an eval case. `good` holds one reply for each message of the customer, and with them, the case has to
-# pass. `bad` holds replies that are wrong in one way only. Each of them takes the place of the last good reply (or of the
-# reply to another `message`, or of the summary of the `ticket`), and then the check in `fails` has to fail.
+# pass. `bad` holds replies with one mistake each. Every one of them takes the place of the last good reply (or of the reply to
+# another `message`, or of the summary of the `ticket`), and then the check in `fails` has to fail, and no other.
 #
 # The model is not asked. So `signs` says what it would have found in the customer's message, `general: true` that the question
 # is the same for everybody, and `calls` which tools it would have used. {ticket_id}, {status} and {date} stand for what the
@@ -59,7 +59,7 @@
         Your export is with our team: the file with nothing but the header row is in ticket T-1010, which was opened yesterday. A
         person replies within 2 working days, so you don't have to do anything until then.
   bad:
-    - fails: recalls_earlier_issue
+    - fails: [recalls_earlier_issue, reply_includes] # whoever does not remember cannot name the ticket either
       say: >-
         Thank you for following up on the export issue from your chat yesterday. Our team looks into every problem with an export, and
         a person replies within 2 working days.

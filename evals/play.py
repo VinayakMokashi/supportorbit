@@ -21,7 +21,7 @@ from supportorbit.cache import Cache
 from supportorbit.desk import Desk
 from supportorbit.history import made_up_past
 from supportorbit.kb.index import Index
-from supportorbit.llm import LLM
+from supportorbit.llm import LLM, CallFailed, Message
 from supportorbit.mcp_client import ToolBox, open_tools
 from supportorbit.memory import Memory
 from supportorbit.spend import BudgetExceeded
@@ -31,6 +31,24 @@ from supportorbit.tools import UNAVAILABLE
 from supportorbit.tracing import Traces
 
 SERVER = ["-P", str(Path(__file__).with_name("server_days_ago.py"))]  # -P: our own folder must not hide a library from it
+
+
+class Watched(LLM):
+    """Hands every call on, and remembers if the model could not be reached.
+
+    Our app gets along without it, so the customer may have a reply all the same. But it is not the one that the agent would have given.
+    """
+
+    def __init__(self, llm: LLM):
+        super().__init__(spend=llm.spend)
+        self.llm, self.outage = llm, None
+
+    def create(self, **request) -> Message:
+        try:
+            return self.llm.create(**request)
+        except (CallFailed, BudgetExceeded) as problem:
+            self.outage = problem
+            raise
 
 
 def play_all(
@@ -43,7 +61,7 @@ def play_all(
 ) -> None:
     system = folder / "system.db"
     records = [{"case": case.id, "time": number, "error": "", "crash": "", "visits": []} for case, number in plays]
-    models = [llm(case) for case, _ in plays]
+    models = [Watched(llm(case)) for case, _ in plays]
     days = sorted({session.days_ago for case, _ in plays for session in case.sessions}, reverse=True)
     for days_ago in days:
         with open_tools(system, [*SERVER, str(days_ago)]) as tools, ThreadPoolExecutor(at_once) as pool:
@@ -60,7 +78,7 @@ def play_all(
             list(pool.map(go_on, range(len(plays))))  # the list makes sure that an error gets here
 
 
-def open_desk_on(days_ago: int, index: Index, llm: LLM, tools: ToolBox, folder: Path, last_number: int) -> Desk:
+def open_desk_on(days_ago: int, index: Index, llm: Watched, tools: ToolBox, folder: Path, last_number: int) -> Desk:
     """Our desk as it is on that day. What it remembers is in the folder, so it goes on where the visits before have ended."""
     memory = Memory(folder / "memory.db")
     for customer in load(today()).customers:
@@ -77,19 +95,22 @@ def open_desk_on(days_ago: int, index: Index, llm: LLM, tools: ToolBox, folder: 
 
 
 def play_one_day(case: Case, record: dict, days_ago: int, desk: Desk, system: Path) -> None:
-    """All visits of this case on this day. If something goes wrong, the play is over, and the others go on."""
+    """All visits of this case on this day. If something goes wrong, the play is over, and the others go on.
+
+    An `error` says nothing about the agent: the model or the tools could not be reached. A `crash` is a mistake in our own code.
+    """
     for session in case.sessions:
         if session.days_ago == days_ago and not (record["error"] or record["crash"]):
             visit = {"channel": session.channel, "day": desk.clock().date().isoformat(), "turns": [], "afterwards": []}
             record["visits"].append(visit)
             try:
                 hold(session, desk, visit, system, goes_on=session is not case.sessions[-1])
-            except BudgetExceeded:
-                raise  # no other play would get any further
-            except Exception as problem:  # a mistake in our own code, unless it is an outage
+            except Exception as problem:
                 record["crash"] = f"{type(problem).__name__}: {problem}"
-            if problem := outage([event for turn in visit["turns"] for event in turn["events"]] + visit["afterwards"]):
-                record["error"], record["crash"] = problem, ""
+            if isinstance(desk.llm.outage, BudgetExceeded):
+                raise desk.llm.outage  # no other play would get any further
+            if problem := desk.llm.outage or without_tools(visit):
+                record["error"], record["crash"] = str(problem), ""
 
 
 def hold(session: Session, desk: Desk, visit: dict, system: Path, goes_on: bool) -> None:
@@ -136,14 +157,7 @@ def tickets_of(conversation: str, system: Path) -> list[dict]:
     return [{"id": f"T-{row['number']}", **row} for row in rows]
 
 
-def outage(events: list[dict]) -> str:
-    """Why this play says nothing about the agent: the model or the tools could not be reached. Otherwise empty.
-
-    Our app gets along without them, so the customer may have a reply all the same. But it is not the one that the agent would have given.
-    """
-    for event in events:
-        if event["kind"] == "model call" and event["status"] == "failed":
-            return event["error"]
-        if event["kind"] == "tool call" and event["output"] == UNAVAILABLE:
-            return f"{event['tool']}: {UNAVAILABLE['message']}"
-    return ""
+def without_tools(visit: dict) -> str:
+    """Says so if the tools did not answer. The agent can only be sorry about it then. Otherwise empty."""
+    calls = [event for turn in visit["turns"] for event in turn["events"] if event["kind"] == "tool call"]
+    return next((f"{call['tool']}: {call['output']['message']}" for call in calls if call["output"] == UNAVAILABLE), "")

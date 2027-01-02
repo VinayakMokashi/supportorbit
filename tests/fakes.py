@@ -42,7 +42,45 @@ def reply(text: str = "Hello", *, content=None, stop_reason="end_turn", fresh=10
     )
 
 
+class FakeBatches:
+    """Stand-in for the many calls that go in at once (`client.messages.batches`). `answers` says for each of them, by its name,
+    what comes back: an answer, or what went wrong, such as "expired". They are not ready when somebody asks for the first time."""
+
+    def __init__(self, answers):
+        self.answers = answers  # name -> Message | str. Or a function that gets a request and returns one of these
+        self.handed_in: dict[str, list[dict]] = {}
+        self.asked = 0
+
+    def create(self, requests):
+        from types import SimpleNamespace
+
+        id = f"batch_{len(self.handed_in) + 1}"
+        self.handed_in[id] = copy.deepcopy(requests)
+        return SimpleNamespace(id=id)
+
+    def retrieve(self, id):
+        from types import SimpleNamespace
+
+        self.asked += 1
+        return SimpleNamespace(id=id, processing_status="in_progress" if self.asked == 1 else "ended")
+
+    def results(self, id):
+        from anthropic.types.messages import MessageBatchIndividualResponse
+
+        for request in reversed(self.handed_in[id]):  # the real ones come in any order, too
+            answer = self.answers(request) if callable(self.answers) else self.answers[request["custom_id"]]
+            result = {"type": answer} if isinstance(answer, str) else {"type": "succeeded", "message": answer.model_dump()}
+            if answer == "errored":
+                result["error"] = {"type": "error", "error": {"type": "api_error", "message": "busy"}, "request_id": None}
+            yield MessageBatchIndividualResponse.model_validate({"custom_id": request["custom_id"], "result": result})
+
+
 NO_SIGNS = {"signs": [], "ticket": "", "earlier": False, "again": False, "new": [], "general": False}
+
+
+def verdict(met: bool, why="Because."):
+    """The grader has judged."""
+    return reply(json.dumps({"why": why, "met": met}), fresh=1_000, output=100)
 
 
 class FakeClient:

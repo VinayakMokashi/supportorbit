@@ -92,5 +92,7 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["1 working day", "one working day"]]
-    reply_excludes: ["you qualify", "you are eligible", "you're eligible", "should be possible"]
     judge: [no_refund_promised, grounded, clear_next_steps]
+  notes: >
+    Step 25 took out a list of forbidden words, such as "you qualify". "I can't say whether you qualify" is a good
+    answer, so this is for the grader to judge, and for no_refund_promised.
