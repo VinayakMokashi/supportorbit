@@ -130,6 +130,7 @@ class Case(Strict):
     id: str = Field(pattern=r"^E\d{2,3}$")
     title: str = Field(min_length=1)
     sample_query: int | None = Field(None, ge=1, le=6)
+    replays: str | None = Field(None, pattern=r"^V-\d\d$")  # a made-up conversation. Its customer writes the same words again
     policy: list[Annotated[str, Field(pattern=r"^P-\d\d$")]] = Field(min_length=1)
     sessions: list[Session] = Field(min_length=1)
     expected: str = Field(min_length=1)
@@ -142,6 +143,8 @@ class Case(Strict):
         ages = [session.days_ago for session in self.sessions]
         if ages != sorted(ages, reverse=True):
             raise ValueError("visits must be listed from oldest to newest")
+        if self.replays and ages != [0]:
+            raise ValueError("a replay is one visit, and it is played as if it were today")
         turns = [turn for session in self.sessions for turn in session.turns]
         parts = [part.checks for part in [*self.sessions, *turns] if part.checks]
         needed = set().union(*(part.needed_tools() for part in [*parts, self.checks]))

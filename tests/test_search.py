@@ -13,6 +13,7 @@ from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.kb.chunks import Chunk
 from supportorbit.kb.index import ADDED, Hit, Index, IndexNotReady, build_index, open_index, pieces_of, read_chunks
 from tests.fakes import fake_embedding
+from tests.played import all_checks
 
 
 # --- the search, with a fake model -------------------------------------------
@@ -249,7 +250,7 @@ def test_eval_cases_can_find_the_article_they_ask_for(index):
     checked = 0
     for case in load_cases():
         messages = [turn.say for session in case.sessions for turn in session.turns]
-        for wanted in case.checks.cites if isinstance(case.checks.cites, list) else []:
+        for wanted in [wanted for checks in all_checks(case) if isinstance(checks.cites, list) for wanted in checks.cites]:
             allowed = {wanted} if isinstance(wanted, str) else set(wanted)
             found = {hit.chunk.article for message in messages for hit in index.search(message)}
             assert allowed & found, f"{case.id} wants {wanted}, but the search finds {sorted(found)}"

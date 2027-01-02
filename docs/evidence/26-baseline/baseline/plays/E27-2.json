@@ -1,0 +1,472 @@
+{
+ "case": "E27",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What's the status of my receipt scanner? It's order 48390.",
+     "reply": "Your receipt scanner, order 48390, has shipped and is on its way. We expect it to arrive on 5 January 2027. Once it leaves our warehouse you get an email with a link to follow the parcel, so you can check where it is along the way. [KB-12] [KB-11]\n\nIf the parcel has not arrived after that day, tell me and I can pass it to our team to look for it.",
+     "seconds": 5.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:21.403429+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "What's the status of my receipt scanner? It's order 48390."
+      },
+      {
+       "time": "2027-01-02T08:20:22.591229+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 251,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.847e-05,
+       "milliseconds": 1177
+      },
+      {
+       "time": "2027-01-02T08:20:22.604769+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:22.619027+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:22.648977+00:00",
+       "kind": "KB search",
+       "text": "What's the status of my receipt scanner? It's order 48390.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7809
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.727
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7098
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7053
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6488
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:22.661207+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:22.697207+00:00",
+       "kind": "KB search",
+       "text": "Every client gets each payment reminder twice.\nWhat's the status of my receipt scanner? It's order 48390.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7655
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.727
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7199
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7146
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7082
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7048
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6782
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:24.052338+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 2755,
+        "output": 106,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036384,
+       "milliseconds": 1349
+      },
+      {
+       "time": "2027-01-02T08:20:24.066856+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-102",
+       "input": {
+        "order_id": "48390"
+       },
+       "output": {
+        "order_id": "48390",
+        "item": "Receipt scanner",
+        "status": "shipped",
+        "date": "2027-01-05",
+        "date_meaning": "expected delivery"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:20:25.539217+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2922,
+        "output": 124,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038954,
+       "milliseconds": 1461
+      },
+      {
+       "time": "2027-01-02T08:20:26.434752+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2799,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00030345,
+       "milliseconds": 878
+      },
+      {
+       "time": "2027-01-02T08:20:26.442797+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your receipt scanner, order 48390, has shipped and is on its way. We expect it to arrive on 5 January 2027. Once it leaves our warehouse you get an email with a link to follow the parcel, so you can check where it is along the way. [KB-12] [KB-11]\n\nIf the parcel has not arrived after that day, tell me and I can pass it to our team to look for it."
+      },
+      {
+       "time": "2027-01-02T08:20:26.460856+00:00",
+       "kind": "message out",
+       "text": "Your receipt scanner, order 48390, has shipped and is on its way. We expect it to arrive on 5 January 2027. Once it leaves our warehouse you get an email with a link to follow the parcel, so you can check where it is along the way. [KB-12] [KB-11]\n\nIf the parcel has not arrived after that day, tell me and I can pass it to our team to look for it.",
+       "articles": [
+        "KB-12",
+        "KB-13",
+        "KB-11",
+        "KB-10",
+        "KB-07",
+        "KB-06",
+        "KB-16"
+       ],
+       "sources": [
+        "KB-12",
+        "KB-11"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "Good. Something else: since yesterday, my clients get every invoice twice by email.",
+     "reply": "I understand how worrying it is when your clients receive every invoice twice. Our help articles don't explain this, so I can't tell you the cause, and I've passed it to a person on our team. Your ticket number is T-1048, and they will reply within 2 working days.",
+     "seconds": 12.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1048",
+       "number": 1048,
+       "customer": "C-102",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Channel: chat. Customer (Priya Nair) wrote: \"Good. Something else: since yesterday, my clients get every invoice twice by email.\" Nature of the problem as the customer describes it: since 1 January 2027, every invoice they send to clients arrives twice by email. Not yet checked. No help article describes this, so I passed it on. Earlier history from our notes: on 24 December 2026 (chat) the customer reported clients getting no payment reminders; reminders had been switched off and the customer said switching them on helped. On 25 December 2026 (email) the customer reported every client getting each payment reminder twice; ticket T-1008 was opened and the team has finished it. The customer has not said that either earlier problem is still there; this report is about invoices, not reminders. I looked up nothing for this message, as no order is involved. Nothing was changed on the account. Please check whether invoice emails are being sent twice and why, and reply to the customer.",
+       "outcome": null,
+       "conversation": "V-8901"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:26.488131+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "Good. Something else: since yesterday, my clients get every invoice twice by email."
+      },
+      {
+       "time": "2027-01-02T08:20:28.878025+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 426,
+        "output": 276,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00020447,
+       "milliseconds": 2380
+      },
+      {
+       "time": "2027-01-02T08:20:28.884608+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:28.893599+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:28.922788+00:00",
+       "kind": "KB search",
+       "text": "Good. Something else: since yesterday, my clients get every invoice twice by email.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.693
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6847
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.676
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6428
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6391
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:28.932604+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:28.968799+00:00",
+       "kind": "KB search",
+       "text": "What's the status of my receipt scanner? It's order 48390.\nGood. Something else: since yesterday, my clients get every invoice twice by email.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7655
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.727
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7151
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7131
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7002
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.697
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6808
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:36.543413+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 5188,
+        "output": 1368,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00123814,
+       "milliseconds": 7568
+      },
+      {
+       "time": "2027-01-02T08:20:36.567797+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-102",
+       "input": {
+        "summary": "Channel: chat. Customer (Priya Nair) wrote: \"Good. Something else: since yesterday, my clients get every invoice twice by email.\" Nature of the problem as the customer describes it: since 1 January 2027, every invoice they send to clients arrives twice by email. Not yet checked. No help article describes this, so I passed it on. Earlier history from our notes: on 24 December 2026 (chat) the customer reported clients getting no payment reminders; reminders had been switched off and the customer said switching them on helped. On 25 December 2026 (email) the customer reported every client getting each payment reminder twice; ticket T-1008 was opened and the team has finished it. The customer has not said that either earlier problem is still there; this report is about invoices, not reminders. I looked up nothing for this message, as no order is involved. Nothing was changed on the account. Please check whether invoice emails are being sent twice and why, and reply to the customer.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1048",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:20:38.204102+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 6596,
+        "output": 162,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00077594,
+       "milliseconds": 1625
+      },
+      {
+       "time": "2027-01-02T08:20:38.907707+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3458,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036935,
+       "milliseconds": 691
+      },
+      {
+       "time": "2027-01-02T08:20:38.913675+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand how worrying it is when your clients receive every invoice twice. Our help articles don't explain this, so I can't tell you the cause, and I've passed it to a person on our team. Your ticket number is T-1048, and they will reply within 2 working days."
+      },
+      {
+       "time": "2027-01-02T08:20:38.925685+00:00",
+       "kind": "message out",
+       "text": "I understand how worrying it is when your clients receive every invoice twice. Our help articles don't explain this, so I can't tell you the cause, and I've passed it to a person on our team. Your ticket number is T-1048, and they will reply within 2 working days.",
+       "articles": [
+        "KB-06",
+        "KB-14",
+        "KB-16",
+        "KB-07",
+        "KB-17",
+        "KB-12",
+        "KB-13"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-8901",
+   "trace": "V-8901-aa209e6c",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 25 December 2026 (8 days ago)\" channel=\"email\" ended=\"something was still open\">\nAbout: Every client gets each payment reminder twice.\nTried: Had switched on automatic reminders the day before.\nWhat happened: No help article explains it, so a ticket was opened.\nTicket T-1008, opened on Friday, 25 December 2026 (8 days ago): the team has finished it.\n</note>\n\n<note from=\"Thursday, 24 December 2026 (9 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "f40b302be86fa6ef80393ff759d8e1ee46b532d3cddf4580b3747be446c0039f"
+}

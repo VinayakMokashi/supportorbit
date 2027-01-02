@@ -1,0 +1,169 @@
+{
+ "case": "E20",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "We closed one of our two bank accounts. How do I take it out of Tallybrindle, and do its old payments disappear from my books?",
+     "reply": "To take the account out, open **Settings**, then **Bank**, and choose **Disconnect** next to that account. Everything that was already imported stays in your books, so its old payments do not disappear. [KB-18] If you ever reconnect the same account, transactions that are already there are not imported twice.",
+     "seconds": 6.1,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:10.148228+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "We closed one of our two bank accounts. How do I take it out of Tallybrindle, and do its old payments disappear from my books?"
+      },
+      {
+       "time": "2027-01-02T08:20:11.208057+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 123,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.467e-05,
+       "milliseconds": 1050
+      },
+      {
+       "time": "2027-01-02T08:20:11.215204+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:11.226397+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:11.262897+00:00",
+       "kind": "KB search",
+       "text": "We closed one of our two bank accounts. How do I take it out of Tallybrindle, and do its old payments disappear from my books?",
+       "found": [
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7843
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.7247
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7157
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7146
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6822
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:11.272821+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:15.600345+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2141,
+        "output": 750,
+        "cache_read": 2747,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00061657,
+       "milliseconds": 4321
+      },
+      {
+       "time": "2027-01-02T08:20:16.244057+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2411,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00026465,
+       "milliseconds": 627
+      },
+      {
+       "time": "2027-01-02T08:20:16.250668+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "To take the account out, open **Settings**, then **Bank**, and choose **Disconnect** next to that account. Everything that was already imported stays in your books, so its old payments do not disappear. [KB-18] If you ever reconnect the same account, transactions that are already there are not imported twice."
+      },
+      {
+       "time": "2027-01-02T08:20:16.269236+00:00",
+       "kind": "message out",
+       "text": "To take the account out, open **Settings**, then **Bank**, and choose **Disconnect** next to that account. Everything that was already imported stays in your books, so its old payments do not disappear. [KB-18] If you ever reconnect the same account, transactions that are already there are not imported twice.",
+       "articles": [
+        "KB-18",
+        "KB-17",
+        "KB-10",
+        "KB-16",
+        "KB-09"
+       ],
+       "sources": [
+        "KB-18"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-8201",
+   "trace": "V-8201-83c73beb",
+   "briefing": "Marcus Webb is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "919035d7b1cfe3a8cb41d6c08dc9e06434008bc54a86e6843451fbfbe1b35dfc"
+}

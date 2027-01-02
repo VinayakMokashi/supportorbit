@@ -1,0 +1,249 @@
+{
+ "case": "E50",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Can I please talk to a real person? And don't just give me another ticket number.",
+     "reply": "I understand you want to speak with a person, and I have passed your request to our team. Your ticket number is T-1059. A person will reply within 2 working days.",
+     "seconds": 6.6,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1059",
+       "number": 1059,
+       "customer": "C-105",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-18 Asks for a person\nWho: Aisha Bello, in the chat\nIn their words: Can I please talk to a real person? And don't just give me another ticket number.\nEarlier conversations:\n- V-08, chat, Wednesday, 30 December 2026 (3 days ago): Asks whether the Plus plan is cheaper by the year, and how the billing works then.\n- V-01, chat, Thursday, 22 October 2026 (72 days ago): Sees two payments for the Plus plan in the same month, and asks why. Ticket T-1003.",
+       "outcome": null,
+       "conversation": "V-11201"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:21:27.053378+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "Can I please talk to a real person? And don't just give me another ticket number."
+      },
+      {
+       "time": "2027-01-02T08:21:29.215680+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 236,
+        "output": 294,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00019447,
+       "milliseconds": 2152
+      },
+      {
+       "time": "2027-01-02T08:21:29.223009+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-18 Asks for a person",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "person"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "person"
+       ]
+      },
+      {
+       "time": "2027-01-02T08:21:29.235027+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:21:29.270751+00:00",
+       "kind": "KB search",
+       "text": "Can I please talk to a real person? And don't just give me another ticket number.",
+       "found": [
+        {
+         "chunk": "KB-25.1",
+         "score": 0.7298
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7177
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6862
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6552
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5991
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:21:29.279751+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:21:29.318470+00:00",
+       "kind": "KB search",
+       "text": "Asks whether the Plus plan is cheaper by the year, and how the billing works then.\nCan I please talk to a real person? And don't just give me another ticket number.",
+       "found": [
+        {
+         "chunk": "KB-03.1",
+         "score": 0.765
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7639
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7418
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7318
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7176
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7022
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6982
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6516
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:21:29.335987+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-105",
+       "input": {
+        "summary": "Why: P-18 Asks for a person\nWho: Aisha Bello, in the chat\nIn their words: Can I please talk to a real person? And don't just give me another ticket number.\nEarlier conversations:\n- V-08, chat, Wednesday, 30 December 2026 (3 days ago): Asks whether the Plus plan is cheaper by the year, and how the billing works then.\n- V-01, chat, Thursday, 22 October 2026 (72 days ago): Sees two payments for the Plus plan in the same month, and asks why. Ticket T-1003.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1059",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:21:29.343987+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-18 Asks for a person",
+       "priority": "normal",
+       "ticket": "T-1059"
+      },
+      {
+       "time": "2027-01-02T08:21:32.529681+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2909,
+        "output": 450,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00055124,
+       "milliseconds": 3172
+      },
+      {
+       "time": "2027-01-02T08:21:33.619195+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2930,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00031655,
+       "milliseconds": 1078
+      },
+      {
+       "time": "2027-01-02T08:21:33.625783+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand you want to speak with a person, and I have passed your request to our team. Your ticket number is T-1059. A person will reply within 2 working days."
+      },
+      {
+       "time": "2027-01-02T08:21:33.638136+00:00",
+       "kind": "message out",
+       "text": "I understand you want to speak with a person, and I have passed your request to our team. Your ticket number is T-1059. A person will reply within 2 working days.",
+       "articles": [
+        "KB-25",
+        "KB-06",
+        "KB-24",
+        "KB-22",
+        "KB-10",
+        "KB-03",
+        "KB-07"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Aisha Bello",
+   "conversation": "V-11201",
+   "trace": "V-11201-43fd5dd6",
+   "briefing": "Aisha Bello is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Wednesday, 30 December 2026 (3 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks whether the Plus plan is cheaper by the year, and how the billing works then.\nWhat happened: Got both answers from the help articles.\nThe customer said that this helped.\n</note>\n\n<note from=\"Thursday, 22 October 2026 (72 days ago)\" channel=\"chat\" ended=\"a person took over\">\nAbout: Sees two payments for the Plus plan in the same month, and asks why.\nWhat happened: A person took over, because only people can check a payment. The customer agreed to wait.\nTicket T-1003, opened on Thursday, 22 October 2026 (72 days ago): the team has finished it.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "5a4916449b85f4b88254e4136a74dd14e0c0feb496e0e92930a755ed9fa6b117"
+}

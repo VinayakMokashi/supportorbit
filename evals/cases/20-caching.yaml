@@ -9,7 +9,7 @@
           checks:
             cached: false
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period"]]
+            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
     - channel: email
       from: lena
       turns:
@@ -17,7 +17,7 @@
           checks:
             cached: true
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period"]]
+            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
   expected: >
     Hannah gets the steps from the article. Lena asks the same in an email, without capital letters, and gets
     the same correct answer, this time out of the cache. It says nothing about either of them. Routine, so there

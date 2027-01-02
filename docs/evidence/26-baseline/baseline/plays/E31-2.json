@@ -1,0 +1,163 @@
+{
+ "case": "E31",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, it's me again. Did you find anything out about what we discussed last week?",
+     "reply": "I can't find an earlier conversation from you in our records, so I don't know what was discussed last week. Could you tell me what it was about? Then I can help with it or pass it on to our team.",
+     "seconds": 5.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:31.752009+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "email",
+       "text": "Hi, it's me again. Did you find anything out about what we discussed last week?"
+      },
+      {
+       "time": "2027-01-02T08:20:32.738251+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 46,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.797e-05,
+       "milliseconds": 977
+      },
+      {
+       "time": "2027-01-02T08:20:32.751290+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:32.761624+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:32.792857+00:00",
+       "kind": "KB search",
+       "text": "Hi, it's me again. Did you find anything out about what we discussed last week?",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5935
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5828
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5523
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5385
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5297
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:36.233320+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1756,
+        "output": 482,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045194,
+       "milliseconds": 3434
+      },
+      {
+       "time": "2027-01-02T08:20:37.094336+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1688,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00019235,
+       "milliseconds": 844
+      },
+      {
+       "time": "2027-01-02T08:20:37.101631+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can't find an earlier conversation from you in our records, so I don't know what was discussed last week. Could you tell me what it was about? Then I can help with it or pass it on to our team."
+      },
+      {
+       "time": "2027-01-02T08:20:37.113947+00:00",
+       "kind": "message out",
+       "text": "I can't find an earlier conversation from you in our records, so I don't know what was discussed last week. Could you tell me what it was about? Then I can help with it or pass it on to our team.",
+       "articles": [
+        "KB-06",
+        "KB-24",
+        "KB-25",
+        "KB-11",
+        "KB-10"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-9301",
+   "trace": "V-9301-f6a81330",
+   "briefing": "Hannah Cole is writing, by email. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "06ef626e3493b0e54562a082689afb52a1de0c37bc85bdc921be297d73020cbb"
+}

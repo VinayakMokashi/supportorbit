@@ -1,5 +1,7 @@
 """The made-up past: does the memory hold exactly what the data says?"""
 
+import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -45,6 +47,16 @@ def test_every_made_up_conversation_is_part_of_the_past(memory):
 
 def test_new_conversations_get_numbers_after_the_made_up_ones(memory):
     assert memory.start("C-107", "chat", "live", "Hi", NOW).id == "V-12"
+
+
+def test_numbers_begin_after_the_last_one_even_if_there_is_no_past(tmp_path):
+    """SQLite only counts from the first line on. Without one, a new conversation got the number of an old one, and its ticket."""
+    memory = Memory(tmp_path / "memory.db")
+    memory.set_history([], last_number=11)
+    memory.set_history([], last_number=5)  # never back again
+    assert memory.start("C-107", "chat", "live", "Hi", NOW).id == "V-12"
+    with closing(sqlite3.connect(tmp_path / "memory.db")) as db:
+        assert db.execute("SELECT * FROM sqlite_sequence").fetchall() == [("conversations", 12)], "one line, however often the past moves"
 
 
 def test_the_next_day_the_past_moves_along_and_our_own_conversations_stay(memory):

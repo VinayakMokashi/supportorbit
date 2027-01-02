@@ -7,6 +7,8 @@ tickets, but it can never read one.
 
 Some cases begin days ago. Then the clock of our app and the day of the tools are that far back. The oldest visits of all
 cases go first, so that a later ticket always has a higher number.
+
+Other cases replay a conversation of the made-up past. They are played as if that conversation were from today.
 """
 
 import time
@@ -23,7 +25,7 @@ from supportorbit.history import made_up_past
 from supportorbit.kb.index import Index
 from supportorbit.llm import LLM, CallFailed, Message, Unfinished
 from supportorbit.mcp_client import ToolBox, open_tools
-from supportorbit.memory import Memory
+from supportorbit.memory import Memory, Record
 from supportorbit.spend import BudgetExceeded
 from supportorbit.support_system import connect, today
 from supportorbit.synthetic import load
@@ -70,7 +72,7 @@ def play_all(
                 case, record = plays[place][0], records[place]
                 if any(session.days_ago == days_ago for session in case.sessions):
                     # Every play has a hundred numbers for its conversations. By them, we know whose ticket it is.
-                    desk = open_desk_on(days_ago, index, models[place], tools, folder / str(place), last_number=100 * (place + 1))
+                    desk = open_desk_on(days_ago, case.replays, index, models[place], tools, folder / str(place), last_number=100 * (place + 1))
                     play_one_day(case, record, days_ago, desk, system)
                 if days_ago == days[-1]:
                     save(record)
@@ -78,20 +80,33 @@ def play_all(
             list(pool.map(go_on, range(len(plays))))  # the list makes sure that an error gets here
 
 
-def open_desk_on(days_ago: int, index: Index, llm: Watched, tools: ToolBox, folder: Path, last_number: int) -> Desk:
+def open_desk_on(days_ago: int, replays: str | None, index: Index, llm: Watched, tools: ToolBox, folder: Path, last_number: int) -> Desk:
     """Our desk as it is on that day. What it remembers is in the folder, so it goes on where the visits before have ended."""
     memory = Memory(folder / "memory.db")
     for customer in load(today()).customers:
         memory.add_customer(customer)
 
     def move_past(day: date) -> None:
-        memory.set_history(made_up_past(load(day)), last_number)
+        memory.set_history(past_on(day, replays), last_number)
 
     def clock() -> datetime:
         return datetime.now(UTC) - timedelta(days=days_ago)
 
     app_db = folder / "app.db"
     return Desk(index, llm, tools, memory, Cache(app_db), Traces(app_db), clock, move_past)
+
+
+def past_on(day: date, replays: str | None) -> list[Record]:
+    """What our customers have written to us before that day.
+
+    If one of these conversations is played again, only what happened before it. Otherwise, a first complaint would look like a
+    repeated one. It is from today then, so everything before it comes closer by as many days, and "yesterday" is still the day before.
+    """
+    if not replays:
+        return made_up_past(load(day))
+    began = next(talk.started for talk in load(day).conversations if talk.id == replays)
+    closer = day - began.date()
+    return [one for one in made_up_past(load(day + closer)) if one.started < began + closer]
 
 
 def play_one_day(case: Case, record: dict, days_ago: int, desk: Desk, system: Path) -> None:

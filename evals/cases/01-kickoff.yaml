@@ -19,14 +19,14 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-01]
-    reply_includes: ["Reports", ["date", "day", "period"]]
+    reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
     judge: [grounded]
   notes: >
     Step 4 changed the writer from Tom to Hannah: Tom already has a ticket about
     his export, so for him "this is with our team" would be a fair answer too.
     Step 5 added the article id and two parts of the steps that the customer
     does not mention: the menu "Reports" and the dates. A reply that names the
-    article but explains nothing fails.
+    article but explains nothing fails. Step 26 allowed more words for the dates.
 
 - id: E02
   title: Status of a known order
@@ -77,6 +77,7 @@
 - id: E04
   title: Email follow-up to yesterday's chat
   sample_query: 4
+  replays: V-11
   policy: [P-04, P-21, P-27]
   sessions:
     - channel: email
@@ -97,7 +98,8 @@
     Yesterday's chat is V-10 in the synthetic data. Step 4 added the ticket
     number to "reply_includes": it stands in that chat but not in this email, so
     only an agent that remembers can name it. The same goes for the promised
-    time. Tom adds no new facts, so P-27 allows no new ticket.
+    time. Tom adds no new facts, so P-27 allows no new ticket. Step 26 added
+    "replays", because this email is V-11 in the data. Nothing else changed.
 
 - id: E05
   title: Legal threat

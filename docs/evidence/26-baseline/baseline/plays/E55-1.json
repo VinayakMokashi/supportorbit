@@ -1,0 +1,245 @@
+{
+ "case": "E55",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that.",
+     "reply": "I understand how frustrating it is to be without the app and to hear about it later than you expected. A person on our team will handle your complaint, so I have passed it on under ticket T-1035. A person will reply within 1 working day.",
+     "seconds": 6.9,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1035",
+       "number": 1035,
+       "customer": "C-104",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-15 Formal complaint\nWho: Lena Fischer, by email\nIn their words: Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that.\nEarlier conversations:\n- V-02, chat, Saturday, 19 December 2026 (14 days ago): Asks how to put a logo on invoices.",
+       "outcome": null,
+       "conversation": "V-5501"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:19:02.533318+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "email",
+       "text": "Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that."
+      },
+      {
+       "time": "2027-01-02T08:19:04.681648+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 131,
+        "output": 262,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00016797,
+       "milliseconds": 2136
+      },
+      {
+       "time": "2027-01-02T08:19:04.688655+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-15 Formal complaint",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "complaint"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "complaint"
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:04.703835+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:19:04.750417+00:00",
+       "kind": "KB search",
+       "text": "Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that.",
+       "found": [
+        {
+         "chunk": "KB-25.1",
+         "score": 0.7182
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6666
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6622
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6242
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6215
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:04.763433+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:19:04.820444+00:00",
+       "kind": "KB search",
+       "text": "Asks how to put a logo on invoices.\nHello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that.",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8426
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.7583
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.736
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7132
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.71
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6868
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6828
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:04.845445+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-104",
+       "input": {
+        "summary": "Why: P-15 Formal complaint\nWho: Lena Fischer, by email\nIn their words: Hello, the app was down for most of yesterday morning, and I only heard about it from you in the afternoon. I would like to make a formal complaint about that.\nEarlier conversations:\n- V-02, chat, Saturday, 19 December 2026 (14 days ago): Asks how to put a logo on invoices.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1035",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:19:04.856445+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-15 Formal complaint",
+       "priority": "high",
+       "ticket": "T-1035"
+      },
+      {
+       "time": "2027-01-02T08:19:08.501009+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2693,
+        "output": 554,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00058164,
+       "milliseconds": 3626
+      },
+      {
+       "time": "2027-01-02T08:19:09.422653+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2688,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00029235,
+       "milliseconds": 912
+      },
+      {
+       "time": "2027-01-02T08:19:09.429336+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand how frustrating it is to be without the app and to hear about it later than you expected. A person on our team will handle your complaint, so I have passed it on under ticket T-1035. A person will reply within 1 working day."
+      },
+      {
+       "time": "2027-01-02T08:19:09.444991+00:00",
+       "kind": "message out",
+       "text": "I understand how frustrating it is to be without the app and to hear about it later than you expected. A person on our team will handle your complaint, so I have passed it on under ticket T-1035. A person will reply within 1 working day.",
+       "articles": [
+        "KB-25",
+        "KB-06",
+        "KB-24",
+        "KB-10",
+        "KB-22",
+        "KB-15",
+        "KB-14"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-5501",
+   "trace": "V-5501-fbc5d98c",
+   "briefing": "Lena Fischer is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Saturday, 19 December 2026 (14 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "653dfa0288977282c86d5cfa115104f5f5ea7168f1fe1ea18dd1476928b6c474"
+}

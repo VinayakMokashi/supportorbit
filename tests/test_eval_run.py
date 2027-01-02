@@ -1,12 +1,15 @@
 """A run can be stopped, go on, grow and be scored again. Here nothing is really played, and nothing costs money."""
 
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
 
 from evals import run as module
+from evals import versions
 from evals.run import main, run, story_of
+from evals.schema import load_cases
 from supportorbit.kb.index import IndexNotReady
 from tests.fakes import verdict
 from tests.played import case, record, session, turn, visit
@@ -122,10 +125,16 @@ def test_after_a_change_in_what_the_customer_says_the_case_is_played_again(start
         (case(session("Hello", channel="email")), False),
         (case(session("Hello", **{"from": "priya"})), False),
         (case(session("Hello", days_ago=1)), False),
+        (case(replays="V-01"), False),
     ],
 )
 def test_the_story_is_what_the_customer_does_and_not_what_we_check(other, same):
     assert (story_of(other) == story_of(case())) is same
+
+
+def test_the_plays_that_we_have_can_still_be_scored():
+    """Each of them is kept with the mark of its story. If all marks changed, every play would have to be paid for once more."""
+    assert story_of(case()) == "a61ee9575fb69eda66bbd633c2854b880c0ed09ec08fecaea359c2d694e669d6"
 
 
 @pytest.mark.parametrize("what", ["our code", "the help articles", "the made-up data"])
@@ -141,6 +150,26 @@ def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, monkeypatch,
     assert start(KIND, BRIEF, times=2) == {"E01-1": "passed"}
     assert start.played == [] and "Missing plays: 3. They stay out" in capsys.readouterr().out
     assert "Plays without a result: 3." in (start.folder / "report.md").read_text(encoding="utf-8")
+
+
+def test_a_run_says_if_its_cases_are_a_frozen_version(start, monkeypatch):
+    monkeypatch.setattr(versions, "versions", lambda: {7: {"E01": versions.mark(KIND)}})
+    found = []
+    for cases in ([KIND], [KIND, BRIEF], [KIND]):  # the last start names only one of them, but the run still has both
+        start(*cases)
+        about, words = (json.loads((start.folder / "run.json").read_text(encoding="utf-8")), (start.folder / "report.md").read_text(encoding="utf-8"))
+        found.append((about["version"], re.findall("The cases: .*", words)))
+    assert found == [(7, ["The cases: version 7 of the eval set."]), (None, []), (None, [])]
+
+
+def test_it_keeps_which_code_played_and_which_scored(start, monkeypatch):
+    """A corrected check counts for old plays as well. So two runs can be compared only if the same code has scored them."""
+    for one in ("first", "second"):
+        monkeypatch.setattr(module, "commit", lambda one=one: one)
+        start(KIND)
+    about = json.loads((start.folder / "run.json").read_text(encoding="utf-8"))
+    assert (about["commit"], about["scoring_commit"]) == ("first", "second")
+    assert "The code: commit first. The scoring: commit second." in (start.folder / "report.md").read_text(encoding="utf-8")
 
 
 def test_an_old_play_is_judged_with_the_articles_of_its_own_day(start, grader, monkeypatch):
@@ -196,14 +225,27 @@ def command(monkeypatch, tmp_path):
     return lambda *words: main([*words]) or wanted.pop()
 
 
-def test_without_anything_it_plays_every_case_three_times_in_a_new_folder(command, tmp_path):
+def test_without_anything_it_plays_every_case_twice_in_a_new_folder(command, tmp_path):
     folder, cases, times, now, at_once = command()
     assert folder.parent == tmp_path / "evals" and not folder.exists()
-    assert (cases[0], cases[-1] >= "E52", times, now, at_once) == ("E01", True, 3, False, 4)
+    assert (cases[0], cases[-1] >= "E52", times, now, at_once) == ("E01", True, 2, False, 4)
 
 
 def test_it_does_what_the_words_say(command, tmp_path):
     assert command("E05", "E01", "--times", "1", "--folder", str(tmp_path / "mine"), "--now", "--at-once", "2") == (tmp_path / "mine", ["E05", "E01"], 1, True, 2)
+
+
+def test_a_frozen_version_stands_for_its_cases(command, tmp_path, monkeypatch, capsys):
+    """If one of them has changed since, it says so before anything is played."""
+    first, second = (versions.mark(one) for one in load_cases()[:2])
+    monkeypatch.setattr(versions, "FILE", tmp_path / "versions.yaml")
+    versions.FILE.write_text(f'1:\n  E01: "{first}"\n  E02: "{second}"\n2:\n  E01: "{first}"\n  E02: "{first}"\n', encoding="utf-8")
+    assert command("--version", "1", "--folder", str(tmp_path / "baseline"))[1:3] == (["E01", "E02"], 2)
+    assert command("E07", "--version", "1")[1] == ["E07", "E01", "E02"]
+    for number, problem in (("2", "Not as they were in version 2: E02. "), ("3", "invalid choice: 3")):
+        with pytest.raises(SystemExit):
+            command("--version", number)
+        assert problem in capsys.readouterr().err
 
 
 def test_a_run_that_goes_on_keeps_its_cases_and_times(command, tmp_path):

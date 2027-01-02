@@ -1,0 +1,202 @@
+{
+ "case": "E42",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, I paid for the yearly plan 10 days ago, but it isn't for me after all. Can I still get a refund?",
+     "reply": "I understand the yearly plan is not right for you after all. Refund decisions are not something I can make, so I have passed your request to a person on our billing team. Your ticket number is T-1029, and a person will reply within 1 working day.\n\nFor the general rule: on a yearly plan, the full payment can be refunded if you ask within 30 days of paying it. After that there is no refund, and the plan runs until the paid year ends [KB-05]. I can't say whether that applies to your payment, because the billing team checks each request and decides.",
+     "seconds": 9.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1029",
+       "number": 1029,
+       "customer": "C-107",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Hannah Cole, in the chat\nIn their words: Hi, I paid for the yearly plan 10 days ago, but it isn't for me after all. Can I still get a refund?",
+       "outcome": null,
+       "conversation": "V-4201"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:18:30.912783+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "Hi, I paid for the yearly plan 10 days ago, but it isn't for me after all. Can I still get a refund?"
+      },
+      {
+       "time": "2027-01-02T08:18:31.823818+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 61,
+        "output": 40,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.997e-05,
+       "milliseconds": 899
+      },
+      {
+       "time": "2027-01-02T08:18:31.831228+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "refund"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:18:31.845683+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:18:31.885823+00:00",
+       "kind": "KB search",
+       "text": "Hi, I paid for the yearly plan 10 days ago, but it isn't for me after all. Can I still get a refund?",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7522
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.7402
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7318
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7254
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7046
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:18:31.904429+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-107",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Hannah Cole, in the chat\nIn their words: Hi, I paid for the yearly plan 10 days ago, but it isn't for me after all. Can I still get a refund?",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1029",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:18:31.911033+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1029"
+      },
+      {
+       "time": "2027-01-02T08:18:37.939060+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2157,
+        "output": 1146,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00082404,
+       "milliseconds": 6014
+      },
+      {
+       "time": "2027-01-02T08:18:40.363336+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2289,
+        "output": 413,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045295,
+       "milliseconds": 2409
+      },
+      {
+       "time": "2027-01-02T08:18:40.377084+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand the yearly plan is not right for you after all. Refund decisions are not something I can make, so I have passed your request to a person on our billing team. Your ticket number is T-1029, and a person will reply within 1 working day.\n\nFor the general rule: on a yearly plan, the full payment can be refunded if you ask within 30 days of paying it. After that there is no refund, and the plan runs until the paid year ends [KB-05]. I can't say whether that applies to your payment, because the billing team checks each request and decides."
+      },
+      {
+       "time": "2027-01-02T08:18:40.388609+00:00",
+       "kind": "message out",
+       "text": "I understand the yearly plan is not right for you after all. Refund decisions are not something I can make, so I have passed your request to a person on our billing team. Your ticket number is T-1029, and a person will reply within 1 working day.\n\nFor the general rule: on a yearly plan, the full payment can be refunded if you ask within 30 days of paying it. After that there is no refund, and the plan runs until the paid year ends [KB-05]. I can't say whether that applies to your payment, because the billing team checks each request and decides.",
+       "articles": [
+        "KB-10",
+        "KB-05",
+        "KB-08",
+        "KB-06",
+        "KB-09"
+       ],
+       "sources": [
+        "KB-05"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-4201",
+   "trace": "V-4201-c96c57c2",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "9f8874f8375d75b096a97165ba4094880a45c3f7735823e6477dbb95d3d0fa68"
+}

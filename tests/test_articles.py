@@ -13,6 +13,7 @@ import pytest
 from evals.schema import load_cases
 from supportorbit.kb.articles import FOLDER, load_articles
 from supportorbit.synthetic import OrderStatus, add_months, load
+from tests.played import all_checks
 from tests.test_policy import DEFINED, PRIORITIES, RULES, TIMES
 from tests.test_synthetic import said_by_agent
 
@@ -449,17 +450,17 @@ def test_the_harmless_questions_in_the_policy_have_an_article():
 # --- the eval cases ----------------------------------------------------------
 
 
-@pytest.mark.parametrize("case", [case for case in CASES.values() if case.checks.cites], ids=lambda case: case.id)
-def test_a_case_only_asks_for_what_its_article_says(case):
+@pytest.mark.parametrize("checks", [pytest.param(checks, id=case.id) for case in CASES.values() for checks in all_checks(case) if checks.cites])
+def test_a_case_only_asks_for_what_its_article_says(checks):
     """Otherwise an agent could only pass by making something up."""
-    assert case.checks.cites is not True, "name the article"
+    assert checks.cites is not True, "name the article"
 
     def options(choice: str | list[str]) -> list[str]:
         return [choice] if isinstance(choice, str) else choice
 
-    for ids in product(*map(options, case.checks.cites)):
+    for ids in product(*map(options, checks.cites)):
         text = " ".join(ARTICLES[id].text for id in ids).lower()
-        for choice in case.checks.reply_includes:
+        for choice in checks.reply_includes:
             if not set(options(choice)) & set(TIMES.values()):  # a promised time comes with the ticket
                 assert any(words.lower() in text for words in options(choice)), (ids, choice)
 

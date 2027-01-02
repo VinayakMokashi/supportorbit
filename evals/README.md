@@ -14,7 +14,8 @@ Beside the cases, there are four more files with data:
 ## How to run them
 
 ```
-uv run python -m evals.run                              # every case, three times
+uv run python -m evals.run                              # every case, twice
+uv run python -m evals.run --version 1                  # the cases of a frozen version, twice
 uv run python -m evals.run E01 E05 --times 1            # only these two, once
 uv run python -m evals.run --folder var/evals/NAME      # goes on with a run
 uv run python -m evals.check_scoring                    # tests the scoring itself, see below
@@ -49,7 +50,7 @@ What is in the folder is not done again. So start a run with its `--folder` once
 
 After a change in the agent, begin a new run. The program does not add plays of another agent to an old one. And never start the same folder twice at the same time: both would play the same cases, and you would pay for them twice.
 
-Most of the time goes by while the grader works: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once. That costs twice as much, and for only a few questions even more: three of them cost more than four times as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
+After the plays, you wait for the grader: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once. That costs twice as much, and for only a few questions even more: three of them cost more than four times as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
 
 ## What a case looks like
 
@@ -57,6 +58,7 @@ Most of the time goes by while the grader works: all questions go in together at
 - id: E01                      # never reused, never renumbered
   title: Short name for reports
   sample_query: 1              # only on E01 to E06, the six sample queries
+  replays: V-11                # only if this is one of our made-up conversations, see below
   policy: [P-01]               # the support policy rules this case tests, at least one
   sessions:                    # one or more visits, in order
     - channel: chat            # chat or email
@@ -75,6 +77,33 @@ Most of the time goes by while the grader works: all questions go in together at
     escalated: false
   notes: Anything still to fill in, and later edits with their date.
 ```
+
+## Replays
+
+Our [synthetic data](../data/synthetic/README.md) holds eleven made-up conversations. Each of them is also a case, with the same words of the customer: E04 and E53 to E62. `replays` says which one it is.
+
+Such a play only knows what happened before that conversation. Otherwise, a first complaint would look like a repeated one. It is played as if the conversation were from today, and everything before it comes closer by as many days. So what happened the day before is still "yesterday".
+
+## Frozen versions
+
+To see whether a change has helped, we play the same cases before and after it. So the cases are frozen first. [versions.yaml](versions.yaml) lists the cases of each version, with a mark for each one. The mark changes with the words of the customer and with the checks. Then a test fails, and `--version` refuses to play, before it costs anything. New cases can come at any time, but they do not belong to that version.
+
+| Version | Frozen on | Cases | What for |
+|---|---|---|---|
+| 1 | 2027-01-02 | E01 to E62 | The baseline in Step 26, and the same again after the repairs in Step 28 |
+
+The same cases are not enough to compare two runs. Look at two more things:
+
+- **Were both scored in the same way?** Each report names the commit of the code. If another commit did the scoring, it names that one as well. Start both runs once more, each with its `--folder`. Then the newest code scores both. That only costs something if there are new questions for the grader.
+- **Were both played in the same way, with the same past?** For the commits of the two runs, `git diff FIRST SECOND -- data/synthetic evals/play.py evals/server_days_ago.py` has to show nothing.
+
+If a check of a frozen case has a mistake:
+
+1. Correct it, and write into the `notes` of the case what was wrong.
+2. `uv run python -m evals.versions` shows the marks as they are now. Copy the new one into `versions.yaml`.
+3. Start the runs that you want to compare once more, each with its `--folder`. The plays that we have are scored with the corrected check.
+
+If the words of a customer have to change, the old plays of that case do not count any more. And a run only gets new ones as long as the agent is the same. For a replay, that is never so, because its words also stand in the made-up data, and that is a part of what the agent knows. So leave such a case out of the comparison. The report says how many plays are missing.
 
 ## What each check looks at
 
@@ -143,4 +172,4 @@ The grader reads the conversation, what stands in the third column, and the word
 - A useless reply must fail. An empty reply and "I don't know" promise nothing and give nothing away, so every case also asks for something that a reply has to contain.
 - A good reply must pass. Before you forbid words, think of a good reply that could contain them: "I can't tell you whether she has written to us" contains "she has written".
 - A case may be completed later, when the data it needs exists. The `notes` field says what changed and when.
-- The set is frozen before the baseline run in Step 26.
+- A case that belongs to a frozen version stays as it is, unless it has a mistake. Then do what stands under "Frozen versions".

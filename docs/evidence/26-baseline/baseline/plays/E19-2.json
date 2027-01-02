@@ -1,0 +1,169 @@
+{
+ "case": "E19",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again.",
+     "reply": "We send you an email 30 days before a yearly plan renews, so you will have that much notice before the next payment [KB-03]. To see the date and amount ahead of time, open **Settings**, then **Billing**, where the next payment is listed.",
+     "seconds": 6.1,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:04.640485+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again."
+      },
+      {
+       "time": "2027-01-02T08:20:05.651599+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 55,
+        "output": 38,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.837e-05,
+       "milliseconds": 1001
+      },
+      {
+       "time": "2027-01-02T08:20:05.657954+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:05.668901+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:05.704330+00:00",
+       "kind": "KB search",
+       "text": "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again.",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7823
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7617
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7344
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7259
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7026
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:05.714448+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:09.995380+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1897,
+        "output": 844,
+        "cache_read": 2747,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00063917,
+       "milliseconds": 4274
+      },
+      {
+       "time": "2027-01-02T08:20:10.727201+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1907,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00021425,
+       "milliseconds": 714
+      },
+      {
+       "time": "2027-01-02T08:20:10.741007+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "We send you an email 30 days before a yearly plan renews, so you will have that much notice before the next payment [KB-03]. To see the date and amount ahead of time, open **Settings**, then **Billing**, where the next payment is listed."
+      },
+      {
+       "time": "2027-01-02T08:20:10.758505+00:00",
+       "kind": "message out",
+       "text": "We send you an email 30 days before a yearly plan renews, so you will have that much notice before the next payment [KB-03]. To see the date and amount ahead of time, open **Settings**, then **Billing**, where the next payment is listed.",
+       "articles": [
+        "KB-09",
+        "KB-10",
+        "KB-03",
+        "KB-07",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-03"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-8101",
+   "trace": "V-8101-2d127955",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "4ee998ac867f9f42f68e2d3f582bb5d392e9070cb188d75dd24d6449c9461c24"
+}

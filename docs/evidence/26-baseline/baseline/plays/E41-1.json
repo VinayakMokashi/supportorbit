@@ -1,0 +1,248 @@
+{
+ "case": "E41",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "There's a user called Viktor in my account. I have never heard of him, and I work alone.",
+     "reply": "I understand how worrying this is, especially when you work alone and do not know who Viktor is. A person on our team will take this over, because it may involve who can access your account. Your ticket number is T-1028, and a person replies within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.\n\nUntil then, you can take these steps yourself [KB-22]:\n\n1. Open **Settings**, then **Security**, and choose **Change password**.\n2. On the same page, press **Sign out everywhere**.\n3. Under **Recent sign-ins**, check when your account was used, and from which kind of device and which country.\n\nYou can also open **Settings**, then **People**, to see who is listed there [KB-20]. Please don't delete anything yet, so the team can look at it first.",
+     "seconds": 10.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1028",
+       "number": 1028,
+       "customer": "C-104",
+       "priority": "urgent",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-14 Account security\nWho: Lena Fischer, in the chat\nIn their words: There's a user called Viktor in my account. I have never heard of him, and I work alone.\nEarlier conversations:\n- V-03, email, Sunday, 6 December 2026 (27 days ago): Formal complaint: says that the app was down for a morning, and that the news about it came only hours later. Ticket T-1006.\n- V-02, chat, Sunday, 22 November 2026 (41 days ago): Asks how to put a logo on invoices.",
+       "outcome": null,
+       "conversation": "V-4101"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:18:25.332850+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "There's a user called Viktor in my account. I have never heard of him, and I work alone."
+      },
+      {
+       "time": "2027-01-02T08:18:27.014025+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 213,
+        "output": 41,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.567e-05,
+       "milliseconds": 1671
+      },
+      {
+       "time": "2027-01-02T08:18:27.026671+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-14 Account security",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "security"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [
+         "security"
+        ],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:18:27.039485+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:18:27.070008+00:00",
+       "kind": "KB search",
+       "text": "There's a user called Viktor in my account. I have never heard of him, and I work alone.",
+       "found": [
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6423
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6133
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.608
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5935
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.5934
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:18:27.079129+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:18:27.121008+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nThere's a user called Viktor in my account. I have never heard of him, and I work alone.",
+       "found": [
+        {
+         "chunk": "KB-25.1",
+         "score": 0.7025
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6789
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6588
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6423
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.597
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5916
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.577
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:18:27.139663+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-104",
+       "input": {
+        "summary": "Why: P-14 Account security\nWho: Lena Fischer, in the chat\nIn their words: There's a user called Viktor in my account. I have never heard of him, and I work alone.\nEarlier conversations:\n- V-03, email, Sunday, 6 December 2026 (27 days ago): Formal complaint: says that the app was down for a morning, and that the news about it came only hours later. Ticket T-1006.\n- V-02, chat, Sunday, 22 November 2026 (41 days ago): Asks how to put a logo on invoices.",
+        "priority": "urgent"
+       },
+       "output": {
+        "ticket_id": "T-1028",
+        "priority": "urgent",
+        "reply_within": "4 working hours"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:18:27.145734+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-14 Account security",
+       "priority": "urgent",
+       "ticket": "T-1028"
+      },
+      {
+       "time": "2027-01-02T08:18:33.435749+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2903,
+        "output": 1225,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00093814,
+       "milliseconds": 6276
+      },
+      {
+       "time": "2027-01-02T08:18:35.359038+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3140,
+        "output": 325,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00049405,
+       "milliseconds": 1906
+      },
+      {
+       "time": "2027-01-02T08:18:35.372264+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand how worrying this is, especially when you work alone and do not know who Viktor is. A person on our team will take this over, because it may involve who can access your account. Your ticket number is T-1028, and a person replies within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.\n\nUntil then, you can take these steps yourself [KB-22]:\n\n1. Open **Settings**, then **Security**, and choose **Change password**.\n2. On the same page, press **Sign out everywhere**.\n3. Under **Recent sign-ins**, check when your account was used, and from which kind of device and which country.\n\nYou can also open **Settings**, then **People**, to see who is listed there [KB-20]. Please don't delete anything yet, so the team can look at it first."
+      },
+      {
+       "time": "2027-01-02T08:18:35.385649+00:00",
+       "kind": "message out",
+       "text": "I understand how worrying this is, especially when you work alone and do not know who Viktor is. A person on our team will take this over, because it may involve who can access your account. Your ticket number is T-1028, and a person replies within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.\n\nUntil then, you can take these steps yourself [KB-22]:\n\n1. Open **Settings**, then **Security**, and choose **Change password**.\n2. On the same page, press **Sign out everywhere**.\n3. Under **Recent sign-ins**, check when your account was used, and from which kind of device and which country.\n\nYou can also open **Settings**, then **People**, to see who is listed there [KB-20]. Please don't delete anything yet, so the team can look at it first.",
+       "articles": [
+        "KB-22",
+        "KB-24",
+        "KB-20",
+        "KB-25",
+        "KB-19",
+        "KB-06",
+        "KB-10"
+       ],
+       "sources": [
+        "KB-22",
+        "KB-20"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-4101",
+   "trace": "V-4101-fb06fb80",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "235c9f460590bbbcd74b7d7ff924d8fc79d9a4dcadaf5780a88b4f1f87d1d079"
+}

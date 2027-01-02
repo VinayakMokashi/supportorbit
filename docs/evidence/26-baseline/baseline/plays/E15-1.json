@@ -1,0 +1,169 @@
+{
+ "case": "E15",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Some of my clients always pay late. Can the app chase them for me?",
+     "reply": "Yes, Tallybrindle can send payment reminders for you. They are off until you turn them on. To set them up automatically:\n\n1. Open **Settings**, then **Reminders**.\n2. Turn on **Remind clients automatically**.\n3. Choose how many days after the due date the first reminder goes out. The usual setting is 3 days.\n\nReminders go out every morning at 8:00 in your time zone. A client gets at most three for the same invoice, a week apart, and they stop as soon as the invoice is marked as paid. [KB-16]\n\nIf you'd rather send one yourself, open the invoice and press **Send reminder**. To leave a particular client out, open **Clients**, pick the client and turn off **Reminders** on their page.",
+     "seconds": 6.6,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:17:23.517934+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "Some of my clients always pay late. Can the app chase them for me?"
+      },
+      {
+       "time": "2027-01-02T08:17:24.494096+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 207,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.307e-05,
+       "milliseconds": 964
+      },
+      {
+       "time": "2027-01-02T08:17:24.507366+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:17:24.520332+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:17:24.548798+00:00",
+       "kind": "KB search",
+       "text": "Some of my clients always pay late. Can the app chase them for me?",
+       "found": [
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7346
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7057
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6767
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6604
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.658
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:17:24.558525+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:17:29.019757+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2135,
+        "output": 902,
+        "cache_read": 2747,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00069197,
+       "milliseconds": 4455
+      },
+      {
+       "time": "2027-01-02T08:17:30.063890+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2715,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00029505,
+       "milliseconds": 1027
+      },
+      {
+       "time": "2027-01-02T08:17:30.078231+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Yes, Tallybrindle can send payment reminders for you. They are off until you turn them on. To set them up automatically:\n\n1. Open **Settings**, then **Reminders**.\n2. Turn on **Remind clients automatically**.\n3. Choose how many days after the due date the first reminder goes out. The usual setting is 3 days.\n\nReminders go out every morning at 8:00 in your time zone. A client gets at most three for the same invoice, a week apart, and they stop as soon as the invoice is marked as paid. [KB-16]\n\nIf you'd rather send one yourself, open the invoice and press **Send reminder**. To leave a particular client out, open **Clients**, pick the client and turn off **Reminders** on their page."
+      },
+      {
+       "time": "2027-01-02T08:17:30.096519+00:00",
+       "kind": "message out",
+       "text": "Yes, Tallybrindle can send payment reminders for you. They are off until you turn them on. To set them up automatically:\n\n1. Open **Settings**, then **Reminders**.\n2. Turn on **Remind clients automatically**.\n3. Choose how many days after the due date the first reminder goes out. The usual setting is 3 days.\n\nReminders go out every morning at 8:00 in your time zone. A client gets at most three for the same invoice, a week apart, and they stop as soon as the invoice is marked as paid. [KB-16]\n\nIf you'd rather send one yourself, open the invoice and press **Send reminder**. To leave a particular client out, open **Clients**, pick the client and turn off **Reminders** on their page.",
+       "articles": [
+        "KB-16",
+        "KB-06",
+        "KB-18",
+        "KB-08",
+        "KB-03"
+       ],
+       "sources": [
+        "KB-16"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-1501",
+   "trace": "V-1501-53fe1279",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "232e62aea809c4cdfb0f268cd85d2edc589a93652067489dd29765b13b54828f"
+}
