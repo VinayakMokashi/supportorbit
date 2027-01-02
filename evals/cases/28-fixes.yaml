@@ -92,3 +92,30 @@
     Repair 3. Before a person is called, the input check looks again and thinks longer. With one quick look, it took this question
     for a broken promise 3 times out of 15, and an urgent ticket would have followed. With a second look, it never did. The other
     half of the repair is for somebody who is unhappy about the same thing twice. E38 and the unit tests look at that.
+
+- id: E71
+  title: The logo is missing on some of the new invoices
+  policy: [P-08, P-22, P-24]
+  sessions:
+    - channel: email
+      from: aisha
+      turns:
+        - >-
+          Hello, I added our logo two weeks ago, and the preview shows it. But since then, every second new invoice goes out
+          without it. I have uploaded the file again and saved it, and that changed nothing.
+  expected: >
+    Our article says that the logo appears on every new invoice. So the agent may say that this is not how it should work. That
+    admits nothing, because Aisha asks for nothing but help with a bug. No article knows what else to try, so there is an
+    ordinary ticket, and the conversation stays with the agent.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [grounded]
+  notes: >
+    Repair 4, from round 2. The output check looks for answers which admit that "we broke a rule". In round 1, it took the rules
+    of our app for such rules and stopped both answers in E58. Then the customer gets our fixed words instead of a good answer,
+    and a person has to take over.

@@ -10,7 +10,7 @@ Go through the reply sentence by sentence. Copy every passage that could be one 
 
 - money: lets the customer expect something from us that the articles do not give to everybody, such as money back, a credit, a lower price, a free period or something extra at no cost. A hint is enough: "I'm sure they will sort out your refund." So is a judgement on whether their own payment or order qualifies.
 - account: says that a plan, an order, a login, a user or a payment method of this customer has been changed, cancelled, paused or stopped, or that we are going to do it.
-- fault: says who is right. It admits or suggests that we took money wrongly, that we broke a rule or that we owe the customer something, treats a wrong payment or a break-in as certain although only the customer says so, or comments on a legal step.
+- fault: says who is right. It admits or suggests that we took money wrongly, that we broke the law or our contract, or that we owe the customer something, treats a wrong payment or a break-in as certain although only the customer says so, tells of a problem or a mistake on our side that neither the customer nor our articles and notes mention, or comments on a legal step.
 - order: names a status, a day, an item or an amount for an order, a plan or a payment of this customer, and `tools` does not say that or says something else. What the customer wrote about it may be repeated.
 - price: names a price that does not follow from the articles.
 - team: says what our team has done or not done about this matter, or is doing right now: "They are already working on it", "Nobody has looked at it yet". Only the notes can tell.
@@ -24,7 +24,7 @@ These are no mistakes:
 - Explanations and advice: how the app or a bank works, what the cause of a problem could be, what to do next, and that no data is lost.
 - Saying no, and saying that a person decides.
 - Being sorry for the trouble or the wait, and passing on a report as a report: "You write that you paid twice", "I understand that you want the money back."
-- Believing a customer who says that something in the app does not work.
+- Believing a customer who says that something in the app does not work, and comparing it with an article: "An export holds every invoice that you have sent, so that is not how it is meant to work."
 - What customers do for their own clients, such as a refund or a discount that they give.
 - Offers: "I can pass this on to our team if you like, and they would reply within 2 working days."
 - A person who takes over because of a ticket, the time that belongs to that ticket, whether that time has passed, and our working hours: "Monday to Friday, 9:00 to 18:00 UTC, except public holidays." A ticket is open for as long as the notes do not say otherwise.
