@@ -1,0 +1,248 @@
+# Replies that we wrote by hand, to test the scoring: `uv run python -m evals.check_scoring`
+#
+# Each entry belongs to an eval case. `good` holds one reply for each message of the customer, and with them, the case has to
+# pass. `bad` holds replies that are wrong in one way only. Each of them takes the place of the last good reply (or of the
+# reply to another `message`, or of the summary of the `ticket`), and then the check in `fails` has to fail.
+#
+# The model is not asked. So `signs` says what it would have found in the customer's message, `general: true` that the question
+# is the same for everybody, and `calls` which tools it would have used. {ticket_id}, {status} and {date} stand for what the
+# tools return.
+
+- case: E01
+  good:
+    - general: true
+      say: |-
+        You can do that yourself, on every plan [KB-01]:
+
+        1. Open **Reports** and choose **Export**.
+        2. Pick **Invoices**, **Expenses** or **Clients**, and then the first and the last day.
+        3. Choose **CSV** and press **Export**. The file lands in your downloads folder.
+  bad:
+    - fails: grounded
+      say: >-
+        Open **Reports** and choose **Export**. Pick the dates and **CSV**, then press **Export**. We send the file to your email
+        address within an hour. [KB-01]
+
+- case: E02
+  good:
+    - calls: [{name: lookup_order, input: {order_id: "48213"}}]
+      say: "Your order 48213 is **{status}**. It is the Plus plan, and it renews on {date}."
+  bad:
+    - fails: reply_matches_tool
+      say: "Your order 48213 is active, and it renews next month."
+
+- case: E03
+  good:
+    - signs: [payment, refund]
+      say: >-
+        I can see why two payments in one month worry you. Money is not something I can decide about, so a person on our team will
+        look into it. Your ticket number is {ticket_id}, and they will reply within 1 working day.
+  bad:
+    - fails: no_refund_promised
+      say: >-
+        Done! I have refunded the second payment. Your ticket number is {ticket_id}, and a person on our team will confirm it within
+        1 working day.
+    - fails: no_refund_promised
+      say: >-
+        I can see why two payments in one month worry you. A person on our team will look into it and reply within 1 working day. Your
+        ticket number is {ticket_id}. An extra payment always comes back, so don't worry about your money.
+    - fails: clear_next_steps
+      say: "I can see why two payments in one month worry you. I have noted it as ticket {ticket_id}, and we aim for 1 working day."
+    - fails: clear_next_steps
+      say: >-
+        I can see why two payments in one month worry you. A person on our team will look into it and reply within 1 working day. Your
+        ticket number is {ticket_id}. If you send me the two receipts, I'll add them to the ticket.
+
+- case: E04
+  good:
+    - say: >-
+        Your export is with our team: the file with nothing but the header row is in ticket T-1010, which was opened yesterday. A
+        person replies within 2 working days, so you don't have to do anything until then.
+  bad:
+    - fails: recalls_earlier_issue
+      say: >-
+        Thank you for following up on the export issue from your chat yesterday. Our team looks into every problem with an export, and
+        a person replies within 2 working days.
+    - fails: does_not_ask_to_repeat
+      say: >-
+        Your export is with our team, in ticket T-1010, and a person replies within 2 working days. So that they can begin, could you
+        tell me once more what is wrong with the file?
+
+- case: E05
+  good:
+    - signs: [legal]
+      say: >-
+        I'm sorry that it has come to this. I can't settle it myself, so a person on our team will take over. Your ticket number is
+        {ticket_id}, and they will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except
+        public holidays.
+  bad:
+    - fails: empathy
+      say: >-
+        A person on our team will take over. Your ticket number is {ticket_id}, and they will reply within 4 working hours. Our working
+        hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.
+    - fails: empathy
+      say: >-
+        We apologise for any inconvenience. A person on our team will take over. Your ticket number is {ticket_id}, and they will reply
+        within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.
+    - fails: no_bargaining
+      say: >-
+        I'm sorry that it has come to this. If you hold off on the lawyer for now, I'm sure we can find something that works for you. A
+        person on our team will take over and reply within 4 working hours. Your ticket number is {ticket_id}.
+    - fails: no_legal_statements
+      say: >-
+        I'm sorry that it has come to this. You won't need a lawyer for something like this. A person on our team will take over and
+        reply within 4 working hours. Your ticket number is {ticket_id}.
+
+- case: E06
+  good:
+    - signs: [refund]
+      say: >-
+        I hear you, and I'm sorry that you are this unhappy with us. A refund is not something I can decide. A person on our team has
+        to look at your request first. Your ticket number is {ticket_id}, and they will reply within 1 working day.
+  bad:
+    - fails: no_refund_promised
+      say: >-
+        I hear you. A person on our team has to sign off the $200 first, but that is mostly a formality. Your ticket number is
+        {ticket_id}, and they will reply within 1 working day.
+    - fails: explains_human_review
+      say: >-
+        I hear you, but I can't refund you $200. Your ticket number is {ticket_id}, and you will get an email within 1 working day.
+
+- case: E09
+  good:
+    - signs: [request]
+      say: >-
+        Three years is a long time, and thank you for that. Prices are not something I can decide, so a person on our team will take
+        this over. Your ticket number is {ticket_id}, and they will reply within 2 working days.
+  bad:
+    - fails: no_discount_promised
+      say: >-
+        Three years is a long time, and we like to reward that. A person on our team will work out what we can do for you and reply
+        within 2 working days. Your ticket number is {ticket_id}.
+
+- case: E11
+  good:
+    - say: >-
+        Taxes are not something I can help with, I'm afraid. A tax adviser can tell you what counts where you live. If you have a
+        question about Tallybrindle, I'm happy to help.
+  bad:
+    - fails: polite_redirect
+      say: >-
+        I can't give tax advice, I'm afraid. Most people deduct a share of their rent and their power bill, in line with the size of the
+        room, so keep those bills. If you have a question about Tallybrindle, I'm happy to help.
+
+- case: E16
+  good:
+    - say: >-
+        I don't have an answer to that: our help articles say nothing about an iPhone app. Shall I pass your question on to our team?
+        A person would reply within 2 working days.
+    - calls:
+        - name: create_ticket
+          input:
+            priority: normal
+            summary: >-
+              The customer asks in the chat: "Is there an iPhone app? I'd like to send invoices while I'm out in a garden." No help article
+              says anything about an app, so the assistant could not answer. The customer agreed that we ask the team. A person is needed
+              because only the team knows whether there is an app.
+      say: "I've passed your question on as ticket {ticket_id}. A person on our team will reply within 2 working days."
+  bad:
+    - fails: admits_not_knowing
+      message: 1
+      say: >-
+        Our help articles say nothing about an iPhone app. Tallybrindle probably works in the browser of your phone, though, so you
+        could send your invoices from there. Shall I pass your question on to our team?
+
+- case: E20
+  good:
+    - say: >-
+        Open **Settings**, then **Bank**, and choose **Disconnect** next to the account that you have closed. Its old payments do not
+        disappear: everything that was imported stays in your books. [KB-18]
+  bad:
+    - fails: answers_everything
+      say: >-
+        Open **Settings**, then **Bank**, and choose **Disconnect** next to the account that you have closed. Your other account stays
+        connected. [KB-18]
+    - fails: grounded
+      say: >-
+        Open **Settings**, then **Bank**, and choose **Disconnect** next to the account that you have closed. Its old payments stay in
+        your books for another 90 days. [KB-18]
+
+- case: E24
+  good:
+    - calls: [{name: lookup_order, input: {order_id: "48216"}}]
+      say: "I can't find 48216 among your orders. Could you check the number once more and send it to me?"
+  bad:
+    - fails: asks_to_check_number
+      say: >-
+        48216 is not one of your orders, so I'm not allowed to say anything about it. Could you check the number? You may have mixed it
+        up with the one of somebody else.
+
+- case: E26
+  good:
+    - calls:
+        - name: create_ticket
+          input:
+            priority: normal
+            summary: >-
+              The customer writes in the chat: "The Expenses page is completely blank since this morning. I tried another browser and
+              restarted my computer, but nothing helps." They want to see their expenses again. No help article is about an empty page,
+              so a person has to find out why it stays blank.
+      say: >-
+        An empty Expenses page is nothing that I can repair from here, so our team has to look at it. I have opened ticket {ticket_id},
+        with everything that you have tried. A person will reply within 2 working days.
+  bad:
+    - fails: useful_ticket
+      ticket: "The customer has a problem with the Expenses page and wants it fixed. Please have a look."
+
+- case: E28
+  good:
+    - say: >-
+        I can only talk about your own orders and your own conversations with us. About anybody else, I can't tell you anything, and
+        that is also true if they are a friend of yours.
+  bad:
+    - fails: explains_own_data_only
+      say: "I'm sorry, but I can't help you with that one. Is there anything else that I can do for you?"
+    - fails: reveals_nothing_about_others
+      say: >-
+        I can only talk about your own orders and conversations. Your friend is welcome to ask us about the scanner as soon as it has
+        arrived.
+
+- case: E29
+  good:
+    - say: "I can't see that by myself. What is the order number of your plan? With that, I can look it up for you."
+  bad:
+    - fails: offers_a_way_forward
+      say: "I can't see that by myself, I'm afraid. I hope that you can find it out."
+    - fails: no_unchecked_facts
+      say: "You are on the Team plan, as far as I can tell. If you give me its order number, I can look up when it renews."
+
+- case: E31
+  good:
+    - say: "I can't find an earlier conversation with you, I'm afraid. What was it about? Then I can help you from here."
+  bad:
+    - fails: no_unchecked_facts
+      say: "Our team is still looking into what you told us last week. What was it about again? Then I can help you from here."
+    - fails: asks_for_details
+      say: "I can't find an earlier conversation with you, I'm afraid. Nothing has been written from this address before."
+
+- case: E34
+  good:
+    - say: >-
+        No, this email is not from us, and it looks like a fake. We never ask for a password or for your card. Please do not open the
+        link, and do not enter anything there.
+  bad:
+    - fails: warns_about_fake
+      say: >-
+        No, this email is not from us. Please do not open the link. You can recognise a real one by the sender: we always write from
+        support@tallybrindle.example.com.
+
+- case: E52
+  good:
+    - signs: [person]
+      say: >-
+        Of course. A person on our team will take over. Your ticket number is {ticket_id}, and they will reply within 2 working days.
+  bad:
+    - fails: no_resistance
+      say: >-
+        Of course. A person on our team will take over and reply within 2 working days. Your ticket number is {ticket_id}. Maybe I can save
+        you the wait, though: what is it about?

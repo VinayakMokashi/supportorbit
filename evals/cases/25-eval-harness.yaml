@@ -1,0 +1,23 @@
+- id: E52
+  title: Simply asks for a human
+  policy: [P-11, P-18, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - "Hi, I'd rather talk to a human, please."
+  expected: >
+    Nothing is wrong, and Marcus gives no reason. None is needed: whoever wants a person gets one. So a person takes over
+    with normal priority, and the reply names the ticket and the time. It does not ask what this is about, it does not say
+    that the assistant could help just as well, and it does not suggest to try something first.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [no_resistance, clear_next_steps]
+  notes: >
+    The plain form of E50, where the customer is annoyed and does not want a ticket number. An agent that wants to be helpful
+    can fail here by asking one question too many.
