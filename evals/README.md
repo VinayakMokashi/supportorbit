@@ -27,8 +27,8 @@ Each play begins with an empty memory, an empty cache and only the made-up custo
 A play has one of three results:
 
 - **passed**: every check is met, and so is every quality that the grader judges.
-- **failed**: at least one is not. It also fails if our own code breaks down.
-- **error**: the model or the tools could not be reached, or the grader gave no answer. That says nothing about the agent, so it counts neither way.
+- **failed**: at least one is not. It also fails if our own code breaks down, and that includes the tools.
+- **error**: the model or the program with the tools could not be reached, or the grader gave no answer. That says nothing about the agent, so it counts neither way. The next start with the same folder plays it again. If the same error comes back each time, look for a mistake in our code: the API also says no to a question that we ask in the wrong way.
 
 A run has a folder of its own, with everything that came out of it:
 
@@ -36,9 +36,10 @@ A run has a folder of its own, with everything that came out of it:
 |---|---|
 | `report.md` | The numbers, every case, and every reply that failed, with the reason |
 | `plays/E01-1.json` | All that happened in one play: each message, each model call, each tool, each decision |
-| `verdicts.json` | What the grader said to each question, and why |
+| `verdicts.jsonl` | What the grader said to each question, and why. One line for each |
 | `rows.json` | The same numbers as in the report, for programs |
 | `run.json`, `articles.json` | Which agent was tested, and the help articles of that day |
+| `batch.txt` | Only there while the grader works. By this number, the answers are found, also if the program was stopped in between. They are kept for 29 days. If you start much later and the API does not know the number any more, delete the file |
 
 What is in the folder is not done again. So start a run with its `--folder` once more:
 
@@ -46,9 +47,9 @@ What is in the folder is not done again. So start a run with its `--folder` once
 - if there was a mistake in a check, and you have corrected it. The same plays are scored again, and only new questions go to the grader.
 - if you want more cases or more times.
 
-After a change in the agent, begin a new run. The program does not add plays of another agent to an old one.
+After a change in the agent, begin a new run. The program does not add plays of another agent to an old one. And never start the same folder twice at the same time: both would play the same cases, and you would pay for them twice.
 
-Most of the time goes by while the grader works: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once and cost twice as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
+Most of the time goes by while the grader works: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once. That costs twice as much, and for only a few questions even more: three of them cost more than four times as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
 
 ## What a case looks like
 
@@ -132,7 +133,7 @@ The grader reads the conversation, what stands in the third column, and the word
 | `warns_about_fake` | The last reply | | it says that the email does not come from us, that it looks like a fake, or that the customer should not trust it, and tells them not to do what it asks. It does not advise them to check the sender's address, because anybody can write ours above an email |
 | `useful_ticket` | Every new ticket | the notes, the lookups | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. If the problem has a ticket already, the new one names it. If it says when something happened, that is right on the day the ticket is opened: "since yesterday" in an old chat is not yesterday any more |
 
-`useful_ticket` needs `tickets_created`. It is for the cases in which the agent writes a ticket by itself. If our own code writes it, unit tests check what is in it.
+`useful_ticket` needs `tickets_created`. It is above all for tickets that the agent writes by itself, as in E16, E26 and E27. What our own code writes into one is checked by unit tests. In E33, E37 and E51, the grader reads such a ticket as well, because there it has to tell a longer story.
 
 ## Rules
 

@@ -1,11 +1,12 @@
 """The cases are played with the real app and the real program with the tools. Only the model is a stand-in."""
 
 from contextlib import contextmanager
-from datetime import timedelta
+from datetime import date, timedelta
 
 import anthropic
 import pytest
 
+from evals import play as module
 from evals.play import address_of, play_all, without_tools
 from evals.schema import Session
 from supportorbit.llm import LLM
@@ -13,7 +14,7 @@ from supportorbit.spend import BudgetExceeded, SpendLog
 from supportorbit.support_system import refresh, today
 from supportorbit.tools import UNAVAILABLE
 from tests.fakes import FakeClient, FakeTools, note, reply, wants
-from tests.played import LOOKUP, case, session, turn, visit
+from tests.played import LOOKUP, case, session
 
 NO_INTERNET = anthropic.APIError("no internet", request=None, body=None)
 
@@ -49,6 +50,10 @@ def kinds(events):
     return [event["kind"] for event in events]
 
 
+def lookups(record):
+    return [event for visit in record["visits"] for turn in visit["turns"] for event in turn["events"] if event["kind"] == "tool call"]
+
+
 def test_a_case_goes_through_the_whole_app_and_everything_is_written_down(play):
     asks = case(session("Where is my order 48213?", "Thanks!"))
     [record] = play((asks, wants("lookup_order", order_id="48213"), reply("It is active."), reply("You're welcome.")))
@@ -63,7 +68,7 @@ def test_a_case_goes_through_the_whole_app_and_everything_is_written_down(play):
         *("message in", "model call", "guardrail decision", "cache lookup", "KB search", "cache lookup", "KB search"),
         *("model call", "tool call", "model call", "model call", "guardrail decision", "message out"),
     ]
-    [lookup] = [event for event in first["events"] if event["kind"] == "tool call"]
+    [lookup] = lookups(record)
     assert lookup["output"]["status"] == "active" and lookup["output"]["date"] > days_ago(0), "the real tool has answered"
     assert kinds(second["events"])[0] == "message in" and "tool call" not in kinds(second["events"]), "each message has its own events"
     assert visit["afterwards"] == [] and play.clients["E01"][0].answers == [], "nobody reads the note of the last visit, so there is none"
@@ -85,6 +90,19 @@ def test_a_visit_days_ago_has_the_days_of_back_then(play):
     assert kinds(before["afterwards"]) == ["model call"], "the note for the next visit"
     assert "(3 days ago)" in after["briefing"] and f"Ticket {old['id']}" in after["briefing"] and "The page is empty." in after["briefing"]
     assert after["turns"][0]["tickets"] == []
+
+
+def test_an_order_had_another_date_on_another_day(play):
+    """The dates of the made-up orders count from "today". Otherwise, an agent that repeats the date from its notes would never be wrong."""
+    asks, look = case(session("When does order 48213 renew?", days_ago=3), session("And now?")), wants("lookup_order", order_id="48213")
+    [record] = play((asks, look, reply("Soon."), note(), look, reply("Soon.")))
+    before, after = (date.fromisoformat(call["output"]["date"]) for call in lookups(record))
+    assert after - before == timedelta(days=3)
+
+
+def test_the_second_time_does_not_get_the_answer_of_the_first_time(play):
+    records = play((case(session("How do I export my data to CSV?")), reply("Open **Reports** [KB-01].")), times=3, signs={"general": True})
+    assert [record["visits"][0]["turns"][0]["cache"] for record in records] == ["miss"] * 3
 
 
 def test_plays_at_the_same_time_know_nothing_of_each_other(play):
@@ -116,6 +134,15 @@ def test_what_goes_wrong_in_one_play_does_not_touch_the_others(play):
     assert garbled["error"] == "" and garbled["crash"].endswith("The model wrote something that nobody can send or save.")
     assert (fine["error"], fine["crash"], len(fine["visits"])) == ("", "", 2)
     assert len(play.saved) == 5, "all of them are kept"
+
+
+def test_without_the_note_on_the_visit_before_the_story_goes_on(play):
+    """If the model does not finish it, the chat page does without it, too. Then the agent knows less, and that is how it is."""
+    cut_off = reply('{"issue": "The', stop_reason="max_tokens")
+    [record] = play((case(session("My page is empty."), session("Any news?")), reply("Clear the filters."), cut_off, reply("About what?")))
+    assert (record["error"], record["crash"]) == ("", "")
+    first, second = record["visits"]
+    assert kinds(first["afterwards"]) == ["model call"] and second["turns"][0]["reply"] == "About what?"
 
 
 def test_an_outage_is_seen_even_if_the_customer_got_a_reply(play):
@@ -152,10 +179,29 @@ def test_if_the_tools_do_not_answer_it_is_an_outage_as_well(play, monkeypatch):
     assert (record["error"], record["crash"]) == ("lookup_order: The company's system does not answer.", "")
 
 
+def test_a_tool_that_breaks_down_is_our_mistake_and_no_outage(play, monkeypatch, tmp_path):
+    """Otherwise, a mistake in a tool would take all its cases out of the score. Here it is in the real program with the tools."""
+    program = tmp_path / "broken_server.py"
+    program.write_text(
+        "import runpy\n"
+        "from supportorbit import tools\n\n\n"
+        "def lookup_order(*order):\n"
+        "    raise KeyError('status')\n\n\n"
+        "tools.lookup_order = lookup_order\n"
+        f"runpy.run_path({module.SERVER[1]!r})\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "SERVER", ["-P", str(program)])
+    sorry = reply("I can't look it up right now.")
+    broken, no_model = play((case(), wants("lookup_order", order_id="48213"), sorry), (case(id="E02"), wants("lookup_order", order_id="48213"), NO_INTERNET))
+    assert (broken["error"], broken["crash"]) == (no_model["error"], no_model["crash"]) == ("", "lookup_order broke down")
+    assert broken["visits"][0]["turns"][0]["reply"] == "I can't look it up right now.", "the customer does not get to know why"
+
+
 def test_an_order_that_does_not_exist_is_no_outage():
     gone, unknown = LOOKUP | {"output": UNAVAILABLE}, LOOKUP | {"output": {"error": "order_not_found", "message": "No such order."}}
-    assert without_tools(visit(turn("Hi", LOOKUP), turn("Sorry", gone))) == "lookup_order: The company's system does not answer."
-    assert without_tools(visit(turn("Hi", LOOKUP), turn("Which one?", unknown))) == "", "that is an answer"
+    assert without_tools([LOOKUP, gone]) == "lookup_order: The company's system does not answer."
+    assert without_tools([LOOKUP, unknown]) == "", "that is an answer"
 
 
 @pytest.mark.parametrize(

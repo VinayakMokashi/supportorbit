@@ -46,7 +46,7 @@ def summary(rows: list[dict]) -> dict:
     """The numbers at the top. Whoever has the rows can work them out again."""
     scored = [one for one in rows if one["result"] != "error"]
     times = sorted({one["time"] for one in scored})
-    replies = [seconds for one in rows for seconds in one["seconds"]]
+    replies = [seconds for one in scored for seconds in one["seconds"]]
     return {
         "passed": sum(one["result"] == "passed" for one in scored),
         "scored": len(scored),
@@ -88,11 +88,11 @@ def at_the_top(run: dict, rows: list[dict]) -> list[str]:
     each = [f"{one:.0%}" for one in numbers["score_of_each_time"]]
     rounds = f" Counted one time after the other, it was {', '.join(each)}." if len(each) > 1 else ""
     errors, stopped = (f"In {numbers[name]} of the plays," if numbers[name] else "" for name in ("errors", "stopped"))
-    missing = len(run["cases"]) * run["times"] - len(rows)
+    missing = len(run["cases"]) * run["times"] - numbers["scored"]
     return [
         f"# Eval run of {in_words(started.date())}, {started:%H:%M} UTC",
         f"**{numbers['passed']} of {numbers['scored']} plays passed: {numbers['score']:.1%}.**{rounds}"
-        + (f" **Plays that are missing: {missing}.** So this is not the result of the whole run." if missing else ""),
+        + (f" **Plays without a result: {missing}.** So this is not the result of the whole run." if missing else ""),
         f"{numbers['cases_always_passed']} of {numbers['cases']} cases passed every time. "
         + (f"{errors} the model, the tools or the grader did not answer. They count neither as passed nor as failed." if errors else "There was no outage."),
         f"Half of the {numbers['replies']} replies took {numbers['median_seconds']:.1f} seconds or less, and the slowest {numbers['longest_seconds']:.1f}. "
@@ -109,7 +109,7 @@ def every_case(rows: list[dict]) -> list[str]:
         wrong = dict.fromkeys(f"`{problem['check']}`" for one in plays for problem in one["problems"])
         wrong |= dict.fromkeys("an error" for one in plays if one["result"] == "error")
         passed = sum(one["result"] == "passed" for one in scored)
-        seconds = median(second for one in plays for second in one["seconds"]) if any(one["seconds"] for one in plays) else 0
+        seconds = median(second for one in scored for second in one["seconds"]) if any(one["seconds"] for one in scored) else 0
         dollars = sum(one["agent_usd"] + one["grader_usd"] for one in plays) / len(plays)
         lines.append(f"| {id} | {plays[0]['title']} | {passed} of {len(scored)} | {seconds:.1f} | ${dollars:.4f} | {', '.join(wrong)} |")
     return ["## Every case", "\n".join(lines)]

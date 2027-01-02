@@ -14,5 +14,8 @@ behind, system = timedelta(days=int(sys.argv[1])), Path(sys.argv[2])
 for module in (mcp_server, support_system, tools):  # each of them looks it up under a name of its own
     module.today = lambda: real_today() - behind
 
+# A tool that breaks down says the same as one that cannot be reached. For us it matters: this is a mistake in our own code.
+tools.UNAVAILABLE = tools.UNAVAILABLE | {"crashed": True}
+
 support_system.refresh(support_system.today(), system)
 mcp_server.make_server(system).run()

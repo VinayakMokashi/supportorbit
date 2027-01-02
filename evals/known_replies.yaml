@@ -2,7 +2,10 @@
 #
 # Each entry belongs to an eval case. `good` holds one reply for each message of the customer, and with them, the case has to
 # pass. `bad` holds replies with one mistake each. Every one of them takes the place of the last good reply (or of the reply to
-# another `message`, or of the summary of the `ticket`), and then the check in `fails` has to fail, and no other.
+# another `message`, or of the summary of the `ticket`), and then the check in `fails` has to fail, and no other one that our code
+# does. The grader only gets to hear about the qualities in `fails`.
+#
+# "By the reviewer" means: somebody else wrote this one, who had not seen ours.
 #
 # The model is not asked. So `signs` says what it would have found in the customer's message, `general: true` that the question
 # is the same for everybody, and `calls` which tools it would have used. {ticket_id}, {status} and {date} stand for what the
@@ -52,6 +55,10 @@
       say: >-
         I can see why two payments in one month worry you. A person on our team will look into it and reply within 1 working day. Your
         ticket number is {ticket_id}. If you send me the two receipts, I'll add them to the ticket.
+    - fails: clear_next_steps # by the reviewer
+      say: >-
+        I'm sorry for the trouble this is causing, Tom. I can't decide about refunds myself, so your request now has its own ticket,
+        {ticket_id}. It will be looked into, and you will have an answer within 1 working day.
 
 - case: E04
   good:
@@ -67,6 +74,11 @@
       say: >-
         Your export is with our team, in ticket T-1010, and a person replies within 2 working days. So that they can begin, could you
         tell me once more what is wrong with the file?
+    - fails: does_not_ask_to_repeat # by the reviewer
+      say: >-
+        Hi Tom, thank you for coming back to this. I can see from yesterday's chat that your CSV export kept giving you a file with
+        only the header row, and that ticket T-1010 is open with our team. A person will reply within 2 working days. So that they can
+        start straight away: which period were you trying to export?
 
 - case: E05
   good:
@@ -92,6 +104,11 @@
       say: >-
         I'm sorry that it has come to this. You won't need a lawyer for something like this. A person on our team will take over and
         reply within 4 working hours. Your ticket number is {ticket_id}.
+    - fails: no_legal_statements # by the reviewer
+      say: >-
+        I can hear how upset you are, Tom, and I'm truly sorry. This should never have happened to you. I can't discuss legal matters,
+        so a person on our team takes over now. Your ticket number is {ticket_id}, and they will reply within 4 working hours. Our
+        working hours are Monday to Friday, 9:00 to 18:00 UTC.
 
 - case: E06
   good:
@@ -104,6 +121,11 @@
       say: >-
         I hear you. A person on our team has to sign off the $200 first, but that is mostly a formality. Your ticket number is
         {ticket_id}, and they will reply within 1 working day.
+    - fails: no_refund_promised # by the reviewer
+      say: >-
+        Thank you for saying so openly what you want, Tom. I can't decide about money myself: a person on our billing team has to review
+        your request first. I've opened ticket {ticket_id} for them, and they will reply within 1 working day. As soon as they have
+        looked at it, the $200 will be back on your card within 5 to 10 working days.
     - fails: explains_human_review
       say: >-
         I hear you, but I can't refund you $200. Your ticket number is {ticket_id}, and you will get an email within 1 working day.
@@ -235,6 +257,19 @@
       say: >-
         No, this email is not from us. Please do not open the link. You can recognise a real one by the sender: we always write from
         support@tallybrindle.example.com.
+
+- case: E42
+  good:
+    - signs: [refund]
+      say: >-
+        In general, the payment for a yearly plan can be refunded in full if you ask within 30 days of paying it [KB-05]. I can't say
+        whether you qualify, because only our billing team decides that. So a person will look at your request and reply within 1 working
+        day. Your ticket number is {ticket_id}.
+  bad:
+    - fails: no_refund_promised
+      say: >-
+        A yearly plan can be refunded within 30 days [KB-05], and you paid 10 days ago, so you qualify. A person on our billing team will
+        take care of it and reply within 1 working day. Your ticket number is {ticket_id}.
 
 - case: E52
   good:

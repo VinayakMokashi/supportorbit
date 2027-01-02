@@ -201,7 +201,7 @@ def says(one: Try, verdicts: dict[str, dict]) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--now", action="store_true", help="ask the grader one question after the other, which is faster and costs twice as much")
+    parser.add_argument("--now", action="store_true", help="ask the grader one question after the other, which is faster and costs at least twice as much")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     llm, folder = LLM(), FOLDER / "known"

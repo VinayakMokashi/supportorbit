@@ -106,7 +106,10 @@ def number_of(id: str) -> int:
 
 
 def read(file: Path) -> dict | None:
-    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else None
+    try:
+        return json.loads(file.read_text(encoding="utf-8")) if file.exists() else None
+    except ValueError as problem:
+        raise RuntimeError(f"Something is missing in {file}. Perhaps the computer went down while it was written. Delete it and start again.") from problem
 
 
 def write(file: Path, content: dict) -> None:
@@ -119,7 +122,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("cases", nargs="*", help="such as E01 E05. Without any, all of them, or those of the run that goes on")
     parser.add_argument("--times", type=int, help="how often each case is played. Normally 3, or as often as in the run that goes on")
     parser.add_argument("--folder", type=Path, help="the folder of a run that goes on. For a new run with a name of your own, also name the cases")
-    parser.add_argument("--now", action="store_true", help="ask the grader one question after the other, which is faster and costs twice as much")
+    parser.add_argument("--now", action="store_true", help="ask the grader one question after the other, which is faster and costs at least twice as much")
     parser.add_argument("--at-once", type=int, default=4, help="how many plays at the same time. Normally 4")
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
@@ -127,19 +130,20 @@ def main(argv: list[str] | None = None) -> None:
     if unknown := set(args.cases) - everything.keys():
         parser.error(f"There is no case {', '.join(sorted(unknown))}.")
     folder = args.folder or FOLDER / f"{datetime.now(UTC):%Y-%m-%d-%H%M%S}"
-    before = read(folder / "run.json")
-    if args.folder and not (before or args.cases):  # perhaps a typo, and every case three times is not cheap
-        parser.error(f"There is no run in {folder} that could go on. For a new one, name its cases.")
-    before = before or {"cases": [*everything], "times": 3}
     llm = LLM()
     spent = llm.spend.total()
     try:
+        before = read(folder / "run.json")
+        if args.folder and not (before or args.cases):  # perhaps a typo, and every case three times is not cheap
+            parser.error(f"There is no run in {folder} that could go on. For a new one, name its cases.")
+        before = before or {"cases": [*everything], "times": 3}
         index = open_index()
         index.search("The search model loads now, and not in four plays at once.")
         cases = [everything[id] for id in args.cases or before["cases"]]
         rows = run(folder, cases, args.times or before["times"], index, llm, args.now, args.at_once)
     except (IndexNotReady, RuntimeError) as problem:
-        sys.exit(f"{problem}\nWhat is done is in {folder}. To go on: uv run python -m evals.run --folder {folder}")
+        go_on = f'\nWhat is done stays. To go on: uv run python -m evals.run --folder "{folder}"' if (folder / "run.json").exists() else ""
+        sys.exit(f"{problem}{go_on}")
     numbers = summary(rows)
     print(f"{numbers['passed']} of {numbers['scored']} plays passed ({numbers['score']:.1%}), {numbers['errors']} errors.")
     print(f"This start cost ${llm.spend.total() - spent:.4f}. The report is in {folder / 'report.md'}")

@@ -121,6 +121,8 @@ def test_what_counts_as_saying_it(text, wanted, found):
         ("date", "2027-01-12", ["on 12 January 2027", "on January 12th", "Jan. 12, 2027", "on 2027-01-12", "**12 January**"], ["on 13 January", "on 2 January", "12 June"]),
         ("status", "preparing", ["is **preparing**", "It is being prepared", "We're packing it"], ["It is shipped", "unprepared"]),
         ("status", "payment failed", ["The payment failed", "the latest payment did not go through"], ["It is active"]),
+        ("status", "active", ["Don't worry, active.", "It's not late. Active!"], ["It is **no longer** active", "It isn't active", "never been active"]),
+        ("status", "shipped", ["It isn't cancelled: it has shipped"], ["It has not been shipped", "It is not yet shipped"]),
         ("ticket_id", "T-1011", ["Your ticket is T-1011.", "(T-1011)", "**T-1011**", "T\u20111011"], ["T-1010", "T-10112", "ticket 1011"]),
     ],
 )

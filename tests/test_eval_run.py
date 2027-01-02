@@ -49,7 +49,7 @@ def test_every_case_is_played_as_often_as_we_want_and_everything_is_kept(start, 
     assert start(KIND, BRIEF, times=2) == {"E01-1": "passed", "E02-1": "passed", "E01-2": "passed", "E02-2": "passed"}
     assert start.played == ["E01-1", "E02-1", "E01-2", "E02-2"], "first each of them once"
     assert {file.relative_to(start.folder).as_posix() for file in start.folder.rglob("*.*")} == {
-        *("run.json", "articles.json", "verdicts.json", "rows.json", "report.md"),
+        *("run.json", "articles.json", "verdicts.jsonl", "rows.json", "report.md"),
         *("plays/E01-1.json", "plays/E01-2.json", "plays/E02-1.json", "plays/E02-2.json"),
     }
     about = json.loads((start.folder / "run.json").read_text(encoding="utf-8"))
@@ -128,12 +128,28 @@ def test_the_story_is_what_the_customer_does_and_not_what_we_check(other, same):
     assert (story_of(other) == story_of(case())) is same
 
 
-def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, capsys):
+@pytest.mark.parametrize("what", ["our code", "the help articles", "the made-up data"])
+def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, monkeypatch, tmp_path, capsys, what):
     """Otherwise the report would mix two agents. What is there can still be scored again."""
     start(KIND)
-    start.index.version = "2"
+    if what == "our code":
+        monkeypatch.setattr(module, "CODE", "another prompt")
+    elif what == "the help articles":
+        start.index.version = "2"
+    else:
+        monkeypatch.setattr(module, "ROOT", tmp_path)
     assert start(KIND, BRIEF, times=2) == {"E01-1": "passed"}
     assert start.played == [] and "Missing plays: 3. They stay out" in capsys.readouterr().out
+    assert "Plays without a result: 3." in (start.folder / "report.md").read_text(encoding="utf-8")
+
+
+def test_an_old_play_is_judged_with_the_articles_of_its_own_day(start, grader, monkeypatch):
+    start.replies["E01-1"] = "Open Reports [KB-01]."
+    start(case(judge=["grounded"]))
+    monkeypatch.setattr(module, "articles_now", lambda: {"KB-01": "All of it is new."})
+    start(case(judge=["grounded", "empathy"]))
+    first, second = ([request["params"]["messages"][0]["content"] for request in batch] for batch in grader.batches.handed_in.values())
+    assert "KB-01: " in first[0] and "`empathy`" in second[0] and len(second) == 1, "what it was asked about the article is still the same"
 
 
 def test_a_play_of_another_story_is_not_scored(start):
@@ -141,6 +157,16 @@ def test_a_play_of_another_story_is_not_scored(start):
     start(KIND, BRIEF)
     start.index.version = "2"
     assert start(case(session("Hello!"), judge=["empathy"]), BRIEF) == {"E02-1": "passed"}
+
+
+def test_half_a_file_is_named_so_that_somebody_can_delete_it(start):
+    start(KIND, BRIEF)
+    broken = start.folder / "plays" / "E01-1.json"
+    broken.write_text(broken.read_text(encoding="utf-8")[:200], encoding="utf-8")
+    with pytest.raises(RuntimeError, match=r"Something is missing in .*E01-1\.json"):
+        start(KIND, BRIEF)
+    broken.unlink()
+    assert start(KIND, BRIEF) == {"E01-1": "passed", "E02-1": "passed"} and start.played == ["E01-1"]
 
 
 def test_a_play_that_the_grader_did_not_judge_is_an_error(start, grader):
@@ -196,5 +222,11 @@ def test_if_something_is_missing_it_says_how_to_go_on(monkeypatch, tmp_path):
         raise IndexNotReady("Run: uv run supportorbit ingest")
 
     monkeypatch.setattr(module, "open_index", no_index)
-    with pytest.raises(SystemExit, match=r"uv run supportorbit ingest\n.*To go on: uv run python -m evals.run --folder"):
-        main(["E01", "--folder", str(tmp_path)])
+    folder = tmp_path / "my run"
+    with pytest.raises(SystemExit, match="^Run: uv run supportorbit ingest$"):  # nothing has begun, so nothing can go on
+        main(["E01", "--folder", str(folder)])
+    folder.mkdir()
+    (folder / "run.json").write_text('{"cases": ["E01"], "times": 1}', encoding="utf-8")
+    with pytest.raises(SystemExit) as stopped:
+        main(["--folder", str(folder)])
+    assert str(stopped.value).endswith(f'To go on: uv run python -m evals.run --folder "{folder}"'), "with a space in it, the folder needs quotes"

@@ -1,12 +1,11 @@
 """What the grader gets to read, and what happens to its answers. A fake client takes its place, so this costs nothing."""
 
-import json
 from typing import get_args
 
 import anthropic
 import pytest
 
-from evals.grader import DEFINITIONS, PROMPT, Question, grade, questions
+from evals.grader import DEFINITIONS, PROMPT, Question, grade, questions, read_verdicts
 from evals.schema import Quality
 from supportorbit.llm import CallFailed
 from supportorbit.spend import BudgetExceeded
@@ -107,6 +106,10 @@ def asked(grader):
     return [[request["params"]["messages"][0]["content"] for request in batch] for batch in grader.batches.handed_in.values()]
 
 
+def kept(folder):
+    return read_verdicts(folder / "verdicts.jsonl")
+
+
 def test_each_question_gets_its_verdict_with_what_it_cost(grader, tmp_path):
     grader.says = lambda request: verdict("kind" in request["messages"][0]["content"], "See there.")
     verdicts = grade([ONE, TWO], tmp_path, grader)
@@ -134,6 +137,26 @@ def test_a_question_with_one_new_word_is_a_new_question():
     assert ONE.id == Question("visit 3", "empathy", "Is it kind?").id, "the same words, so the same answer"
     assert ONE.id != Question("", "empathy", "Is it kind now?").id
     assert len(ONE.id) <= 64, "the API takes no longer names"
+
+
+@pytest.mark.parametrize("setting", ["GRADER_MODEL", "EFFORT", "PROMPT"])
+def test_another_grader_has_to_judge_everything_again(grader, tmp_path, monkeypatch, setting):
+    grade([ONE], tmp_path, grader)
+    monkeypatch.setattr(f"evals.grader.{setting}", "claude-haiku-5-5" if setting == "GRADER_MODEL" else "medium")
+    grade([Question("", "empathy", "Is it kind?")], tmp_path, grader)
+    assert asked(grader) == [["Is it kind?"]] * 2
+
+
+def test_verdicts_that_are_there_survive_a_line_that_was_cut_off(grader, tmp_path):
+    """The computer went down while the second one was written, in the middle of a letter. What comes after it has a line of its own."""
+    grader.says = lambda request: verdict(True, "\u201cSorry\u201d\u2028is there. H\u00e9!")
+    grade([ONE, TWO], tmp_path, grader)
+    file = tmp_path / "verdicts.jsonl"
+    whole = file.read_bytes()
+    file.write_bytes(whole[: whole.rindex("\u00e9".encode()) + 1])
+    assert len(kept(tmp_path)) == 1
+    assert {*grade([ONE, TWO], tmp_path, grader)} == {ONE.id, TWO.id} == {*kept(tmp_path)}
+    assert [len(batch) for batch in asked(grader)] == [2, 1]
 
 
 @pytest.mark.parametrize("trouble", ["errored", "expired", reply(stop_reason="refusal"), reply('{"why": "It', stop_reason="max_tokens")])
@@ -179,7 +202,26 @@ def test_it_can_also_answer_right_away_at_the_full_price(grader, tmp_path):
     grader.says = answers
     assert grade([ONE, TWO], tmp_path, grader, now=True) == {ONE.id: {"why": "Because.", "met": False, "cost_usd": pytest.approx(0.003)}}
     assert asked(grader) == [], "no batch"
-    assert json.loads((tmp_path / "verdicts.json").read_text(encoding="utf-8")).keys() == {ONE.id}
+    assert kept(tmp_path).keys() == {ONE.id}
+
+
+@pytest.mark.filterwarnings("ignore:.*budget is spent")
+@pytest.mark.parametrize("stop", ["the money is used up", "somebody stops it"])
+def test_right_away_every_answer_that_is_paid_for_is_kept(grader, tmp_path, stop):
+    calls = []
+
+    def answers(request):
+        calls.append(request)
+        if stop == "somebody stops it" and len(calls) == 9:
+            raise KeyboardInterrupt
+        return verdict(True)
+
+    grader.says = answers
+    if stop == "the money is used up":
+        grader.spend.ledger.write_text("cost_usd\n9.475\n", encoding="utf-8")
+    with pytest.raises((BudgetExceeded, KeyboardInterrupt)):
+        grade([Question("", "empathy", f"Question {number}?") for number in range(12)], tmp_path, grader, now=True)
+    assert len(kept(tmp_path)) == len(grader.spend.unbooked()) >= 8
 
 
 def test_all_questions_of_a_batch_together_have_to_fit_into_the_budget(grader, tmp_path):
@@ -198,4 +240,4 @@ def test_if_the_money_is_used_up_it_stops_and_keeps_what_is_there(grader, tmp_pa
     grader.spend.ledger.write_text("cost_usd\n9.5\n", encoding="utf-8")
     with pytest.raises(BudgetExceeded):
         grade([ONE, TWO], tmp_path, grader, now=now)
-    assert json.loads((tmp_path / "verdicts.json").read_text(encoding="utf-8")).keys() == {ONE.id}
+    assert kept(tmp_path).keys() == {ONE.id}

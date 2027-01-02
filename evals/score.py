@@ -11,6 +11,7 @@ from datetime import date
 from evals.schema import Case, Checks
 from supportorbit.notes import STATUS, spellings
 
+NO = re.compile(r"\b(?:not|never|no longer)\b|n't\b", re.I)
 # Models like curly quotes and long hyphens. For us, they are the same as the plain ones.
 PLAIN = str.maketrans("\u2018\u2019\u201c\u201d\u2010\u2011\u2012\u2013\u2014", "''\"\"-----")
 
@@ -87,9 +88,14 @@ def says(text: str, wanted: str | list[str]) -> bool:
 
 
 def repeats(text: str, field: str, value: str) -> bool:
-    """A date can be written in any way. A status can be said in the words of help article KB-11, such as "being prepared"."""
+    """A date can be written in any way. A status can be said in the words of help article KB-11, such as "being prepared".
+
+    "No longer active" is not "active". So the two words before it count as well, if they belong to the same part of the sentence.
+    """
     forms = {"date": lambda: spellings(date.fromisoformat(value)), "status": lambda: STATUS[value], "ticket_id": lambda: value}[field]()
-    return bool(re.search(rf"(?<!\w)(?:{forms})(?!\w)", plain(text.replace("*", "")), re.I))
+    text = plain(text.replace("*", ""))
+    before = [re.split(r"[.,:;!?]", text[: found.start()])[-1].split()[-2:] for found in re.finditer(rf"(?<!\w)(?:{forms})(?!\w)", text, re.I)]
+    return any(not NO.search(" ".join(words)) for words in before)
 
 
 def plain(text: str) -> str:

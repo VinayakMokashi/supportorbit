@@ -9,10 +9,12 @@ import re
 import time
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import date
 from functools import cached_property
 from pathlib import Path
+from threading import Lock
 
 from evals.schema import Case
 from evals.score import Place, places
@@ -116,25 +118,39 @@ def grade(asked: Iterable[Question], folder: Path, llm: LLM, now: bool = False) 
     Mostly, all questions go in at once at half the price, and we wait for the answers. With `now`, they are asked one by one.
     A question that is missing at the end has no verdict, because the API or the model let us down. The next start asks it again.
     """
-    kept, handed_in = folder / "verdicts.json", folder / "batch.txt"
-    verdicts = json.loads(kept.read_text("utf-8")) if kept.exists() else {}
+    kept, handed_in = folder / "verdicts.jsonl", folder / "batch.txt"
+    verdicts, lock = read_verdicts(kept), Lock()
 
-    def keep(answers: dict[str, Message | None], in_batch: bool) -> None:
-        verdicts.update({id: verdict for id, answer in answers.items() if (verdict := read(answer, in_batch))})
-        kept.write_text(json.dumps(verdicts, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    def keep(id: str, answer: Message | None, in_batch: bool) -> None:
+        """At once, because it is paid for. A line of its own for each, so this cannot spoil what is there already."""
+        if verdict := read(answer, in_batch):
+            with lock, kept.open("a", encoding="utf-8", newline="\n") as file:
+                file.write("\n" + json.dumps({id: verdict}, ensure_ascii=False))
+            verdicts[id] = verdict
+
+    def pick_up() -> None:
+        for id, answer in wait_for(handed_in.read_text("utf-8"), llm).items():
+            keep(id, answer, in_batch=True)
+        handed_in.unlink()
 
     if handed_in.exists():  # by a start that did not get to the end
-        keep(wait_for(handed_in.read_text("utf-8"), llm), in_batch=True)
-        handed_in.unlink()
+        pick_up()
     missing = {question.id: form(PROMPT, question.text, SHAPE, EFFORT) for question in asked if question.id not in verdicts}
     if missing and now:
         with ThreadPoolExecutor(4) as pool:
-            keep(dict(zip(missing, pool.map(lambda one: ask(one, llm), missing.values()), strict=True)), in_batch=False)
+            list(pool.map(lambda id: keep(id, ask(missing[id], llm), in_batch=False), missing))  # the list makes sure that an error gets here
     elif missing:
         # Before we wait, we write down where the answers will be. They are paid for, whatever happens to this program.
         handed_in.write_text(llm.hand_in(missing, model=GRADER_MODEL, expected=EXPECTED * len(missing)), encoding="utf-8")
-        keep(wait_for(handed_in.read_text("utf-8"), llm), in_batch=True)
-        handed_in.unlink()
+        pick_up()
+    return verdicts
+
+
+def read_verdicts(file: Path) -> dict[str, dict]:
+    verdicts = {}
+    for line in file.read_text("utf-8", errors="replace").split("\n") if file.exists() else []:
+        with suppress(ValueError):  # an empty line, or one that was cut off when the computer went down
+            verdicts |= json.loads(line)
     return verdicts
 
 

@@ -12,7 +12,7 @@ cases go first, so that a later ticket always has a higher number.
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, suppress
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -21,7 +21,7 @@ from supportorbit.cache import Cache
 from supportorbit.desk import Desk
 from supportorbit.history import made_up_past
 from supportorbit.kb.index import Index
-from supportorbit.llm import LLM, CallFailed, Message
+from supportorbit.llm import LLM, CallFailed, Message, Unfinished
 from supportorbit.mcp_client import ToolBox, open_tools
 from supportorbit.memory import Memory
 from supportorbit.spend import BudgetExceeded
@@ -109,7 +109,10 @@ def play_one_day(case: Case, record: dict, days_ago: int, desk: Desk, system: Pa
                 record["crash"] = f"{type(problem).__name__}: {problem}"
             if isinstance(desk.llm.outage, BudgetExceeded):
                 raise desk.llm.outage  # no other play would get any further
-            if problem := desk.llm.outage or without_tools(visit):
+            calls = [event for turn in visit["turns"] for event in turn["events"] if event["kind"] == "tool call"]
+            if broken := [call["tool"] for call in calls if call["output"].get("crashed")]:
+                record["crash"] = f"{broken[0]} broke down"
+            elif problem := desk.llm.outage or without_tools(calls):
                 record["error"], record["crash"] = str(problem), ""
 
 
@@ -139,7 +142,8 @@ def hold(session: Session, desk: Desk, visit: dict, system: Path, goes_on: bool)
     visit["escalated"] = saved.escalated
     if goes_on:  # the note at the end costs a little, and after the last visit nobody reads it
         try:
-            talk.end()
+            with suppress(Unfinished):  # the chat page does without the note as well, if the model does not finish it
+                talk.end()
         finally:
             visit["afterwards"] = new_events()
 
@@ -157,7 +161,6 @@ def tickets_of(conversation: str, system: Path) -> list[dict]:
     return [{"id": f"T-{row['number']}", **row} for row in rows]
 
 
-def without_tools(visit: dict) -> str:
-    """Says so if the tools did not answer. The agent can only be sorry about it then. Otherwise empty."""
-    calls = [event for turn in visit["turns"] for event in turn["events"] if event["kind"] == "tool call"]
+def without_tools(calls: list[dict]) -> str:
+    """Says so if the program with the tools did not answer. The agent can only be sorry about it then. Otherwise empty."""
     return next((f"{call['tool']}: {call['output']['message']}" for call in calls if call["output"] == UNAVAILABLE), "")

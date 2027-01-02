@@ -87,7 +87,7 @@ ROWS = [
     made("E02", 1, "passed", 3.0),
     made("E01", 2, "passed", 2.0),
     made("E02", 2, "failed", 9.0, stopped=["promises money"]),
-    made("E01", 3, "error", 4.0),
+    made("E01", 3, "error", 270.0),  # this is how long it waited for the model. No reply took that long
     made("E02", 3, "failed", 5.0),
 ]
 
@@ -101,8 +101,8 @@ def test_the_numbers_at_the_top():
         "score_of_each_time": [1.0, 0.5, 0.0],
         "cases": 2,
         "cases_always_passed": 1,
-        "replies": 6,
-        "median_seconds": 3.5,
+        "replies": 5,
+        "median_seconds": 3.0,
         "longest_seconds": 9.0,
         "stopped": 1,
         "agent_usd": 0.006,
@@ -129,10 +129,10 @@ def test_what_all_cases_would_cost_follows_from_the_price_of_a_message_and_of_a_
 
 def test_the_report_has_every_case_and_shows_what_went_wrong():
     text = report(RUN, ROWS, [case(judge=["empathy"])])
-    assert "**3 of 5 plays passed: 60.0%.** Counted one time after the other, it was 100%, 50%, 0%.\n" in text
+    assert "**3 of 5 plays passed: 60.0%.** Counted one time after the other, it was 100%, 50%, 0%. **Plays without a result: 1.**" in text
     assert "1 of 2 cases passed every time. In 1 of the plays, the model, the tools or the grader did not answer." in text
     assert "and the slowest 9.0. In 1 of the plays, our own check stopped an answer" in text
-    assert "| E01 | About E01 | 2 of 2 | 2.0 | $0.0030 | an error |" in text
+    assert "| E01 | About E01 | 2 of 2 | 1.5 | $0.0030 | an error |" in text
     assert "| E02 | About E02 | 1 of 3 | 5.0 | $0.0030 | `empathy` |" in text
     assert "### E02, time 2: failed\n\n- `empathy`, message 1: Too cold.\n\nThe customer: Hello\n\n> Hi" in text
     assert "### E01, time 3: error\n\nBusy." in text
@@ -143,7 +143,7 @@ def test_the_report_has_every_case_and_shows_what_went_wrong():
 
 def test_a_report_that_is_not_complete_says_so():
     """A plain "100%" would be a lie, if the cases that are hard were never played."""
-    assert "**1 of 1 plays passed: 100.0%.** **Plays that are missing: 5.**" in report(RUN, ROWS[:1], [case()])
+    assert "**1 of 1 plays passed: 100.0%.** **Plays without a result: 5.**" in report(RUN, ROWS[:1], [case()])
 
 
 def test_if_all_is_well_the_report_says_so():
