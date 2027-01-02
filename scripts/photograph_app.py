@@ -52,6 +52,7 @@ def photograph(page: Page, customer: str, chat: list[str], emails: list[str], pi
     page.wait_for_timeout(1_000)  # the examples change to those of this customer
     for message in chat:
         write(page, message)
+        page.wait_for_timeout(3_000)  # somebody would read the answer now. Meanwhile, the agent writes its note, and a new message would wait for it
     if emails:
         page.get_by_role("button", name="New session").click()
         page.get_by_role("radio", name="Email").click()
