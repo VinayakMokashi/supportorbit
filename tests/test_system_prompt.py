@@ -92,7 +92,7 @@ STYLE = [
 TICKET_WITHOUT_HANDOVER = {  # P-22
     "a bug that no help article solves": "normal",
     "a question about Tallybrindle that the articles do not answer": "normal",
-    "an idea, or mild criticism": "low",
+    "an idea, or mild criticism without a question in the same message": "low",  # with one, it is only grumbling (P-21)
 }
 
 

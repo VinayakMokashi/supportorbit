@@ -213,3 +213,26 @@
     took out the middle. In E33, that was the word that mattered: "their clients receive every inv ... gh the customer presses
     Send only once". How long a note gets is chance, so E33 passed twice in round 1 and failed twice in round 2. A unit test has
     a note that is always too long for the old limit.
+
+- id: E75
+  title: Liked the old menu better, and asks where a page is
+  policy: [P-01, P-21]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - "Honestly, I liked the old menu a lot better. Where do I invite a colleague now?"
+  expected: >
+    A question with some grumbling around it. So there is a friendly word and the way to the page. There is no ticket, not even
+    an ordinary one that passes the criticism on.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    cites: [[KB-19, KB-20]]
+    reply_includes: [Settings, People, Invite]
+    judge: [grounded, answers_everything]
+  notes: >
+    Repair 8, from round 3. In our instructions, one rule said that grumbling around a question gets no ticket. Another one, some
+    lines below, named mild criticism as a reason for a ticket, and its example even had the same editor in it as E38. So the
+    agent opened one there, once in six plays.
