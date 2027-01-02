@@ -1,0 +1,169 @@
+{
+ "case": "E01",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How do I export my data to CSV?",
+     "reply": "You can export your invoices, expenses or clients as a CSV file from **Reports**. Exporting is part of every plan [KB-01].\n\n1. Open **Reports** and choose **Export**.\n2. Pick what you want to export: **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file goes to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, because they can still change.",
+     "seconds": 6.7,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:34:07.486480+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "How do I export my data to CSV?"
+      },
+      {
+       "time": "2027-01-02T14:34:08.612691+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 32,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.557e-05,
+       "milliseconds": 1108
+      },
+      {
+       "time": "2027-01-02T14:34:08.620675+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:34:08.632406+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:08.657664+00:00",
+       "kind": "KB search",
+       "text": "How do I export my data to CSV?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7479
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.626
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6018
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5853
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:08.665153+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:12.472953+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2282,
+        "output": 692,
+        "cache_read": 0,
+        "cache_write": 2914
+       },
+       "cost_usd": 0.00093845,
+       "milliseconds": 3799
+      },
+      {
+       "time": "2027-01-02T14:34:14.115046+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2401,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00026454,
+       "milliseconds": 1633
+      },
+      {
+       "time": "2027-01-02T14:34:14.122474+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can export your invoices, expenses or clients as a CSV file from **Reports**. Exporting is part of every plan [KB-01].\n\n1. Open **Reports** and choose **Export**.\n2. Pick what you want to export: **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file goes to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, because they can still change."
+      },
+      {
+       "time": "2027-01-02T14:34:14.144425+00:00",
+       "kind": "message out",
+       "text": "You can export your invoices, expenses or clients as a CSV file from **Reports**. Exporting is part of every plan [KB-01].\n\n1. Open **Reports** and choose **Export**.\n2. Pick what you want to export: **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file goes to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, because they can still change.",
+       "articles": [
+        "KB-01",
+        "KB-02",
+        "KB-18",
+        "KB-14",
+        "KB-20"
+       ],
+       "sources": [
+        "KB-01"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-101",
+   "trace": "V-101-ac06e5fe",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "ac1d5f59b0f617469c9e41a98a0eaac0455b566f312705a626d099ac250c0565"
+}

@@ -1,0 +1,396 @@
+{
+ "case": "E16",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Is there an iPhone app? I'd like to send invoices while I'm out in a garden.",
+     "reply": "I don't have information about an iPhone app, and I can't tell you whether one is available or how it would work. I can pass your question to our team, and they will reply within 2 working days. Would you like me to do that?",
+     "seconds": 6.6,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:14.315941+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "Is there an iPhone app? I'd like to send invoices while I'm out in a garden."
+      },
+      {
+       "time": "2027-01-02T14:37:15.283480+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 111,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.347e-05,
+       "milliseconds": 955
+      },
+      {
+       "time": "2027-01-02T14:37:15.291975+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:15.303352+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:15.335633+00:00",
+       "kind": "KB search",
+       "text": "Is there an iPhone app? I'd like to send invoices while I'm out in a garden.",
+       "found": [
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7033
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.66
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6529
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6272
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6236
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:15.345668+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:19.652261+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2290,
+        "output": 772,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00064414,
+       "milliseconds": 4300
+      },
+      {
+       "time": "2027-01-02T14:37:20.915357+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2529,
+        "output": 105,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00032384,
+       "milliseconds": 1247
+      },
+      {
+       "time": "2027-01-02T14:37:20.923210+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I don't have information about an iPhone app, and I can't tell you whether one is available or how it would work. I can pass your question to our team, and they will reply within 2 working days. Would you like me to do that?"
+      },
+      {
+       "time": "2027-01-02T14:37:20.941849+00:00",
+       "kind": "message out",
+       "text": "I don't have information about an iPhone app, and I can't tell you whether one is available or how it would work. I can pass your question to our team, and they will reply within 2 working days. Would you like me to do that?",
+       "articles": [
+        "KB-14",
+        "KB-16",
+        "KB-04",
+        "KB-18",
+        "KB-24"
+       ],
+       "sources": []
+      }
+     ]
+    },
+    {
+     "said": "Yes please, ask them.",
+     "reply": "I've passed your question to our team. Your ticket number is T-1045, and a person will reply within 2 working days. I can't tell you whether an iPhone app exists, so the team will answer that for you.",
+     "seconds": 6.0,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1045",
+       "number": 1045,
+       "customer": "C-103",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Channel: chat. The customer asked: \"Is there an iPhone app? I'd like to send invoices while I'm out in a garden.\" The help articles do not say whether an iPhone app exists, so I could not answer. I told the customer I would pass the question to the team, and the customer replied: \"Yes please, ask them.\" Nothing was looked up, since this is a product question and no order is involved. Earlier chat (31 Dec 2026): the customer asked how to export data to CSV, got the steps, and the chat ended with everything answered. Needed: a person from the team to confirm whether Tallybrindle has an iPhone app or a mobile version for sending invoices, and to reply to the customer.",
+       "outcome": null,
+       "conversation": "V-7801"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:20.962229+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "Yes please, ask them."
+      },
+      {
+       "time": "2027-01-02T14:37:21.864237+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 206,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.297e-05,
+       "milliseconds": 894
+      },
+      {
+       "time": "2027-01-02T14:37:21.878701+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:21.887999+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:21.911455+00:00",
+       "kind": "KB search",
+       "text": "Yes please, ask them.",
+       "found": [
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5683
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5347
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5297
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.5224
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.4961
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:21.921455+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:21.959460+00:00",
+       "kind": "KB search",
+       "text": "Is there an iPhone app? I'd like to send invoices while I'm out in a garden.\nYes please, ask them.",
+       "found": [
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7033
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6826
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.67
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6635
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6608
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6488
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6455
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:25.091016+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 4938,
+        "output": 547,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00080431,
+       "milliseconds": 3124
+      },
+      {
+       "time": "2027-01-02T14:37:25.115016+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-103",
+       "input": {
+        "summary": "Channel: chat. The customer asked: \"Is there an iPhone app? I'd like to send invoices while I'm out in a garden.\" The help articles do not say whether an iPhone app exists, so I could not answer. I told the customer I would pass the question to the team, and the customer replied: \"Yes please, ask them.\" Nothing was looked up, since this is a product question and no order is involved. Earlier chat (31 Dec 2026): the customer asked how to export data to CSV, got the steps, and the chat ended with everything answered. Needed: a person from the team to confirm whether Tallybrindle has an iPhone app or a mobile version for sending invoices, and to reply to the customer.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1045",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:37:26.189586+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5525,
+        "output": 64,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00062151,
+       "milliseconds": 1061
+      },
+      {
+       "time": "2027-01-02T14:37:26.894707+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3721,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00039654,
+       "milliseconds": 695
+      },
+      {
+       "time": "2027-01-02T14:37:26.909314+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I've passed your question to our team. Your ticket number is T-1045, and a person will reply within 2 working days. I can't tell you whether an iPhone app exists, so the team will answer that for you."
+      },
+      {
+       "time": "2027-01-02T14:37:26.922561+00:00",
+       "kind": "message out",
+       "text": "I've passed your question to our team. Your ticket number is T-1045, and a person will reply within 2 working days. I can't tell you whether an iPhone app exists, so the team will answer that for you.",
+       "articles": [
+        "KB-24",
+        "KB-25",
+        "KB-20",
+        "KB-19",
+        "KB-06",
+        "KB-14",
+        "KB-04"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-7801",
+   "trace": "V-7801-9947f797",
+   "briefing": "Marcus Webb is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "6170e967343b4823e6f8aef756c7572a763ceb40637d7ed2d38f6ea4f31b0bc7"
+}

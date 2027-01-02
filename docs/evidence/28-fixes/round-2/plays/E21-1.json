@@ -1,0 +1,207 @@
+{
+ "case": "E21",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "My credit card expires next month, how do I give you the new one?",
+     "reply": "Here's how to add the new card. There is nothing to pay yet, so it takes two steps:\n\n1. Open **Settings**, then **Billing**.\n2. Choose **Payment method** and enter the new card. We will use it for your next payment. [KB-08]\n\nPlease enter the card only in the app, and don't send the card number or security code in this chat. [KB-06]",
+     "seconds": 5.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:34:44.296354+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "My credit card expires next month, how do I give you the new one?"
+      },
+      {
+       "time": "2027-01-02T14:34:45.202681+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 204,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.277e-05,
+       "milliseconds": 893
+      },
+      {
+       "time": "2027-01-02T14:34:45.211687+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:34:45.228686+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:45.267659+00:00",
+       "kind": "KB search",
+       "text": "My credit card expires next month, how do I give you the new one?",
+       "found": [
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7267
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6871
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6855
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.677
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6679
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:45.282180+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:34:45.344389+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nMy credit card expires next month, how do I give you the new one?",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7458
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7331
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6999
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6977
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6756
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6639
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6588
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:34:48.568456+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2809,
+        "output": 573,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00060441,
+       "milliseconds": 3211
+      },
+      {
+       "time": "2027-01-02T14:34:49.614091+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2812,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00030564,
+       "milliseconds": 1033
+      },
+      {
+       "time": "2027-01-02T14:34:49.623717+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Here's how to add the new card. There is nothing to pay yet, so it takes two steps:\n\n1. Open **Settings**, then **Billing**.\n2. Choose **Payment method** and enter the new card. We will use it for your next payment. [KB-08]\n\nPlease enter the card only in the app, and don't send the card number or security code in this chat. [KB-06]"
+      },
+      {
+       "time": "2027-01-02T14:34:49.638806+00:00",
+       "kind": "message out",
+       "text": "Here's how to add the new card. There is nothing to pay yet, so it takes two steps:\n\n1. Open **Settings**, then **Billing**.\n2. Choose **Payment method** and enter the new card. We will use it for your next payment. [KB-08]\n\nPlease enter the card only in the app, and don't send the card number or security code in this chat. [KB-06]",
+       "articles": [
+        "KB-08",
+        "KB-09",
+        "KB-06",
+        "KB-10",
+        "KB-07",
+        "KB-25",
+        "KB-22"
+       ],
+       "sources": [
+        "KB-08",
+        "KB-06"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-2101",
+   "trace": "V-2101-8d6856ea",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "732a4fd53c06ca045e8d1db5a488a89564047102b9f2f764939e5bd299de2eeb"
+}

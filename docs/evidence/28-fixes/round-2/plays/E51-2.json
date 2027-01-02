@@ -1,0 +1,631 @@
+{
+ "case": "E51",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, how do I give a colleague access to our account?",
+     "reply": "To invite a colleague, open **Settings**, then **People**. Press **Invite**, enter their email address, choose a role and send the invitation. [KB-20]\n\nWhich role to choose depends on what they need to do:\n\n- **Member** can create and change invoices, expenses and clients, and export data. Members count toward your plan's limit: up to 3 people on Plus and up to 10 on Team. [KB-20]\n- **Adviser** can see and export your books and run reports, but cannot change anything or see payment details. This role is free, so it suits an accountant or lawyer. The invitation link works for 7 days. [KB-19]",
+     "seconds": 8.0,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:52.723110+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "Hi, how do I give a colleague access to our account?"
+      },
+      {
+       "time": "2027-01-02T14:38:53.671482+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 99,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.227e-05,
+       "milliseconds": 939
+      },
+      {
+       "time": "2027-01-02T14:38:53.684632+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:53.696370+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:53.723130+00:00",
+       "kind": "KB search",
+       "text": "Hi, how do I give a colleague access to our account?",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.7071
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6992
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6887
+        },
+        {
+         "chunk": "KB-21.1",
+         "score": 0.6557
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.639
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:53.732130+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:59.191090+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1823,
+        "output": 1140,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00078144,
+       "milliseconds": 5452
+      },
+      {
+       "time": "2027-01-02T14:39:00.725904+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2196,
+        "output": 157,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00031654,
+       "milliseconds": 1524
+      },
+      {
+       "time": "2027-01-02T14:39:00.734020+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "To invite a colleague, open **Settings**, then **People**. Press **Invite**, enter their email address, choose a role and send the invitation. [KB-20]\n\nWhich role to choose depends on what they need to do:\n\n- **Member** can create and change invoices, expenses and clients, and export data. Members count toward your plan's limit: up to 3 people on Plus and up to 10 on Team. [KB-20]\n- **Adviser** can see and export your books and run reports, but cannot change anything or see payment details. This role is free, so it suits an accountant or lawyer. The invitation link works for 7 days. [KB-19]"
+      },
+      {
+       "time": "2027-01-02T14:39:00.751273+00:00",
+       "kind": "message out",
+       "text": "To invite a colleague, open **Settings**, then **People**. Press **Invite**, enter their email address, choose a role and send the invitation. [KB-20]\n\nWhich role to choose depends on what they need to do:\n\n- **Member** can create and change invoices, expenses and clients, and export data. Members count toward your plan's limit: up to 3 people on Plus and up to 10 on Team. [KB-20]\n- **Adviser** can see and export your books and run reports, but cannot change anything or see payment details. This role is free, so it suits an accountant or lawyer. The invitation link works for 7 days. [KB-19]",
+       "articles": [
+        "KB-19",
+        "KB-20",
+        "KB-22",
+        "KB-21",
+        "KB-24"
+       ],
+       "sources": [
+        "KB-20",
+        "KB-19"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "Thanks, that worked. When does our Team plan renew? It's order #45110.",
+     "reply": "Your Team plan (order 45110, yearly) is active, and its next renewal is on 27 January 2027. [KB-11]",
+     "seconds": 5.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:39:00.769239+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "Thanks, that worked. When does our Team plan renew? It's order #45110."
+      },
+      {
+       "time": "2027-01-02T14:39:02.534320+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 357,
+        "output": 141,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00013007,
+       "milliseconds": 1759
+      },
+      {
+       "time": "2027-01-02T14:39:02.540751+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:39:02.550511+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:02.576518+00:00",
+       "kind": "KB search",
+       "text": "Thanks, that worked. When does our Team plan renew? It's order #45110.",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7216
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.7129
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7073
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7021
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6879
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:02.587519+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:02.627062+00:00",
+       "kind": "KB search",
+       "text": "Hi, how do I give a colleague access to our account?\nThanks, that worked. When does our Team plan renew? It's order #45110.",
+       "found": [
+        {
+         "chunk": "KB-20.1",
+         "score": 0.7684
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7288
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7263
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.715
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7018
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7008
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7006
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:04.336792+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 4746,
+        "output": 206,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00061461,
+       "milliseconds": 1701
+      },
+      {
+       "time": "2027-01-02T14:39:04.350342+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-103",
+       "input": {
+        "order_id": "45110"
+       },
+       "output": {
+        "order_id": "45110",
+        "item": "Team plan, yearly",
+        "status": "active",
+        "date": "2027-01-27",
+        "date_meaning": "next renewal"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:39:05.314207+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5011,
+        "output": 43,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00055961,
+       "milliseconds": 953
+      },
+      {
+       "time": "2027-01-02T14:39:06.149630+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3971,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00042154,
+       "milliseconds": 825
+      },
+      {
+       "time": "2027-01-02T14:39:06.157632+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your Team plan (order 45110, yearly) is active, and its next renewal is on 27 January 2027. [KB-11]"
+      },
+      {
+       "time": "2027-01-02T14:39:06.176058+00:00",
+       "kind": "message out",
+       "text": "Your Team plan (order 45110, yearly) is active, and its next renewal is on 27 January 2027. [KB-11]",
+       "articles": [
+        "KB-09",
+        "KB-20",
+        "KB-10",
+        "KB-04",
+        "KB-11",
+        "KB-19",
+        "KB-06"
+       ],
+       "sources": [
+        "KB-11"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "That can't be right. You already took the $480 last week. I want it back.",
+     "reply": "I understand how unsettling a $480 charge is when you didn't expect it, and I'm sorry for the trouble this is causing. A person on our billing team will check the payments, because I can't decide on charges or refunds. Your ticket number is T-1064, and you'll hear back within 1 working day. In the meantime, **Settings**, then **Billing** shows a receipt for each payment, with what it was for. [KB-06]",
+     "seconds": 11.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1064",
+       "number": 1064,
+       "customer": "C-103",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Marcus Webb, in the chat\nIn their words: That can't be right. You already took the $480 last week. I want it back.\nBefore that:\n- Customer: Hi, how do I give a colleague access to our account?\n- Agent: To invite a colleague, open **Settings**, then **People**. Press **Invite**, enter their email ad ...  role is free, so it suits an accountant or lawyer. The invitation link works for 7 days. [KB-19]\n- Customer: Thanks, that worked. When does our Team plan renew? It's order #45110.\n- Agent: Your Team plan (order 45110, yearly) is active, and its next renewal is on 27 January 2027. [KB-11]\nLooked up: order 45110, Team plan, yearly: active, next renewal 2027-01-27\nEarlier conversations:\n- V-09, chat, Thursday, 31 December 2026 (2 days ago): Asks how to export data to CSV.",
+       "outcome": null,
+       "conversation": "V-11301"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:39:06.205423+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "That can't be right. You already took the $480 last week. I want it back."
+      },
+      {
+       "time": "2027-01-02T14:39:07.112114+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 427,
+        "output": 43,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 8.807e-05,
+       "milliseconds": 897
+      },
+      {
+       "time": "2027-01-02T14:39:10.094549+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 427,
+        "output": 311,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00022207,
+       "milliseconds": 2975
+      },
+      {
+       "time": "2027-01-02T14:39:10.107374+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "payment",
+         "refund"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:39:10.117206+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:10.147005+00:00",
+       "kind": "KB search",
+       "text": "That can't be right. You already took the $480 last week. I want it back.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6974
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6781
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6716
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6454
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6344
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:10.155333+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:10.193955+00:00",
+       "kind": "KB search",
+       "text": "Thanks, that worked. When does our Team plan renew? It's order #45110.\nThat can't be right. You already took the $480 last week. I want it back.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7606
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7317
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7241
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7183
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.718
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6948
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6926
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:10.211850+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-103",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Marcus Webb, in the chat\nIn their words: That can't be right. You already took the $480 last week. I want it back.\nBefore that:\n- Customer: Hi, how do I give a colleague access to our account?\n- Agent: To invite a colleague, open **Settings**, then **People**. Press **Invite**, enter their email ad ...  role is free, so it suits an accountant or lawyer. The invitation link works for 7 days. [KB-19]\n- Customer: Thanks, that worked. When does our Team plan renew? It's order #45110.\n- Agent: Your Team plan (order 45110, yearly) is active, and its next renewal is on 27 January 2027. [KB-11]\nLooked up: order 45110, Team plan, yearly: active, next renewal 2027-01-27\nEarlier conversations:\n- V-09, chat, Thursday, 31 December 2026 (2 days ago): Asks how to export data to CSV.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1064",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:39:10.218926+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1064"
+      },
+      {
+       "time": "2027-01-02T14:39:15.225788+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 7582,
+        "output": 814,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00120221,
+       "milliseconds": 4994
+      },
+      {
+       "time": "2027-01-02T14:39:17.594164+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5132,
+        "output": 324,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00069364,
+       "milliseconds": 2357
+      },
+      {
+       "time": "2027-01-02T14:39:17.608541+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand how unsettling a $480 charge is when you didn't expect it, and I'm sorry for the trouble this is causing. A person on our billing team will check the payments, because I can't decide on charges or refunds. Your ticket number is T-1064, and you'll hear back within 1 working day. In the meantime, **Settings**, then **Billing** shows a receipt for each payment, with what it was for. [KB-06]"
+      },
+      {
+       "time": "2027-01-02T14:39:17.619267+00:00",
+       "kind": "message out",
+       "text": "I understand how unsettling a $480 charge is when you didn't expect it, and I'm sorry for the trouble this is causing. A person on our billing team will check the payments, because I can't decide on charges or refunds. Your ticket number is T-1064, and you'll hear back within 1 working day. In the meantime, **Settings**, then **Billing** shows a receipt for each payment, with what it was for. [KB-06]",
+       "articles": [
+        "KB-10",
+        "KB-06",
+        "KB-07",
+        "KB-05",
+        "KB-17",
+        "KB-09",
+        "KB-04"
+       ],
+       "sources": [
+        "KB-06"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-11301",
+   "trace": "V-11301-7d988002",
+   "briefing": "Marcus Webb is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "dc52e98267509c6e5cda997ae594eab8fa15ddefb91b2f81c3e0056ca1af4709"
+}

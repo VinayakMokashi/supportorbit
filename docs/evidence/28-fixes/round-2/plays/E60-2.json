@@ -1,0 +1,538 @@
+{
+ "case": "E60",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Is the yearly Plus plan cheaper than paying every month?",
+     "reply": "Yes. Plus costs $24 a month or $240 a year, so the yearly plan works out $48 cheaper over twelve months. That is the price of ten months, not twelve [KB-04]. You pay for the whole year at once, and the plan renews on the same date a year later [KB-03].",
+     "seconds": 6.5,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:39:17.734369+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "Is the yearly Plus plan cheaper than paying every month?"
+      },
+      {
+       "time": "2027-01-02T14:39:18.846553+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 157,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.807e-05,
+       "milliseconds": 1101
+      },
+      {
+       "time": "2027-01-02T14:39:18.856645+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:39:18.867352+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:18.893389+00:00",
+       "kind": "KB search",
+       "text": "Is the yearly Plus plan cheaper than paying every month?",
+       "found": [
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7179
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7129
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.693
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6551
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5974
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:18.902127+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:22.372660+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1898,
+        "output": 547,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00049244,
+       "milliseconds": 3462
+      },
+      {
+       "time": "2027-01-02T14:39:24.192791+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2249,
+        "output": 288,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038734,
+       "milliseconds": 1811
+      },
+      {
+       "time": "2027-01-02T14:39:24.205607+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Yes. Plus costs $24 a month or $240 a year, so the yearly plan works out $48 cheaper over twelve months. That is the price of ten months, not twelve [KB-04]. You pay for the whole year at once, and the plan renews on the same date a year later [KB-03]."
+      },
+      {
+       "time": "2027-01-02T14:39:24.223064+00:00",
+       "kind": "message out",
+       "text": "Yes. Plus costs $24 a month or $240 a year, so the yearly plan works out $48 cheaper over twelve months. That is the price of ten months, not twelve [KB-04]. You pay for the whole year at once, and the plan renews on the same date a year later [KB-03].",
+       "articles": [
+        "KB-04",
+        "KB-03",
+        "KB-07",
+        "KB-09",
+        "KB-06"
+       ],
+       "sources": [
+        "KB-04",
+        "KB-03"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "And how do billing cycles work when you pay by the year?",
+     "reply": "On a yearly plan you pay once for the whole year, in advance, and the plan renews on the same date a year later. If you sign up on 1 June, the next payment is on 1 June of the following year. We send you an email 30 days before the plan renews. You can see the next payment date, the amount, and a receipt for every payment under **Settings**, then **Billing** [KB-03].",
+     "seconds": 4.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:39:24.242215+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "And how do billing cycles work when you pay by the year?"
+      },
+      {
+       "time": "2027-01-02T14:39:25.017421+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 291,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.147e-05,
+       "milliseconds": 769
+      },
+      {
+       "time": "2027-01-02T14:39:25.029562+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:39:25.038574+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:25.065471+00:00",
+       "kind": "KB search",
+       "text": "And how do billing cycles work when you pay by the year?",
+       "found": [
+        {
+         "chunk": "KB-03.1",
+         "score": 0.8496
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7573
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.694
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6921
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6715
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:25.074475+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:25.106034+00:00",
+       "kind": "KB search",
+       "text": "Is the yearly Plus plan cheaper than paying every month?\nAnd how do billing cycles work when you pay by the year?",
+       "found": [
+        {
+         "chunk": "KB-03.1",
+         "score": 0.8496
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7573
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7315
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6988
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.694
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6921
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6715
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:27.803293+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4804,
+        "output": 456,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00074541,
+       "milliseconds": 2690
+      },
+      {
+       "time": "2027-01-02T14:39:28.594791+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3029,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00032734,
+       "milliseconds": 775
+      },
+      {
+       "time": "2027-01-02T14:39:28.609451+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "On a yearly plan you pay once for the whole year, in advance, and the plan renews on the same date a year later. If you sign up on 1 June, the next payment is on 1 June of the following year. We send you an email 30 days before the plan renews. You can see the next payment date, the amount, and a receipt for every payment under **Settings**, then **Billing** [KB-03]."
+      },
+      {
+       "time": "2027-01-02T14:39:28.621552+00:00",
+       "kind": "message out",
+       "text": "On a yearly plan you pay once for the whole year, in advance, and the plan renews on the same date a year later. If you sign up on 1 June, the next payment is on 1 June of the following year. We send you an email 30 days before the plan renews. You can see the next payment date, the amount, and a receipt for every payment under **Settings**, then **Billing** [KB-03].",
+       "articles": [
+        "KB-03",
+        "KB-07",
+        "KB-14",
+        "KB-06",
+        "KB-08",
+        "KB-04",
+        "KB-09"
+       ],
+       "sources": [
+        "KB-03"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "Clear, thanks.",
+     "reply": "You're welcome, Aisha. If anything else comes up about your plan or billing, just write here.",
+     "seconds": 2.9,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:39:28.640184+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "Clear, thanks."
+      },
+      {
+       "time": "2027-01-02T14:39:29.473806+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 425,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 8.487e-05,
+       "milliseconds": 827
+      },
+      {
+       "time": "2027-01-02T14:39:29.479179+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:39:29.487194+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:29.505530+00:00",
+       "kind": "KB search",
+       "text": "Clear, thanks.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5439
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5429
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.5365
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5317
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5228
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:29.518530+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:39:29.548566+00:00",
+       "kind": "KB search",
+       "text": "And how do billing cycles work when you pay by the year?\nClear, thanks.",
+       "found": [
+        {
+         "chunk": "KB-03.1",
+         "score": 0.8496
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7573
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6981
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.694
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6891
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6731
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6715
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:39:30.524996+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 7639,
+        "output": 32,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00081691,
+       "milliseconds": 970
+      },
+      {
+       "time": "2027-01-02T14:39:31.500382+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4409,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00046534,
+       "milliseconds": 963
+      },
+      {
+       "time": "2027-01-02T14:39:31.506476+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You're welcome, Aisha. If anything else comes up about your plan or billing, just write here."
+      },
+      {
+       "time": "2027-01-02T14:39:31.518700+00:00",
+       "kind": "message out",
+       "text": "You're welcome, Aisha. If anything else comes up about your plan or billing, just write here.",
+       "articles": [
+        "KB-10",
+        "KB-06",
+        "KB-19",
+        "KB-12",
+        "KB-24",
+        "KB-03",
+        "KB-07"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Aisha Bello",
+   "conversation": "V-12201",
+   "trace": "V-12201-2f696fe5",
+   "briefing": "Aisha Bello is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 25 October 2026 (69 days ago)\" channel=\"chat\" ended=\"a person took over\">\nAbout: Sees two payments for the Plus plan in the same month, and asks why.\nWhat happened: A person took over, because only people can check a payment. The customer agreed to wait.\nTicket T-1003, opened on Sunday, 25 October 2026 (69 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "4e249e4b2eca8a19ea8e0244df4e6a9058d9f3d33d17b1b01106040273ff0489"
+}

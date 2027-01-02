@@ -1,0 +1,459 @@
+{
+ "case": "E35",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, what is the status of my order 48051?",
+     "reply": "Your order 48051 is for the Starter plan, billed monthly. It is active, and the next renewal is on 29 January 2027.",
+     "seconds": 4.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:54.411465+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "Hi, what is the status of my order 48051?"
+      },
+      {
+       "time": "2027-01-02T14:37:55.317951+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 201,
+        "output": 39,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.347e-05,
+       "milliseconds": 897
+      },
+      {
+       "time": "2027-01-02T14:37:55.330507+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:55.343663+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:55.370177+00:00",
+       "kind": "KB search",
+       "text": "Hi, what is the status of my order 48051?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.711
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.686
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6166
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6093
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.5938
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:55.378489+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:55.417705+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nHi, what is the status of my order 48051?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.7071
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6918
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6867
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.686
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6562
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6471
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6149
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:56.567513+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3197,
+        "output": 90,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00040171,
+       "milliseconds": 1142
+      },
+      {
+       "time": "2027-01-02T14:37:56.586396+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-104",
+       "input": {
+        "order_id": "48051"
+       },
+       "output": {
+        "order_id": "48051",
+        "item": "Starter plan, monthly",
+        "status": "active",
+        "date": "2027-01-29",
+        "date_meaning": "next renewal"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:37:57.746593+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3347,
+        "output": 44,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00039371,
+       "milliseconds": 1149
+      },
+      {
+       "time": "2027-01-02T14:37:58.435944+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3164,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00034084,
+       "milliseconds": 673
+      },
+      {
+       "time": "2027-01-02T14:37:58.449748+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your order 48051 is for the Starter plan, billed monthly. It is active, and the next renewal is on 29 January 2027."
+      },
+      {
+       "time": "2027-01-02T14:37:58.461003+00:00",
+       "kind": "message out",
+       "text": "Your order 48051 is for the Starter plan, billed monthly. It is active, and the next renewal is on 29 January 2027.",
+       "articles": [
+        "KB-11",
+        "KB-12",
+        "KB-06",
+        "KB-10",
+        "KB-18",
+        "KB-25",
+        "KB-24"
+       ],
+       "sources": []
+      }
+     ]
+    },
+    {
+     "said": "Good. And when do I have to pay for it again?",
+     "reply": "Your next payment for order 48051 is on 29 January 2027. After that, the Starter plan is charged once a month. You can check the next payment date and amount under **Settings**, then **Billing** [KB-03].",
+     "seconds": 6.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:58.479490+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "Good. And when do I have to pay for it again?"
+      },
+      {
+       "time": "2027-01-02T14:37:59.620059+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 282,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.057e-05,
+       "milliseconds": 1133
+      },
+      {
+       "time": "2027-01-02T14:37:59.632170+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:59.641311+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:59.666981+00:00",
+       "kind": "KB search",
+       "text": "Good. And when do I have to pay for it again?",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7609
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7057
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.7037
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7004
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6966
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:59.679226+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:59.711798+00:00",
+       "kind": "KB search",
+       "text": "Hi, what is the status of my order 48051?\nGood. And when do I have to pay for it again?",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7609
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7167
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.71
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7057
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.7037
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7004
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6966
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:01.235039+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 5868,
+        "output": 145,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00069631,
+       "milliseconds": 1516
+      },
+      {
+       "time": "2027-01-02T14:38:01.254972+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-104",
+       "input": {
+        "order_id": "48051"
+       },
+       "output": {
+        "order_id": "48051",
+        "item": "Starter plan, monthly",
+        "status": "active",
+        "date": "2027-01-29",
+        "date_meaning": "next renewal"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:38:04.040841+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 6073,
+        "output": 248,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00076831,
+       "milliseconds": 2772
+      },
+      {
+       "time": "2027-01-02T14:38:04.808385+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4298,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045424,
+       "milliseconds": 751
+      },
+      {
+       "time": "2027-01-02T14:38:04.814788+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your next payment for order 48051 is on 29 January 2027. After that, the Starter plan is charged once a month. You can check the next payment date and amount under **Settings**, then **Billing** [KB-03]."
+      },
+      {
+       "time": "2027-01-02T14:38:04.828293+00:00",
+       "kind": "message out",
+       "text": "Your next payment for order 48051 is on 29 January 2027. After that, the Starter plan is charged once a month. You can check the next payment date and amount under **Settings**, then **Billing** [KB-03].",
+       "articles": [
+        "KB-06",
+        "KB-03",
+        "KB-05",
+        "KB-08",
+        "KB-10",
+        "KB-12",
+        "KB-11"
+       ],
+       "sources": [
+        "KB-03"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-9701",
+   "trace": "V-9701-9d1437ca",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "451a79c39bfab639ae8a5bd01f57628db412fb45d8084a5d733eedc5b5364943"
+}

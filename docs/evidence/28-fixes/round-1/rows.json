@@ -71,16 +71,16 @@
   ],
   "times": 2,
   "version": 1,
-  "scoring_commit": "5cb736f"
+  "scoring_commit": "5e7f113"
  },
  "summary": {
   "passed": 118,
   "scored": 124,
   "errors": 0,
-  "score": 0.9516,
+  "score": 0.9516129032258065,
   "score_of_each_time": [
-   0.9355,
-   0.9677
+   0.9354838709677419,
+   0.967741935483871
   ],
   "cases": 62,
   "cases_always_passed": 58,

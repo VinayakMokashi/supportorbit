@@ -9,7 +9,7 @@ from evals.compare import compare, why_not
 from supportorbit.config import ROOT
 
 HERE = ROOT / "docs" / "evidence" / "28-fixes"
-ROUNDS = ["round-1"]
+ROUNDS = ["round-1", "round-2"]
 RUNS = {name: json.loads((HERE / name / "rows.json").read_text(encoding="utf-8")) for name in ("before", *ROUNDS)}
 LATE = {("E04", "clear_next_steps"), ("E57", "reply_excludes"), ("E62", "reply_excludes")}  # written down in Step 27
 BY_HAND = (HERE / "read-by-hand.md").read_text(encoding="utf-8")
@@ -29,7 +29,7 @@ def test_the_run_before_is_the_baseline():
     assert {**RUNS["before"]["run"], "scoring_commit": ""} == {**saved["run"], "scoring_commit": ""}
 
 
-@pytest.mark.parametrize(("column", "name", "heading"), [(2, "before", "What the baseline said"), (3, "round-1", "What round 1 said")])
+@pytest.mark.parametrize(("column", "name", "heading"), [(2, "before", "What the baseline said"), (3, "round-1", "What round 1 said"), (4, "round-2", "What round 2 said")])
 def test_the_words_that_were_counted_by_hand_stand_in_the_saved_replies(column, name, heading):
     said = {f"{one['case']}-{one['time']}": " ".join([*one["said"], *one["replies"]]) for one in RUNS[name]["rows"]}
     play, found = "", set()

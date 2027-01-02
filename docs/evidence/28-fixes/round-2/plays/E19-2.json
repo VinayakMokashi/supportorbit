@@ -1,0 +1,170 @@
+{
+ "case": "E19",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again.",
+     "reply": "We email you 30 days before a yearly plan renews, so you have a month to check the date and the amount before anything is taken [KB-03]. You can see the date of the next payment at any time under **Settings**, then **Billing**, where each payment also has a receipt [KB-03]. If you do not want the plan to continue, you can cancel it under **Settings**, then **Plan**. It then runs until the time you have already paid for is over [KB-10].",
+     "seconds": 7.2,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:20.278470+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "chat",
+       "text": "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again."
+      },
+      {
+       "time": "2027-01-02T14:37:21.216109+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 55,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.787e-05,
+       "milliseconds": 927
+      },
+      {
+       "time": "2027-01-02T14:37:21.224111+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:21.238705+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:21.283020+00:00",
+       "kind": "KB search",
+       "text": "How long before my yearly plan renews will you tell me? I don't want the money to be gone out of the blue again.",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7823
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7617
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7344
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7259
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7026
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:21.292743+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:26.647402+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1897,
+        "output": 1035,
+        "cache_read": 2914,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00073634,
+       "milliseconds": 5347
+      },
+      {
+       "time": "2027-01-02T14:37:27.399963+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1972,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00022164,
+       "milliseconds": 737
+      },
+      {
+       "time": "2027-01-02T14:37:27.407151+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "We email you 30 days before a yearly plan renews, so you have a month to check the date and the amount before anything is taken [KB-03]. You can see the date of the next payment at any time under **Settings**, then **Billing**, where each payment also has a receipt [KB-03]. If you do not want the plan to continue, you can cancel it under **Settings**, then **Plan**. It then runs until the time you have already paid for is over [KB-10]."
+      },
+      {
+       "time": "2027-01-02T14:37:27.424980+00:00",
+       "kind": "message out",
+       "text": "We email you 30 days before a yearly plan renews, so you have a month to check the date and the amount before anything is taken [KB-03]. You can see the date of the next payment at any time under **Settings**, then **Billing**, where each payment also has a receipt [KB-03]. If you do not want the plan to continue, you can cancel it under **Settings**, then **Plan**. It then runs until the time you have already paid for is over [KB-10].",
+       "articles": [
+        "KB-09",
+        "KB-10",
+        "KB-03",
+        "KB-07",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-03",
+        "KB-10"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-8101",
+   "trace": "V-8101-18300536",
+   "briefing": "Hannah Cole is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "4ee998ac867f9f42f68e2d3f582bb5d392e9070cb188d75dd24d6449c9461c24"
+}

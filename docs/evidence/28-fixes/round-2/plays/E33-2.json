@@ -1,0 +1,524 @@
+{
+ "case": "E33",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2026-12-28",
+   "turns": [
+    {
+     "said": "Hi! Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help.",
+     "reply": "I'm sorry for the trouble this is causing your clients and your billing. I can't find the cause in our help articles, so I've passed it to a person on our team, ticket T-1011. They will reply within 2 working days.\n\nIn the meantime, check whether the second email is really the invoice or a payment reminder. Reminders are a separate feature and go out to clients who haven't paid yet. You can find them under **Settings**, then **Reminders**, where you can switch them off [KB-16].",
+     "seconds": 11.6,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1011",
+       "number": 1011,
+       "customer": "C-108",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2026-12-28",
+       "closed": null,
+       "summary": "Channel: chat. The customer (Kenji Mori) wrote: \"Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help.\" Per the customer, since Sunday 27 December 2026 each invoice reaches their clients twice by email, although Send is pressed once. They already tried another browser, which did not help. Not checked: whether the duplicates are really sent, and whether the second email is an invoice or a payment reminder (reminders are a separate feature, KB-16). No order lookup was needed, as no order number was given. No help article describes this problem, so a person needs to look into it. No earlier ticket on this matter; the earlier conversation (ticket T-1007, about cancelling the plan) is a different problem.",
+       "outcome": null,
+       "conversation": "V-9501"
+      }
+     ],
+     "events": [
+      {
+       "time": "2026-12-28T14:33:42.323095+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "chat",
+       "text": "Hi! Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help."
+      },
+      {
+       "time": "2026-12-28T14:33:43.822087+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 175,
+        "output": 42,
+        "cache_read": 0,
+        "cache_write": 2387
+       },
+       "cost_usd": 0.000336875,
+       "milliseconds": 1484
+      },
+      {
+       "time": "2026-12-28T14:33:43.828236+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "still_broken"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2026-12-28T14:33:43.840533+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2026-12-28T14:33:43.876236+00:00",
+       "kind": "KB search",
+       "text": "Hi! Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help.",
+       "found": [
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7114
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7021
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7012
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6668
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6517
+        }
+       ]
+      },
+      {
+       "time": "2026-12-28T14:33:43.887240+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2026-12-28T14:33:43.931275+00:00",
+       "kind": "KB search",
+       "text": "Wants to cancel the Plus plan because the shop is closing.\nHi! Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7539
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7425
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6956
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6936
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6824
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.681
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6766
+        }
+       ]
+      },
+      {
+       "time": "2026-12-28T14:33:50.298435+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3173,
+        "output": 1130,
+        "cache_read": 0,
+        "cache_write": 3700
+       },
+       "cost_usd": 0.0013448,
+       "milliseconds": 6357
+      },
+      {
+       "time": "2026-12-28T14:33:50.317561+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-108",
+       "input": {
+        "summary": "Channel: chat. The customer (Kenji Mori) wrote: \"Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help.\" Per the customer, since Sunday 27 December 2026 each invoice reaches their clients twice by email, although Send is pressed once. They already tried another browser, which did not help. Not checked: whether the duplicates are really sent, and whether the second email is an invoice or a payment reminder (reminders are a separate feature, KB-16). No order lookup was needed, as no order number was given. No help article describes this problem, so a person needs to look into it. No earlier ticket on this matter; the earlier conversation (ticket T-1007, about cancelling the plan) is a different problem.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1011",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2026-12-28T14:33:52.702396+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4343,
+        "output": 297,
+        "cache_read": 3700,
+        "cache_write": 0
+       },
+       "cost_usd": 0.0006198,
+       "milliseconds": 2372
+      },
+      {
+       "time": "2026-12-28T14:33:53.883599+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3291,
+        "output": 12,
+        "cache_read": 0,
+        "cache_write": 1844
+       },
+       "cost_usd": 0.0005656,
+       "milliseconds": 1170
+      },
+      {
+       "time": "2026-12-28T14:33:53.897387+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry for the trouble this is causing your clients and your billing. I can't find the cause in our help articles, so I've passed it to a person on our team, ticket T-1011. They will reply within 2 working days.\n\nIn the meantime, check whether the second email is really the invoice or a payment reminder. Reminders are a separate feature and go out to clients who haven't paid yet. You can find them under **Settings**, then **Reminders**, where you can switch them off [KB-16]."
+      },
+      {
+       "time": "2026-12-28T14:33:53.909896+00:00",
+       "kind": "message out",
+       "text": "I'm sorry for the trouble this is causing your clients and your billing. I can't find the cause in our help articles, so I've passed it to a person on our team, ticket T-1011. They will reply within 2 working days.\n\nIn the meantime, check whether the second email is really the invoice or a payment reminder. Reminders are a separate feature and go out to clients who haven't paid yet. You can find them under **Settings**, then **Reminders**, where you can switch them off [KB-16].",
+       "articles": [
+        "KB-14",
+        "KB-16",
+        "KB-06",
+        "KB-18",
+        "KB-02",
+        "KB-10",
+        "KB-08"
+       ],
+       "sources": [
+        "KB-16"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [
+    {
+     "time": "2026-12-28T14:33:55.892545+00:00",
+     "kind": "model call",
+     "purpose": "case note",
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "status": "ok",
+     "stop_reason": "end_turn",
+     "tokens": {
+      "fresh_input": 207,
+      "output": 191,
+      "cache_read": 0,
+      "cache_write": 966
+     },
+     "cost_usd": 0.00023695,
+     "milliseconds": 1968
+    }
+   ],
+   "customer": "Kenji Mori",
+   "conversation": "V-9501",
+   "trace": "V-9501-b1fbe31c",
+   "briefing": "Kenji Mori is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Wednesday, 16 December 2026 (12 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Wants to cancel the Plus plan because the shop is closing.\nWhat happened: Passed on to a person. Also got the steps for cancelling the plan alone.\nTicket T-1007, opened on Wednesday, 16 December 2026 (12 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  },
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "It is still happening! Please hurry up.",
+     "reply": "I'm sorry for the trouble this is causing, especially since you raised it before. You report that your clients are still getting every invoice twice, and I can't check or fix that myself, so I've passed it to a person on our team. Your ticket is T-1048, and it refers to the earlier ticket T-1011. A person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+     "seconds": 11.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1048",
+       "number": 1048,
+       "customer": "C-108",
+       "priority": "urgent",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-16 Repeated complaint. Goes on from T-1011\nWho: Kenji Mori, by email\nIn their words: It is still happening! Please hurry up.\nEarlier conversations:\n- V-9501, chat, Monday, 28 December 2026 (5 days ago): Customer says that since the day before, their clients receive every inv ... , though the customer presses Send only once; customer wants this fixed. Tried: Says they press Send only once and that using another browser did not help. Ticket T-1011.\n- V-04, email, Monday, 21 December 2026 (12 days ago): Wants to cancel the Plus plan because the shop is closing. Ticket T-1007.",
+       "outcome": null,
+       "conversation": "V-9502"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:53.385662+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "email",
+       "text": "It is still happening! Please hurry up."
+      },
+      {
+       "time": "2027-01-02T14:37:54.664766+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 422,
+        "output": 48,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 9.007e-05,
+       "milliseconds": 1271
+      },
+      {
+       "time": "2027-01-02T14:37:57.246249+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 422,
+        "output": 378,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00025507,
+       "milliseconds": 2573
+      },
+      {
+       "time": "2027-01-02T14:37:57.259761+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-16 Repeated complaint",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "late",
+         "still_broken"
+        ],
+        "ticket": "T-1011",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:57.270041+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:57.294460+00:00",
+       "kind": "KB search",
+       "text": "It is still happening! Please hurry up.",
+       "found": [
+        {
+         "chunk": "KB-18.2",
+         "score": 0.5637
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5317
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5235
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5217
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5181
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:57.304968+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:57.343489+00:00",
+       "kind": "KB search",
+       "text": "Customer says that since the day before, their clients receive every invoice twice by email, though the customer presses Send only once; customer wants this fixed.\nIt is still happening! Please hurry up.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7481
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7064
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.703
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6672
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6609
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6601
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6569
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:57.360209+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-108",
+       "input": {
+        "summary": "Why: P-16 Repeated complaint. Goes on from T-1011\nWho: Kenji Mori, by email\nIn their words: It is still happening! Please hurry up.\nEarlier conversations:\n- V-9501, chat, Monday, 28 December 2026 (5 days ago): Customer says that since the day before, their clients receive every inv ... , though the customer presses Send only once; customer wants this fixed. Tried: Says they press Send only once and that using another browser did not help. Ticket T-1011.\n- V-04, email, Monday, 21 December 2026 (12 days ago): Wants to cancel the Plus plan because the shop is closing. Ticket T-1007.",
+        "priority": "urgent"
+       },
+       "output": {
+        "ticket_id": "T-1048",
+        "priority": "urgent",
+        "reply_within": "4 working hours"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:37:57.368065+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-16 Repeated complaint",
+       "priority": "urgent",
+       "ticket": "T-1048"
+      },
+      {
+       "time": "2027-01-02T14:38:03.190957+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3556,
+        "output": 1061,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00092311,
+       "milliseconds": 5810
+      },
+      {
+       "time": "2027-01-02T14:38:04.754125+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3723,
+        "output": 188,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00048474,
+       "milliseconds": 1545
+      },
+      {
+       "time": "2027-01-02T14:38:04.767813+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry for the trouble this is causing, especially since you raised it before. You report that your clients are still getting every invoice twice, and I can't check or fix that myself, so I've passed it to a person on our team. Your ticket is T-1048, and it refers to the earlier ticket T-1011. A person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+      },
+      {
+       "time": "2027-01-02T14:38:04.779648+00:00",
+       "kind": "message out",
+       "text": "I'm sorry for the trouble this is causing, especially since you raised it before. You report that your clients are still getting every invoice twice, and I can't check or fix that myself, so I've passed it to a person on our team. Your ticket is T-1048, and it refers to the earlier ticket T-1011. A person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+       "articles": [
+        "KB-18",
+        "KB-06",
+        "KB-11",
+        "KB-12",
+        "KB-10",
+        "KB-16",
+        "KB-14"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Kenji Mori",
+   "conversation": "V-9502",
+   "trace": "V-9502-d585fd29",
+   "briefing": "Kenji Mori is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 28 December 2026 (5 days ago)\" channel=\"chat\" ended=\"something was still open\">\nAbout: Customer says that since the day before, their clients receive every invoice twice by email, though the customer presses Send only once; customer wants this fixed.\nTried: Says they press Send only once and that using another browser did not help.\nWhat happened: Agent passed the issue to the team as ticket T-1011, with a reply promised within 2 working days, and suggested checking whether the second email is a payment reminder and how to switch reminders off under Settings, then Reminders. The customer has not said whether this was the cause, so the duplicate sending is still open.\nTicket T-1011, opened on Monday, 28 December 2026 (5 days ago): we promised a reply from a person within 2 working days. That time has passed. Nobody can add anything to this ticket. Something new for the team needs another one, which names it.\n</note>\n\n<note from=\"Monday, 21 December 2026 (12 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Wants to cancel the Plus plan because the shop is closing.\nWhat happened: Passed on to a person. Also got the steps for cancelling the plan alone.\nTicket T-1007, opened on Monday, 21 December 2026 (12 days ago): the team has finished it.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "1927d9798f17ecda84f656aabd8f4fae201a4a35e482294f28115ca030d0ce63"
+}

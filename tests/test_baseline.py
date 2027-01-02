@@ -15,7 +15,7 @@ from evals.versions import versions
 from supportorbit.config import ROOT
 
 EVIDENCE = ROOT / "docs" / "evidence"
-SAVED = {"baseline": EVIDENCE / "26-baseline" / "baseline", "round 1 of Step 28": EVIDENCE / "28-fixes" / "round-1"}
+SAVED = {"baseline": EVIDENCE / "26-baseline" / "baseline", "round 1 of Step 28": EVIDENCE / "28-fixes" / "round-1", "round 2 of Step 28": EVIDENCE / "28-fixes" / "round-2"}
 
 
 @pytest.fixture(params=SAVED.values(), ids=SAVED, scope="module")

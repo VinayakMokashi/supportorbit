@@ -1,0 +1,235 @@
+{
+ "case": "E24",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "What's going on with my order 48216?",
+     "reply": "I can't find order 48216 among your orders, so it may be a typo or a different number. Could you check the number? You can find the order number on the receipt we emailed you, or under **Settings**, then **Billing**, next to the status of the order. Once you have the right number, send it and I'll look at the order for you.",
+     "seconds": 4.9,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:31.382589+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "What's going on with my order 48216?"
+      },
+      {
+       "time": "2027-01-02T14:37:32.316397+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 93,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.167e-05,
+       "milliseconds": 924
+      },
+      {
+       "time": "2027-01-02T14:37:32.323050+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:37:32.335308+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:32.362180+00:00",
+       "kind": "KB search",
+       "text": "What's going on with my order 48216?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6683
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6509
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6137
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6111
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6087
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:32.373791+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:32.403028+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nWhat's going on with my order 48216?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7653
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6728
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6683
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6509
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6397
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6197
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:33.614363+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 2827,
+        "output": 111,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00037521,
+       "milliseconds": 1205
+      },
+      {
+       "time": "2027-01-02T14:37:33.628237+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-106",
+       "input": {
+        "order_id": "48216"
+       },
+       "output": {
+        "error": "order_not_found",
+        "message": "This customer has no order with the number 48216."
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:37:35.490748+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2972,
+        "output": 237,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045271,
+       "milliseconds": 1851
+      },
+      {
+       "time": "2027-01-02T14:37:36.260698+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2765,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00030094,
+       "milliseconds": 752
+      },
+      {
+       "time": "2027-01-02T14:37:36.274141+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can't find order 48216 among your orders, so it may be a typo or a different number. Could you check the number? You can find the order number on the receipt we emailed you, or under **Settings**, then **Billing**, next to the status of the order. Once you have the right number, send it and I'll look at the order for you."
+      },
+      {
+       "time": "2027-01-02T14:37:36.287239+00:00",
+       "kind": "message out",
+       "text": "I can't find order 48216 among your orders, so it may be a typo or a different number. Could you check the number? You can find the order number on the receipt we emailed you, or under **Settings**, then **Billing**, next to the status of the order. Once you have the right number, send it and I'll look at the order for you.",
+       "articles": [
+        "KB-11",
+        "KB-12",
+        "KB-07",
+        "KB-06",
+        "KB-10",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Diego Santos",
+   "conversation": "V-8601",
+   "trace": "V-8601-5e855575",
+   "briefing": "Diego Santos is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 28 December 2026 (5 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "db3b21e5e89a821f53fb9aab882a0dc52c481eaaf5689058a90048466171c9de"
+}

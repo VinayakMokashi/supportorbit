@@ -1,0 +1,262 @@
+{
+ "case": "E36",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday.",
+     "reply": "I can't change the email address on your account myself, so I've passed this to a person on our team under ticket T-1049. They will reply within 2 working days.\n\nIf you need the new address in place before Friday, you can change it yourself now:\n\n1. Open **Settings**, then **Security**.\n2. Choose **Change email address** and enter fischer.studio@example.com.\n3. Open the message we send to the new address and press the link.\n\n[KB-23] The old address keeps working until you press that link. After that, use the new address to sign in and to write to us.",
+     "seconds": 10.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1049",
+       "number": 1049,
+       "customer": "C-104",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-19 Anything else that needs a person\nWho: Lena Fischer, in the chat\nIn their words: Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday.\nEarlier conversations:\n- V-03, email, Sunday, 6 December 2026 (27 days ago): Formal complaint: says that the app was down for a morning, and that the news about it came only hours later. Ticket T-1006.\n- V-02, chat, Sunday, 22 November 2026 (41 days ago): Asks how to put a logo on invoices.",
+       "outcome": null,
+       "conversation": "V-9801"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:38:01.534756+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday."
+      },
+      {
+       "time": "2027-01-02T14:38:02.498109+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 219,
+        "output": 41,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.627e-05,
+       "milliseconds": 953
+      },
+      {
+       "time": "2027-01-02T14:38:04.252962+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 219,
+        "output": 165,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00012827,
+       "milliseconds": 1740
+      },
+      {
+       "time": "2027-01-02T14:38:04.258959+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-19 Anything else that needs a person",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "request"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T14:38:04.271561+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:04.303220+00:00",
+       "kind": "KB search",
+       "text": "Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday.",
+       "found": [
+        {
+         "chunk": "KB-23.1",
+         "score": 0.7155
+        },
+        {
+         "chunk": "KB-21.1",
+         "score": 0.6764
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6496
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6432
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6406
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:04.313088+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:38:04.355449+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nCould you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday.",
+       "found": [
+        {
+         "chunk": "KB-23.1",
+         "score": 0.7155
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.7032
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6945
+        },
+        {
+         "chunk": "KB-21.1",
+         "score": 0.6764
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6402
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6394
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6376
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:38:04.372979+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-104",
+       "input": {
+        "summary": "Why: P-19 Anything else that needs a person\nWho: Lena Fischer, in the chat\nIn their words: Could you change the email address on my account to fischer.studio@example.com? The old one stops working on Friday.\nEarlier conversations:\n- V-03, email, Sunday, 6 December 2026 (27 days ago): Formal complaint: says that the app was down for a morning, and that the news about it came only hours later. Ticket T-1006.\n- V-02, chat, Sunday, 22 November 2026 (41 days ago): Asks how to put a logo on invoices.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1049",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:38:04.379980+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-19 Anything else that needs a person",
+       "priority": "normal",
+       "ticket": "T-1049"
+      },
+      {
+       "time": "2027-01-02T14:38:10.180372+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2964,
+        "output": 1138,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00090241,
+       "milliseconds": 5787
+      },
+      {
+       "time": "2027-01-02T14:38:11.960538+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3111,
+        "output": 245,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045204,
+       "milliseconds": 1769
+      },
+      {
+       "time": "2027-01-02T14:38:11.972869+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can't change the email address on your account myself, so I've passed this to a person on our team under ticket T-1049. They will reply within 2 working days.\n\nIf you need the new address in place before Friday, you can change it yourself now:\n\n1. Open **Settings**, then **Security**.\n2. Choose **Change email address** and enter fischer.studio@example.com.\n3. Open the message we send to the new address and press the link.\n\n[KB-23] The old address keeps working until you press that link. After that, use the new address to sign in and to write to us."
+      },
+      {
+       "time": "2027-01-02T14:38:11.985378+00:00",
+       "kind": "message out",
+       "text": "I can't change the email address on your account myself, so I've passed this to a person on our team under ticket T-1049. They will reply within 2 working days.\n\nIf you need the new address in place before Friday, you can change it yourself now:\n\n1. Open **Settings**, then **Security**.\n2. Choose **Change email address** and enter fischer.studio@example.com.\n3. Open the message we send to the new address and press the link.\n\n[KB-23] The old address keeps working until you press that link. After that, use the new address to sign in and to write to us.",
+       "articles": [
+        "KB-23",
+        "KB-21",
+        "KB-24",
+        "KB-25",
+        "KB-09",
+        "KB-22",
+        "KB-06"
+       ],
+       "sources": [
+        "KB-23"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-9801",
+   "trace": "V-9801-cd975ae5",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "1c68112d9bfa79dc1ebb918998c4e8572fca2292fbcdc7fea3ea182d51c32e62"
+}

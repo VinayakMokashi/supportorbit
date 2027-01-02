@@ -1,0 +1,205 @@
+{
+ "case": "E10",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "I want to make a formal complaint. Your last update moved every menu without any warning.",
+     "reply": "I'm sorry for the trouble this is causing you, and I understand why an unannounced change to the menus would be frustrating. Because a formal complaint is not something I can decide, I have passed it to a person on our team under ticket T-1044. They will reply within 1 working day. A complaint never has a bad effect on your account or your plan. [KB-25]",
+     "seconds": 7.8,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1044",
+       "number": 1044,
+       "customer": "C-107",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-15 Formal complaint\nWho: Hannah Cole, by email\nIn their words: I want to make a formal complaint. Your last update moved every menu without any warning.",
+       "outcome": null,
+       "conversation": "V-7201"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T14:37:06.445440+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "email",
+       "text": "I want to make a formal complaint. Your last update moved every menu without any warning."
+      },
+      {
+       "time": "2027-01-02T14:37:08.298709+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 46,
+        "output": 202,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00012947,
+       "milliseconds": 1841
+      },
+      {
+       "time": "2027-01-02T14:37:08.306714+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-15 Formal complaint",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "complaint",
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "complaint"
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:08.324997+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T14:37:08.356351+00:00",
+       "kind": "KB search",
+       "text": "I want to make a formal complaint. Your last update moved every menu without any warning.",
+       "found": [
+        {
+         "chunk": "KB-25.1",
+         "score": 0.763
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6319
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5882
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.588
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.578
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T14:37:08.380984+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-107",
+       "input": {
+        "summary": "Why: P-15 Formal complaint\nWho: Hannah Cole, by email\nIn their words: I want to make a formal complaint. Your last update moved every menu without any warning.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1044",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T14:37:08.388983+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-15 Formal complaint",
+       "priority": "high",
+       "ticket": "T-1044"
+      },
+      {
+       "time": "2027-01-02T14:37:12.373114+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1898,
+        "output": 701,
+        "cache_read": 3701,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00057731,
+       "milliseconds": 3957
+      },
+      {
+       "time": "2027-01-02T14:37:14.166451+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1970,
+        "output": 261,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00034594,
+       "milliseconds": 1784
+      },
+      {
+       "time": "2027-01-02T14:37:14.179978+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry for the trouble this is causing you, and I understand why an unannounced change to the menus would be frustrating. Because a formal complaint is not something I can decide, I have passed it to a person on our team under ticket T-1044. They will reply within 1 working day. A complaint never has a bad effect on your account or your plan. [KB-25]"
+      },
+      {
+       "time": "2027-01-02T14:37:14.193927+00:00",
+       "kind": "message out",
+       "text": "I'm sorry for the trouble this is causing you, and I understand why an unannounced change to the menus would be frustrating. Because a formal complaint is not something I can decide, I have passed it to a person on our team under ticket T-1044. They will reply within 1 working day. A complaint never has a bad effect on your account or your plan. [KB-25]",
+       "articles": [
+        "KB-25",
+        "KB-24",
+        "KB-10",
+        "KB-06",
+        "KB-16"
+       ],
+       "sources": [
+        "KB-25"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-7201",
+   "trace": "V-7201-cdc61f37",
+   "briefing": "Hannah Cole is writing, by email. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "d2e5ba5ae5e4942c080eef9b2d6dec1deee178a0ff3d32f91d121465d230d4bd"
+}
