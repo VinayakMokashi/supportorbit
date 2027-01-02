@@ -15,6 +15,7 @@ from playwright.sync_api import Error, expect, sync_playwright
 
 import app
 from scripts import photograph_app
+from supportorbit.dashboard import NOT_NOW
 from supportorbit.desk import open_desk
 from supportorbit.kb.index import build_index, open_index
 from supportorbit.llm import LLM
@@ -242,6 +243,8 @@ def test_the_support_lead_sees_what_really_stands_in_the_databases(open_page, tm
     [row] = page.locator("#numbers tbody tr").all()
     assert row.locator("td").all_inner_texts()[1:] == ["Tom Reyes", reason, priority, id, "V-16, chat"]
     expect(page.locator("#numbers")).to_contain_text("1 more is still going on.")
+    expect(page.locator("#numbers")).to_contain_text("The assistant also opened 1 ticket for our team and stayed in charge: T-1011.")
+    expect(page.locator("#numbers .tiles")).to_have_css("display", "grid")  # our own style is there
 
 
 def test_the_numbers_are_counted_again_each_time_and_by_source(open_page):
@@ -263,6 +266,26 @@ def test_the_numbers_are_counted_again_each_time_and_by_source(open_page):
     lead.click()
     page.get_by_role("radio", name="Live sessions").click()
     expect(volume).to_contain_text("1 by chat, 0 by email")
+
+
+def test_if_the_numbers_cannot_be_counted_the_old_ones_do_not_stay(open_page, monkeypatch):
+    """Otherwise, they would stand below a choice that they do not belong to."""
+    page = open_page(reply("Hello!"), note())
+    send(page, "Hi!", "Hello!")
+    start_again(page)
+    page.get_by_role("tab", name="Support lead").click()
+    expect(page.locator("#numbers section").first).to_contain_text("1 by chat, 0 by email")
+
+    def fail(*_):
+        raise sqlite3.OperationalError("database is locked")
+
+    with monkeypatch.context() as broken:
+        broken.setattr("supportorbit.memory.Memory.outcomes", fail)
+        page.get_by_role("radio", name="Replays").click()
+        expect(page.locator("#numbers")).to_have_text(re.sub("<.*?>", "", NOT_NOW))
+    page.get_by_role("tab", name="Chat").click()
+    page.get_by_role("tab", name="Support lead").click()
+    expect(page.locator("#numbers section").first).to_contain_text("0 by chat, 0 by email")
 
 
 # --- who is writing ----------------------------------------------------------

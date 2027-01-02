@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from html import escape
 from statistics import median
 
-from supportorbit.memory import Source
+from supportorbit.memory import Source, Ticket
 from supportorbit.metrics import Escalation, Numbers, Share
 
 SOURCES: dict[Source, tuple[str, str]] = {  # without the made-up past, because our agent never answered anybody there
@@ -28,6 +28,7 @@ ENDED = (
     "written for 24 hours."
 )
 NOTHING = "–"  # there is nothing to count yet
+NOT_NOW = "<p>These numbers cannot be counted right now. Please go back to the chat, and open this tab again in a minute. Our log says what went wrong.</p>"
 NEWEST = 10  # so many escalations stand in the list
 STYLE = """
 #numbers { font-size: 15px; line-height: 1.5; }
@@ -51,22 +52,23 @@ STYLE = """
 def as_html(numbers: Numbers, source: Source, now: datetime) -> str:
     _, meaning = SOURCES[source]
     intro = f"{meaning} {ENDED} Counted on {now.day} {now:%B %Y at %H:%M} UTC."
-    return f'<p>{escape(intro)}</p><div class="tiles">{"".join(tiles(numbers))}</div>{"".join(remarks(numbers))}{recent(numbers.escalations)}'
+    return (
+        f'<p>{escape(intro)}</p><div class="tiles">{"".join(tiles(numbers))}</div>{"".join(remarks(numbers))}'
+        f"{recent(numbers.escalations)}{stayed_in_charge(numbers.others)}"
+    )
 
 
 def tiles(numbers: Numbers) -> Iterator[str]:
     ended = numbers.resolved.whole
-    yield tile(
-        "Conversations",
-        str(ended),
-        f"{numbers.chats} by chat, {numbers.emails} by email",
-        f"{numbers.running} more {'is' if numbers.running == 1 else 'are'} still going on." if numbers.running else "No other one is going on right now.",
-    )
+    since = f"Since {numbers.since.day} {numbers.since:%B %Y}. " if numbers.since else ""
+    running = f"{numbers.running} more {'is' if numbers.running == 1 else 'are'} still going on." if numbers.running else "No other one is going on right now."
+    yield tile("Conversations", str(ended), f"{numbers.chats} by chat, {numbers.emails} by email", since + running)
     yield tile(
         "Resolution rate",
         percent(numbers.resolved),
         f"{numbers.resolved.part} of {many(ended, 'conversation')}",
-        "The assistant finished these alone, without a ticket. Somebody who only asks for news about an older ticket counts, too.",
+        "The assistant finished these alone, without a ticket. That counts even if the customer has not said that it helped, or only "
+        "asked for news about an older ticket.",
     )
     yield tile(
         "Escalation rate",
@@ -102,7 +104,7 @@ def tiles(numbers: Numbers) -> Iterator[str]:
         "Cost per conversation",
         cents(numbers.cost / numbers.traced) if numbers.traced else NOTHING,
         f"{cents(numbers.cost)} for {many(numbers.traced, 'conversation')}",
-        "What we pay for the AI model: for the answers, for our checks, and for the note at the end.",
+        "What we pay for the AI model: for the answers, for our checks, and for the notes about the conversation.",
     )
 
 
@@ -128,9 +130,18 @@ def recent(escalations: list[Escalation]) -> str:
     order = f"The newest {NEWEST} of {len(escalations)}." if len(escalations) > NEWEST else "The newest first."
     names = "".join(f'<th scope="col">{name}</th>' for name in ("Time (UTC)", "Customer", "Why a person took over", "Priority", "Ticket", "Conversation"))
     return (
-        f'<h2 class="list">Recent escalations</h2><p>{order} Conversations that are still going on are in this list, too.</p>'
+        f'<h2 class="list">Recent escalations</h2><p>{order} Conversations that are still going on are in this list, too. Codes such as P-12 are rules in our support policy.</p>'
         f'<div class="table"><table><thead><tr>{names}</tr></thead><tbody>{"".join(shown)}</tbody></table></div>'
     )
+
+
+def stayed_in_charge(tickets: list[Ticket]) -> str:
+    """Without this sentence, somebody who looks for one of these tickets in the list would think that it got lost."""
+    if not tickets:
+        return ""
+    older = f", and {len(tickets) - NEWEST} older" * (len(tickets) > NEWEST)
+    text = f"The assistant also opened {many(len(tickets), 'ticket')} for our team and stayed in charge: {', '.join(ticket.id for ticket in tickets[:NEWEST])}{older}."
+    return f'<p class="list">{escape(text)}</p>'
 
 
 def line(one: Escalation) -> str:

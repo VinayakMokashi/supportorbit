@@ -32,8 +32,9 @@ class Escalation:
 
 @dataclass(frozen=True)
 class Numbers:
-    """About the conversations from one source that have ended. Only the last two lines look at those that still go on."""
+    """About the conversations from one source that have ended. Only the last three lines look at those that still go on."""
 
+    since: datetime | None  # when the first of them began
     chats: int
     emails: int
     resolved: Share
@@ -48,6 +49,7 @@ class Numbers:
     cost: float  # of all calls of the model, in US dollars
     running: int
     escalations: list[Escalation]  # the newest first
+    others: list[Ticket]  # the agent opened these and stayed in charge. Also the newest first
 
 
 def count(memory: Memory, traces: Traces, source: Source, now: datetime) -> Numbers:
@@ -57,7 +59,9 @@ def count(memory: Memory, traces: Traces, source: Source, now: datetime) -> Numb
     tallies = those_of(ended, traces.tallies())
     worked, hits = sum(tally.worked for tally in tallies), sum(tally.hits for tally in tallies)
     escalations = [Escalation(talk, ticket) for talk in talks for ticket in for_a_person(talk)]
+    others = [ticket for talk in talks for ticket in talk.tickets if not ticket.reason]
     return Numbers(
+        since=min((talk.started for talk in ended), default=None),
         chats=channels["chat"],
         emails=channels["email"],
         resolved=Share(results["resolved"], len(ended)),
@@ -71,6 +75,7 @@ def count(memory: Memory, traces: Traces, source: Source, now: datetime) -> Numb
         cost=sum(tally.cost for tally in tallies),
         running=len(talks) - len(ended),
         escalations=sorted(escalations, key=lambda one: one.ticket.opened, reverse=True),
+        others=sorted(others, key=lambda ticket: ticket.opened, reverse=True),
     )
 
 

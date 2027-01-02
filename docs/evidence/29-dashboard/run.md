@@ -1,6 +1,6 @@
 # Step 29: the tab "Support lead", filled by real runs
 
-Recorded on 2027-01-02, between 17:33 and 18:00 UTC. The app, the model, the tools and the databases are the real ones. The customers are made up.
+Recorded on 2027-01-02, between 17:33 and 19:00 UTC. The app, the model, the tools and the databases are the real ones. The customers are made up.
 
 ## The replays
 
@@ -49,7 +49,7 @@ I have read all the answers. One small slip is in there: in V-24, the second ans
 
 ![The tab "Support lead" with four live conversations. A person took over in each of them](live.png)
 
-0% and 100% look bad, but they say nothing about the agent. These four conversations are from Step 24. We wrote them ourselves, and each of them had to have a handover in it, because we wanted to see one in the trace.
+0% and 100% look bad, but they say nothing about the agent. These four conversations are from Step 24. We wrote them ourselves, and each of them had to have a handover in it, because we wanted to see one in the trace. The times are not those of real people either: our script sends the next message as soon as the answer is there.
 
 For the same reason, eleven replays are no measurement. How good the agent is, the [eval runs](../28-fixes/run.md) say.
 
@@ -108,10 +108,10 @@ Different: nothing
 
 Diego cannot sign in. The agent says to look into the spam folder. The email is there, and Diego writes: "So that's solved, you can close this." Such a conversation has to count as resolved and not as escalated.
 
-It was played four times with the real model. Each time, no person took over and no ticket was opened, so the dashboard would count all four as resolved. **Three of the four plays passed.** The fourth ended like this:
+It was played four times with the real model. Each time, no person took over and no ticket was opened, so the dashboard would count all four as resolved. **Three of the four plays passed.** The other one, the second that we played, ended like this:
 
 > I'm glad you're back in, and thank you for letting me know. If you ever want a new password, you can change it under **Settings**, then **Security**.
 
 That is true, and it stands in KB-21. But the agent does not name the article, and our rule says that it has to (P-01). So the check `grounded` failed there.
 
-At first, all of these checks looked only at the last reply, and the first two plays failed both. The article has to stand in the first reply, and a "You're welcome" needs none. That was a mistake in the case and not in the agent. I corrected it, played the case twice more, and scored all four plays by the same checks.
+**How we got there.** Our first two plays both failed. One reason was a mistake in the case: its checks looked only at the last reply, and asked for the article there. But it has to stand in the first one, and a "You're welcome" needs none. In the second play, there was also the real reason from above. So I corrected the case, let it look at both replies, and played it twice more. All four plays were then scored by the same checks.

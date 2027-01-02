@@ -73,9 +73,9 @@ def test_every_number_of_a_small_database(memory, traces):
         talk(memory, PRIYA, (10, "agent")),  # resolved
         talk(memory, STRANGER, (2, FOR_A_PERSON), (5, "agent"), channel="email"),  # escalated
         talk(memory, MARCUS, (5, ORDINARY), (30, FOR_A_PERSON), (33, "agent")),  # escalated
-        talk(memory, TOM, (3, ORDINARY), (6, "agent"), channel="email"),  # open, because a ticket is waiting
+        talk(memory, TOM, (3, replace(ORDINARY, id="T-1010")), (6, "agent"), channel="email"),  # open, because a ticket is waiting
         talk(memory, LENA, (4, "agent"), (70, "customer")),  # open, because nobody answered the last message
-        talk(memory, HANNAH, (8, FOR_A_PERSON), (9, "agent"), ends=False),  # still going on
+        talk(memory, HANNAH, (7, replace(ORDINARY, id="T-1009")), (8, FOR_A_PERSON), (9, "agent"), ends=False),  # still going on
     ]
     events = [[MISS, SEARCH_HIT, PAID, PAID], [HIT, PAID], [WORKED, PAID], [WORKED, WORKED, NOT_RUN], [FAILED, WORKED, PAID, BROKEN], [MISS], [HIT, FAILED, PAID]]
     for record, happened in zip(talks, events, strict=True):
@@ -92,6 +92,16 @@ def test_every_number_of_a_small_database(memory, traces):
         ("T-1012", "V-07", "Hannah Cole"),
         ("T-1012", "V-03", ""),
     ], "the newest first, and also from a conversation that still goes on"
+    assert [ticket.id for ticket in numbers.others] == ["T-1009", "T-1011", "T-1010"], "the agent stayed in charge"
+
+
+def test_it_counts_since_the_first_conversation_that_is_over(memory, traces):
+    assert count(memory, traces, "live", NOW).since is None
+    for customer, hours, ends in ((TOM, 3, False), (PRIYA, 2, True), (MARCUS, 1, True)):
+        record = memory.start(customer, "chat", "live", "Hello", NOW - timedelta(hours=hours))
+        if ends:
+            memory.end(record, NOW)
+    assert count(memory, traces, "live", NOW).since == NOW - timedelta(hours=2)
 
 
 def test_each_source_is_counted_by_itself_and_the_made_up_past_never_is(memory, traces):
@@ -127,11 +137,11 @@ def test_a_conversation_without_a_trace_counts_but_says_nothing_about_tools_cach
     assert (numbers.resolved, numbers.traced, numbers.tool_calls) == (Share(2, 2), 1, Share(1, 1))
 
 
-@pytest.mark.parametrize("days", [-3, 3])
-def test_a_trace_from_another_memory_does_not_count_although_it_has_the_same_number(memory, traces, days):
+@pytest.mark.parametrize("minutes", [-5, 5])
+def test_a_trace_from_another_memory_does_not_count_although_it_has_the_same_number(memory, traces, minutes):
     """Somebody has put the memory away and begun with an empty one. Or they have taken the old one out again."""
     record = talk(memory, TOM, (1, "agent"))
-    leave_a_trace(traces, record.id, FAILED, FAILED, begins=NOW + timedelta(days=days))
+    leave_a_trace(traces, record.id, FAILED, FAILED, begins=NOW + timedelta(minutes=minutes))
     leave_a_trace(traces, record.id, WORKED, begins=after(0.02))
     numbers = count(memory, traces, "live", after(3600))
     assert (numbers.traced, numbers.tool_calls) == (1, Share(1, 1))

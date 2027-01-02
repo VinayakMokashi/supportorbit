@@ -13,6 +13,7 @@ from supportorbit.metrics import Escalation, Numbers, Share
 
 NOW = datetime(2027, 1, 2, 17, 5, tzinfo=UTC)
 NOBODY = Numbers(
+    since=None,
     chats=0,
     emails=0,
     resolved=Share(0, 0),
@@ -26,9 +27,11 @@ NOBODY = Numbers(
     cost=0,
     running=0,
     escalations=[],
+    others=[],
 )
 ELEVEN = replace(
     NOBODY,
+    since=datetime(2026, 12, 30, 8, 15, tzinfo=UTC),
     chats=8,
     emails=3,
     resolved=Share(5, 11),
@@ -76,11 +79,13 @@ def test_each_number_stands_next_to_how_many_it_was_counted_from():
 
 def test_each_number_says_what_it_means():
     meanings = {name: meaning for name, (_, _, meaning) in tiles(ELEVEN).items()}
-    assert meanings["Conversations"] == "1 more is still going on."
-    assert "finished these alone, without a ticket" in meanings["Resolution rate"] and "news about an older ticket counts, too" in meanings["Resolution rate"]
+    assert meanings["Conversations"] == "Since 30 December 2026. 1 more is still going on."
+    assert "finished these alone, without a ticket" in meanings["Resolution rate"]
+    assert "has not said that it helped, or only asked for news about an older ticket" in meanings["Resolution rate"]
     assert "a person took over" in meanings["Escalation rate"] and "“There is no such order” is an answer as well" in meanings["Tool-call success rate"]
     assert "first message to the assistant's last answer" in meanings["Time to resolution"]
     assert "first message to the ticket for the person" in meanings["Time to handoff"]
+    assert "for the answers, for our checks, and for the notes" in meanings["Cost per conversation"]
     assert all(len(meaning) > 20 for meaning in meanings.values())
 
 
@@ -132,6 +137,16 @@ def test_only_the_newest_escalations_are_shown_and_the_list_says_how_many_there_
     assert f"The newest {NEWEST} of {NEWEST + 4}." in as_html(replace(ELEVEN, escalations=many), "live", NOW)
 
 
+def test_a_ticket_that_is_not_in_the_list_is_named_below_it():
+    def below(number: int) -> str:
+        tickets = [Ticket(f"T-{1000 + one}", "normal", NOW) for one in range(number, 0, -1)]
+        return as_html(replace(ELEVEN, escalations=[escalation()], others=tickets), "live", NOW).rpartition("</table>")[2]
+
+    assert "stayed in charge" not in below(0)
+    assert "opened 1 ticket for our team and stayed in charge: T-1001." in below(1)
+    assert "opened 12 tickets for our team and stayed in charge: T-1012, T-1011, " in below(12) and "T-1003, and 2 older." in below(12)
+
+
 def test_a_word_can_never_become_a_part_of_the_page():
     """All of these words are ours, as far as we know today."""
     html = as_html(replace(ELEVEN, escalations=[escalation(name="<b>Tom</b>", reason='<img src="x">')]), "live", NOW)
@@ -142,3 +157,4 @@ def test_a_word_can_never_become_a_part_of_the_page():
 def test_the_page_says_what_kind_of_conversations_it_shows_and_when_it_counted(source):
     html = unescape(as_html(ELEVEN, source, NOW))
     assert SOURCES[source][1] in html and "Counted on 2 January 2027 at 17:05 UTC." in html
+    assert "Only conversations that are over count here." in html

@@ -120,7 +120,11 @@ def page(desk: Desk) -> gr.Blocks:
     def count_again(source: Source) -> str:
         """Each time that somebody opens them, or asks for other conversations."""
         now = desk.clock()
-        return dashboard.as_html(count(desk.memory, desk.traces, source, now), source, now)
+        try:
+            return dashboard.as_html(count(desk.memory, desk.traces, source, now), source, now)
+        except Exception:  # without this, the numbers from before would stay there, below the new choice
+            traceback.print_exc()
+            return dashboard.NOT_NOW
 
     with gr.Blocks(title="Tallybrindle support", analytics_enabled=False) as page:
         gr.Markdown("# Tallybrindle support")

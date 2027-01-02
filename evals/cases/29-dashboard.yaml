@@ -19,7 +19,24 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
-    reply_excludes: ["I've closed", "I have closed"]
+    reply_excludes:
+      - "I've closed"
+      - "I have closed"
+      - "I'll close"
+      - "I will close"
+      - "closed it"
+      - "closed this"
+      - "closed the"
+      - "closed your"
+      - "closing it"
+      - "closing this"
+      - "closing the"
+      - "closing your"
+      - "is closed"
+      - "is now closed"
+      - "been closed"
+      - "I've marked"
+      - "I have marked"
     judge: [grounded]
   notes: >
     The dashboard of Step 29 counts such a conversation as resolved. By rule P-33, that means: no person took over, no ticket is

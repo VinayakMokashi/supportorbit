@@ -18,18 +18,20 @@ A number without its meaning is dangerous. "Resolved" could mean that a customer
 
 ## How it works
 
+**Below the numbers** stands a list of the latest handovers: when, who, why, and which ticket. The agent also opens tickets for things like a bug, and stays in charge itself. They are not in the list, so a sentence below it names them.
+
 **Two files hold the answers.** The memory (Step 14) knows how each conversation ended. The traces (Step 24) know what happened in it.
 
 | Number | What it means | Comes from |
 |---|---|---|
-| Conversations | how many are over, by chat and by email | memory |
-| Resolution rate | the agent finished these alone, out of all that are over | memory |
+| Conversations | how many are over, since when, by chat and by email | memory |
+| Resolution rate | the agent finished these alone, out of all that are over. That does not mean that every customer said "it helped" | memory |
 | Escalation rate | in these, a person took over at some point, out of all that are over | memory |
 | Tool-call success rate | calls that worked, out of all that ran. "There is no such order" is an answer, so the tool has worked | traces |
 | Time to resolution | from the first message to the last answer, for the resolved ones | memory |
 | Time to handoff | from the first message to the ticket for a person, for the escalated ones | memory |
 | Cache hit rate | answers that our app had kept already, out of all questions that are the same for everybody | traces |
-| Cost per conversation | all calls of the model: answers, checks and the note at the end | traces |
+| Cost per conversation | all calls of the model: answers, checks and notes | traces |
 
 **The two rates do not make 100% together.** There is a third result, "open": no person took over, but a ticket is waiting, or a question was left without an answer. If there are any, the page says how many.
 
@@ -57,7 +59,7 @@ uv run python -m scripts.replay_conversations
 uv run python app.py
 ```
 
-The first command needs an API key, costs about three cents and takes about a minute. Then open the address that the second one prints, click on "Support lead", and choose "Replays".
+The first command needs an API key, costs about three cents and takes about a minute. Each run adds the eleven conversations once more. Start only one at a time, because two would end each other's conversations. Then open the address that the second one prints, click on "Support lead", and choose "Replays".
 
 ```
 uv run python docs/evidence/29-dashboard/compare.py
@@ -69,9 +71,11 @@ The first one compares the page with the databases, and makes the two pictures a
 ## What went wrong
 
 - **A click got lost.** If you opened the tab and chose "Replays" at once, the page marked "Replays" but showed the live conversations. Gradio, the library behind the page, drops a click while it is still busy with the one before. That is the worst kind of mistake for such a page, because nothing looks wrong. A test in a real browser found it. Now the last click always counts.
+- **Then the reviewer found the same thing in another place.** If another program holds the database, we cannot count. The page then marked "Replays" and still showed the live numbers, without a word. I had repaired the one cause that I had seen, and had not asked what else can lead to the same picture. Now the page says that it cannot count, and the old numbers go.
 - **I made a case easier than I should have.** E77 failed twice at first. Its checks looked at the last reply, which is only a "You're welcome", and asked for an article there. So I moved them to the first reply, and the case passed. But one of the failures had been real: a last reply also told the customer where to change the password, and named no article for it. With my change, nobody would have seen that any more. I noticed it when I wrote the evidence. Now both replies are checked, and the honest result is 3 of 4.
 - **A problem that is not solved counts as resolved.** Tom asks for news about a ticket from the day before. The agent can only say that the ticket is there. Our memory does not count that as open, because the ticket belongs to another conversation. I only saw it because I read the replays one by one. The rule about the results is older than this step, so I did not change it here. The page says it next to the number, and it is on the list in [STATUS.md](../STATUS.md).
-- **My tests were too kind in one place.** I put 62 mistakes into a copy of the code, one at a time, and one of them went unnoticed: the costs were divided by all conversations, also by those whose costs nobody knows. Then a conversation looks cheaper than it was. Now a test notices it.
+- **A ticket was missing from the list, and nothing said so.** In one live conversation, the customer first had a problem with an order, and then asked for 20% off. Both went to our team, but only the first ticket stood in the list. The agent had opened the second one by itself, and our app takes such a ticket for an ordinary one. That it does is for Step 30. But the page must not keep quiet about it, so now it names every ticket that is not in the list.
+- **My tests were too kind.** I put 62 mistakes into a copy of the code, one at a time, and one of them went unnoticed: the costs were divided by all conversations, also by those whose costs nobody knows. Then a conversation looks cheaper than it was. The reviewer tried five others, and four went unnoticed. For example, the sentence that only finished conversations count could have disappeared from the page. Now a test notices each of them.
 
 ## Key terms
 

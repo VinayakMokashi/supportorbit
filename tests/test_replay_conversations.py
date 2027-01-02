@@ -80,8 +80,9 @@ def test_the_agent_knows_what_had_happened_before_and_nothing_that_came_later(bu
         (tmp_path / folder).mkdir()
         replay_all(busy, tmp_path / folder)
     read = [request["messages"][0]["content"] for request in busy.llm._client.requests if "issue" not in str(request.get("output_config"))]
-    notes = {id: {len(re.findall("<note ", text)) for text in read if words[0] in text} for id, words in WORDS.items()}
-    assert notes == {id: {0} for id in WORDS} | {id: {1} for id in ("V-03", "V-06", "V-08", "V-11")}
+    when = {id: {", ".join(re.findall(r'<note from="[^(]*\((.*?)\)', text)) for text in read if words[0] in text} for id, words in WORDS.items()}
+    known = {"V-03": {"14 days ago"}, "V-06": {"yesterday"}, "V-08": {"69 days ago"}, "V-11": {"yesterday"}}
+    assert when == {id: {""} for id in WORDS} | known, "and it is as long ago as it was then"
 
 
 def test_nothing_else_in_the_memory_changes(busy, tmp_path):

@@ -7,7 +7,11 @@ writing, and `Conversation.reply` answers. They end up in the same files as well
 live ones: the agent never gets to see a replay in another conversation, and no replay ends a live conversation.
 
 An old conversation is played as if it were from today, and the agent knows only what had happened before it. Otherwise, a first
-complaint would look like a repeated one. Each run adds all of them once more.
+complaint would look like a repeated one.
+
+Each run adds all of them once more. Start only one at a time: two of them would end each other's conversations. And if a run breaks
+off, because the internet is gone for example, what it has played so far stays there, and a conversation that was cut off counts as
+open.
 
 Calls the real model. All of it costs about three cents and takes about a minute.
 """
