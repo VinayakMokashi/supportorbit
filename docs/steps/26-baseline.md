@@ -9,7 +9,7 @@ Date: 2027-01-02. Spec task 26.
 - Version 1 of the eval set: 62 cases, frozen ([versions.yaml](../../evals/versions.yaml)).
 - The **baseline**, which is the first full run. It is the number that every later change is measured against.
 
-**114 of 124 plays passed: 91.9%.** [This is what came out](../evidence/26-baseline/run.md).
+**114 of 124 plays passed: 91.9%.** [This is what came out](../evidence/26-baseline/run.md). Step 27 then corrected some of the checks, and with these, the same plays get 111 of 124.
 
 ## Why
 

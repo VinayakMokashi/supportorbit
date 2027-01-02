@@ -21,9 +21,12 @@ A failed play can have two reasons: the agent made a mistake, or the check did. 
 
 With that, the baseline is **111 of 124 (89.5%)**, and not 114 (91.9%) any more. Here are the [report](baseline-corrected/report.md) and the [raw rows](baseline-corrected/rows.json). Step 28 compares with this number.
 
-I only corrected a check where we already ask for the right thing, but in the wrong place or with the wrong words. For the other mistakes that passed, we have no question yet. They stand [further below](#passed-and-still-something-is-wrong).
+I only corrected a check if we had the right question already, but not in the right place. Our list of qualities says that nobody can add anything to an open ticket (`clear_next_steps`), but E04 and E62 did not ask for that. And E57 asked about the first reply only. For the other mistakes that passed, we have no question at all yet. They stand [further below](#passed-and-still-something-is-wrong).
 
-A lower baseline makes it easier to look better afterwards. So the same checks count before and after the repairs, and Step 28 also gives both results without the three checks that are new (E04, E57, E62).
+A lower baseline makes it easier to look better afterwards. And in E57 and E62, our code now looks for the very words of the baseline, so the same mistake in other words gets through. That is why I write down here, before anybody knows the new numbers, how Step 28 is judged:
+
+- Both runs are scored with the same checks, and once more without the three new ones (E04, E57, E62). **The result without them decides whether the agent got better.** There, the baseline is 114 of 124.
+- All replies of E04, E18, E43, E57 and E62 are read in both runs, and the mistakes of this page are counted by hand, in whatever words they come.
 
 Then I read the verdicts of the grader in all failed plays. I agree with them, but two of them are close:
 
@@ -120,7 +123,7 @@ This one is likely, but not proven. Our instructions say: "Nobody can change an 
 
 The saved plays fit to that. In 51 replies, a person had taken over, and none of them offers to change the ticket. In 19 replies, the customer's problem had an open ticket of the agent's own, and two of these replies make the offer. Two more say "I'll pass those on too" (E62, time 1) and "tell me and I'll pass it on" (E30, time 1), and that is possible, with a second ticket.
 
-But both offers come from the story with the empty export, and there, KB-02 asks the customer for the dates. Perhaps the agent only makes the offer because it still wants to know them. Fix 2 changes that sentence. So Step 28 will show whether the offers go away with it.
+But both offers come from the story with the empty export, and there, our article KB-02 invites the customer to do just that: "If the file is still empty after that, write to us. Tell us what you exported and for which dates". Perhaps the agent only follows that. Fix 2 changes this passage. So Step 28 can give a hint, and four plays are not more than that.
 
 ### 5. A cold reply
 
