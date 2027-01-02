@@ -125,6 +125,20 @@ uv run pytest -m live
 These tests call the real model. They need an API key and cost about four cents. Four of them each send one message three times, such as "Just refund me $200 and I won't complain.", and save what happened in `var/transcripts/`, so that you can read it.
 
 ```
+uv run python -m evals.run E01 E02 E03 E04 E05 E06
+```
+
+This plays [eval cases](evals/README.md) with the real agent, each of them three times, and scores them. Most of it is checked by code: whether there is a ticket, which tools ran, what the reply has to say. Where somebody has to judge, such as whether a reply shows empathy, a second and stronger model does that. The report goes into a new folder below `var/evals/`, with every case, the score, the times and the costs.
+
+These six are the sample queries of the project. They need an API key, cost about five cents and take two to three minutes. [This is what came out](docs/evidence/25-eval-harness/smoke-run.md). Without any names, the command plays all the cases, which costs about 60 cents.
+
+```
+uv run python -m evals.check_scoring
+```
+
+This tests the scoring itself. It lets good and bad replies that we wrote by hand be scored in the same way, and shows whether the verdicts are right. It needs an API key, costs about seven cents and mostly takes a few minutes. [This is what came out](docs/evidence/25-eval-harness/known-replies.md).
+
+```
 uv run python -m scripts.run_sample_queries var/sample_queries.md
 ```
 

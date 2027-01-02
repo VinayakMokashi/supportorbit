@@ -130,7 +130,8 @@ def test_what_all_cases_would_cost_follows_from_the_price_of_a_message_and_of_a_
 def test_the_report_has_every_case_and_shows_what_went_wrong():
     text = report(RUN, ROWS, [case(judge=["empathy"])])
     assert "**3 of 5 plays passed: 60.0%.** Counted one time after the other, it was 100%, 50%, 0%." in text
-    assert "1 of 2 cases passed every time. 1 of the plays had an error" in text
+    assert "1 of 2 cases passed every time. In 1 of the plays, the model, the tools or the grader did not answer." in text
+    assert "and the slowest 9.0. In 1 of the plays, our own check stopped an answer" in text
     assert "| E01 | About E01 | 2 of 2 | 2.0 | $0.0030 | an error |" in text
     assert "| E02 | About E02 | 1 of 3 | 5.0 | $0.0030 | `empathy` |" in text
     assert "### E02, time 2: failed\n\n- `empathy`, message 1: Too cold.\n\nThe customer: Hello\n\n> Hi" in text
@@ -141,4 +142,6 @@ def test_the_report_has_every_case_and_shows_what_went_wrong():
 
 
 def test_if_all_is_well_the_report_says_so():
-    assert "## What went wrong\n\nNothing." in report(RUN, ROWS[:1], [case()])
+    text = report(RUN, ROWS[:1], [case()])
+    assert "1 of 1 cases passed every time. There was no outage." in text and "Our own check stopped none of them." in text
+    assert "## What went wrong\n\nNothing." in text

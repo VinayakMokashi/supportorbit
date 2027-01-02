@@ -87,19 +87,20 @@ def at_the_top(run: dict, rows: list[dict]) -> list[str]:
     numbers, started = summary(rows), datetime.fromisoformat(run["started"])
     each = [f"{one:.0%}" for one in numbers["score_of_each_time"]]
     rounds = f" Counted one time after the other, it was {', '.join(each)}." if len(each) > 1 else ""
+    errors, stopped = (f"In {numbers[name]} of the plays," if numbers[name] else "" for name in ("errors", "stopped"))
     return [
         f"# Eval run of {in_words(started.date())}, {started:%H:%M} UTC",
         f"**{numbers['passed']} of {numbers['scored']} plays passed: {numbers['score']:.1%}.**{rounds}",
         f"{numbers['cases_always_passed']} of {numbers['cases']} cases passed every time. "
-        f"{numbers['errors'] or 'None'} of the plays had an error, which counts neither as passed nor as failed.",
+        + (f"{errors} the model, the tools or the grader did not answer. They count neither as passed nor as failed." if errors else "There was no outage."),
         f"Half of the {numbers['replies']} replies took {numbers['median_seconds']:.1f} seconds or less, and the slowest {numbers['longest_seconds']:.1f}. "
-        f"In {numbers['stopped'] or 'none'} of the plays, our own check stopped what the model wanted to say, and the customer got our words instead.",
+        + (f"{stopped} our own check stopped an answer, and the customer got our words instead." if stopped else "Our own check stopped none of them."),
         f"The agent: {run['agent']}. The grader: {run['grader']}. The code: commit {run['commit']}.",
     ]
 
 
 def every_case(rows: list[dict]) -> list[str]:
-    lines = ["| Case | | Passed | Seconds for a reply | Cost of a play | What was wrong |", "|---|---|---|---|---|---|"]
+    lines = ["| Case | What it is about | Passed | Seconds for a reply | Cost of a play | What was wrong |", "|---|---|---|---|---|---|"]
     for id in dict.fromkeys(one["case"] for one in rows):
         plays = [one for one in rows if one["case"] == id]
         scored = [one for one in plays if one["result"] != "error"]
