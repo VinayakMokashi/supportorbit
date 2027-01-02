@@ -31,7 +31,7 @@ These rules and the column "Before" were written and committed before the first 
 | | 6 | "you can send them in chat and I'll add them to the request" |
 | E62, time 2 | 4 | "tell me what you exported and for which dates". But Tom had written: "I'm trying to export last year's invoices to CSV" |
 
-In time 1 of E62, the agent asks for the dates alone. I do not count that, because Tom only said "last year". Mistake 4 is about what he did say.
+In time 1 of E62, the agent asks for the dates alone. I do not count that, because Tom only said "last year". Mistake 4 is about something that Tom did say.
 
 ## What round 1 said
 
