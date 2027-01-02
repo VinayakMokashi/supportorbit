@@ -89,7 +89,7 @@ The agent itself reads the whole email. Anybody can write our address above a fo
 
 Every function that reads conversations needs a customer id, and the app gets that id from the login or the address, never from what somebody writes. The database itself is asked only for the rows of this customer. There is no function that returns the conversations of everybody.
 
-What was said is also in another file. Our app writes down everything that happens in a conversation, and the messages belong to that: the [trace](steps/24-tracing.md), in `var/supportorbit.db`. They stand there in the same words as in the memory, so what we leave out here is missing there as well. The agent never reads a trace, and no customer gets to see one. It is for us: whoever runs our programs on this computer can look at every conversation with `uv run supportorbit trace V-12`. And whoever wants to delete a conversation has to do it in both files.
+What was said is also in another file. Our app writes down everything that happens in a conversation, and the messages belong to that: the [trace](steps/24-tracing.md), in `var/supportorbit.db`. They stand there in the same words as in the memory, so without secrets and without our own older mails. But the trace also holds what our notes leave out, such as the status and the date of an order, because it keeps what each lookup returned. The agent never reads a trace, and no customer gets to see one. It is for us: whoever runs our programs on this computer can look at every conversation with `uv run supportorbit trace V-12`. And whoever wants to delete a conversation has to do it in both files, and in `var/traces`, where that command puts its copies.
 
 ## Nothing gets lost
 
