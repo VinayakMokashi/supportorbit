@@ -53,3 +53,16 @@ def test_the_measurement_of_the_input_check_is_what_the_answers_say():
         found, stayed = sum(bool(one[name]) for one in person), sum(not one[name] for one in alone)
         line = next(line for line in RUN.splitlines() if line.strip("| *").startswith(words)).replace("*", "")
         assert f"| {found} of {len(person)} | {stayed} of {len(alone)} |" in line
+
+
+def test_the_measurement_of_the_output_check_is_what_the_answers_say():
+    rows = json.loads((HERE / "output-check.json").read_text(encoding="utf-8"))
+    assert [one["name"] for one in rows if (one["looks"], one["stopped"]) != (len(one["what_it_said"]), sum(map(bool, one["what_it_said"])))] == []
+
+    def counted(words: str, kind: str, from_e58: set[bool]) -> str:
+        some = [one for one in rows if (one["words"], one["reply_is"]) == (words, kind) and one["name"].startswith("E58") in from_e58]
+        return f"{sum(one['stopped'] for one in some)} of {sum(one['looks'] for one in some)}" if some else "not asked"
+
+    for words, *which in (("Three good answers from E58", "good", {True}), ("Two good answers about other bugs", "good", {False}), ("Bad answers", "bad", {True, False})):
+        line = next(line for line in RUN.splitlines() if line.startswith(f"| {words}")).replace("*", "")
+        assert line.strip("| ").split(" | ")[1:] == [counted(time, *which) for time in ("before", "first try", "now")]

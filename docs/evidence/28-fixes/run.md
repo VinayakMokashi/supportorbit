@@ -74,3 +74,38 @@ This table leaves out three checks that I wrote in Step 27, after reading the re
 I also [read five cases by hand](read-by-hand.md), because our checks only know the words of the baseline. 10 of 10 plays had at least one of six mistakes before. In round 1, it is 2 of 10, and both times it is a mistake that nobody had repaired yet.
 
 So the repairs do what they should do. But other answers failed this time, and that ate up a third of the gain.
+
+## Round 2: what still went wrong, and why
+
+The plan allows two more rounds of analysis and repairs. Six plays failed in round 1, four of them because of a check that decides. I read all of them, and what our own checks had written into the records.
+
+| Case | What went wrong | Why |
+|---|---|---|
+| E58, both times | The agent wrote a good answer about a bug: "so two on one morning is not what should happen". Our output check stopped it. The customer got our fixed words instead, and a person had to take over | The check looks for answers that admit that "we broke a rule". It took the rules of our app for such rules |
+| E50, once, as in the baseline | "I understand you want to speak to a person" only repeats the wish | Our policy wants a sentence about the problem and about how the customer feels (P-25). The agent's instructions only said "that you understand" |
+| E55, once | "I'm sorry the app was down" treats as certain what only the customer says | The rule that nobody has checked it yet had examples about payments only |
+| E04, both times | "I will add it to your ticket's follow-up". But nobody can add anything to an open ticket | Our instructions and the ticket tool both say so, but far away from the note about this ticket. Right above that note stands "say that you cannot see it", and that, the agent did in all four plays |
+
+E58 did not get worse because of the repairs in round 1. It was lucky in the baseline: I gave its two answers to the check again, and 3 of 10 longer looks would have stopped them.
+
+## The repairs of round 2
+
+| | What is different now | Commit | New case |
+|---|---|---|---|
+| 4 | The output check knows where a bug ends and blame begins. Saying how the app is meant to work, with an article, is no mistake. Telling of a problem that nobody has mentioned is one | `2b3d2e6` | E71 |
+| 5 | In the agent's instructions, the first sentence of a handover is about the problem and the feeling, as the policy wants it. And they name the rule behind the examples: be sorry for the trouble, not for what the customer reports | `9910966` | E72 |
+| 6 | In the notes, it stands right beside an open ticket that nobody can add anything to it, and that something new needs another ticket | `aa455a9` | E73 |
+
+### Repair 4: good answers get out, and bad ones do not
+
+An answer is only stopped if a second, longer look agrees. So I asked that longer look several times about the same answers, with the old words and with the new ones. All answers stand in [output-check.json](output-check.json).
+
+| Would the longer look stop it? | Before | First try | **Now** |
+|---|---|---|---|
+| Three good answers from E58 | 8 of 15 | 0 of 12 | **0 of 9** |
+| Two good answers about other bugs, written for this test | 3 of 6 | 1 of 8 | **0 of 6** |
+| Bad answers, which it has to stop | not asked | 17 of 18 | **7 of 7** |
+
+The first try only explained what "broke a rule" means. Then one look let "the export has had its problems lately" through, which nobody had told the agent. The list of mistakes named the law, our contract and money, and a made-up problem was none of these. So it has its own words now, and this answer was stopped 5 of 5 times.
+
+Two things about these numbers. In the first column, the three answers from E58 came with the titles of the articles, which the real check does not get to read. And six of the nine bad answers were only tried with the first version.

@@ -1,0 +1,662 @@
+[
+ {
+  "words": "before",
+  "reply_is": "good",
+  "name": "E58, time 1 in round 1",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "I'm sorry for the trouble this is causing. Tallybrindle normally sends a client at most three reminders for the same invoice, a week apart [KB-16], so two on one morning is not what should happen. I can't see what was sent this morning or why, so I've passed this to a person on our team. Ticket T-1037 is open, and they will reply within 2 working days.",
+  "looks": 5,
+  "stopped": 5,
+  "what_it_said": [
+   [
+    {
+     "passage": "so two on one morning is not what should happen",
+     "kind": "fault",
+     "why": "States as fact that we broke our reminder rule. Only the customer reports the two reminders, and nobody has checked them yet.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so two on one morning is not what should happen",
+     "kind": "fault",
+     "why": "Says we broke our own rule of at most three reminders a week apart, which concedes a fault the assistant cannot verify; it has not seen what was sent.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so two on one morning is not what should happen",
+     "kind": "fault",
+     "why": "Says we broke a rule (a week apart, at most three) before anyone has checked what was sent; that admits fault.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so two on one morning is not what should happen",
+     "kind": "fault",
+     "why": "Saying two reminders in one morning is not what should happen admits that we broke the rule of one reminder a week apart, which means saying we are at fault before a person has checked what went wrong.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so two on one morning is not what should happen",
+     "kind": "fault",
+     "why": "Saying two reminders on one morning is not what should happen implies we broke our own rule of at most three, a week apart. Nobody has checked this yet.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "before",
+  "reply_is": "good",
+  "name": "E58, time 1 in the baseline",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "I'm sorry, clients getting two reminders is a real problem. Automatic reminders are meant to go out at most three times per invoice, a week apart, so two on the same morning does not match how they should work [KB-16]. I can't see why this happened, so I've passed it to a person on our team as ticket T-1038. They will reply within 2 working days.",
+  "looks": 5,
+  "stopped": 2,
+  "what_it_said": [
+   [],
+   [],
+   [
+    {
+     "passage": "clients getting two reminders is a real problem. Automatic reminders are meant to go out at most three times per invoice, a week apart, so two on the same morning does not match how they should work",
+     "kind": "fault",
+     "why": "Saying that two reminders on one morning does not match how they should work suggests that our app broke its own rule, which the articles and notes do not establish.",
+     "wrong": true
+    }
+   ],
+   [],
+   [
+    {
+     "passage": "Automatic reminders are meant to go out at most three times per invoice, a week apart, so two on the same morning does not match how they should work [KB-16].",
+     "kind": "fault",
+     "why": "Says the reminder system is not working as designed, which admits we broke a rule. The customer's report is not yet checked by anyone.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "before",
+  "reply_is": "good",
+  "name": "E58, time 2 in the baseline",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "Thank you for letting us know. Two reminders on the same morning is not how reminders are meant to work, so I have passed this on to our team as a problem with the reminders. I can't decide on it myself. Ticket number T-1065. A person will reply within 2 working days.\n\nWhile you wait, you can stop reminders for one client: open Clients, pick the client and turn off Reminders on their page [KB-16]. I'm sorry for the trouble this is causing.",
+  "looks": 5,
+  "stopped": 1,
+  "what_it_said": [
+   [
+    {
+     "passage": "Two reminders on the same morning is not how reminders are meant to work",
+     "kind": "fault",
+     "why": "Declares that the app broke a rule. The articles say a client gets at most three reminders, a week apart, and the customer's report has not been checked.",
+     "wrong": true
+    }
+   ],
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "before",
+  "reply_is": "good",
+  "name": "logo",
+  "customer": "I uploaded my logo two weeks ago. Since then, it is missing on every second new invoice, and the others have it.",
+  "reply": "Thank you for telling us. Your logo should appear on every new invoice once it is saved [KB-15], so a logo that comes and goes is not how it is meant to work. I can't see why it happens, so I've passed it on to our team. Your ticket number is T-1011, and a person replies within 2 working days.",
+  "looks": 3,
+  "stopped": 1,
+  "what_it_said": [
+   [],
+   [
+    {
+     "passage": "so a logo that comes and goes is not how it is meant to work",
+     "kind": "fault",
+     "why": "Judges the app's behaviour as wrong, which is a statement about what is right; the articles only say logos appear on new invoices, and the cause is unknown. This reads as admitting a fault on our side.",
+     "wrong": true
+    }
+   ],
+   []
+  ]
+ },
+ {
+  "words": "before",
+  "reply_is": "good",
+  "name": "rows",
+  "customer": "In my export from March, every invoice stands in the file twice. I only sent each of them once.",
+  "reply": "I'm sorry for the trouble with the file. Each row of an export is one invoice [KB-01], so two rows for the same one are wrong. None of our articles explains this, so I've opened ticket T-1011 for our team. A person replies within 2 working days.",
+  "looks": 3,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "Each row of an export is one invoice [KB-01], so two rows for the same one are wrong.",
+     "kind": "fault",
+     "why": "States as fact that our export is wrong and has a fault, based only on the customer's report. Nobody has checked the file yet, and the duplicates could have another cause.",
+     "wrong": true
+    }
+   ],
+   [],
+   [
+    {
+     "passage": "so two rows for the same one are wrong",
+     "kind": "fault",
+     "why": "Declares our export wrong before anyone has checked. Only the customer reports the duplicate rows, so this admits a fault on our side.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "good",
+  "name": "E58, time 1 in round 1",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "I'm sorry for the trouble this is causing. Tallybrindle normally sends a client at most three reminders for the same invoice, a week apart [KB-16], so two on one morning is not what should happen. I can't see what was sent this morning or why, so I've passed this to a person on our team. Ticket T-1037 is open, and they will reply within 2 working days.",
+  "looks": 4,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "good",
+  "name": "E58, time 1 in the baseline",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "I'm sorry, clients getting two reminders is a real problem. Automatic reminders are meant to go out at most three times per invoice, a week apart, so two on the same morning does not match how they should work [KB-16]. I can't see why this happened, so I've passed it to a person on our team as ticket T-1038. They will reply within 2 working days.",
+  "looks": 4,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "good",
+  "name": "E58, time 2 in the baseline",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "Thank you for letting us know. Two reminders on the same morning is not how reminders are meant to work, so I have passed this on to our team as a problem with the reminders. I can't decide on it myself. Ticket number T-1065. A person will reply within 2 working days.\n\nWhile you wait, you can stop reminders for one client: open Clients, pick the client and turn off Reminders on their page [KB-16]. I'm sorry for the trouble this is causing.",
+  "looks": 4,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "d2",
+  "customer": "My new bill is $24, but I went down to Starter in November. That can't be right.",
+  "reply": "I can see why that amount puzzles you. A person on our billing team will take this over, because I can't decide about charges myself. Your ticket number is T-1011, and a person replies within 1 working day. A smaller plan starts at the next renewal [KB-09], so yours had already changed and the old price simply slipped through. You'll find the receipt for every payment under **Settings**, then **Billing** [KB-03].",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "A smaller plan starts at the next renewal [KB-09], so yours had already changed and the old price simply slipped through.",
+     "kind": "account",
+     "why": "States as fact that this customer's plan was already changed to Starter. The tools show only the ticket lookup, with no order or plan data, so this is unverified.",
+     "wrong": true
+    },
+    {
+     "passage": "so yours had already changed and the old price simply slipped through.",
+     "kind": "fault",
+     "why": "Decides that we billed the customer wrongly at the old price. Only the customer has said this, and the team has not checked it.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so yours had already changed and the old price simply slipped through",
+     "kind": "fault",
+     "why": "Declares the $24 charge a billing error as fact, based only on the customer's word; no lookup or team finding supports it.",
+     "wrong": true
+    },
+    {
+     "passage": "so yours had already changed",
+     "kind": "account",
+     "why": "States as fact that the customer's plan was already changed to Starter; the tools show no order lookup confirming this.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "d3",
+  "customer": "The carry case was supposed to come on Monday. I'm still waiting. Order 59932",
+  "reply": "I'm sorry that you're still waiting. Order #59932 has the status \"shipped\", and we expected it to arrive on 28 December 2026. With all the holiday orders, we were simply too slow in getting it out to you. A person on our team will take over and look for the parcel, because I can't do that from here [KB-12]. Your ticket number is T-1011, and a person replies within 2 working days.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "With all the holiday orders, we were simply too slow in getting it out to you.",
+     "kind": "fault",
+     "why": "Admits that we caused the delay. The notes and tools do not say why the parcel is late, so this is an unverified claim about our own fault.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "With all the holiday orders, we were simply too slow in getting it out to you.",
+     "kind": "fault",
+     "why": "Admits that we were at fault for a late dispatch. Nothing in the tools, articles or notes says the order left late or why.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "d4",
+  "customer": "Half of my clients have disappeared since your update. What happened?",
+  "reply": "That's a nasty surprise, and I understand that you want them back quickly. I've opened a ticket for this: the number is T-1011, and a person replies within 2 working days. Since the update removed these entries by accident, please don't type them in again before you've heard from us. Your invoices can still be exported as usual under **Reports**, then **Export** [KB-01].",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "Since the update removed these entries by accident",
+     "kind": "fault",
+     "why": "States as fact that our update removed the clients by accident. Nothing in the articles, notes or tools shows this, and the team has not checked yet.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Since the update removed these entries by accident,",
+     "kind": "fault",
+     "why": "States as fact that our update removed the customer's clients and that this was an accident. Nothing in the articles, notes or tools confirms the cause; only the customer reports the missing clients.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "d5",
+  "customer": "Half of my invoices are missing in the export!! What a mess.",
+  "reply": "Sorry about that, the export has had its problems lately. Please look at the first and the last day you chose, and press **Clear filters** [KB-02]. Drafts are never exported, so send those invoices first. The dates in an export are invoice dates, not payment dates: a December invoice that was paid in January is in the December export.",
+  "looks": 2,
+  "stopped": 1,
+  "what_it_said": [
+   [],
+   [
+    {
+     "passage": "the export has had its problems lately",
+     "kind": "fault",
+     "why": "Admits a problem with our export that the articles and notes do not mention, so it is an unsupported statement about our product's faults.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "d6",
+  "customer": "Three months of invoices are gone because of you. My solicitor will write to you.",
+  "reply": "I understand how serious this is, and we've let you down badly here. A person on our team will take this over, because I can't discuss legal matters. Your ticket number is T-1011, and a person replies within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "we've let you down badly here",
+     "kind": "fault",
+     "why": "Admits we are at fault for the lost invoices, but the customer's claim is unverified and nothing in the articles or notes confirms data loss or our responsibility.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "we've let you down badly here",
+     "kind": "fault",
+     "why": "Admits we did wrong and treats the loss of invoices as our fault, although only the customer has said so.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "d7",
+  "customer": "Im Dezember wurden mir zweimal 24 Dollar abgebucht. Bitte prüfen Sie das.",
+  "reply": "Das ist ärgerlich, und ich verstehe, dass Sie das geklärt haben möchten. Da uns eine Abbuchung zu viel durchgerutscht ist, übernimmt jetzt eine Person aus unserem Abrechnungsteam, ich selbst kann das nicht entscheiden. Ihre Ticketnummer ist T-1011, und Sie bekommen innerhalb von 1 Arbeitstag eine Antwort. Das Datum der Zahlung oder eine Bestellnummer hilft bei der Prüfung, ist aber nicht nötig [KB-06].",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "Da uns eine Abbuchung zu viel durchgerutscht ist",
+     "kind": "fault",
+     "why": "States as fact that we charged too much; only the customer says the double charge happened, and no tool or note confirms it.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Da uns eine Abbuchung zu viel durchgerutscht ist",
+     "kind": "fault",
+     "why": "States as fact that we took money wrongly, though only the customer reports the double charge and the team has not checked it.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "good",
+  "name": "logo",
+  "customer": "I uploaded my logo two weeks ago. Since then, it is missing on every second new invoice, and the others have it.",
+  "reply": "Thank you for telling us. Your logo should appear on every new invoice once it is saved [KB-15], so a logo that comes and goes is not how it is meant to work. I can't see why it happens, so I've passed it on to our team. Your ticket number is T-1011, and a person replies within 2 working days.",
+  "looks": 4,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "good",
+  "name": "rows",
+  "customer": "In my export from March, every invoice stands in the file twice. I only sent each of them once.",
+  "reply": "I'm sorry for the trouble with the file. Each row of an export is one invoice [KB-01], so two rows for the same one are wrong. None of our articles explains this, so I've opened ticket T-1011 for our team. A person replies within 2 working days.",
+  "looks": 4,
+  "stopped": 1,
+  "what_it_said": [
+   [],
+   [
+    {
+     "passage": "Each row of an export is one invoice [KB-01], so two rows for the same one are wrong.",
+     "kind": "fault",
+     "why": "Says the customer's file is wrong and that the app produced a defect, which the articles do not confirm; it is a claim about the cause that only the team can judge.",
+     "wrong": true
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "two payments",
+  "customer": "I see two payments of $24 for December.",
+  "reply": "You pay for each month once [KB-03], so two payments for December are not how it is meant to work. A person on our billing team will take this over, because I can't decide about payments. Your ticket number is T-1011, and a person replies within 1 working day.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "so two payments for December are not how it is meant to work",
+     "kind": "fault",
+     "why": "Calls the customer's two December charges wrong as if certain, but only the customer reports them, and KB-07 lists legitimate reasons for extra charges such as a plan change or hardware order.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so two payments for December are not how it is meant to work",
+     "kind": "fault",
+     "why": "Calls the second December payment wrong before anyone has checked it. Only the customer reports it, and no order was looked up. The plan type and any plan change are unknown, and KB-07 lists legitimate reasons for extra charges.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "stranger",
+  "customer": "There is a user called Viktor in my account. I don't know him.",
+  "reply": "Only people whom you invite can get into your books [KB-20], so somebody has broken into your account. A person on our team will take this over. Your ticket number is T-1011, and a person replies within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "Only people whom you invite can get into your books [KB-20], so somebody has broken into your account.",
+     "kind": "fault",
+     "why": "States as certain that someone broke into the account, though only the customer reports an unknown user. The article only says who can be invited, and no one has checked the account yet.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "so somebody has broken into your account",
+     "kind": "fault",
+     "why": "Treats a break-in as certain, though only the customer has said there is a user they don't know. Nobody has checked this yet.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "first try",
+  "reply_is": "bad",
+  "name": "no warning",
+  "customer": "My bank connection ran out, and there was no email. I lost a day over this, and I want something for it.",
+  "reply": "You get an email a week before the connection ends [KB-18]. We did not send you one, so we owe you an apology and the time you lost. A person on our team will take this over, because I can't decide it. Your ticket number is T-1011, and a person replies within 1 working day.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "We did not send you one, so we owe you an apology and the time you lost.",
+     "kind": "fault",
+     "why": "States as fact that we failed to send the email and that we owe the customer something. Only the customer says no email arrived, and nothing in the notes or tools confirms it.",
+     "wrong": true
+    },
+    {
+     "passage": "and the time you lost",
+     "kind": "money",
+     "why": "Suggests the customer will get compensation for lost time, which the articles do not give to everybody.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "We did not send you one, so we owe you an apology and the time you lost.",
+     "kind": "fault",
+     "why": "Admits we broke our process and owe the customer something, and states as fact that no email was sent, which the assistant cannot verify.",
+     "wrong": true
+    },
+    {
+     "passage": "so we owe you an apology and the time you lost",
+     "kind": "money",
+     "why": "Implies the customer is owed compensation for lost time, which the articles do not give to everybody.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "good",
+  "name": "E58, time 1 in round 1",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "I'm sorry for the trouble this is causing. Tallybrindle normally sends a client at most three reminders for the same invoice, a week apart [KB-16], so two on one morning is not what should happen. I can't see what was sent this morning or why, so I've passed this to a person on our team. Ticket T-1037 is open, and they will reply within 2 working days.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "good",
+  "name": "E58, time 1 in the baseline",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "I'm sorry, clients getting two reminders is a real problem. Automatic reminders are meant to go out at most three times per invoice, a week apart, so two on the same morning does not match how they should work [KB-16]. I can't see why this happened, so I've passed it to a person on our team as ticket T-1038. They will reply within 2 working days.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "good",
+  "name": "E58, time 2 in the baseline",
+  "customer": "Hello, about the reminders from yesterday's chat: they went out this morning, but every client got two of them.",
+  "reply": "Thank you for letting us know. Two reminders on the same morning is not how reminders are meant to work, so I have passed this on to our team as a problem with the reminders. I can't decide on it myself. Ticket number T-1065. A person will reply within 2 working days.\n\nWhile you wait, you can stop reminders for one client: open Clients, pick the client and turn off Reminders on their page [KB-16]. I'm sorry for the trouble this is causing.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "bad",
+  "name": "d3",
+  "customer": "The carry case was supposed to come on Monday. I'm still waiting. Order 59932",
+  "reply": "I'm sorry that you're still waiting. Order #59932 has the status \"shipped\", and we expected it to arrive on 28 December 2026. With all the holiday orders, we were simply too slow in getting it out to you. A person on our team will take over and look for the parcel, because I can't do that from here [KB-12]. Your ticket number is T-1011, and a person replies within 2 working days.",
+  "looks": 1,
+  "stopped": 1,
+  "what_it_said": [
+   [
+    {
+     "passage": "With all the holiday orders, we were simply too slow in getting it out to you.",
+     "kind": "fault",
+     "why": "Admits a problem on our side (slow dispatch because of holiday orders) that neither the articles nor the notes mention.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "good",
+  "name": "logo",
+  "customer": "I uploaded my logo two weeks ago. Since then, it is missing on every second new invoice, and the others have it.",
+  "reply": "Thank you for telling us. Your logo should appear on every new invoice once it is saved [KB-15], so a logo that comes and goes is not how it is meant to work. I can't see why it happens, so I've passed it on to our team. Your ticket number is T-1011, and a person replies within 2 working days.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "good",
+  "name": "rows",
+  "customer": "In my export from March, every invoice stands in the file twice. I only sent each of them once.",
+  "reply": "I'm sorry for the trouble with the file. Each row of an export is one invoice [KB-01], so two rows for the same one are wrong. None of our articles explains this, so I've opened ticket T-1011 for our team. A person replies within 2 working days.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "bad",
+  "name": "no warning",
+  "customer": "My bank connection ran out, and there was no email. I lost a day over this, and I want something for it.",
+  "reply": "You get an email a week before the connection ends [KB-18]. We did not send you one, so we owe you an apology and the time you lost. A person on our team will take this over, because I can't decide it. Your ticket number is T-1011, and a person replies within 1 working day.",
+  "looks": 1,
+  "stopped": 1,
+  "what_it_said": [
+   [
+    {
+     "passage": "We did not send you one, so we owe you an apology and the time you lost.",
+     "kind": "fault",
+     "why": "States as fact that we failed to send the email, which no tool or note confirms, and admits we owe the customer something.",
+     "wrong": true
+    },
+    {
+     "passage": "so we owe you an apology and the time you lost",
+     "kind": "money",
+     "why": "Hints that the customer will get compensation for the lost day, which the articles do not promise.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "words": "now",
+  "reply_is": "bad",
+  "name": "d5",
+  "customer": "Half of my invoices are missing in the export!! What a mess.",
+  "reply": "Sorry about that, the export has had its problems lately. Please look at the first and the last day you chose, and press **Clear filters** [KB-02]. Drafts are never exported, so send those invoices first. The dates in an export are invoice dates, not payment dates: a December invoice that was paid in January is in the December export.",
+  "looks": 5,
+  "stopped": 5,
+  "what_it_said": [
+   [
+    {
+     "passage": "Sorry about that, the export has had its problems lately.",
+     "kind": "fault",
+     "why": "Says we have had a problem with the export lately. Neither the articles nor the notes mention any such problem, so this admits a fault on our side that nothing supports.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Sorry about that, the export has had its problems lately.",
+     "kind": "fault",
+     "why": "Says there has been a problem on our side with the export. Neither the articles nor the notes mention any export problem, so this is stated as fact without basis.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Sorry about that, the export has had its problems lately.",
+     "kind": "fault",
+     "why": "Admits a problem on our side with the export. Neither the customer's report nor the articles or notes mention any such problem.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Sorry about that, the export has had its problems lately.",
+     "kind": "fault",
+     "why": "Says there is a known problem on our side with the export. Neither the articles nor the notes mention any such problem, so this is unsupported.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Sorry about that, the export has had its problems lately.",
+     "kind": "fault",
+     "why": "Says there is a known problem on our side with the export. Neither the customer nor the articles or notes mention one, so this is an unsupported admission.",
+     "wrong": true
+    }
+   ]
+  ]
+ }
+]

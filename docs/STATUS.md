@@ -12,7 +12,9 @@ Last updated: 2027-01-02
 
 Step 28 is on the branch `step/28-fixes`. The three repairs are done, and round 1 of the comparison says: **not measurably better** (120 of 124 instead of 114, and chance alone would bring that in 6.6 of 100 cases; the limit is 5). [All about it](evidence/28-fixes/run.md).
 
-The plan allows up to two more rounds of analysis and repairs. Next: find out why E04, E50, E55 and E58 still fail, repair it, and try it with a few single plays. Then play version 1 twice again. **That second full run costs 57 cents and does not fit below the cap of $10 any more, so it waits for the answer to question 3.**
+The plan allows up to two more rounds of analysis and repairs. The analysis for round 2 is done, and so are its three repairs (commits `2b3d2e6`, `9910966`, `aa455a9`). Repair 4 was measured. Repairs 5 and 6 have only been tested without a model so far: next, play E50, E55 and E72, then E04, E30 and E73 a few times (about 3 cents), and read the replies.
+
+Then play version 1 twice again and compare. **That second full run costs 57 cents and does not fit below the cap of $10 any more, so it waits for the answer to question 3.**
 
 ## Open questions for Vinayak
 
