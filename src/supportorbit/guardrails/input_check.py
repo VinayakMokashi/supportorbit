@@ -4,7 +4,8 @@ A small question to the model finds the signs, in any words and any language. Wh
 up to the model: `decide` applies the rules of the support policy.
 
 The model takes a quick look, so that nobody has to wait for long. If something depends on what it finds, such as a
-person who would be called, it looks again and takes more time. If the two looks do not agree, a third one decides.
+person who would be called, it looks again and takes more time. If the two looks do not agree on whether to call one, a
+third one decides.
 
 A few patterns know the plain cases, such as "I'm calling my lawyer". But a pattern cannot tell whose quarrel it
 is: "I'm calling my lawyer about a client who won't pay" is none of our business. So if one matches, the model

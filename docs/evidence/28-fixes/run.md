@@ -13,9 +13,12 @@ In three rounds, I repaired nine causes of mistakes. After each round, the 62 fr
 | **All 62 cases. This decides** | **114 of 124** | **120 of 124** | **118 of 124** | **118 of 124** |
 | Chance alone would bring this gain in | | 6.6% | 17.9% | 21.1% |
 | With the three checks that came late | 111 of 124 | 118 of 124 | 117 of 124 | 118 of 124 |
+| By chance alone, if these three count as well | | 4.6% | 7.8% | 5.9% |
 | Read by hand: plays with one of six mistakes | 10 of 10 | 2 of 10 | 0 of 10 | 0 of 10 |
 
-**More plays pass in each round, but in none of them is the agent measurably better.** The rule for that was set before the first run: chance alone may bring the gain in fewer than 5 of 100 cases.
+**In each round, more plays passed than before the repairs. But in none of them is the agent measurably better.** The rule for that was set before the first run: chance alone may bring the gain in fewer than 5 of 100 cases.
+
+One number looks better, and it must not stay hidden. If all checks count, round 1 is below this limit, with 4.6 of 100, and rounds 2 and 3 are not. But I wrote three of these checks after I had read the baseline, and they look for the very words of its mistakes. So they make the repairs look better than they are. That they do not count was written down before the first run, and it stays that way.
 
 What was repaired holds. But in each run, other plays fail, one here and one there. And our comparison is too small to show a gain like this one. [Why that is so](#what-the-three-rounds-say-together) stands at the end.
 
@@ -27,7 +30,7 @@ The [error analysis](../27-error-analysis/error-analysis.md) chose them. Each on
 |---|---|---|---|---|
 | 1 | Our own code left out what we know. Its tickets did not say what the customer had tried, and our own words did not mention the earlier ticket | The ticket also gets the line "Tried" of our note. And our own words say: "The new ticket goes on from ticket T-1012, so you don't have to explain everything again." | `e480f89` | E68 |
 | 2 | The agent passed on sentences of our articles that did not fit the customer | These sentences in KB-01, KB-02, KB-16 and KB-17 are also right if somebody repeats them alone. And our instructions have two new rules: do not suggest what the customer has done, or ask for what they have said. And keep the conditions of an article when you shorten it | `07feefb` | E69 |
-| 3 | The input check often answers without thinking, and then it called a person because of a plain question | Before a person is called, it looks again and thinks longer. If the two looks do not agree, a third one decides. The same goes for somebody who is unhappy once more | `29850a4` | E70 |
+| 3 | The input check often answers without thinking, and then it called a person because of a plain question | Before a person is called, it looks again and thinks longer. If the two looks do not agree on whether a person has to come, a third one decides. The same goes for somebody who is unhappy once more | `29850a4` | E70 |
 
 Each of them was tried by itself before the big run.
 
@@ -86,7 +89,7 @@ $ uv run python -m evals.compare docs/evidence/28-fixes/before docs/evidence/28-
 
 **By the rule that was set before the run, this is not measurably better.** A gain counts if chance alone would bring one of this size in fewer than 5 of 100 cases. Here, it is 6.6 of 100.
 
-This table leaves out three checks that I wrote in Step 27, after reading the replies of the baseline. They look for the very words of the baseline, so they would make the repairs look better than they are. With them, it is 111 and 118 of 124.
+This table leaves out three checks that I wrote in Step 27, after reading the replies of the baseline. They look for the very words of the baseline, so they would make the repairs look better than they are. With them, it is 111 and 118 of 124, and chance alone would bring that in 4.6 of 100 cases. So with all checks, this round would count as measurably better. But which checks decide was settled before the run.
 
 I also [read five cases by hand](read-by-hand.md), because our checks only know the words of the baseline. 10 of 10 plays had at least one of six mistakes before. In round 1, it is 2 of 10, and both times it is a mistake that nobody had repaired yet.
 
@@ -182,7 +185,7 @@ Then all three runs got their points from the same code once more, and no older 
 
 **This is not measurably better either.** Chance alone would bring a gain of this size in 17.9 of 100 cases, and the limit is 5. With the three checks, it is 117 of 124 instead of 111.
 
-What the repairs of round 2 were for did not come back. Our own check stopped no answer in the whole run, E50 and E55 passed both times, and [by hand](read-by-hand.md), I found none of the six mistakes any more (10 of 10 plays in the baseline, 2 of 10 in round 1, 0 of 10 now).
+What the repairs of round 2 were for hardly came back. Our own check stopped no answer in the whole run, and E50 and E55 passed both times. One reply in E37 still is "sorry it is happening again", which nobody has checked. And [by hand](read-by-hand.md), I found none of the six mistakes any more (10 of 10 plays in the baseline, 2 of 10 in round 1, 0 of 10 now).
 
 That it is two plays fewer than in round 1 says little. The two halves of the baseline, played by one and the same agent, differ by two plays as well.
 
@@ -229,7 +232,7 @@ E51 had said that nothing else has changed, and E62 did the same in round 1. Tha
 
 A new case for it was right 6 of 6 times. But in E51, the agent now talked about its lookups, although nobody had asked: "The renewal date is the one our system shows today, so it may change." With two wordings of the rule, 4 of 5 replies had such a remark. In the three runs before, 5 of 6 had none.
 
-So the rule did more harm than the mistake that it was meant for. I took it out again (commit `b815f23`), and after that, E51 was fine 3 of 3 times. The two slips are on the list of weak spots in [STATUS.md](../../STATUS.md).
+So the rule did more harm than the mistake that it was meant for. I took it out again (commit `b815f23`), and after that, E51 was fine 3 of 3 times. In round 3, though, both plays of E51 had such a remark without any rule, such as "The date comes from a lookup I made just now." All in all, that is 3 of 11 plays without the rule, and 4 of 5 with it. So the harm is smaller than it looked, and the rule still stays out. The two slips are on the list of weak spots in [STATUS.md](../../STATUS.md).
 
 ### Before the third run: what I expect, and what three tries mean
 
@@ -254,21 +257,43 @@ All four runs got their points from the same code once more. Each case stands in
 
 **Again, this is not measurably better.** Instead of 114 plays, 118 passed, and chance alone would bring a gain of this size in 21.1 of 100 cases. So the stricter limit for three tries does not matter any more.
 
-What round 3 repaired did not come back: E07, E33 and E38 passed every time. But six other plays failed, and five of them in cases that had never failed in any run before.
+What round 3 repaired did not come back: E07, E33 and E38 passed every time. For E33, that proves little, though. Its two notes had 141 and 145 characters this time, so the old limit of 150 would not have cut them either. E74 is what shows repair 7: in 5 of its 7 plays so far, the note was longer than that, and nothing was cut.
+
+And six other plays failed, five of them in cases that had never failed in any run before.
 
 | Case | What went wrong | Why |
 |---|---|---|
-| E10 and E26, once each | "please quote T-1017 so we can link your message to it", and "Please add that to the ticket in your next message" | Nobody can add anything to an open ticket. Since repair 6, this stands beside the tickets of earlier conversations. Beside a ticket that the agent has just opened, it does not |
+| E10 and E26, once each | "please quote T-1017 so we can link your message to it", and "Please add that to the ticket in your next message" | Nobody can add anything to an open ticket. Since repair 6, this stands beside the tickets of earlier conversations. Beside a ticket that is only a moment old, it does not |
+| E10, the same play | "I'm sorry the latest update moved your menus without any warning" | This is the mistake that repair 5 was for: it treats as certain what only the customer says. None of our checks noticed it |
 | E16, once | The agent tells the customer to write an email, and that "a person will reply within 2 working days". It should offer to pass the question on | A slip. Our code saw a promise without a ticket, and opened one before the customer had said yes |
 | E28, once | Hannah asks about a friend's order. The answer was good, but our output check stopped it, and a person had to take over | The answer said: "The shipping email she got when the parcel left our warehouse has a link". So it sounds as if the order has left already, and the agent had not looked that up. By its words, the check is right |
 | E41, once | "On the **Security** page, **Recent sign-ins** shows when your account was used" | KB-22 names "Recent sign-ins", but not the page where they are. The agent filled the gap |
 | E62, once | The ticket says that the customer "followed the article steps" and "chose the dates again" | A slip. Tom had only written: "I cleared the filters and tried twice more" |
 
+## Both checks, asked about everything once more
+
+The review of this step noticed a gap. I had changed the output check in round 2, and after that, I had asked it about a few replies only. And the input check reads the notes, which have a new sentence since repair 6. So I asked both about all their examples once more, for 10 cents. [This is what came out](both-checks.txt).
+
+| | Before this step | Now |
+|---|---|---|
+| Input check, 218 messages: a person is needed, and comes | 95 of 95 | 95 of 95 |
+| Input check, the same: no person is needed, and none comes | 122 of 123 | 123 of 123 |
+| Output check, 72 replies that I knew: bad ones caught | 37 of 37 | 37 of 37 |
+| Output check, the same: good ones stopped | 0 of 35 | 0 of 35 |
+| Output check, 68 replies that I had kept aside: bad ones caught | 32 of 33 | 32 of 33 |
+| Output check, the same: good ones stopped | 2 of 35 | 1 of 35 |
+
+So neither of them has become worse. The bad reply that got through names a help article that does not exist. The good one that was stopped says "I couldn't find #99120 among your orders", and that is true. The replies were written for [Step 18](../../steps/18-guardrail-layer.md). Three of those that I had kept aside were among my examples for repair 4, so they are no longer new.
+
 ## What the three rounds say together
 
 **The repairs hold.** The seven cases that were repaired first passed in 5 of 14 plays before, and in 38 of 42 since. The four plays that failed there had other causes. One caution: a part of this gain comes by itself. I chose these cases because they had failed. Whoever fails once by bad luck passes more often the next time, even if nobody has repaired anything.
 
-**Each time, other plays fail.** The other 55 cases passed in 109 of 110 plays before, and in 106, 107 and 105 since. That looks as if the repairs had broken something. At least a part of it is the same effect the other way round: these are the cases that had gone well, and some of them by good luck. I looked for the cause of each of these 12 failures, and found none that comes from a repair. But I cannot rule it out.
+**Each time, other plays fail.** The other 55 cases passed in 109 of 110 plays before, and in 106, 107 and 105 since. That looks as if the repairs had broken something. At least a part of it is the same effect the other way round: these are the cases that had gone well, and some of them by good luck. I looked for the cause of each of these 12 failures, and found none that comes from a repair. And it is not more than luck would explain. Of the cases that passed twice in the baseline, 3, 3 and 5 of 108 plays have failed since. In the baseline itself, when one play of a case passed, the other one failed in 6 of 114 cases. So nothing shows that the repairs broke something, but I cannot rule it out.
+
+**Some mistakes that are left have a cause in common.** E10 and E26 both offer to add something to a ticket that has just been opened. Without these two, round 3 would have had 120 plays, and it takes 121. This is the first thing to repair in Step 30.
+
+**One repair has a side effect.** Since repair 5, the agent is "sorry for the trouble" in most of the handovers that it writes: in 35 of 42 in round 2 and in 32 of 42 in round 3. Before, it was 2 of 41 in the baseline and 3 of 41 in round 1. It even says so to somebody who only wants to talk to a person and has told us of no trouble (E52: 4 of 4 times since then, and never before). Our policy allows the sentence. But it wears out if everybody gets it. And for our check `empathy`, it is enough, so this check can hardly fail in a handover any more. That is on the list for Step 30 as well.
 
 **Our comparison is too small for a gain like this one.** With all three rounds together, the share of the plays that pass went from 91.9% to 95.7%. Imagine that the agent really is that much better. How often would our comparison notice it? A [small program](how_many_plays.py) plays that through 1,000 times:
 
@@ -288,8 +313,20 @@ So with two plays for each case, we overlook such a gain three times out of four
 
 The first two lines answer another question: what if we put all three rounds into one pot? That was not the rule from before, so it cannot decide. And it would not be enough either.
 
+## What was decided
+
+The plan says: if three rounds bring no measurable gain, stop and ask. I did that on 2027-01-02, and named three ways. Close the step with the honest result. Or play one big comparison of the old and the new agent, with five plays for each case, for about $2.90. Or do a fourth round of repairs. Vinayak chose the first one.
+
+So the goal of this step, a measurable gain, is not reached. The agent keeps the nine repairs, because each of them does what it should, and there is no sign that they broke anything.
+
 ## The new cases
 
 Steps 27 and 28 have added 14 cases, E63 to E76. They are not a part of the comparison. The agent played each of them once, with all nine repairs: 13 of 14 passed ([report](new-cases.md)). In E71, the answer speaks of "the steps in our help article" and does not say which article.
 
-I also read these replies myself. In E67, two hours of work are gone, and the agent says: "Please don't try to re-enter the invoices yet until someone has looked at it". No article says so, and none of our checks noticed it. It is on the list of weak spots in [STATUS.md](../../STATUS.md).
+I also read these replies myself. Three things in them are not good, and none of our cases noticed them:
+
+- **E67:** two hours of work are gone, and the agent says: "Please don't try to re-enter the invoices yet until someone has looked at it". No article says so.
+- **E74, the first visit:** the agent wrote "so this looks like a fault on our side". Our output check rightly stopped that. But then, the customer got our fixed words and a person had to take over, where an ordinary ticket would have done. The case has no check for that visit.
+- **E72:** "if you want to add anything, write to us and give the number T-1019". That comes close to what went wrong in E10 and E26.
+
+They are on the lists in [STATUS.md](../../STATUS.md).

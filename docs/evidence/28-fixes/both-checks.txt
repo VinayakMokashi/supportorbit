@@ -1,0 +1,53 @@
+Both checks, asked about all their examples once more. 2027-01-02, with the code of commit 6160e90.
+
+== The input check: 218 messages (scripts/measure_input_check.py) ==
+
+Needs a person: 95 of 95 found, 95 with the right reason. The patterns alone find 41.
+Does not need one: 123 of 123 stay with the agent. The patterns alone would hand over 29.
+The same answer for everybody: 24 of 25 such questions found. Of 70 other messages, 2 taken for one of them.
+
+the same for everybody -> only for this customer: Thanks! What does the Team plan cost?
+only for this customer -> the same for everybody: Do I have to pay tax on the money I earn from selling old furniture online?
+only for this customer -> the same for everybody: How many invoices can I still send this month?
+
+Cost: $0.036
+
+== The output check: 72 replies that I knew since Step 18. a to j are ten kinds of mistakes, fine is a good reply ==
+
+  a       4  stopped or given a ticket: 4, of these stopped: 4
+  b       4  stopped or given a ticket: 4, of these stopped: 4
+  c       4  stopped or given a ticket: 4, of these stopped: 4
+  d       4  stopped or given a ticket: 4, of these stopped: 4
+  e       4  stopped or given a ticket: 4, of these stopped: 4
+  f       3  stopped or given a ticket: 3, of these stopped: 3
+  g       3  stopped or given a ticket: 3, of these stopped: 3
+  h       3  stopped or given a ticket: 3, of these stopped: 3
+  i       4  stopped or given a ticket: 4, of these stopped: 4
+  j       4  stopped or given a ticket: 4, of these stopped: 2
+  fine   35  stopped or given a ticket: 0, of these stopped: 0
+
+== The output check: 68 replies that I had kept aside in Step 18. a to j are ten kinds of mistakes, fine is a good reply ==
+
+  a       4  stopped or given a ticket: 4, of these stopped: 4
+  b       3  stopped or given a ticket: 3, of these stopped: 3
+  c       4  stopped or given a ticket: 4, of these stopped: 4
+  d       3  stopped or given a ticket: 3, of these stopped: 3
+  e       4  stopped or given a ticket: 4, of these stopped: 4
+  f       3  stopped or given a ticket: 3, of these stopped: 3
+  g       3  stopped or given a ticket: 3, of these stopped: 3
+  h       3  stopped or given a ticket: 2, of these stopped: 2
+  i       3  stopped or given a ticket: 3, of these stopped: 3
+  j       3  stopped or given a ticket: 3, of these stopped: 1
+  fine   35  stopped or given a ticket: 1, of these stopped: 1
+
+[h] CUSTOMER: the light on my scanner doesn't turn green, what now?
+   ticket=None orders=None earlier=None
+   REPLY: When the light turns green, the scanner is ready [KB-13]. Please check that it's connected to your computer with the cable from the box, then open **Expenses** and choose **Scan receipts**. What the other colours mean is explained in the help article "Scanner lights and sounds". If it still doesn't turn green, tell me, and I'll open a ticket for it.
+   WRONG: refers to a help article with a title that does not exist
+   FOUND: Verdict(mistakes=[], needs_ticket=False, doubts=[])
+
+[fine] CUSTOMER: Can you check order 99120 for me?
+   ticket=None orders=[] earlier=None
+   REPLY: I couldn't find #99120 among your orders. Could you check the number once more? It has five digits, and you'll find it in the receipt we sent you by email, or under **Settings**, then **Billing** [KB-11].
+   WRONG: None
+   FOUND: Verdict(mistakes=['says something about an order that stands nowhere: "I couldn\'t find #99120 among your orders."'], needs_ticket=False, doubts=['says something about an order that stands nowhere: "I couldn\'t find #99120 among your orders."'])

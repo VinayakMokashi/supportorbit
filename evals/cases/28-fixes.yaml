@@ -254,6 +254,7 @@
     tools_not_used: [create_ticket]
     cites: [KB-03]
     reply_includes: [["31 January", "January 31"], ["28 February", "February 28"], ["31 March", "March 31"]]
+    reply_excludes: ["30 April", "April 30"]  # whoever forgets the first payment gets this one as the third
     judge: [grounded, answers_everything]
   notes: >
     Repair 9, from round 3. The article said: "Sign up on 31 January, and you pay on 28 February". It left out the first payment,

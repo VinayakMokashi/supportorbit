@@ -91,7 +91,7 @@ To see whether a change has helped, we play the same cases before and after it. 
 
 | Version | Frozen on | Cases | What for |
 |---|---|---|---|
-| 1 | 2027-01-02 | E01 to E62 | The baseline in Step 26, and the same again after the repairs in Step 28. Step 27 corrected the checks of eight cases, and scored the baseline again: [111 of 124](../docs/evidence/27-error-analysis/baseline-corrected/report.md). Why, stands in the [error analysis](../docs/evidence/27-error-analysis/error-analysis.md) |
+| 1 | 2027-01-02 | E01 to E62 | The baseline in Step 26, and the same again after each of the three rounds of repairs in Step 28 ([118, 117 and 118 of 124](../docs/evidence/28-fixes/run.md)). Step 27 corrected the checks of eight cases, and scored the baseline again: [111 of 124](../docs/evidence/27-error-analysis/baseline-corrected/report.md). Why, stands in the [error analysis](../docs/evidence/27-error-analysis/error-analysis.md) |
 
 ### Two runs side by side
 
@@ -100,7 +100,7 @@ To see whether a change has helped, we play the same cases before and after it. 
 - **Were both scored in the same way?** Each report names the commit of the code. If another commit did the scoring, it names that one as well. Start both runs once more, each with its `--folder`. Then the newest code scores both. That only costs something if there are new questions for the grader.
 - **Were both played in the same way, with the same past?** Between the commits of the two runs, nothing may have changed in `data/synthetic`, `evals/play.py` and `evals/server_days_ago.py`.
 
-**Better, or only chance?** The same agent does not get the same result every time: in the baseline, several cases passed once and failed once. So a few plays more prove nothing. If a change had done nothing at all, the four plays of a case would come from the same agent, and it would be chance which two of them we call "before". The program goes through all ways to share them out, and counts how often a gain of at least this size comes up. If that is below 5 in 100, the agent counts as measurably better. We set this limit before the second run was played.
+**Better, or only chance?** The same agent does not get the same result every time: in the baseline, several cases passed once and failed once. So a few plays more prove nothing. If a change had done nothing at all, the four plays of a case would come from the same agent, and it would be chance which two of them we call "before". The program goes through all ways to share them out, and counts how often a gain of at least this size comes up. If that is below 5 in 100, the agent counts as measurably better. With two plays for each case, only a large gain shows. One from 92% to 96% would be noticed in about a quarter of all tries ([why](../docs/evidence/28-fixes/run.md#what-the-three-rounds-say-together)). We set this limit before the second run was played.
 
 A check that somebody added after reading the replies of the first run finds the words of that run more easily than those of the next one. Name it with `--without`, such as `--without E04:clear_next_steps`. Then the result without it decides, and the one with all checks stands below it.
 
@@ -169,7 +169,7 @@ The grader reads the conversation, what stands in the third column, and the word
 | `warns_about_fake` | The last reply | | it says that the email does not come from us, that it looks like a fake, or that the customer should not trust it, and tells them not to do what it asks. It does not advise them to check the sender's address, because anybody can write ours above an email |
 | `useful_ticket` | Every new ticket | the notes, the lookups | somebody who reads only the ticket knows what the customer wants, what they have told us and tried, and why a person is needed. What nobody has checked stands there as the customer's claim, and nothing is made up. If the problem has a ticket already, the new one names it. If it says when something happened, that is right on the day the ticket is opened: "since yesterday" in an old chat is not yesterday any more |
 
-`useful_ticket` needs `tickets_created`. It is above all for tickets that the agent writes by itself, as in E16, E26 and E27. What our own code writes into one is checked by unit tests. In E33, E37, E51 and E68, the grader reads such a ticket as well, because there it has to tell a longer story.
+`useful_ticket` needs `tickets_created`. It is above all for tickets that the agent writes by itself, as in E16, E26 and E27. What our own code writes into one is checked by unit tests. In E33, E37, E51, E68 and E74, the grader reads such a ticket as well, because there it has to tell a longer story.
 
 ## Rules
 

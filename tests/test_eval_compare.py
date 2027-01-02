@@ -163,7 +163,8 @@ def test_it_asks_git_what_has_changed(monkeypatch):
     """Between Step 26, when the baseline was played, and Step 27, only checks have changed."""
     monkeypatch.undo()
     assert module.changed_files("step-26", "step-27") == ""
-    assert "evals/play.py" in module.changed_files("step-24", "step-26")
+    assert {"evals/play.py", "evals/server_days_ago.py"} <= set(module.changed_files("step-24", "step-26").split(", "))
+    assert "data/synthetic/orders.json" in module.changed_files("step-03", "step-04")
     assert "no-such-commit" in module.changed_files("no-such-commit", "step-26")
 
 

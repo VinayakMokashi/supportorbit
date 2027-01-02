@@ -68,9 +68,47 @@ def test_the_table_at_the_top_is_what_the_saved_runs_say():
         "All 62 cases": [counted(rows, first | others) for rows in decides],
         "Chance alone": ["", *(percent(change_of(decides[0], rows).chance()) for rows in decides[1:])],
         "With the three checks": [counted(rows, first | others) for rows in runs],
+        "By chance alone, if these three": ["", *(percent(change_of(runs[0], rows).chance()) for rows in runs[1:])],
         "Read by hand": [cell.strip(" *") for cell in BY_HAND.split("| **Plays with at least one of them** |")[1].splitlines()[0].strip("|").split("|")[1:]],
     }.items():
         assert next(cells[1:] for cells in table if cells[0].startswith(begins)) == numbers, begins
+
+
+def test_the_repairs_did_not_break_more_than_luck_explains():
+    """Of the cases that passed twice before, how many plays have failed since? And how often does that happen within the baseline?"""
+    before, *rounds = (change_of(without(run["rows"], LATE), without(run["rows"], LATE)).before for run in RUNS.values())
+    good = [id for id, passed in before.items() if passed == 2]
+    failed = [sum(2 - passed[id] for id in good) for passed in rounds]
+    assert f"{failed[0]}, {failed[1]} and {failed[2]} of {2 * len(good)} plays have failed since." in RUN
+    once = sum(passed == 1 for passed in before.values())
+    assert f"the other one failed in {once} of {2 * len(good) + once} cases." in RUN
+
+
+def test_how_often_the_agent_is_sorry_for_the_trouble():
+    """A side effect of repair 5. Only the handovers that the agent wrote itself count, and not our own fixed words."""
+    counted = []
+    for folder in (ROOT / "docs" / "evidence" / "26-baseline" / "baseline", *(HERE / name for name in ROUNDS)):
+        plays = [(path.stem, json.loads(path.read_text(encoding="utf-8"))) for path in sorted((folder / "plays").glob("E*.json"))]
+        turns = [(name, turn) for name, play in plays for visit in play["visits"] for turn in visit["turns"] if not turn["stopped"]]
+        written = [(name, turn["reply"]) for name, turn in turns if any(event["kind"] == "escalation" for event in turn["events"])]
+        sorry = [name for name, reply in written if re.search("sorry for (the|any) trouble", reply)]
+        counted.append((len(sorry), len(written), sum(name.startswith("E52") for name in sorry)))
+    (baseline, all0, _), (first, all1, _), (second, all2, _), (third, all3, _) = counted
+    assert f"in {second} of {all2} in round 2 and in {third} of {all3} in round 3. Before, it was {baseline} of {all0} in the baseline and {first} of {all1} in round 1." in RUN
+    assert [asked for *_, asked in counted] == [0, 0, 2, 2] and "E52: 4 of 4 times since then, and never before" in RUN
+
+
+def test_both_checks_are_as_good_as_before():
+    """The table of the last measurement says what the two programs have printed."""
+    printed = (HERE / "both-checks.txt").read_text(encoding="utf-8")
+    person, alone = re.search(r"Needs a person: (\d+ of \d+) found", printed)[1], re.search(r"Does not need one: (\d+ of \d+) stay", printed)[1]
+    now = [person, alone]
+    for half in printed.split("== The output check: ")[1:]:
+        lines = re.findall(r"^  (\w+) +(\d+)  stopped or given a ticket: (\d+),", half, re.M)
+        assert [kind for kind, *_ in lines] == [*"abcdefghij", "fine"]
+        now += [f"{sum(int(line[2]) for line in some)} of {sum(int(line[1]) for line in some)}" for some in (lines[:-1], lines[-1:])]
+    table = RUN.split("## Both checks, asked about everything once more\n")[1].split("\n## ")[0]
+    assert [line.strip("| ").split(" | ")[-1] for line in table.splitlines() if re.match(r"\| (In|Out)put check", line)] == now
 
 
 def test_all_rounds_in_one_pot_are_what_the_report_says():
