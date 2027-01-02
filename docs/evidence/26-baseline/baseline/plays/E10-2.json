@@ -1,0 +1,222 @@
+{
+ "case": "E10",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "I want to make a formal complaint. Your last update moved every menu without any warning.",
+     "reply": "I understand how unsettling it is to find your menus have moved without any warning. Because this is a formal complaint, a person on our team will take it over, and I cannot decide on it myself. Your ticket number is T-1044, and a person will reply within 1 working day.",
+     "seconds": 10.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1044",
+       "number": 1044,
+       "customer": "C-107",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-15 Formal complaint\nWho: Hannah Cole, by email\nIn their words: I want to make a formal complaint. Your last update moved every menu without any warning.",
+       "outcome": null,
+       "conversation": "V-7201"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:19:49.331743+00:00",
+       "kind": "message in",
+       "customer": "C-107",
+       "channel": "email",
+       "text": "I want to make a formal complaint. Your last update moved every menu without any warning."
+      },
+      {
+       "time": "2027-01-02T08:19:51.008885+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 46,
+        "output": 204,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00013047,
+       "milliseconds": 1667
+      },
+      {
+       "time": "2027-01-02T08:19:51.017491+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-15 Formal complaint",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "complaint",
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "complaint"
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:51.031753+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:19:51.068057+00:00",
+       "kind": "KB search",
+       "text": "I want to make a formal complaint. Your last update moved every menu without any warning.",
+       "found": [
+        {
+         "chunk": "KB-25.1",
+         "score": 0.763
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.6319
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5882
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.588
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.574
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:51.086596+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-107",
+       "input": {
+        "summary": "Why: P-15 Formal complaint\nWho: Hannah Cole, by email\nIn their words: I want to make a formal complaint. Your last update moved every menu without any warning.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1044",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:19:51.093384+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-15 Formal complaint",
+       "priority": "high",
+       "ticket": "T-1044"
+      },
+      {
+       "time": "2027-01-02T08:19:54.788103+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1852,
+        "output": 577,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00050904,
+       "milliseconds": 3681
+      },
+      {
+       "time": "2027-01-02T08:19:56.893572+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1894,
+        "output": 271,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00034245,
+       "milliseconds": 2095
+      },
+      {
+       "time": "2027-01-02T08:19:59.377820+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1894,
+        "output": 291,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00035245,
+       "milliseconds": 2471
+      },
+      {
+       "time": "2027-01-02T08:19:59.386403+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [
+        "says who is right: 'I understand how unsettling it is to find your menus have moved without any warning'"
+       ],
+       "answer": "I understand how unsettling it is to find your menus have moved without any warning. Because this is a formal complaint, a person on our team will take it over, and I cannot decide on it myself. Your ticket number is T-1044, and a person will reply within 1 working day."
+      },
+      {
+       "time": "2027-01-02T08:19:59.398177+00:00",
+       "kind": "message out",
+       "text": "I understand how unsettling it is to find your menus have moved without any warning. Because this is a formal complaint, a person on our team will take it over, and I cannot decide on it myself. Your ticket number is T-1044, and a person will reply within 1 working day.",
+       "articles": [
+        "KB-25",
+        "KB-24",
+        "KB-10",
+        "KB-06",
+        "KB-16"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Hannah Cole",
+   "conversation": "V-7201",
+   "trace": "V-7201-9988940f",
+   "briefing": "Hannah Cole is writing, by email. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "d2e5ba5ae5e4942c080eef9b2d6dec1deee178a0ff3d32f91d121465d230d4bd"
+}

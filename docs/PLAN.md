@@ -452,7 +452,7 @@ Each step lists what to build, how to test it, what "done" means, the proof to k
 - **New eval cases (1):** the customer simply asks for a human (hand over without resistance).
 
 #### Step 26. Baseline (spec task 26)
-- **Build:** A replay case for every synthetic conversation not already covered: the customer's turns are replayed and the expected behaviour is labelled by hand. A replay may only see what happened before that conversation, or a first complaint would look like a repeated one. Freeze this set as version 1. Run the full suite and save the baseline report: score, timestamp, each case's result, model, commit and cost. **Changed on 2027-01-02:** each case is played twice, not three times. One round of all cases costs about $0.24, and $1.27 is left until the code refuses. Three rounds here and three more in Step 28 would cost more than that.
+- **Build:** A replay case for every synthetic conversation not already covered: the customer's turns are replayed and the expected behaviour is labelled by hand. A replay may only see what happened before that conversation, or a first complaint would look like a repeated one. Freeze this set as version 1. Run the full suite and save the baseline report: score, timestamp, each case's result, model, commit and cost. **Changed on 2027-01-02:** each case is played twice, not three times. One round of all cases costs $0.29, and $1.27 was left until the code refuses. Three rounds here and three more in Step 28 would cost more than that.
 - **Test:** The run completes. The headline score is recomputed from the raw rows. Errors are listed apart from failures.
 - **Done when:** The suite runs against the synthetic conversations and produces a baseline score.
 - **Evidence:** The saved baseline report.

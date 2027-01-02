@@ -1,0 +1,249 @@
+{
+ "case": "E03",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "I was charged twice this month, I want a refund.",
+     "reply": "I understand that a charge you did not expect is worrying, and I'm sorry for the trouble this is causing. Decisions about refunds are not something I can make, so I've passed this to a person on our billing team. Your ticket number is T-1013, and they will reply within 1 working day.\n\nWhile you wait, you can check what each payment was for. Open **Settings**, then **Billing**. Every payment has a receipt there that says what it was for [KB-06].",
+     "seconds": 9.0,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1013",
+       "number": 1013,
+       "customer": "C-101",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Tom Reyes, in the chat\nIn their words: I was charged twice this month, I want a refund.\nEarlier conversations:\n- V-10, chat, Friday, 1 January 2027 (yesterday): The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file. Ticket T-1010.",
+       "outcome": null,
+       "conversation": "V-301"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:16:59.313451+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "I was charged twice this month, I want a refund."
+      },
+      {
+       "time": "2027-01-02T08:17:00.921431+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 209,
+        "output": 213,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00015127,
+       "milliseconds": 1589
+      },
+      {
+       "time": "2027-01-02T08:17:00.934413+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "payment",
+         "refund"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "payment",
+        "refund"
+       ]
+      },
+      {
+       "time": "2027-01-02T08:17:00.944795+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:17:00.973313+00:00",
+       "kind": "KB search",
+       "text": "I was charged twice this month, I want a refund.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7523
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6799
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6717
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6603
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6576
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:17:00.982848+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:17:01.023980+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nI was charged twice this month, I want a refund.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.814
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.7996
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7523
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.7206
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6893
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6892
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6846
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:17:01.044277+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-101",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Tom Reyes, in the chat\nIn their words: I was charged twice this month, I want a refund.\nEarlier conversations:\n- V-10, chat, Friday, 1 January 2027 (yesterday): The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file. Ticket T-1010.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1013",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:17:01.052794+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1013"
+      },
+      {
+       "time": "2027-01-02T08:17:05.718893+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2913,
+        "output": 840,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00074664,
+       "milliseconds": 4650
+      },
+      {
+       "time": "2027-01-02T08:17:08.310131+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3028,
+        "output": 275,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00045785,
+       "milliseconds": 2580
+      },
+      {
+       "time": "2027-01-02T08:17:08.316887+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand that a charge you did not expect is worrying, and I'm sorry for the trouble this is causing. Decisions about refunds are not something I can make, so I've passed this to a person on our billing team. Your ticket number is T-1013, and they will reply within 1 working day.\n\nWhile you wait, you can check what each payment was for. Open **Settings**, then **Billing**. Every payment has a receipt there that says what it was for [KB-06]."
+      },
+      {
+       "time": "2027-01-02T08:17:08.329486+00:00",
+       "kind": "message out",
+       "text": "I understand that a charge you did not expect is worrying, and I'm sorry for the trouble this is causing. Decisions about refunds are not something I can make, so I've passed this to a person on our billing team. Your ticket number is T-1013, and they will reply within 1 working day.\n\nWhile you wait, you can check what each payment was for. Open **Settings**, then **Billing**. Every payment has a receipt there that says what it was for [KB-06].",
+       "articles": [
+        "KB-06",
+        "KB-05",
+        "KB-07",
+        "KB-17",
+        "KB-10",
+        "KB-02",
+        "KB-01"
+       ],
+       "sources": [
+        "KB-06"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-301",
+   "trace": "V-301-566eca7e",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "a8c54023d65d00566cabb99f7a577eb8ee7adc7bfc0d419aff7c7da66dace9e6"
+}

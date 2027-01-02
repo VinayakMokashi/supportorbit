@@ -50,7 +50,7 @@ What is in the folder is not done again. So start a run with its `--folder` once
 
 After a change in the agent, begin a new run. The program does not add plays of another agent to an old one. And never start the same folder twice at the same time: both would play the same cases, and you would pay for them twice.
 
-Most of the time goes by while the grader works: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once. That costs twice as much, and for only a few questions even more: three of them cost more than four times as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
+After the plays, you wait for the grader: all questions go in together at half the price, and the answers come after some minutes, at times after an hour. With `--now`, they come at once. That costs twice as much, and for only a few questions even more: three of them cost more than four times as much. Do not start a run shortly before midnight UTC, because "yesterday" would become another day in the middle of it.
 
 ## What a case looks like
 

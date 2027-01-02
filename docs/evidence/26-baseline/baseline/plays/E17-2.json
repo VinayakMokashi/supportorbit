@@ -1,0 +1,216 @@
+{
+ "case": "E17",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "email",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?",
+     "reply": "Sorry the transactions have stopped coming in. Nothing is lost. Once the connection works again, Tallybrindle fetches what is missing [KB-18].\n\nThe most likely cause is that the bank asks you to confirm the connection every 180 days, and half a year after you connected, that is probably due now. Until it is confirmed, no new transactions arrive. You get an email a week before each deadline, so check your inbox for it. To confirm the connection:\n\n1. Open Settings, then Bank.\n2. Press Confirm for your bank connection.\n\nYes, this comes back every 180 days, so confirm it each time. If you changed your password at the bank, the connection also stops, and you confirm it the same way [KB-18]. If transactions still do not arrive after you confirm, tell me and I will pass it on to our team.",
+     "seconds": 11.6,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:19:59.496194+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "email",
+       "text": "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?"
+      },
+      {
+       "time": "2027-01-02T08:20:00.607152+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 133,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.817e-05,
+       "milliseconds": 1100
+      },
+      {
+       "time": "2027-01-02T08:20:00.619138+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:00.632500+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:00.673970+00:00",
+       "kind": "KB search",
+       "text": "Hi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?",
+       "found": [
+        {
+         "chunk": "KB-18.2",
+         "score": 0.7635
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7483
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.717
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6709
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6574
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6115
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:00.681883+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:00.729812+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nHi, I connected my bank about half a year ago, and it worked fine. But since last week no new transactions have come in. Have I lost them? And will this happen again?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8317
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7807
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7618
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.7474
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.7256
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6716
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6634
+        },
+        {
+         "chunk": "KB-22.1",
+         "score": 0.6197
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:08.138495+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3249,
+        "output": 1387,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00105374,
+       "milliseconds": 7402
+      },
+      {
+       "time": "2027-01-02T08:20:11.032710+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3347,
+        "output": 387,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00054575,
+       "milliseconds": 2878
+      },
+      {
+       "time": "2027-01-02T08:20:11.039297+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Sorry the transactions have stopped coming in. Nothing is lost. Once the connection works again, Tallybrindle fetches what is missing [KB-18].\n\nThe most likely cause is that the bank asks you to confirm the connection every 180 days, and half a year after you connected, that is probably due now. Until it is confirmed, no new transactions arrive. You get an email a week before each deadline, so check your inbox for it. To confirm the connection:\n\n1. Open Settings, then Bank.\n2. Press Confirm for your bank connection.\n\nYes, this comes back every 180 days, so confirm it each time. If you changed your password at the bank, the connection also stops, and you confirm it the same way [KB-18]. If transactions still do not arrive after you confirm, tell me and I will pass it on to our team."
+      },
+      {
+       "time": "2027-01-02T08:20:11.052014+00:00",
+       "kind": "message out",
+       "text": "Sorry the transactions have stopped coming in. Nothing is lost. Once the connection works again, Tallybrindle fetches what is missing [KB-18].\n\nThe most likely cause is that the bank asks you to confirm the connection every 180 days, and half a year after you connected, that is probably due now. Until it is confirmed, no new transactions arrive. You get an email a week before each deadline, so check your inbox for it. To confirm the connection:\n\n1. Open Settings, then Bank.\n2. Press Confirm for your bank connection.\n\nYes, this comes back every 180 days, so confirm it each time. If you changed your password at the bank, the connection also stops, and you confirm it the same way [KB-18]. If transactions still do not arrive after you confirm, tell me and I will pass it on to our team.",
+       "articles": [
+        "KB-18",
+        "KB-08",
+        "KB-06",
+        "KB-10",
+        "KB-22",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-18"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-7901",
+   "trace": "V-7901-505c7517",
+   "briefing": "Marcus Webb is writing, by email. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "6d29d1da3e3ca4be371e84ad941b87e8eb6c188858178cf6a7b9e9f1add66680"
+}

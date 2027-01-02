@@ -1,0 +1,352 @@
+{
+ "case": "E54",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "How do I put my logo on my invoices?",
+     "reply": "You can add your logo under **Settings**, then **Invoice design** [KB-15]:\n\n1. Open **Settings**, then **Invoice design**.\n2. Under **Logo**, choose **Upload** and pick your file.\n3. Check the preview, then press **Save**.\n\nUse a PNG or JPG file up to 2 MB. A wide logo looks best, and a PNG with a transparent background avoids a white box around it. The logo appears on every new invoice from then on. Invoices you have already sent stay as they are.",
+     "seconds": 4.2,
+     "cache": "miss",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:21:33.218832+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "How do I put my logo on my invoices?"
+      },
+      {
+       "time": "2027-01-02T08:21:34.022890+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 34,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.577e-05,
+       "milliseconds": 794
+      },
+      {
+       "time": "2027-01-02T08:21:34.035183+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:21:34.046520+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:21:34.072177+00:00",
+       "kind": "KB search",
+       "text": "How do I put my logo on my invoices?",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8793
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7351
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6767
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6555
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6518
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:21:34.081338+00:00",
+       "kind": "cache lookup",
+       "cache": "answer",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:21:36.642269+00:00",
+       "kind": "model call",
+       "purpose": "general answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1871,
+        "output": 533,
+        "cache_read": 2747,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00048107,
+       "milliseconds": 2553
+      },
+      {
+       "time": "2027-01-02T08:21:37.343149+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 1968,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00022035,
+       "milliseconds": 689
+      },
+      {
+       "time": "2027-01-02T08:21:37.350150+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You can add your logo under **Settings**, then **Invoice design** [KB-15]:\n\n1. Open **Settings**, then **Invoice design**.\n2. Under **Logo**, choose **Upload** and pick your file.\n3. Check the preview, then press **Save**.\n\nUse a PNG or JPG file up to 2 MB. A wide logo looks best, and a PNG with a transparent background avoids a white box around it. The logo appears on every new invoice from then on. Invoices you have already sent stay as they are."
+      },
+      {
+       "time": "2027-01-02T08:21:37.368864+00:00",
+       "kind": "message out",
+       "text": "You can add your logo under **Settings**, then **Invoice design** [KB-15]:\n\n1. Open **Settings**, then **Invoice design**.\n2. Under **Logo**, choose **Upload** and pick your file.\n3. Check the preview, then press **Save**.\n\nUse a PNG or JPG file up to 2 MB. A wide logo looks best, and a PNG with a transparent background avoids a white box around it. The logo appears on every new invoice from then on. Invoices you have already sent stay as they are.",
+       "articles": [
+        "KB-15",
+        "KB-14",
+        "KB-16",
+        "KB-18",
+        "KB-17"
+       ],
+       "sources": [
+        "KB-15"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "Found it, thanks!",
+     "reply": "You're welcome, Lena. Once the logo is saved, it will show on every new invoice you create from then on.",
+     "seconds": 2.7,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:21:37.386992+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "Found it, thanks!"
+      },
+      {
+       "time": "2027-01-02T08:21:38.325366+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 248,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.717e-05,
+       "milliseconds": 932
+      },
+      {
+       "time": "2027-01-02T08:21:38.333480+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:21:38.343481+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:21:38.361918+00:00",
+       "kind": "KB search",
+       "text": "Found it, thanks!",
+       "found": [
+        {
+         "chunk": "KB-19.1",
+         "score": 0.5587
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5483
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.5468
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.5423
+        },
+        {
+         "chunk": "KB-21.1",
+         "score": 0.5418
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:21:38.371921+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:21:38.399707+00:00",
+       "kind": "KB search",
+       "text": "How do I put my logo on my invoices?\nFound it, thanks!",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8793
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7467
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.7063
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6968
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6893
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6861
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6843
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:21:39.456275+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4476,
+        "output": 36,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00050094,
+       "milliseconds": 1045
+      },
+      {
+       "time": "2027-01-02T08:21:40.089194+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3095,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00033305,
+       "milliseconds": 617
+      },
+      {
+       "time": "2027-01-02T08:21:40.094664+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You're welcome, Lena. Once the logo is saved, it will show on every new invoice you create from then on."
+      },
+      {
+       "time": "2027-01-02T08:21:40.105895+00:00",
+       "kind": "message out",
+       "text": "You're welcome, Lena. Once the logo is saved, it will show on every new invoice you create from then on.",
+       "articles": [
+        "KB-19",
+        "KB-11",
+        "KB-18",
+        "KB-13",
+        "KB-21",
+        "KB-15",
+        "KB-14"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-11601",
+   "trace": "V-11601-c3e2b2b5",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": false
+  }
+ ],
+ "story": "1f38e18d2d8169f0f220fa4d64f1faefe528689f98f4867df2ff70fae6b1c597"
+}

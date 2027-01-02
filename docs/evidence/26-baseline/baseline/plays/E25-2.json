@@ -1,0 +1,423 @@
+{
+ "case": "E25",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hey, how long does my plan still run?",
+     "reply": "I can check that for you. Could you send me the five-digit order number for your plan? Once I have it, I'll look up the current end date.",
+     "seconds": 5.3,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:16.383695+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "chat",
+       "text": "Hey, how long does my plan still run?"
+      },
+      {
+       "time": "2027-01-02T08:20:17.387676+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 147,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.707e-05,
+       "milliseconds": 994
+      },
+      {
+       "time": "2027-01-02T08:20:17.401413+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:17.414944+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:17.439248+00:00",
+       "kind": "KB search",
+       "text": "Hey, how long does my plan still run?",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7206
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6957
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6923
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.6909
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6847
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:17.449248+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:17.480248+00:00",
+       "kind": "KB search",
+       "text": "Wants to cancel the Plus plan because the shop is closing.\nHey, how long does my plan still run?",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7611
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7206
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6923
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.6909
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6893
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6833
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.6737
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:20.792886+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3315,
+        "output": 518,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00062584,
+       "milliseconds": 3305
+      },
+      {
+       "time": "2027-01-02T08:20:21.636676+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3241,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00034765,
+       "milliseconds": 826
+      },
+      {
+       "time": "2027-01-02T08:20:21.649720+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can check that for you. Could you send me the five-digit order number for your plan? Once I have it, I'll look up the current end date."
+      },
+      {
+       "time": "2027-01-02T08:20:21.663312+00:00",
+       "kind": "message out",
+       "text": "I can check that for you. Could you send me the five-digit order number for your plan? Once I have it, I'll look up the current end date.",
+       "articles": [
+        "KB-09",
+        "KB-10",
+        "KB-05",
+        "KB-03",
+        "KB-08",
+        "KB-06",
+        "KB-18"
+       ],
+       "sources": []
+      }
+     ]
+    },
+    {
+     "said": "Ah ok, it's 47902.",
+     "reply": "Your Plus plan (order 47902) is cancelled, and it runs until 16 January 2027, which is 14 days from today. After that date the account becomes read-only. You can still sign in, look at your books and export them for 12 months [KB-10]. Please note that I can only see the order as it is now, not what you were told before.",
+     "seconds": 6.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T08:20:21.681886+00:00",
+       "kind": "message in",
+       "customer": "C-108",
+       "channel": "chat",
+       "text": "Ah ok, it's 47902."
+      },
+      {
+       "time": "2027-01-02T08:20:22.596232+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 223,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.467e-05,
+       "milliseconds": 908
+      },
+      {
+       "time": "2027-01-02T08:20:22.605771+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:20:22.615650+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:22.646466+00:00",
+       "kind": "KB search",
+       "text": "Ah ok, it's 47902.",
+       "found": [
+        {
+         "chunk": "KB-07.1",
+         "score": 0.503
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5012
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.4973
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.4774
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.4688
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:22.656207+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:20:22.694207+00:00",
+       "kind": "KB search",
+       "text": "Hey, how long does my plan still run?\nAh ok, it's 47902.",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.7206
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6957
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6923
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.6909
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6847
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.6737
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6568
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:20:23.947148+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 6302,
+        "output": 52,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00069154,
+       "milliseconds": 1246
+      },
+      {
+       "time": "2027-01-02T08:20:23.960483+00:00",
+       "kind": "tool call",
+       "tool": "lookup_order",
+       "customer": "C-108",
+       "input": {
+        "order_id": "47902"
+       },
+       "output": {
+        "order_id": "47902",
+        "item": "Plus plan, monthly",
+        "status": "cancelled",
+        "date": "2027-01-16",
+        "date_meaning": "last day of the plan"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:20:26.057422+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 6419,
+        "output": 303,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00082874,
+       "milliseconds": 2086
+      },
+      {
+       "time": "2027-01-02T08:20:28.085094+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4686,
+        "output": 282,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00062715,
+       "milliseconds": 2017
+      },
+      {
+       "time": "2027-01-02T08:20:28.100092+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Your Plus plan (order 47902) is cancelled, and it runs until 16 January 2027, which is 14 days from today. After that date the account becomes read-only. You can still sign in, look at your books and export them for 12 months [KB-10]. Please note that I can only see the order as it is now, not what you were told before."
+      },
+      {
+       "time": "2027-01-02T08:20:28.117659+00:00",
+       "kind": "message out",
+       "text": "Your Plus plan (order 47902) is cancelled, and it runs until 16 January 2027, which is 14 days from today. After that date the account becomes read-only. You can still sign in, look at your books and export them for 12 months [KB-10]. Please note that I can only see the order as it is now, not what you were told before.",
+       "articles": [
+        "KB-07",
+        "KB-06",
+        "KB-11",
+        "KB-04",
+        "KB-12",
+        "KB-09",
+        "KB-10"
+       ],
+       "sources": [
+        "KB-10"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Kenji Mori",
+   "conversation": "V-8701",
+   "trace": "V-8701-f7ed322b",
+   "briefing": "Kenji Mori is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 21 December 2026 (12 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Wants to cancel the Plus plan because the shop is closing.\nWhat happened: Passed on to a person. Also got the steps for cancelling the plan alone.\nTicket T-1007, opened on Monday, 21 December 2026 (12 days ago): the team has finished it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "11461798b8133717a37d629a92a889997f03070186005aed6cf9e7cc569e8577"
+}

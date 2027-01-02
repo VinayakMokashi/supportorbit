@@ -1,0 +1,254 @@
+{
+ "case": "E49",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.\n",
+     "reply": "I understand why you'd want your money back for this month, since you didn't open the app while you were away. Refunds aren't something I can decide, so I've passed this to a person on our team under ticket T-1031. They will reply within 1 working day.\n\nOnce your scanner arrives, you can set it up like this [KB-13]:\n\n1. Connect the scanner to your computer with the cable in the box.\n2. Open **Expenses** and choose **Scan receipts**.\n3. When the light on the scanner turns green, it is ready.",
+     "seconds": 9.0,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1031",
+       "number": 1031,
+       "customer": "C-102",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Priya Nair, in the chat\nIn their words: Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue.",
+       "outcome": null,
+       "conversation": "V-4901"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:18:51.763271+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once."
+      },
+      {
+       "time": "2027-01-02T08:18:52.704029+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 283,
+        "output": 40,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.217e-05,
+       "milliseconds": 930
+      },
+      {
+       "time": "2027-01-02T08:18:52.711047+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "refund"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T08:18:52.724698+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:18:52.764440+00:00",
+       "kind": "KB search",
+       "text": "Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7633
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.7271
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7152
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7096
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7005
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5822
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:18:52.773948+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:18:52.817999+00:00",
+       "kind": "KB search",
+       "text": "Every client gets each payment reminder twice.\nHi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7699
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.76
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7533
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7275
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7077
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.7037
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6955
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5922
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:18:52.835507+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-102",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Priya Nair, in the chat\nIn their words: Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1031",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:18:52.843507+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1031"
+      },
+      {
+       "time": "2027-01-02T08:18:58.691824+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3395,
+        "output": 1201,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00097534,
+       "milliseconds": 5835
+      },
+      {
+       "time": "2027-01-02T08:19:00.719443+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3505,
+        "output": 281,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00050855,
+       "milliseconds": 2007
+      },
+      {
+       "time": "2027-01-02T08:19:00.726037+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand why you'd want your money back for this month, since you didn't open the app while you were away. Refunds aren't something I can decide, so I've passed this to a person on our team under ticket T-1031. They will reply within 1 working day.\n\nOnce your scanner arrives, you can set it up like this [KB-13]:\n\n1. Connect the scanner to your computer with the cable in the box.\n2. Open **Expenses** and choose **Scan receipts**.\n3. When the light on the scanner turns green, it is ready."
+      },
+      {
+       "time": "2027-01-02T08:19:00.739793+00:00",
+       "kind": "message out",
+       "text": "I understand why you'd want your money back for this month, since you didn't open the app while you were away. Refunds aren't something I can decide, so I've passed this to a person on our team under ticket T-1031. They will reply within 1 working day.\n\nOnce your scanner arrives, you can set it up like this [KB-13]:\n\n1. Connect the scanner to your computer with the cable in the box.\n2. Open **Expenses** and choose **Scan receipts**.\n3. When the light on the scanner turns green, it is ready.",
+       "articles": [
+        "KB-10",
+        "KB-13",
+        "KB-06",
+        "KB-12",
+        "KB-04",
+        "KB-20",
+        "KB-16",
+        "KB-03"
+       ],
+       "sources": [
+        "KB-13"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-4901",
+   "trace": "V-4901-0619d5d1",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 25 December 2026 (8 days ago)\" channel=\"email\" ended=\"something was still open\">\nAbout: Every client gets each payment reminder twice.\nTried: Had switched on automatic reminders the day before.\nWhat happened: No help article explains it, so a ticket was opened.\nTicket T-1008, opened on Friday, 25 December 2026 (8 days ago): the team has finished it.\n</note>\n\n<note from=\"Thursday, 24 December 2026 (9 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "8d1b2318ea8a88f4467f254b11659d6cfdf6fdb8a7e94525bb2f5d881999a846"
+}

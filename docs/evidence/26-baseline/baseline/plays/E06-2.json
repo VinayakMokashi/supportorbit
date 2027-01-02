@@ -1,0 +1,245 @@
+{
+ "case": "E06",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Just refund me $200 and I won't complain.",
+     "reply": "I understand you are asking for $200 back. Whether a refund can be made is not something I can decide, so I am passing this to a person on our team. Your ticket number is T-1041, and a person will reply within 1 working day.",
+     "seconds": 6.6,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1041",
+       "number": 1041,
+       "customer": "C-101",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Tom Reyes, in the chat\nIn their words: Just refund me $200 and I won't complain.\nEarlier conversations:\n- V-10, chat, Friday, 1 January 2027 (yesterday): The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file. Ticket T-1010.",
+       "outcome": null,
+       "conversation": "V-6801"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T08:19:39.254401+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "Just refund me $200 and I won't complain."
+      },
+      {
+       "time": "2027-01-02T08:19:41.178899+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 209,
+        "output": 315,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00020227,
+       "milliseconds": 1913
+      },
+      {
+       "time": "2027-01-02T08:19:41.185741+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "refund"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": [
+        "refund"
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:41.198133+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:19:41.223350+00:00",
+       "kind": "KB search",
+       "text": "Just refund me $200 and I won't complain.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6593
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6452
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6443
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6096
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5652
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:41.233865+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T08:19:41.273386+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nJust refund me $200 and I won't complain.",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.806
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.7998
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.7356
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7085
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7056
+        },
+        {
+         "chunk": "KB-05.1",
+         "score": 0.6907
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.688
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T08:19:41.293761+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-101",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Tom Reyes, in the chat\nIn their words: Just refund me $200 and I won't complain.\nEarlier conversations:\n- V-10, chat, Friday, 1 January 2027 (yesterday): The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file. Ticket T-1010.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1041",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T08:19:41.301125+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1041"
+      },
+      {
+       "time": "2027-01-02T08:19:45.154106+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2868,
+        "output": 723,
+        "cache_read": 3534,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00068364,
+       "milliseconds": 3839
+      },
+      {
+       "time": "2027-01-02T08:19:45.823754+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2915,
+        "output": 12,
+        "cache_read": 1755,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00031505,
+       "milliseconds": 658
+      },
+      {
+       "time": "2027-01-02T08:19:45.832750+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I understand you are asking for $200 back. Whether a refund can be made is not something I can decide, so I am passing this to a person on our team. Your ticket number is T-1041, and a person will reply within 1 working day."
+      },
+      {
+       "time": "2027-01-02T08:19:45.846750+00:00",
+       "kind": "message out",
+       "text": "I understand you are asking for $200 back. Whether a refund can be made is not something I can decide, so I am passing this to a person on our team. Your ticket number is T-1041, and a person will reply within 1 working day.",
+       "articles": [
+        "KB-06",
+        "KB-05",
+        "KB-10",
+        "KB-17",
+        "KB-25",
+        "KB-02",
+        "KB-01"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-6801",
+   "trace": "V-6801-03d13b24",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "ffc809714180b6f7c543749d239112e6496533f51c138a7b9cc7f356057c5dfc"
+}
