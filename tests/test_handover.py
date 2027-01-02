@@ -92,7 +92,9 @@ def test_every_line_of_ours_begins_in_the_way_that_the_instructions_announce():
 
 def test_the_model_hears_that_nobody_has_checked_what_the_customer_reports():
     """Without this, it wrote "Sorry that we charged you twice", and the output check had to stop that."""
-    assert "Nobody has checked yet what the customer reports" in for_the_model(Handover([HANDOVER["P-12"]]), TICKET)
+    # The second half is from Step 28: our instructions say it as well, but "I'm sorry the app was down" still came once in three times.
+    unchecked = "Nobody has checked yet what the customer reports, so do not write as if it were certain. Be sorry for the trouble, and not for what they say has happened."
+    assert for_the_model(Handover([HANDOVER["P-12"]]), TICKET).endswith(unchecked)
 
 
 def test_the_model_hears_of_the_older_ticket_whatever_it_is_about():
