@@ -57,9 +57,9 @@ def without_half_emojis(value):
 
 
 @contextmanager
-def open_tools(system: Path = SUPPORT_SYSTEM) -> Iterator[ToolBox]:
-    """Runs the server for as long as the `with` block lasts."""
-    server = StdioServerParameters(command=sys.executable, args=[*SERVER, str(system)])
+def open_tools(system: Path = SUPPORT_SYSTEM, program: list[str] | None = None) -> Iterator[ToolBox]:
+    """Runs the server for as long as the `with` block lasts. Only the evals bring a program of their own, which lives on another day."""
+    server = StdioServerParameters(command=sys.executable, args=[*(program or SERVER), str(system)])
     # The library works with async functions and the rest of our app does not. A portal is a thread
     # of its own that runs them for us.
     with start_blocking_portal() as portal:

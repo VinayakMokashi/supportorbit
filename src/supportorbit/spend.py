@@ -63,11 +63,12 @@ def prices_of(model: str) -> tuple[Price, Price]:
     return PRICES[model]
 
 
-def cost_of(model: str, tokens: Tokens) -> float:
+def cost_of(model: str, tokens: Tokens, in_batch: bool = False) -> float:
+    """Whoever hands in many calls at once (`LLM.hand_in`) pays half."""
     prompt = tokens.fresh_input + tokens.cache_read + tokens.cache_write
     price = prices_of(model)[prompt > LONG_PROMPT]
     counts, dollars = asdict(tokens), asdict(price)
-    return sum(counts[kind] * dollars[kind] for kind in counts) / 1_000_000
+    return sum(counts[kind] * dollars[kind] for kind in counts) / (2_000_000 if in_batch else 1_000_000)
 
 
 class BudgetExceeded(RuntimeError):
@@ -97,18 +98,22 @@ class SpendLog:
     def total(self) -> float:
         return self.booked() + sum(call["cost_usd"] for call in self.unbooked())
 
-    def check(self, model: str) -> None:
-        """Call this before spending. Stops a call that we could not count or cannot afford."""
+    def check(self, model: str, expected: float = 0.0) -> None:
+        """Call this before spending. Stops a call that we could not count or cannot afford.
+
+        `expected` is only for many calls at once. One alone costs less than what is left between the limit and the $10.
+        """
         prices_of(model)
         total = self.total()
-        if total >= STOP_AT:
-            raise BudgetExceeded(f"${total:.2f} spent, and the limit is ${STOP_AT:.2f}. No more model calls.")
+        if total + expected >= STOP_AT:
+            more = f", this would cost about ${expected:.2f} more" if expected else ""
+            raise BudgetExceeded(f"${total:.2f} spent{more}, and the limit is ${STOP_AT:.2f}. No more model calls.")
         if total >= WARN_AT:
             warnings.warn(f"${total:.2f} of the ${STOP_AT:.2f} budget is spent.", stacklevel=2)
 
-    def record(self, *, purpose: str, model: str, tokens: Tokens, milliseconds: int) -> float:
+    def record(self, *, purpose: str, model: str, tokens: Tokens, milliseconds: int, in_batch: bool = False) -> float:
         """Write one call to the log and return what it cost."""
-        cost = cost_of(model, tokens)
+        cost = cost_of(model, tokens, in_batch)
         line = {
             "time": datetime.now(UTC).isoformat(timespec="seconds"),
             "purpose": purpose,

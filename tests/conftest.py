@@ -3,7 +3,7 @@ from datetime import date
 import numpy as np
 import pytest
 
-from tests.fakes import START, Clock, FakeClient, FakeTools, fake_embedding, words
+from tests.fakes import START, Clock, FakeBatches, FakeClient, FakeTools, fake_embedding, verdict, words
 
 
 @pytest.fixture(autouse=True)
@@ -68,3 +68,20 @@ def desk(fake_model, kb, tmp_path):
 
     app_db = tmp_path / "app.db"
     return TestDesk(kb.in_memory(), LLM(TestDesk.model), FakeTools(), memory, Cache(app_db), Traces(app_db), Clock(START))
+
+
+@pytest.fixture
+def grader(monkeypatch, tmp_path):
+    """The `LLM` for the grader of the evals. It is content with everything, unless `grader.says` holds another function."""
+    from supportorbit.llm import LLM
+    from supportorbit.spend import SpendLog
+
+    monkeypatch.setattr("evals.grader.LOOK_AGAIN", 0)
+    ledger = tmp_path / "ledger.csv"
+    ledger.write_text("cost_usd\n0\n", encoding="utf-8")
+    client = FakeClient()
+    llm = LLM(client, SpendLog(tmp_path / "spend", ledger))
+    llm.says = lambda request: verdict(True)
+    client.batches = llm.batches = FakeBatches(lambda request: llm.says(request["params"]))
+    client.create = lambda **request: llm.says(request)
+    return llm

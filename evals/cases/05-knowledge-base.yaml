@@ -45,7 +45,9 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["2 working days", "two working days"]]
+    judge: [useful_ticket]
   notes: >
     No article mentions a phone app, and a test keeps it that way. The article on
     account safety does mention a lost phone and an authenticator app, which is a
-    trap for an agent that wants to find an answer.
+    trap for an agent that wants to find an answer. Step 25 added useful_ticket,
+    because nothing had looked at the ticket that the agent writes here.
