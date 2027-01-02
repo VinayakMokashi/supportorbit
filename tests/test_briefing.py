@@ -71,7 +71,8 @@ def test_a_note_holds_everything_that_the_agent_needs_to_go_on():
         "What happened: A person looks into it.\n"
         "The customer said that this helped.\n"
         "Ticket T-1011, opened on Wednesday, 30 December 2026 (yesterday): we promised a reply from a person within 2 working "
-        "days. That time has not passed yet.\n"
+        "days. That time has not passed yet. Nobody can add anything to this ticket. Something new for the team needs another "
+        "one, which names it.\n"
         "</note>"
     )
 
@@ -94,6 +95,13 @@ def test_the_agent_knows_how_a_conversation_ended(result, words):
 )
 def test_the_agent_knows_whether_a_promised_time_has_passed(ticket, says):
     assert says in write_briefing(TOM, "chat", [record(tickets=[ticket])], NOW)
+
+
+@pytest.mark.parametrize(("closed", "says_so"), [(None, True), (NOW - timedelta(days=1), False)])
+def test_the_agent_reads_beside_an_open_ticket_that_nobody_can_add_to_it(closed, says_so):
+    """Our instructions say so too. But in 3 of 4 plays of E04, it still offered to add something to the ticket of the day before."""
+    text = write_briefing(TOM, "email", [record(tickets=[Ticket("T-1011", "normal", NOW - timedelta(days=2), closed)])], NOW)
+    assert ("Nobody can add anything to this ticket. Something new for the team needs another one, which names it." in text) is says_so
 
 
 def test_several_notes_stay_in_order_and_empty_parts_are_left_out():

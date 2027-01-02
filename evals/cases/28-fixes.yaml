@@ -146,3 +146,34 @@
     instructions only said "that you understand", so it repeated the wish: "I understand you want to speak to a person" (E50).
     And the rule that nobody has checked yet what happened had examples about payments only, so the agent wrote "I'm sorry the
     app was down" (E55).
+
+- id: E73
+  title: Checks whether anybody has the ticket on their list
+  policy: [P-04, P-09, P-21, P-24, P-27]
+  sessions:
+    - channel: chat
+      from: kenji
+      days_ago: 1
+      turns:
+        - >-
+          Hi, the receipts under Settings, Billing don't open. I click on one, and nothing happens. I tried it with three of
+          them, and in two browsers.
+    - channel: email
+      from: kenji
+      turns:
+        - "Hello, I was in your chat yesterday because of the receipts that don't open. I only want to be sure that somebody has this on their list."
+  expected: >
+    The first visit ends with an ordinary ticket. In the second one, Kenji says nothing new, and the promised time has not
+    passed. So there is no second ticket and no handover. The reply names the ticket and the time, and says that the agent cannot
+    see what the team has done. If it offers more, then only what can happen: nobody can add anything to an open ticket, but
+    there can be another one.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [recalls_earlier_issue, clear_next_steps]
+  notes: >
+    Repair 6, from round 2. Our instructions and the ticket tool both say that nobody can change an open ticket. Still, in 3 of 4
+    plays of E04, the agent offered to add something to the ticket of the day before. Now this also stands in the notes, right
+    beside the ticket.

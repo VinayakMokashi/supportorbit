@@ -83,7 +83,8 @@ def test_the_trace_shows_what_was_remembered_from_the_other_channel(send):
         "  - Tried\\: Cleared the filters\\.\n"
         "  - What happened\\: A person looks into it\\.\n"
         "  - Ticket T\\-1011\\, opened on Thursday\\, 31 December 2026 \\(today\\)\\: we promised a reply from a person within "
-        "2 working days\\. That time has not passed yet\\."
+        "2 working days\\. That time has not passed yet\\. Nobody can add anything to this ticket\\. Something new for the team "
+        "needs another one\\, which names it\\."
     )
 
 
