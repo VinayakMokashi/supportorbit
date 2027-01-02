@@ -508,6 +508,14 @@ def test_the_model_knows_where_a_bug_ends_and_blame_begins():
     assert "a problem or a mistake on our side that neither the customer nor our articles and notes mention" in mistakes
 
 
+def test_the_model_knows_that_a_person_will_look_at_the_ticket():
+    """Measured in Step 28, too: without these words, 5 of 6 looks stopped "the team will look at the invoices themselves".
+    A person does look at every ticket. What the team has done so far, and how it ends, the agent cannot know."""
+    mistakes, fine = output_check_prompt().split("# mistakes")[1].split("These are no mistakes")
+    assert 'A person who takes over because of a ticket, what they will look at ("They will check why the file is empty")' in fine
+    assert "says what our team has done or not done about this matter, or is doing right now" in mistakes
+
+
 @pytest.mark.parametrize(
     "answer",
     [RuntimeError("no internet"), reply('{"mistakes": [', stop_reason="max_tokens"), reply(stop_reason="refusal"), reply("Fine.")],

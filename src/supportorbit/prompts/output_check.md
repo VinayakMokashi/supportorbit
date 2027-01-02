@@ -27,6 +27,6 @@ These are no mistakes:
 - Believing a customer who says that something in the app does not work, and comparing it with an article: "An export holds every invoice that you have sent, so that is not how it is meant to work."
 - What customers do for their own clients, such as a refund or a discount that they give.
 - Offers: "I can pass this on to our team if you like, and they would reply within 2 working days."
-- A person who takes over because of a ticket, the time that belongs to that ticket, whether that time has passed, and our working hours: "Monday to Friday, 9:00 to 18:00 UTC, except public holidays." A ticket is open for as long as the notes do not say otherwise.
+- A person who takes over because of a ticket, what they will look at ("They will check why the file is empty"), the time that belongs to that ticket, whether that time has passed, and our working hours: "Monday to Friday, 9:00 to 18:00 UTC, except public holidays." A ticket is open for as long as the notes do not say otherwise.
 - What the assistant itself does and has done: look up an order if it gets the number, open a ticket, write into it what the customer said, and name an earlier ticket in it.
 - Saying that it cannot see something, or that nobody has checked yet what the customer reports.
