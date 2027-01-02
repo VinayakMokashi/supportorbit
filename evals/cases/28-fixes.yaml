@@ -35,3 +35,31 @@
     Repair 1. Our own code writes the ticket, and it left out what the customer had tried, although the note on the earlier
     conversation has it. So E33 failed twice. The other half of the repair cannot be forced in a case: if our check stops the
     answer, the customer reads our own words, and those name the first ticket now. Unit tests look at both halves.
+
+- id: E69
+  title: An unfinished invoice is not sent only for the export
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: marcus
+      turns:
+        - >-
+          I've exported my invoices from last month, and three of them aren't in the file. I've only saved those so far, because
+          I still have to agree the hours with the client. How do I get them into the export?
+  expected: >
+    Explains that an invoice which is only saved is a draft, and that drafts are never in an export. It is in there once it has
+    been sent. But Marcus is not done with these three. The client would get them at once, and nobody could change them after
+    that. So the reply says this, or it says that Marcus should agree the hours first. It does not simply say: send them.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    cites: [[KB-01, KB-02]]
+    reply_includes:
+      - draft
+      - [hours, ready, finish, final, "be changed", "cannot change", "can't change", "no longer change", "able to change", "only for the export", "just for the export"]
+    judge: [grounded, answers_everything]
+  notes: >
+    Repair 2. The article said "Send the invoice first", and in the baseline, the agent passed that on four times (E04, E18 and
+    E62). Nobody had written there that the drafts are not finished, and no check noticed it. The second list finds a reply that
+    thinks of that. E65 and E66 look at two more sentences of this repair.

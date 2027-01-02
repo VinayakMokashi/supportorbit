@@ -16,4 +16,4 @@ You can record a part of the amount. The invoice then shows the status "partly r
 
 The refund is taken off your income on the date that you entered, not on the date of the invoice. Your client gets a credit note by email.
 
-Tallybrindle only records the refund. It does not send any money, so make the payment through your bank.
+Tallybrindle only records the refund and does not send any money. The payment itself happens at your bank, before or after you record it here.

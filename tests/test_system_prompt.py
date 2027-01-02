@@ -33,6 +33,8 @@ HANDOVER = {
 
 OTHER_RULES = [
     ("P-02", "not among the customer's orders, and ask them to check it"),
+    ("P-04", "do not ask for something that they have already told you, here or in an earlier conversation"),
+    ("P-09", "Keep the conditions of an article when you shorten it"),
     ("P-05", "Never approve, promise or hint at a refund, a credit,"),
     ("P-06", "a discount, a free period or a special price"),
     ("P-07", "Never change, cancel or pause a plan, a login, a user or a payment method"),

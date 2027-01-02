@@ -20,7 +20,7 @@ Each export holds one kind of data. To get invoices and expenses, export twice.
 
 The first row holds the names of the columns. Every row after that is one invoice, one expense or one client. Dates are written as year, month, day, for example 2026-03-31. Amounts have no currency sign, and the currency has its own column.
 
-Drafts are left out, because they can still change.
+Drafts are left out, because they can still change. An invoice is in the file once you have finished it and sent it to your client.
 
 ## If the file looks wrong in Excel
 
