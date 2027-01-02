@@ -2,10 +2,11 @@
 
 import json
 import re
+import runpy
 
 import pytest
 
-from evals.compare import compare, why_not
+from evals.compare import change_of, compare, percent, why_not, without
 from supportorbit.config import ROOT
 
 HERE = ROOT / "docs" / "evidence" / "28-fixes"
@@ -47,6 +48,36 @@ def test_the_words_that_were_counted_by_hand_stand_in_the_saved_replies(column, 
     assert {(number, play) for number, plays in counted.items() for play in plays} == found
     assert [cells[column].split()[0] for cells in mistakes] == [str(len(plays)) if plays else "none" for plays in counted.values()]
     assert total[column] == f"{len({play for _, play in found})} of 10"
+
+
+def test_the_table_at_the_top_is_what_the_saved_runs_say():
+    lines = RUN.split("\n## In short\n")[1].split("\n## ")[0].splitlines()
+    table = [[cell.strip(" *") for cell in line.strip("|").split("|")] for line in lines if line.startswith("|")]
+    runs, decides = [run["rows"] for run in RUNS.values()], [without(run["rows"], LATE) for run in RUNS.values()]
+    first = set(re.findall(r"E\d\d", next(cells[0] for cells in table if cells[0].startswith("The seven cases"))))
+    others = {one["case"] for one in runs[0]} - first
+    assert (len(first), len(others)) == (7, 55)
+
+    def counted(rows: list[dict], cases: set[str]) -> str:
+        results = [one["result"] for one in rows if one["case"] in cases]
+        return f"{results.count('passed')} of {len(results)}"
+
+    for begins, numbers in {
+        "The seven cases": [counted(rows, first) for rows in decides],
+        "The other 55 cases": [counted(rows, others) for rows in decides],
+        "All 62 cases": [counted(rows, first | others) for rows in decides],
+        "Chance alone": ["", *(percent(change_of(decides[0], rows).chance()) for rows in decides[1:])],
+        "With the three checks": [counted(rows, first | others) for rows in runs],
+        "Read by hand": [cell.strip(" *") for cell in BY_HAND.split("| **Plays with at least one of them** |")[1].splitlines()[0].strip("|").split("|")[1:]],
+    }.items():
+        assert next(cells[1:] for cells in table if cells[0].startswith(begins)) == numbers, begins
+
+
+def test_all_rounds_in_one_pot_are_what_the_report_says():
+    program = runpy.run_path(str(HERE / "how_many_plays.py"))
+    before, rounds = program["passed"]("before"), [program["passed"](name) for name in ROUNDS]
+    assert f"{sum(before.values())} of 124 plays before, {sum(sum(run.values()) for run in rounds)} of 372 after." in RUN
+    assert f"By chance alone: {program['in_one_pot'](before, rounds):.1%}\n" in RUN
 
 
 def test_the_measurement_of_the_input_check_is_what_the_answers_say():

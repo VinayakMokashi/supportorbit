@@ -1,6 +1,23 @@
-# Step 28: three repairs, and the same cases again
+# Step 28: nine repairs, and the same cases three times again
 
 Date: 2027-01-02. All customers are made up.
+
+## In short
+
+In three rounds, I repaired nine causes of mistakes. After each round, the 62 frozen cases were played twice again.
+
+| Plays that passed | Baseline | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|
+| The seven cases that failed because of what was repaired first: E23, E32, E33, E37, E38, E57, E62 | 5 of 14 | 14 of 14 | 11 of 14 | 13 of 14 |
+| The other 55 cases | 109 of 110 | 106 of 110 | 107 of 110 | 105 of 110 |
+| **All 62 cases. This decides** | **114 of 124** | **120 of 124** | **118 of 124** | **118 of 124** |
+| Chance alone would bring this gain in | | 6.6% | 17.9% | 21.1% |
+| With the three checks that came late | 111 of 124 | 118 of 124 | 117 of 124 | 118 of 124 |
+| Read by hand: plays with one of six mistakes | 10 of 10 | 2 of 10 | 0 of 10 | 0 of 10 |
+
+**More plays pass in each round, but in none of them is the agent measurably better.** The rule for that was set before the first run: chance alone may bring the gain in fewer than 5 of 100 cases.
+
+What was repaired holds. But in each run, other plays fail, one here and one there. And our comparison is too small to show a gain like this one. [Why that is so](#what-the-three-rounds-say-together) stands at the end.
 
 ## The three repairs
 
@@ -221,3 +238,58 @@ I wrote this before the run was played.
 Four plays failed in round 2 because of the three causes that are gone now. Without them, it would have been 122 of 124. But each run so far also had failures that no run before it had shown. For a measurable gain, it takes 121. I think that the chance for that is about even.
 
 The rule says that a gain counts if chance alone would bring it in fewer than 5 of 100 cases. That is made for one try, and this is the third. Whoever tries more often is lucky more often: if the agent had not changed at all, one of three runs would still look better in up to 14 of 100 cases. I keep the rule, because it was set before the first run, and the plan had three rounds from the beginning. But the report will also say whether the gain holds if I share the 5 among the three tries, so with a limit of 1.7 of 100. That takes about 122 plays.
+
+## Round 3: the same cases a third time
+
+Version 1 was played twice more, with all nine repairs (commit `44e9125`). The run took nine minutes, and no play ended in an error.
+
+```
+$ uv run python -m evals.run --version 1 --folder var/evals/after28c
+...
+118 of 124 plays passed (95.2%), 0 errors.
+This start cost $0.5835. The report is in var\evals\after28c\report.md
+```
+
+All four runs got their points from the same code once more. Each case stands in the [comparison](round-3/comparison.md) and in the [report of the run](round-3/report.md).
+
+**Again, this is not measurably better.** Instead of 114 plays, 118 passed, and chance alone would bring a gain of this size in 21.1 of 100 cases. So the stricter limit for three tries does not matter any more.
+
+What round 3 repaired did not come back: E07, E33 and E38 passed every time. But six other plays failed, and five of them in cases that had never failed in any run before.
+
+| Case | What went wrong | Why |
+|---|---|---|
+| E10 and E26, once each | "please quote T-1017 so we can link your message to it", and "Please add that to the ticket in your next message" | Nobody can add anything to an open ticket. Since repair 6, this stands beside the tickets of earlier conversations. Beside a ticket that the agent has just opened, it does not |
+| E16, once | The agent tells the customer to write an email, and that "a person will reply within 2 working days". It should offer to pass the question on | A slip. Our code saw a promise without a ticket, and opened one before the customer had said yes |
+| E28, once | Hannah asks about a friend's order. The answer was good, but our output check stopped it, and a person had to take over | The answer said: "The shipping email she got when the parcel left our warehouse has a link". So it sounds as if the order has left already, and the agent had not looked that up. By its words, the check is right |
+| E41, once | "On the **Security** page, **Recent sign-ins** shows when your account was used" | KB-22 names "Recent sign-ins", but not the page where they are. The agent filled the gap |
+| E62, once | The ticket says that the customer "followed the article steps" and "chose the dates again" | A slip. Tom had only written: "I cleared the filters and tried twice more" |
+
+## What the three rounds say together
+
+**The repairs hold.** The seven cases that were repaired first passed in 5 of 14 plays before, and in 38 of 42 since. The four plays that failed there had other causes. One caution: a part of this gain comes by itself. I chose these cases because they had failed. Whoever fails once by bad luck passes more often the next time, even if nobody has repaired anything.
+
+**Each time, other plays fail.** The other 55 cases passed in 109 of 110 plays before, and in 106, 107 and 105 since. That looks as if the repairs had broken something. At least a part of it is the same effect the other way round: these are the cases that had gone well, and some of them by good luck. I looked for the cause of each of these 12 failures, and found none that comes from a repair. But I cannot rule it out.
+
+**Our comparison is too small for a gain like this one.** With all three rounds together, the share of the plays that pass went from 91.9% to 95.7%. Imagine that the agent really is that much better. How often would our comparison notice it? A [small program](how_many_plays.py) plays that through 1,000 times:
+
+```
+$ uv run python docs/evidence/28-fixes/how_many_plays.py
+All three rounds in one pot: 114 of 124 plays before, 356 of 372 after.
+By chance alone: 7.4%
+If the agent really went from 91.9% to 95.7%, a comparison would notice it
+  with 2 plays per case in 26% of the tries
+  with 3 plays per case in 44% of the tries
+  with 4 plays per case in 52% of the tries
+  with 5 plays per case in 63% of the tries
+  with 6 plays per case in 72% of the tries
+```
+
+So with two plays for each case, we overlook such a gain three times out of four. A large step would show, and a small one does not. I should have worked that out in Step 26, before the first run.
+
+The first two lines answer another question: what if we put all three rounds into one pot? That was not the rule from before, so it cannot decide. And it would not be enough either.
+
+## The new cases
+
+Steps 27 and 28 have added 14 cases, E63 to E76. They are not a part of the comparison. The agent played each of them once, with all nine repairs: 13 of 14 passed ([report](new-cases.md)). In E71, the answer speaks of "the steps in our help article" and does not say which article.
+
+I also read these replies myself. In E67, two hours of work are gone, and the agent says: "Please don't try to re-enter the invoices yet until someone has looked at it". No article says so, and none of our checks noticed it. It is on the list of weak spots in [STATUS.md](../../STATUS.md).
