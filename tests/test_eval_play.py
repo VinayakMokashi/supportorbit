@@ -9,6 +9,7 @@ import pytest
 from evals import play as module
 from evals.play import address_of, past_on, play_all, without_tools
 from evals.schema import Session, load_cases
+from supportorbit.config import STOP_AT
 from supportorbit.llm import LLM
 from supportorbit.spend import BudgetExceeded, SpendLog
 from supportorbit.support_system import refresh, today
@@ -174,7 +175,7 @@ def test_an_outage_is_seen_even_if_the_customer_got_a_reply(play):
 
 
 @pytest.mark.filterwarnings("ignore:.*budget is spent")
-@pytest.mark.parametrize("spent", [9.5, 9.4999])
+@pytest.mark.parametrize("spent", [STOP_AT, STOP_AT - 0.0001])
 def test_if_the_money_is_used_up_nothing_else_is_played(play, spent):
     """Also if it happens in the middle, and our app finds words of its own because there is a ticket already."""
     play.ledger.write_text(f"cost_usd\n{spent}\n", encoding="utf-8")

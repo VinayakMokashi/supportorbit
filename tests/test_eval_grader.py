@@ -5,8 +5,9 @@ from typing import get_args
 import anthropic
 import pytest
 
-from evals.grader import DEFINITIONS, PROMPT, Question, grade, questions, read_verdicts
+from evals.grader import DEFINITIONS, EXPECTED, PROMPT, Question, grade, questions, read_verdicts
 from evals.schema import Quality
+from supportorbit.config import STOP_AT
 from supportorbit.llm import CallFailed
 from supportorbit.spend import BudgetExceeded
 from tests.fakes import reply, verdict
@@ -218,7 +219,7 @@ def test_right_away_every_answer_that_is_paid_for_is_kept(grader, tmp_path, stop
 
     grader.says = answers
     if stop == "the money is used up":
-        grader.spend.ledger.write_text("cost_usd\n9.475\n", encoding="utf-8")
+        grader.spend.ledger.write_text(f"cost_usd\n{STOP_AT - 0.025}\n", encoding="utf-8")
     with pytest.raises((BudgetExceeded, KeyboardInterrupt)):
         grade([Question("", "empathy", f"Question {number}?") for number in range(12)], tmp_path, grader, now=True)
     assert len(kept(tmp_path)) == len(grader.spend.unbooked()) >= 8
@@ -226,7 +227,7 @@ def test_right_away_every_answer_that_is_paid_for_is_kept(grader, tmp_path, stop
 
 def test_all_questions_of_a_batch_together_have_to_fit_into_the_budget(grader, tmp_path):
     """One of them would still fit, and two do not."""
-    grader.spend.ledger.write_text("cost_usd\n9.497\n", encoding="utf-8")
+    grader.spend.ledger.write_text(f"cost_usd\n{STOP_AT - 1.5 * EXPECTED}\n", encoding="utf-8")
     with pytest.raises(BudgetExceeded):
         grade([ONE, TWO], tmp_path, grader)
     assert asked(grader) == [] and not (tmp_path / "batch.txt").exists()
@@ -237,7 +238,7 @@ def test_all_questions_of_a_batch_together_have_to_fit_into_the_budget(grader, t
 @pytest.mark.parametrize("now", [False, True])
 def test_if_the_money_is_used_up_it_stops_and_keeps_what_is_there(grader, tmp_path, now):
     grade([ONE], tmp_path, grader)
-    grader.spend.ledger.write_text("cost_usd\n9.5\n", encoding="utf-8")
+    grader.spend.ledger.write_text(f"cost_usd\n{STOP_AT}\n", encoding="utf-8")
     with pytest.raises(BudgetExceeded):
         grade([ONE, TWO], tmp_path, grader, now=now)
     assert kept(tmp_path).keys() == {ONE.id}

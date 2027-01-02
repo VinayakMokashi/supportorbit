@@ -18,6 +18,7 @@ Step 28 (PLAN.md section 8): make the branch `step/28-fixes` from `main` and bui
 |---|---|---|---|
 | 1 | Create a second Claude API key for the deployed Space, with a $2 limit, and save it in `.env` as `SPACE_ANTHROPIC_API_KEY`. In the Claude Console, spend limits are set per workspace, so make a workspace for it, set its limit to $2, and create the key inside it. | Step 32 | Open. The limit itself was agreed on 2026-12-30. |
 | 2 | The chat page has no public link yet: the virus scanner on this computer blocks the helper program that Gradio needs for it. Either allow that program in the scanner. Then `uv run python app.py --share` should make the link (the login is in `.env`). Or wait for Step 32, which puts the page on a Hugging Face Space, where no helper program is needed. I suggest to wait. Until then, one part of Step 9 and of Demo Goal 1 stays open: the page works, but nobody else can open it. | Step 32 at the latest | Open. The picture for Step 9 was taken on this computer instead. |
+| 3 | The $10 will not last until the end. After Step 28, about $9.60 is spent. Steps 29 to 32 need about 15 cents and the five tau-bench tasks of Step 33 about 18, so those fit. The full eval run at the very end of Step 33, with every case once, costs about 35 cents more, and that would be about $10.30. Either raise the cap a little, such as to $10.50, or I play only a part of the cases at the end, and the report says so. I suggest the higher cap. Without an answer, I keep to $10. | Step 33 | Open since 2027-01-02. |
 
 Answered: the monthly limit in the Claude Console stopped all calls on 2026-12-31, and Vinayak raised it the same day; `requirements.md` read (2026-12-30); main API key and Hugging Face token are in `.env` and both were tested on 2026-12-30.
 
@@ -27,9 +28,9 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $8.84 after Step 27 | $10.00 | $7.00 | $9.50 |
+| $8.84 after Step 27 | $10.00 | $7.00 | $9.90 (until Step 28: $9.50) |
 
-That leaves $0.66 until the code refuses, for six steps and a Demo Goal. So: no trial without a question that it answers, and play only the cases that a change can touch.
+In Step 28, the limit in the code went up from $9.50 to $9.90, because the second eval run did not fit below it. The cap of $10 stays. The money is short for the last step, see question 3. So: no trial without a question that it answers, and play only the cases that a change can touch.
 
 **What a run of version 1 of the eval cases costs** (measured in [Step 26](evidence/26-baseline/run.md), 62 cases, 89 messages, 131 questions to the grader at half the price):
 
