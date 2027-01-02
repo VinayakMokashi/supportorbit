@@ -147,8 +147,10 @@ def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, u
     if not ids:
         return None
     here = [other for other in record.tickets if other.reason and not other.closed]
-    if ids <= {"P-17", "P-18"} and here:
-        return here[-1]  # a person has this conversation already, and nothing new has come up
+    if ids <= {"P-17", "P-18"} and here:  # a person has this conversation already, so there is no other ticket
+        if ticket and ticket.reason and not ticket.closed:
+            return ticket
+        return here[-1] if "P-18" in ids else None  # but if they are unhappy about something else, nobody has that
     taken = taken_care_of(signs, record, earlier, now)
     if taken and not any(more_serious(HANDOVER[id].priority, taken.priority) for id in ids - told(taken, record, earlier, now)):
         return taken  # one ticket is enough (rule P-27)

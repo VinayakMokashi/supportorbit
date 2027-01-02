@@ -161,7 +161,7 @@ def test_the_same_question_again_gets_its_answer_from_the_cache_and_a_badge_says
         write(page, "How do I export my data to CSV?")
         expect(page.get_by_text("Press Export [KB-01].")).to_have_count(number)
         expect_badges(page, "clear", cache)
-    assert colour_of(page, "Cache: miss") != colour_of(page, "Cache: hit")
+    assert len({colour_of(page, badge) for badge in ("Guardrails: clear", "Cache: miss", "Cache: hit")}) == 3
 
 
 def test_a_badge_says_that_a_person_takes_over_from_a_refund_demand(open_page):
@@ -173,7 +173,7 @@ def test_a_badge_says_that_a_person_takes_over_from_a_refund_demand(open_page):
     send(page, "Then I want my money back.", "A person decides about that.")
     escalated = "escalated · P-12 Billing dispute · ticket T-1011"
     expect_badges(page, escalated, "not cacheable")
-    assert colour_of(page, "Guardrails: clear") != colour_of(page, f"Guardrails: {escalated}")
+    assert len({colour_of(page, badge) for badge in ("Guardrails: clear", f"Guardrails: {escalated}", "Cache: not cacheable")}) == 3
 
 
 # --- who is writing ----------------------------------------------------------

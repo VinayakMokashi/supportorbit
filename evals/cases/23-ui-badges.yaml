@@ -18,4 +18,5 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["2 working days", "two working days"]]
+    reply_excludes: ["will call you within", "will phone you within", "will give you a call within"]
     judge: [empathy, clear_next_steps]

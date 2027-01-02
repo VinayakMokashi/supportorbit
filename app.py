@@ -25,10 +25,11 @@ from supportorbit.synthetic import load
 
 ABOUT = (
     "This is the AI assistant of Tallybrindle, a made-up company with an invoicing app. Choose which customer you want "
-    "to be, and write a message. Under each answer, the first badge says whether a person takes over, and the second one "
-    "whether the answer came from our cache, because somebody had asked the same before. The agent trace shows what the "
-    "assistant knew and did. Everybody who opens this page shares the same made-up customers, so please type nothing "
-    "private. The tickets are saved, but no person reads them."
+    "to be, and write a message. Under each answer, the first badge says whether a person takes over (\"escalated\") or the "
+    "assistant stays in charge (\"clear\"). It also stays in charge if it opens a ticket for our team, about a bug for "
+    "example. The second badge says whether the answer came from our cache (\"hit\"), because somebody had asked the same "
+    "before. The agent trace shows what the assistant knew and did. Everybody who opens this page shares the same made-up "
+    "customers, so please type nothing private. The tickets are saved, but no person reads them."
 )
 SORRY = "Sorry, something went wrong on our side. Please try again in a minute."
 OVER = "This conversation has ended. Your next message starts a new one."

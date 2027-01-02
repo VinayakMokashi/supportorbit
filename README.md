@@ -13,7 +13,7 @@ When it is finished, the agent will:
 
 All customers, orders and tickets are invented.
 
-![The chat page: a customer wants a refund, insists, and then asks about an order. Badges below each answer say that a person takes over, that a person has it already, and that nobody is needed](docs/evidence/23-ui-badges/escalated.png)
+![The chat page: a customer wants a refund, insists, and then asks about an order. Badges below each answer say that a person takes over, that a person has it already, and that the agent has answered alone](docs/evidence/23-ui-badges/escalated.png)
 
 ## Set it up
 
@@ -82,11 +82,11 @@ Below every answer stand two badges, and how long the answer took:
 
 | Badge | What it means |
 |---|---|
-| Guardrails: clear | Nobody is needed. The agent has answered alone |
+| Guardrails: clear | No person takes over. The agent stays in charge, even if it has opened a ticket for our team, about a bug for example |
 | Guardrails: escalated | A person takes over. The badge says why, and under which ticket |
-| Guardrails: already escalated | A person is needed, but one has all of this already, with the ticket on the badge |
+| Guardrails: already escalated | This needs a person as well, but one has it already, with the ticket on the badge |
 | Guardrails: could not escalate | A person is needed, but the ticket system does not answer. The customer reads that, too |
-| Cache: miss | A question that is the same for everybody, and nobody has asked it today. Our app keeps the new answer |
+| Cache: miss | A question that is the same for everybody, but our app had no answer to it yet. It keeps the new one |
 | Cache: hit | Somebody has asked the same today, and this is the answer that our app has kept |
 | Cache: not cacheable | The answer is only for this customer, so our app does not keep it |
 

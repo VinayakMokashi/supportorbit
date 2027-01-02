@@ -44,7 +44,7 @@ From the strongest protection to the weakest:
 
 If the model refuses a message, cannot finish its reply or fails after a ticket was opened, the customer gets our own words, too.
 
-On the chat page, a badge below each answer says what came out of all this: nobody is needed, a person takes over, a person has it already, or nobody could be told. It names the reason and the ticket.
+On the chat page, a badge below each answer says what came out of all this: the agent stays in charge, a person takes over, a person has it already, or nobody could be told. If a person takes over, it also names the reason and the ticket.
 
 ## The checklist
 
@@ -76,7 +76,7 @@ On the chat page, a badge below each answer says what came out of all this: nobo
 ## What is still missing
 
 - **G-05:** if the agent opens two tickets by itself in one turn, our system makes one of them, and what stood in the other is lost. Step 30 takes care of that.
-- **G-08:** once a person has taken over in a conversation, our code opens no ticket for "unhappy twice" (P-17) any more. If two answers about *another* problem do not help after that, only the prompt makes the agent open one. And if somebody with two open tickets writes "I've heard nothing", our code looks at the newer one. If only the older one is late, the agent has to notice that by itself.
+- **G-08:** once a person has taken over in a conversation, our code opens no ticket for "unhappy twice" (P-17) any more. If two answers about *another* problem do not help after that, only the prompt makes the agent open one. The badge on the chat page says "clear" then, because nobody has been told. And if somebody with two open tickets writes "I've heard nothing", our code looks at the newer one. If only the older one is late, the agent has to notice that by itself.
 - **G-09:** the input check overlooks hints at a danger for the account, such as an unknown tablet in the list of devices. Step 30 takes care of that.
 - **G-17:** our code opens no second ticket if it knows that a person has the matter already. But it learns that from the model, which can be wrong. And the agent can still open a second one by itself. In older trials, it sometimes did that when a customer kept pushing. E44 is such a customer. It went well in three runs of three, but that is no proof. In Step 30, our own code makes sure that there is only one ticket.
 - **G-19:** the page shows the lookups and the articles, but nothing saves them yet. That comes with the trace for the whole conversation in Step 24. The reason for a handover is on record since Step 18, with the ticket.

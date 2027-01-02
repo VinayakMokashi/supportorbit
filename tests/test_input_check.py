@@ -275,6 +275,16 @@ def test_one_ticket_is_enough_for_one_matter():
     assert decided("refund", ticket="T-1011", before=[late]) == ("P-12", "high", "T-1011"), "nobody has kept the promise of that one"
 
 
+def test_who_is_unhappy_about_something_else_has_nobody_for_that():
+    """A person has the payment. That says nothing about the logo, which two answers have not brought back."""
+    assert decided("still_broken", unhappy=True, here=[MONEY]) is None
+    assert decided("still_broken", unhappy=True, ticket="T-1012", here=[MONEY, ticket(id="T-1012")]) is None, "the agent stayed in charge of that one"
+    assert decided("dislikes", unhappy=True, again=True, ticket="T-1011", here=[MONEY]) == "T-1011"
+    assert decided("dislikes", unhappy=True, again=True, ticket="T-1009", here=[MONEY], before=[ticket(id="T-1009", reason="P-17")]) == "T-1009"
+    assert decided("still_broken", "person", unhappy=True, here=[MONEY]) == "T-1011", "whoever wants a person has one"
+    assert decided("person", ticket="T-1011", here=[MONEY, WISH]) == "T-1011", "the one that they talk about"
+
+
 def test_something_new_in_the_same_message_needs_a_ticket_of_its_own():
     """ "When do I get my money? And please cancel my plan as well." The ticket for the money says nothing about the plan."""
     money = ticket("high", reason="P-12 Billing dispute")

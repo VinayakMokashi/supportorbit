@@ -5,11 +5,11 @@
     uv run python -m scripts.photograph_app picture.png hannah "How do I export my data to CSV?" "How do I export my data to CSV?" --closed
 
 It writes as this customer in the chat, and then by email in a new session. With --closed, the trace stays
-closed, and more of the conversation is in the picture. The page and the model are the real ones, so a
-message costs about a tenth of a cent. The tickets and conversations go into an empty memory that is
-thrown away afterwards, and yours stays as it is. It needs a browser for tests: uv run playwright install
---only-shell --no-remove chromium. With --share, it goes through a public link instead, and logs in with
-the name and the password from .env.
+closed and the window is taller, so more of the conversation is in the picture. The page and the model are the
+real ones, so a message costs about a tenth of a cent. The tickets and conversations go into an empty memory
+that is thrown away afterwards, and yours stays as it is. It needs a browser for tests: uv run playwright
+install --only-shell --no-remove chromium. With --share, it goes through a public link instead, and logs in
+with the name and the password from .env.
 """
 
 import argparse
@@ -88,7 +88,7 @@ def main() -> None:
         address, link = app.start(desk, login, share=args.share, prevent_thread_lock=True, quiet=True)
         if args.share and not link:
             sys.exit("There is no public link. The network or a virus scanner may block it.")
-        page = playwright.chromium.launch().new_page(viewport={"width": 1200, "height": 1500})
+        page = playwright.chromium.launch().new_page(viewport={"width": 1200, "height": 1800 if args.closed else 1500})
         page.goto(link or address)
         if login:
             log_in(page)
