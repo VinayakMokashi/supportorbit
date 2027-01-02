@@ -1,5 +1,6 @@
 """The cases are played with the real app and the real program with the tools. Only the model is a stand-in."""
 
+from contextlib import contextmanager
 from datetime import timedelta
 
 import anthropic
@@ -9,9 +10,9 @@ from evals.play import address_of, play_all, without_tools
 from evals.schema import Session
 from supportorbit.llm import LLM
 from supportorbit.spend import BudgetExceeded, SpendLog
-from supportorbit.support_system import today
+from supportorbit.support_system import refresh, today
 from supportorbit.tools import UNAVAILABLE
-from tests.fakes import FakeClient, note, reply, wants
+from tests.fakes import FakeClient, FakeTools, note, reply, wants
 from tests.played import LOOKUP, case, session, turn, visit
 
 NO_INTERNET = anthropic.APIError("no internet", request=None, body=None)
@@ -87,13 +88,12 @@ def test_a_visit_days_ago_has_the_days_of_back_then(play):
 
 
 def test_plays_at_the_same_time_know_nothing_of_each_other(play):
-    asks = case(session("How do I export my data?", "My page is empty."), tickets_created=1)
+    asks = case(session("My page is empty.", "How do I export my data?"), tickets_created=1)
     opens = [wants("create_ticket", summary="The page is empty.", priority="normal"), reply("We look into it.")]
-    answers = [reply("Open Reports."), *opens]
-    for one in (records := play((asks, *answers), (case(session("Hello"), id="E02"), reply("Hi!")), times=3)):
+    for one in (records := play((asks, *opens, reply("Open Reports.")), (case(session("Hello"), id="E02"), reply("Hi!")), times=3)):
         [visit] = one["visits"]
-        assert "earlier conversations" not in visit["briefing"] or "export my data" not in visit["briefing"]
-        assert [len(turn["tickets"]) for turn in visit["turns"]] == ([0, 1] if one["case"] == "E01" else [0])
+        assert "My page is empty" not in visit["briefing"], "that was in another play"
+        assert [len(turn["tickets"]) for turn in visit["turns"]] == ([1, 0] if one["case"] == "E01" else [0]), "each belongs to its message"
     numbers = [visit["conversation"] for one in records for visit in one["visits"]]
     assert len({*numbers}) == 6, "by this number, we know whose ticket it is"
     assert len({ticket["id"] for one in records for turn in one["visits"][0]["turns"] for ticket in turn["tickets"]}) == 3
@@ -139,7 +139,20 @@ def test_if_the_money_is_used_up_nothing_else_is_played(play, spent):
     assert play.saved == []
 
 
-def test_if_the_tools_do_not_answer_it_is_an_outage_as_well():
+def test_if_the_tools_do_not_answer_it_is_an_outage_as_well(play, monkeypatch):
+    @contextmanager
+    def broken_tools(system, program):
+        refresh(today(), system)
+        tools = FakeTools()
+        tools.answers["lookup_order"] = UNAVAILABLE
+        yield tools
+
+    monkeypatch.setattr("evals.play.open_tools", broken_tools)
+    [record] = play((case(), wants("lookup_order", order_id="48213"), reply("I can't look it up right now.")))
+    assert (record["error"], record["crash"]) == ("lookup_order: The company's system does not answer.", "")
+
+
+def test_an_order_that_does_not_exist_is_no_outage():
     gone, unknown = LOOKUP | {"output": UNAVAILABLE}, LOOKUP | {"output": {"error": "order_not_found", "message": "No such order."}}
     assert without_tools(visit(turn("Hi", LOOKUP), turn("Sorry", gone))) == "lookup_order: The company's system does not answer."
     assert without_tools(visit(turn("Hi", LOOKUP), turn("Which one?", unknown))) == "", "that is an answer"

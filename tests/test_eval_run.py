@@ -86,12 +86,18 @@ def test_cases_and_times_can_be_added_later(start):
     assert start.played == ["E02-1", "E01-2", "E02-2"]
 
 
-def test_an_outage_is_played_again_and_a_wrong_answer_is_not(start):
+def test_what_is_there_stays_even_if_the_next_start_asks_for_less(start):
+    start(KIND, BRIEF, times=2)
+    assert len(start(KIND)) == 4 and start.played == []
+
+
+def test_an_outage_is_played_again_and_a_wrong_answer_is_not(start, grader):
     start.replies |= {"E01-1": "busy", "E02-1": "No."}
     assert start(KIND, BRIEF) == {"E01-1": "error", "E02-1": "failed"}
+    assert questions_asked(grader) == [], "the grader has nothing to say about an outage"
     start.replies.clear()
     assert start(KIND, BRIEF) == {"E01-1": "passed", "E02-1": "failed"}
-    assert start.played == ["E01-1"]
+    assert start.played == ["E01-1"] and questions_asked(grader) == [1]
 
 
 def test_after_a_change_in_a_check_the_same_plays_are_scored_again(start, grader):
@@ -128,6 +134,13 @@ def test_plays_of_a_changed_agent_do_not_get_into_an_old_run(start, capsys):
     start.index.version = "2"
     assert start(KIND, BRIEF, times=2) == {"E01-1": "passed"}
     assert start.played == [] and "Missing plays: 3. They stay out" in capsys.readouterr().out
+
+
+def test_a_play_of_another_story_is_not_scored(start):
+    """It cannot be played again either, because the agent has changed."""
+    start(KIND, BRIEF)
+    start.index.version = "2"
+    assert start(case(session("Hello!"), judge=["empathy"]), BRIEF) == {"E02-1": "passed"}
 
 
 def test_a_play_that_the_grader_did_not_judge_is_an_error(start, grader):

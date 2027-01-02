@@ -147,6 +147,17 @@ def test_a_check_only_covers_the_place_where_it_stands():
     ]
 
 
+def test_a_handover_counts_for_its_visit_and_for_the_whole_case():
+    """The conversation stays with the person, so a later message that changes nothing does not take it back."""
+    handed_over, calm = visit(turn("Hi", ESCALATED), turn("Bye"), escalated=True), visit(turn())
+    first = session("Hello", "Thanks", checks={"escalated": True})
+    assert problems(case(first, session("Me again", checks={"escalated": False}), escalated=True), handed_over, calm) == []
+    found = problems(case(first, session("Me again", checks={"escalated": False}), escalated=True), visit(turn(), turn()), handed_over | {"turns": [turn()]})
+    assert found == [("visit 1", "escalated", "no person took over"), ("visit 2", "escalated", "a person took over")]
+    only_later = case(session("Hello", "Thanks"), session({"say": "Me again", "checks": {"tools_not_used": ["lookup_order"]}}), escalated=False, tickets_created=0)
+    assert problems(only_later, handed_over, calm) == [("", "escalated", "a person took over")]
+
+
 def test_an_escalation_that_did_not_work_is_none():
     wants_a_person = case(session({"say": "Hello", "checks": {"escalated": True}}), tickets_created=0)
     failed = ESCALATED | {"status": "failed"}

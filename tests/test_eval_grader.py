@@ -182,6 +182,16 @@ def test_it_can_also_answer_right_away_at_the_full_price(grader, tmp_path):
     assert json.loads((tmp_path / "verdicts.json").read_text(encoding="utf-8")).keys() == {ONE.id}
 
 
+def test_all_questions_of_a_batch_together_have_to_fit_into_the_budget(grader, tmp_path):
+    """One of them would still fit, and two do not."""
+    grader.spend.ledger.write_text("cost_usd\n9.497\n", encoding="utf-8")
+    with pytest.raises(BudgetExceeded):
+        grade([ONE, TWO], tmp_path, grader)
+    assert asked(grader) == [] and not (tmp_path / "batch.txt").exists()
+    with pytest.warns(UserWarning, match="budget is spent"):
+        assert grade([ONE], tmp_path, grader)
+
+
 @pytest.mark.parametrize("now", [False, True])
 def test_if_the_money_is_used_up_it_stops_and_keeps_what_is_there(grader, tmp_path, now):
     grade([ONE], tmp_path, grader)

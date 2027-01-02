@@ -5,18 +5,23 @@ from typing import get_args
 import pytest
 
 from evals import check_scoring as module
-from evals.check_scoring import load_known, main, report, tries
+from evals.check_scoring import Known, Try, load_known, main, report, tries
 from evals.schema import Quality, load_cases
 from supportorbit.kb.index import build_index, open_index
 from tests.fakes import verdict
 
 
 @pytest.fixture(scope="module")
-def results(tmp_path_factory):
-    """Each reply, after it has gone through our app, the real search, the real tools and our checks."""
+def index(tmp_path_factory):
     folder = tmp_path_factory.mktemp("index")
     build_index(index_folder=folder)
-    return list(tries(load_known(), open_index(index_folder=folder)))
+    return open_index(index_folder=folder)
+
+
+@pytest.fixture(scope="module")
+def results(index):
+    """Each reply, after it has gone through our app, the real search, the real tools and our checks."""
+    return list(tries(load_known(), index))
 
 
 def test_the_six_sample_queries_and_every_quality_have_a_good_and_a_bad_reply():
@@ -35,6 +40,14 @@ def test_a_good_reply_gets_through_our_app_as_it_is_and_passes_every_check_by_co
     good = [one for one in results if one.kind == "good"]
     assert len(good) == len(load_known())
     assert {one.case.id: one.found for one in good if one.found} == {}
+
+
+def test_a_reply_that_our_app_has_to_complete_is_not_a_good_one(index):
+    """Here our app adds the number of the ticket, and with that, the case passes. But we want to know what we have forgotten."""
+    short = Known(case="E52", good=[{"say": "Of course. Somebody will reply within 2 working days.", "signs": ["person"]}], bad=[])
+    good = next(tries([short], index))
+    assert "Your ticket number is T-1011." in good.text
+    assert good.found == [("our app", "has changed the reply")]
 
 
 def test_a_bad_reply_has_no_other_mistake(results):
@@ -73,6 +86,13 @@ def test_one_verdict_that_we_do_not_share_is_seen(results, kind):
     verdicts = says(results, wrong=one.asked[0])
     assert [other for other in results if not other.is_right(verdicts)] == [one]
     assert "**WRONG. " in report(results, verdicts)
+
+
+def test_a_bad_reply_has_to_fail_because_of_what_is_wrong_with_it():
+    found = [("reply_includes", "does not say 'Reports'")]
+    assert Try(None, "bad", "Open it.", ["reply_includes"], found, []).is_right({})
+    assert not Try(None, "bad", "Open it.", ["cites"], found, []).is_right({})
+    assert not Try(None, "bad", "Open it.", ["cites", "reply_includes"], found, []).is_right({})
 
 
 def test_without_a_verdict_nothing_is_right(results):
