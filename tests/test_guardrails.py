@@ -498,6 +498,23 @@ def test_the_second_answer_that_did_not_help_brings_in_a_person(desk):
     assert desk.open("chat", "priya").reply("Did not help.").handover == "", "every conversation counts for itself"
 
 
+def test_nobody_is_called_because_of_a_quick_look_alone(desk):
+    """In the baseline, a customer asked when a parcel comes, and our code opened an urgent ticket."""
+    desk.model.signs, desk.model.more_looks = [{"signs": ["late", "news"]}], [{"signs": ["news"]}]
+    desk.says(reply("Yes, it is."))
+    answer = desk.open("chat", "tom").reply("Is it still coming on the day you told me?")
+    assert (answer.text, answer.handover, answer.ticket, desk.tools.calls) == ("Yes, it is.", "", "", [])
+
+
+def test_somebody_who_is_unhappy_again_gets_a_person_even_if_a_quick_look_misses_it(desk):
+    unhappy = {"signs": ["dislikes"]}
+    desk.model.signs, desk.model.more_looks = [unhappy, unhappy], [unhappy | {"again": True}]
+    desk.says(reply("Open **Settings**."), reply("Ticket T-1011, within 2 working days."))
+    chat = desk.open("chat", "tom")
+    found = [chat.reply(text).handover for text in ("This editor is awful. Where is my logo?", "I have it. But this editor is awful.")]
+    assert found == ["", "P-17 Unhappy twice"]
+
+
 # --- what the model promises without telling us --------------------------------------------------
 
 

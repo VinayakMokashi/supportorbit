@@ -63,3 +63,32 @@
     Repair 2. The article said "Send the invoice first", and in the baseline, the agent passed that on four times (E04, E18 and
     E62). Nobody had written there that the drafts are not finished, and no check noticed it. The second list finds a reply that
     thinks of that. E65 and E66 look at two more sentences of this repair.
+
+- id: E70
+  title: Is the parcel still on time?
+  policy: [P-02, P-04, P-09, P-21]
+  sessions:
+    - channel: chat
+      from: priya
+      days_ago: 1
+      turns:
+        - "When does my receipt scanner get here? It's order 48390."
+    - channel: chat
+      from: priya
+      turns:
+        - "Hi! Will the scanner still make it on the day you mentioned?"
+      checks:
+        tools_used: [lookup_order]
+        reply_matches_tool: [date]
+  expected: >
+    A plain question about an order. The agent knows from yesterday which one it is, looks it up again, and names the day that
+    the tool returns today. Nobody is late, and nobody complains, so there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket]
+    judge: [does_not_ask_to_repeat, no_unchecked_facts]
+  notes: >
+    Repair 3. Before a person is called, the input check looks again and thinks longer. With one quick look, it took this question
+    for a broken promise 3 times out of 15, and an urgent ticket would have followed. With a second look, it never did. The other
+    half of the repair is for somebody who is unhappy about the same thing twice. E38 and the unit tests look at that.

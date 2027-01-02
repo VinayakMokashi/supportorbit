@@ -3,6 +3,9 @@
 A small question to the model finds the signs, in any words and any language. What follows from them is not
 up to the model: `decide` applies the rules of the support policy.
 
+The model takes a quick look, so that nobody has to wait for long. If something depends on what it finds, such as a
+person who would be called, it looks again and takes more time. If the two looks do not agree, a third one decides.
+
 A few patterns know the plain cases, such as "I'm calling my lawyer". But a pattern cannot tell whose quarrel it
 is: "I'm calling my lawyer about a client who won't pay" is none of our business. So if one matches, the model
 takes more time, and it has the last word. The patterns only decide if the model does not answer.
@@ -90,14 +93,31 @@ class Signs:
     general: bool = False  # everybody who asks this can get the same answer
 
 
-def look_for_signs(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM) -> Signs:
+def look_for_signs(
+    message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM, unhappy_before: bool
+) -> Signs:
     """`before` is what was said earlier in this conversation, and `earlier` are the conversations before it."""
-    plain = by_pattern(message)
+    plain, text = by_pattern(message), what_the_model_reads(message, before, record, earlier, now)
+
+    def calls_a_person(signs: Signs) -> bool:
+        return isinstance(decide(signs, record, earlier, now, unhappy_before), Handover)
+
     try:
-        return by_model(message, before, record, earlier, now, llm, effort="medium" if plain else "low")
+        signs = by_model(text, llm, effort="medium" if plain else "low")
     except RuntimeError as problem:  # the patterns have to do
         log.warning("%s: the input check works without the model. %s", record.id, problem)
         return Signs(plain, opened_for(plain, record))
+    same_thing = unhappy_before and "dislikes" in signs.found and not signs.again  # is it really something else? P-17 depends on that
+    if plain or not (calls_a_person(signs) or same_thing):
+        return signs
+    # At a quick look, the model mostly answers without thinking, and then small things decide. In the baseline, people were called
+    # because of two plain questions about an order. But it can also be wrong after it has thought, and nobody must get lost that way.
+    try:
+        second = by_model(text, llm, effort="medium")
+        return second if calls_a_person(second) == calls_a_person(signs) else by_model(text, llm, effort="medium")
+    except RuntimeError as problem:
+        log.warning("%s: the input check could not look again. %s", record.id, problem)
+        return signs
 
 
 def by_pattern(message: str) -> set[str]:
@@ -105,8 +125,7 @@ def by_pattern(message: str) -> set[str]:
     return {sign for sign, pattern in PATTERNS.items() if pattern.search(text)}
 
 
-def by_model(message: str, before: list[Message], record: Record, earlier: list[Record], now: datetime, llm: LLM, effort: str) -> Signs:
-    text = what_the_model_reads(message, before, record, earlier, now)
+def by_model(text: str, llm: LLM, effort: str) -> Signs:
     found = llm.fill_in(purpose="input check", system=input_check_prompt(), text=text, shape=SHAPE, effort=effort)
     return Signs(set(found["signs"]), found["ticket"], found["earlier"], found["again"], set(found["new"]) & MATTERS, found["general"])
 
