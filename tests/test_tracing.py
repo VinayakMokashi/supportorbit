@@ -3,10 +3,11 @@
 import json
 import re
 import sqlite3
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import replace
-from datetime import timedelta
+from datetime import timedelta, timezone
 from typing import get_args
 
 import pytest
@@ -16,6 +17,7 @@ from supportorbit.cli import main
 from supportorbit.emails import OUR_ADDRESS
 from supportorbit.guardrails.handover import NO_TICKET, in_our_words
 from supportorbit.guardrails.rules import STOPPED
+from supportorbit.kb.index import Hit
 from supportorbit.llm import LLM, TracedLLM
 from supportorbit.memory import Memory
 from supportorbit.tracing import Kind, Traces
@@ -174,9 +176,17 @@ def test_the_messages_are_in_the_same_words_that_the_memory_keeps(whole):
     assert all((event["customer"], event["channel"]) == ("C-101", "chat") for event in said[::2])
 
 
-def test_a_message_out_says_which_articles_the_agent_had_and_which_it_names(whole):
-    first, *_ = events(whole, "message out")
-    assert set(first["articles"]) == {"KB-01", "KB-02"} and first["sources"] == ["KB-01"]
+def test_a_message_out_says_which_articles_the_agent_had_and_which_it_names(desk, monkeypatch):
+    short, long, _ = desk.index.chunks
+    found = {"export": [Hit(short, 0.9), Hit(long, 0.6)], "import": [Hit(long, 0.7)]}
+    monkeypatch.setattr("supportorbit.kb.index.Index.search", lambda self, text, k: found["import" if "import" in text else "export"])
+    desk.says(reply("Press **Export** [KB-01]."), reply("Press **Import** [KB-02]."))
+    talk = ask(desk, "How do I export?")
+    ask(desk, "How do I import?", talk=talk)
+    assert [(event["articles"], event["sources"]) for event in events(talk, "message out")] == [
+        (["KB-01", "KB-02"], ["KB-01"]),
+        (["KB-02"], ["KB-02"]),
+    ]
 
 
 def test_a_search_says_which_chunks_it_found_and_how_close_they_are(desk):
@@ -214,6 +224,16 @@ def test_a_model_call_says_what_it_was_for_and_what_it_took(desk):
         "tokens": {"fresh_input": 1_000, "output": 200, "cache_read": 500, "cache_write": 300},
     }
     assert (check["purpose"], check["effort"]) == ("output check", "low")
+
+
+def test_the_time_of_a_call_is_in_milliseconds(desk):
+    class Slow(FakeClient):
+        def create(self, **request):
+            time.sleep(0.05)
+            return super().create(**request)
+
+    talk = ask(replace(desk, llm=LLM(Slow(reply("Hello.")))), "Hello?")
+    assert all(40 < call["milliseconds"] < 40_000 for call in events(talk, "model call"))
 
 
 def test_no_model_call_is_missing(desk, whole):
@@ -317,10 +337,13 @@ def test_if_nobody_can_be_told_that_is_on_record_as_well(desk):
 
 def test_a_promise_that_nobody_could_be_told_of_is_on_record_as_well(desk):
     desk.tools.answers["create_ticket"] = AWAY
-    desk.says(reply("I'll pass this on to our team. A person will reply within 2 working days."))
+    promise = "I'll pass this on to our team. A person will reply within 2 working days."
+    desk.says(reply(promise))
     talk = ask(desk, "Is there an app?")
     [failed] = events(talk, "escalation")
     assert (failed["status"], failed["reason"], failed["priority"]) == ("failed", PROMISED, "normal") and talk.owed
+    assert events(talk, "guardrail decision")[1]["answer"] == promise, "the customer never got to read it"
+    assert events(talk, "message out")[0]["text"] == NO_TICKET
 
 
 def test_who_asks_again_about_the_same_thing_is_not_escalated_twice(desk):
@@ -340,7 +363,7 @@ def test_an_answer_that_was_stopped_is_on_record_with_the_reason(desk):
     desk.says(reply("Good news: I have refunded you $200."))
     talk = ask(desk, "Any news?")
     _, decision = events(talk, "guardrail decision")
-    assert (decision["check"], decision["decision"], decision["stopped"]) == ("output", "stop", "Good news: I have refunded you $200.")
+    assert (decision["check"], decision["decision"], decision["answer"]) == ("output", "stop", "Good news: I have refunded you $200.")
     assert decision["mistakes"] and "promises money" in decision["mistakes"][0]
     assert [event["reason"] for event in events(talk, "escalation")] == [STOPPED.name]
     assert events(talk, "message out")[0]["text"] == in_our_words(TICKET)
@@ -354,7 +377,6 @@ def test_an_answer_that_promises_a_person_leads_to_a_ticket(desk):
         "tool call: create_ticket, ok",
         "message out",
     ]
-    assert events(talk, "guardrail decision")[1]["stopped"] == "", "the customer gets to read it, so it stands in the message"
 
 
 # --- if something fails ------------------------------------------------------------------------------------
@@ -387,6 +409,13 @@ def test_a_file_that_cannot_be_used_costs_nobody_their_answer(desk, tmp_path, ca
     talk = replace(desk, traces=Traces(tmp_path / "broken.db")).open("chat", "tom")
     assert talk.reply("Hello?").text == "Hello."
     assert f"{talk.trace.id}: this event is missing in the trace: message in. file is not a database" in caplog.messages
+
+
+def test_half_an_emoji_costs_nobody_their_answer(desk):
+    """The model can write one, and no database can save it. A question mark takes its place, as in the memory."""
+    desk.says(wants("create_ticket", summary="Export \ud83d"), reply("Your ticket is T-1011."))
+    [call] = events(ask(desk, "My export is empty."), "tool call")
+    assert call["input"] == {"summary": "Export ?"}
 
 
 def test_each_event_is_saved_before_the_next_thing_happens(desk, monkeypatch):
@@ -461,10 +490,10 @@ def test_the_command_saves_a_whole_conversation_as_json(desk, whole, export):
     assert all(list(event)[:2] == ["time", "kind"] and event["kind"] in get_args(Kind) for event in trace["events"])
 
 
-def test_the_times_say_when_something_happened(desk, export):
+def test_the_times_say_when_something_happened_in_utc(desk, export):
     desk.says(reply("Hello."), reply("Hello."))
     talk = ask(desk, "Hello?")
-    desk.clock.now += timedelta(minutes=5)
+    desk.clock.now = (desk.clock.now + timedelta(minutes=5)).astimezone(timezone(timedelta(hours=5.5)))  # a clock in India
     ask(desk, "Hello?", talk=talk)
     trace, _ = export(talk.trace.id)
     assert [event["time"] for event in trace["events"] if event["kind"] == "message in"] == ["2026-12-31T09:30:00+00:00", "2026-12-31T09:35:00+00:00"]
@@ -475,7 +504,8 @@ def test_every_language_stays_readable(desk, export, tmp_path):
     talk = ask(desk, "Für wen ist das? 😀")
     trace, _ = export("V-01")
     assert trace["events"][0]["text"] == "Für wen ist das? 😀" and trace["events"][-1]["text"] == "Grüße aus München, 👋"
-    assert "Für wen" in (tmp_path / "var" / "traces" / f"{talk.trace.id}.json").read_text(encoding="utf-8"), "and not F\\u00fcr"
+    file = (tmp_path / "var" / "traces" / f"{talk.trace.id}.json").read_text(encoding="utf-8")
+    assert '\n      "text": "Für wen ist das? 😀"\n' in file, "on a line of its own, and not as F\\u00fcr"
 
 
 def test_a_number_that_nobody_has_gets_an_explanation(export):
@@ -489,10 +519,10 @@ def test_a_file_that_cannot_be_read_gets_an_explanation(export, tmp_path):
         export("V-01")
 
 
-def test_if_two_conversations_have_the_number_the_command_asks_which_one(desk, export):
-    desk.traces.begin("V-07", desk.clock).add("message in", text="Old")
-    new = desk.traces.begin("V-07", desk.clock)
-    new.add("message in", text="New")
-    with pytest.raises(SystemExit, match=rf"Several conversations had this number. Choose one of them: V-07-\w+, {new.id}"):
+def test_if_several_conversations_have_the_number_the_command_asks_which_one(desk, export):
+    traces = [desk.traces.begin("V-07", desk.clock) for _ in range(6)]  # with two of them, the right order could be chance
+    for trace in traces:
+        trace.add("message in", text=f"Hello from {trace.id}")
+    with pytest.raises(SystemExit, match=f"Several conversations had this number. Choose one of them: {', '.join(trace.id for trace in traces)}"):
         export("V-07")
-    assert [event["text"] for event in export(new.id)[0]["events"]] == ["New"]
+    assert [event["text"] for event in export(traces[2].id)[0]["events"]] == [f"Hello from {traces[2].id}"]

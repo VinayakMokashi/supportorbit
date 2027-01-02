@@ -9,7 +9,7 @@ When it is finished, the agent will:
 - remember a customer from chat to email, so nobody has to explain a problem twice;
 - hand refunds, billing disputes, legal threats and complaints to a person. It has no way to approve a refund itself.
 
-**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. Our code checks every message before the agent answers it, and every reply before the customer sees it. If a person has to take over, our code opens the ticket by itself. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
+**Where it stands:** the agent works, on a chat page and in the terminal. It answers from the help articles, looks up orders, opens tickets, and remembers a customer from chat to email. Our code checks every message before the agent answers it, and every reply before the customer sees it. If a person has to take over, our code opens the ticket by itself. Everything that happens in a conversation is on record. See [docs/STATUS.md](docs/STATUS.md) for the current step and [docs/PLAN.md](docs/PLAN.md) for the whole plan.
 
 All customers, orders and tickets are invented.
 
@@ -71,6 +71,12 @@ When a person has to take over, you also see a line of our log, such as `V-12, m
 It needs an API key, and an answer costs one or two tenths of a cent. The logins and addresses of all made-up customers are in [customers.json](data/synthetic/customers.json). Tickets are saved in `var/support_system.db` and conversations in `var/memory.db`.
 
 ```
+uv run supportorbit trace V-12
+```
+
+This saves everything that happened in one conversation as a JSON file in `var/traces`: every message, what was searched and found, every call of the model with its cost, every tool with what went in and what came out, what our checks decided, and why a person took over. The number of the conversation stands in our log, as in the line above. This needs no API key. [This is what comes out](docs/evidence/24-tracing/run.md).
+
+```
 uv run python app.py
 ```
 
@@ -92,7 +98,7 @@ Below every answer stand two badges, and how long the answer took:
 
 The time begins when our app gets the message, and it ends when the answer is ready.
 
-The last box below an answer is called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had.
+The last box below an answer is called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had. That is about this one answer. For the whole conversation, use `supportorbit trace`.
 
 ```
 uv run python app.py --share
@@ -162,7 +168,7 @@ Every model call is counted. When the project has spent $9.50 in total, the code
 | `docs/steps/` | A note for each finished step: what was built, why, and what went wrong |
 | `docs/evidence/` | Real output that shows each step works |
 | `docs/demo-goals/` | A short report at each of the four milestones |
-| `var/` | What the programs write while they run: the search index, the search model, the orders and tickets of the made-up company, the agent's memory, the cache and the record of costs. Not in git |
+| `var/` | What the programs write while they run: the search index, the search model, the orders and tickets of the made-up company, the agent's memory, the cache, the traces and the record of costs. Not in git |
 
 ## Branches
 

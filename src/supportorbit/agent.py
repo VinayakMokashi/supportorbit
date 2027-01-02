@@ -502,7 +502,7 @@ class Conversation:
             check="output",
             decision="stop" if verdict.mistakes else "open a ticket" if verdict.needs_ticket else "clear",
             mistakes=verdict.mistakes,
-            stopped=draft if verdict.mistakes else "",  # nobody else gets to read it, and it stands nowhere else
+            answer=draft,  # what the customer gets to read can be something else
         )
         return verdict
 

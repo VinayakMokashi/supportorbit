@@ -15,6 +15,7 @@ from supportorbit.desk import BadAddress, open_desk
 from supportorbit.guardrails.handover import in_our_words
 from supportorbit.llm import LLM
 from supportorbit.memory import Message, Ticket
+from supportorbit.tracing import Traces
 from tests.fakes import START, TICKET, Clock, FakeClient, note, reply, wants
 
 TOM = "C-101"
@@ -612,7 +613,7 @@ def test_the_real_tools_the_real_memory_and_the_made_up_past(fake_model, kb, mon
     """Only the model is fake."""
     monkeypatch.setattr("supportorbit.desk.open_index", kb.in_memory)
     client = FakeClient(wants("lookup_order", order_id="48213"), reply("It is active."), reply("Hello."))
-    with open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db", tmp_path / "cache.db") as desk:
+    with open_desk(LLM(client), tmp_path / "system.db", tmp_path / "memory.db", tmp_path / "app.db") as desk:
         talk = desk.open("email", TOMS_ADDRESS)
         answer = talk.reply("What about order 48213?")
         assert talk.record.id == "V-12", "V-11 is Tom's email in the made-up data"
@@ -621,3 +622,4 @@ def test_the_real_tools_the_real_memory_and_the_made_up_past(fake_model, kb, mon
         later = replace(desk, clock=Clock(datetime.now(UTC) + timedelta(days=30))).open("chat", "tom")
         later.reply("Hello?")
         assert later.briefing.count('(yesterday)" channel=') == 1, "the made-up past has moved along"
+    assert Traces(tmp_path / "app.db").find("V-12") == [talk.trace.id], "the traces are where we wanted them"
