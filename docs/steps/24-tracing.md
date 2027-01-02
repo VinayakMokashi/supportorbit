@@ -4,8 +4,8 @@ Date: 2027-01-02. Spec task 24.
 
 ## What we built
 
-- A **trace** of every conversation: a list of everything that happens in it, from the first message to the agent's note at the end. Each event is saved at once, and all events of a conversation carry the same id, such as `V-19-851d1eb6` ([tracing.py](../../src/supportorbit/tracing.py)).
-- A command that saves one trace as a file: `uv run supportorbit trace V-19`.
+- A **trace** of every conversation: a list of everything that happens in it, from the first message to the agent's note at the end. Each event is saved at once, and all events of a conversation carry the same id, such as `V-20-ebf29e66` ([tracing.py](../../src/supportorbit/tracing.py)).
+- A command that saves one trace as a file: `uv run supportorbit trace V-20`.
 - Eval case E51: a how-to question, an order and a dispute in one chat.
 
 The [evidence](../evidence/24-tracing/run.md) is a real conversation with its trace.
@@ -40,12 +40,12 @@ Each event also says when it was over, in UTC.
 | Passwords, card numbers, security codes | Nobody may keep them (P-29). Our app takes them out before anything else happens to a message |
 | Our own older mails, which an email repeats below the new text | We have them already. The memory leaves them out as well. Our code knows them by our address, so a forged one is missing, too |
 | Our instructions, the text of the articles, and the notes on earlier conversations, which the model reads with each call | They are long, and each call would repeat them. The first two are in git, and the notes are in the memory |
-| What our app tells the model on the way, such as "We have already opened ticket T-1014" | It follows from the events before it |
+| What our app tells the model on the way, such as "We have already opened ticket T-1015" | It follows from the events before it |
 | What the model thinks before it answers | We do not get to read that |
 | How long a search or a tool took | Usually a few hundredths of a second. If something is slow, the times of the events show it |
 | Messages that are empty or too long | Our app turns them away at the door. They are not in the memory either |
 
-**One id.** A conversation has had a number for a long time, such as V-19. I did not take it as the id, because it is not safe. The conversations are in `var/memory.db`, and the traces are in `var/supportorbit.db`. If somebody puts the memory away and begins with an empty one, the next conversation is V-01 again. Then two conversations would share one trace. So the id is the number with eight random signs behind it. The number is still worth something, because it stands in our log and in every ticket. So the command understands both.
+**One id.** A conversation has had a number for a long time, such as V-20. I did not take it as the id, because it is not safe. The conversations are in `var/memory.db`, and the traces are in `var/supportorbit.db`. If somebody puts the memory away and begins with an empty one, the next conversation is V-01 again. Then two conversations would share one trace. So the id is the number with eight random signs behind it. The number is still worth something, because it stands in our log and in every ticket. So the command understands both.
 
 **Who writes the events.** Most of them come from [agent.py](../../src/supportorbit/agent.py), where these things happen. The calls of the model are different. They come from several places, such as the two checks, and all conversations use the same connection. So the connection cannot know for whom it is working. That is why each conversation puts a thin cover around it (`TracedLLM` in [llm.py](../../src/supportorbit/llm.py)). The cover hands each call on, and writes into the trace what came of it. So a new kind of call gets into the trace without any extra work.
 
@@ -60,13 +60,13 @@ Each event also says when it was over, in UTC.
 ## How to run it
 
 ```
-uv run python scripts/talk.py marcus "How do I give a colleague access to our account?" "When does our Team plan renew? It's order #45110."
-uv run supportorbit trace V-20
+uv run python scripts/talk.py hannah "How do I send a reminder for an unpaid invoice?" "When does my Plus plan renew? It's order #46965."
+uv run supportorbit trace V-21
 uv run pytest tests/test_tracing.py
 uv run pytest -m live tests/live/test_tracing_live.py
 ```
 
-The log shows the number of the conversation. Put it in the place of V-20. The first and the last command need an API key and cost less than a cent each.
+The log shows the number of the conversation. Put it in the place of V-21. The first and the last command need an API key and cost less than a cent each.
 
 ## What went wrong
 
