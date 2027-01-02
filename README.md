@@ -13,7 +13,7 @@ When it is finished, the agent will:
 
 All customers, orders and tickets are invented.
 
-![The chat page: a customer asks by email if there is any news. The open trace below the answer shows the notes on two earlier chats that the agent knew about](docs/evidence/16-trace-panel/email-after-chat.png)
+![The chat page: a customer wants a refund, insists, and then asks about an order. Badges below each answer say that a person takes over, that a person has it already, and that the agent has answered alone](docs/evidence/23-ui-badges/escalated.png)
 
 ## Set it up
 
@@ -76,7 +76,23 @@ uv run python app.py
 
 This starts the chat page, with the same agent behind it. After up to half a minute it prints an address, usually http://127.0.0.1:7860. Open that in your browser. Ctrl+C stops the page. The page reads the help articles when it starts, so start it again after every `ingest`.
 
-Choose which customer you want to be, and whether you write in the chat or by email. Below every answer is a box called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had. "New session" and "End conversation" both end the conversation. For a customer that we know, the next one starts with the agent's note on it. The page and `talk.py` share the same tickets and the same memory.
+Choose which customer you want to be, and whether you write in the chat or by email. "New session" and "End conversation" both end the conversation. For a customer that we know, the next one starts with the agent's note on it. The page and `talk.py` share the same tickets and the same memory.
+
+Below every answer stand two badges, and how long the answer took:
+
+| Badge | What it means |
+|---|---|
+| Guardrails: clear | No person takes over. The agent stays in charge, even if it has opened a ticket for our team, about a bug for example |
+| Guardrails: escalated | A person takes over. The badge says why, and under which ticket |
+| Guardrails: already escalated | This needs a person as well, but one has the matter already, or at least this conversation, with the ticket on the badge |
+| Guardrails: could not escalate | A person is needed, but the ticket system does not answer. The customer reads that, too |
+| Cache: miss | A question that is the same for everybody, but our app had no answer to it yet. It keeps the new one |
+| Cache: hit | Somebody has asked the same today, and this is the answer that our app has kept |
+| Cache: not cacheable | The answer is only for this customer, so our app does not keep it |
+
+The time begins when our app gets the message, and it ends when the answer is ready.
+
+The last box below an answer is called "Agent trace". Open it to see which tools the agent used and what they returned, which earlier conversations it knew about, and which help articles it had.
 
 ```
 uv run python app.py --share

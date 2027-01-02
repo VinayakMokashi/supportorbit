@@ -318,10 +318,11 @@ def test_a_promise_that_could_not_be_kept_is_kept_with_the_next_message(desk, su
     assert chat.reply("Thanks.").ticket == "", "once is enough"
 
 
-def test_if_something_worse_cannot_be_passed_on_the_old_ticket_is_no_answer(desk):
+@pytest.mark.parametrize("then", [{}, {"signs": ["refund"], "ticket": "T-1011"}], ids=["says hello", "pushes about the money"])
+def test_if_something_worse_cannot_be_passed_on_the_old_ticket_is_no_answer(desk, then):
     """Otherwise the customer thinks that the team knows about the lawyer."""
     desk.tools.answers["create_ticket"] = HIGH
-    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["legal"], "ticket": "T-1011"}]
+    desk.model.signs = [{"signs": ["refund"]}, {"signs": ["legal"], "ticket": "T-1011"}, then]
     desk.says(reply("Ticket T-1011, within 1 working day."), reply("Ticket T-1012, within 4 working hours, UTC."))
     chat = desk.open("chat", "tom")
     chat.reply("I want my money back.")
@@ -329,7 +330,7 @@ def test_if_something_worse_cannot_be_passed_on_the_old_ticket_is_no_answer(desk
     assert chat.reply("Then you will hear from my lawyer.").text == NO_TICKET
     desk.tools.answers["create_ticket"] = URGENT
     answer = chat.reply("Hello?")
-    assert (answer.handover, answer.ticket) == ("P-13 Legal risk", "T-1012")
+    assert (answer.handover, answer.ticket, answer.already) == ("P-13 Legal risk", "T-1012", "")
 
 
 def test_the_agent_does_not_hand_over_the_same_thing_twice(desk):
@@ -442,6 +443,36 @@ def test_if_a_person_has_the_matter_already_their_ticket_is_enough(desk, answer,
     assert got.ticket == ("" if same_matter else "T-1012") and len(chat.record.tickets) == (1 if same_matter else 2)
     if "passing" not in got.text:
         assert got.text == in_our_words(HIGH if same_matter else TICKET | {"ticket_id": "T-1012"})
+    assert got.already == ("T-1011" if same_matter and "passing" not in got.text else ""), "the agent had an answer to that one"
+
+
+def test_a_reply_says_which_ticket_is_enough_only_if_somebody_is_needed_and_nobody_else_is_called(desk):
+    """Otherwise a question about an order looks as if a person had to answer it, only because the same customer also wants a refund."""
+    desk.tools.answers["create_ticket"] = HIGH
+    pushes, asks = {"signs": ["refund"], "ticket": "T-1011"}, {"signs": ["news"], "ticket": "T-1011"}
+    desk.model.signs = [{"signs": ["refund"]}, pushes, asks, pushes, pushes]
+    desk.says(*[reply("Ticket T-1011, within 1 working day.")] * 3, wants("create_ticket"), reply("I have told them: T-1012, within 1 working day."))
+    chat = desk.open("chat", "tom")
+    got = [chat.reply(text) for text in ("I want my money back.", "Oh, come on.", "Any news?")]
+    assert [(answer.ticket, answer.already) for answer in got] == [("T-1011", ""), ("", "T-1011"), ("", "")]
+    desk.tools.answers["create_ticket"] = HIGH | {"ticket_id": "T-1012"}
+    got = chat.reply("It was $24.")
+    assert (got.handover, got.ticket, got.already) == (NOTICED, "T-1012", ""), "the agent has told somebody by itself"
+    desk.tools.answers["create_ticket"] = {"error": "unavailable"}
+    desk.model.mistakes = SOMEBODY_ELSE
+    desk.says(reply("They know. And somebody will look at your logo."))
+    got = chat.reply("I want it today. And my logo is upside down.")
+    assert (got.text, got.already) == (NO_TICKET, ""), "nobody has heard of the logo"
+
+
+def test_who_has_the_payment_does_not_have_the_logo(desk):
+    """With the real model, a badge said that somebody had it. And the answer above it offered to pass it on."""
+    desk.tools.answers["create_ticket"] = HIGH
+    desk.model.signs = [{"signs": ["payment", "dislikes"]}, {}, {"signs": ["still_broken"]}]
+    desk.says(*[reply(text) for text in ("Ticket T-1011, within 1 working day.", "Open Settings.", "If it stays away, tell me, and I'll pass it on.")])
+    chat = desk.open("chat", "tom")
+    got = [chat.reply(text) for text in ("I was charged twice. This is a joke.", "How do I add my logo?", "I did that. It is still not there.")]
+    assert [(answer.ticket, answer.already) for answer in got] == [("T-1011", ""), ("", ""), ("", "")]
 
 
 def test_the_second_answer_that_did_not_help_brings_in_a_person(desk):

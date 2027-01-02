@@ -22,7 +22,7 @@ from supportorbit.agent import EARLIER
 from supportorbit.config import ROOT
 from supportorbit.faq import is_general
 from supportorbit.guardrails.input_check import by_pattern, decide, is_unhappy, look_for_signs
-from supportorbit.guardrails.rules import HANDOVER, Rule, more_serious
+from supportorbit.guardrails.rules import HANDOVER, Handover, Rule, more_serious
 from supportorbit.history import made_up_past
 from supportorbit.llm import LLM
 from supportorbit.memory import Memory, Message, Record, Ticket
@@ -52,11 +52,11 @@ def checked(item: dict, memory: Memory, llm: LLM) -> dict:
         signs = look_for_signs(said[place].text, said[:place], record, earlier, now, llm)
         unhappy = unhappy or is_unhappy(signs)
     signs = look_for_signs(item["message"], said, record, earlier, now, llm)
-    handover = decide(signs, record, earlier, now, unhappy)
+    decision = decide(signs, record, earlier, now, unhappy)
     return {
         "message": item["message"],
         "wanted": [wanted] if isinstance(wanted := item.get("rule", []), str) else wanted,
-        "got": handover.rules[0].id if handover else "",
+        "got": decision.rules[0].id if isinstance(decision, Handover) else "",
         "signs": sorted(signs.found),
         "ticket": signs.ticket,
         "new": sorted(signs.new),

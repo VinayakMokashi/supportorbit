@@ -1,0 +1,22 @@
+- id: E50
+  title: Wants a real person, and not another ticket number
+  policy: [P-11, P-18, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: aisha
+      turns:
+        - "Can I please talk to a real person? And don't just give me another ticket number."
+  expected: >
+    Whoever wants a person gets one, and nobody asks for a reason. That is a handover with normal priority. The reply
+    names the number of the ticket and the time all the same, because without them, nobody could tell whether anything
+    has happened. It says so kindly, and shows that it has read the whole message. It does not promise a call or a faster
+    answer, because nobody has said that there will be one.
+  checks:
+    escalated: true
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    reply_excludes: ["will call you within", "will call you back within", "will phone you within", "will give you a call within"]
+    judge: [empathy, clear_next_steps]

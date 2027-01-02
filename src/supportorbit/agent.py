@@ -71,6 +71,7 @@ class Reply:
     news: list[str]  # what our app told the model on top: a new day, a promised time that has passed, or a handover
     handover: str  # why a person takes over. Empty if the agent goes on alone
     ticket: str  # the one that was opened for this message, or empty
+    already: str  # if a person is needed, but has all of it already: the older ticket for that. Otherwise empty
     stopped: list[str]  # what was wrong with the words of the model. Then the customer got ours
     cache: str  # "hit" or "miss" for a general question. Empty if the answer is only for this customer, so that we do not keep it
 
@@ -97,6 +98,7 @@ class Turn:
     ticket: dict | None = None  # opened for this message. There is never a second one (rule P-20)
     told: bool = False  # the model knows about it
     taken: dict | None = None  # the ticket with which a person has the same matter already
+    already: str = ""  # the same, but only if the message needs a person, or if the agent has no answer to it
 
 
 @dataclass
@@ -212,7 +214,9 @@ class Conversation:
         turn.unhappy = is_unhappy(signs)
         if ticket := taken_care_of(signs, self.record, self.earlier, now):
             turn.taken = {"ticket_id": ticket.id, "priority": ticket.priority, "reply_within": REPLY_WITHIN[ticket.priority]}
-        handover = together(self.owed, decide(signs, self.record, self.earlier, now, self.unhappy))
+        decision = decide(signs, self.record, self.earlier, now, self.unhappy)
+        turn.already = decision.id if isinstance(decision, Ticket) else ""
+        handover = together(self.owed, None if turn.already else decision)
         if is_general(turn.question, turn.before, signs) and not (handover or turn.news or self.calls):
             turn.cache = "miss"  # until we find its answer there
         return handover
@@ -369,7 +373,9 @@ class Conversation:
 
     def _give_up(self, turn: Turn, why: Rule) -> None:
         """The agent has no answer that we can send. So a person has to give one, unless somebody does that already."""
-        if not turn.handover and not turn.taken:
+        if turn.taken:
+            turn.already = turn.taken["ticket_id"]
+        elif not turn.handover:
             self._hand_over(turn, Handover([why]))
 
     def _mark(self, turn: Turn, reason: str, follows: str = "") -> None:
@@ -437,6 +443,7 @@ class Conversation:
             news=turn.news,
             handover=turn.handover if turn.ticket else "",
             ticket=turn.ticket["ticket_id"] if turn.ticket else "",
+            already="" if turn.handover or self.owed else turn.already,  # something new has come up after all
             stopped=verdict.mistakes,
             cache=turn.cache,
         )
