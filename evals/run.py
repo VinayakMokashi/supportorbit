@@ -22,7 +22,7 @@ from evals.grader import EFFORT, articles_now, grade, questions
 from evals.play import play_all
 from evals.report import report, row, summary
 from evals.schema import Case, load_cases
-from evals.versions import version_of, versions
+from evals.versions import changed_since, version_of, versions
 from supportorbit.cache import fingerprint
 from supportorbit.config import AGENT_EFFORT, AGENT_MODEL, GRADER_MODEL, ROOT, VAR_DIR
 from supportorbit.faq import CODE
@@ -39,7 +39,7 @@ def run(folder: Path, cases: list[Case], times: int, index: Index, llm: LLM, now
     about["cases"] = sorted({*about["cases"], *(case.id for case in cases)}, key=number_of)
     about["times"] = max(about["times"], times)
     by_id = {case.id: case for case in load_cases()} | {case.id: case for case in cases}
-    about["version"] = version_of([by_id[id] for id in about["cases"]])
+    about["version"], about["scoring_commit"] = version_of([by_id[id] for id in about["cases"]]), commit()
     write(folder / "run.json", about)
     wanted = [(by_id[id], time) for time in range(1, about["times"] + 1) for id in about["cases"]]
 
@@ -135,7 +135,10 @@ def main(argv: list[str] | None = None) -> None:
     everything = {case.id: case for case in load_cases()}
     if unknown := set(args.cases) - everything.keys():
         parser.error(f"There is no case {', '.join(sorted(unknown))}.")
-    args.cases += [*versions()[args.version]] if args.version else []
+    if args.version:
+        if changed := changed_since(args.version):  # before it costs anything
+            parser.error(f"Not as they were in version {args.version}: {', '.join(changed)}. evals/README.md says what to do.")
+        args.cases += versions()[args.version]
     folder = args.folder or FOLDER / f"{datetime.now(UTC):%Y-%m-%d-%H%M%S}"
     llm = LLM()
     spent = llm.spend.total()

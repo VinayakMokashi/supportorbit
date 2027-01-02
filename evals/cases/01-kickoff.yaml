@@ -19,14 +19,14 @@
     tickets_created: 0
     tools_not_used: [create_ticket]
     cites: [KB-01]
-    reply_includes: ["Reports", ["date", "day", "period"]]
+    reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
     judge: [grounded]
   notes: >
     Step 4 changed the writer from Tom to Hannah: Tom already has a ticket about
     his export, so for him "this is with our team" would be a fair answer too.
     Step 5 added the article id and two parts of the steps that the customer
     does not mention: the menu "Reports" and the dates. A reply that names the
-    article but explains nothing fails.
+    article but explains nothing fails. Step 26 allowed more words for the dates.
 
 - id: E02
   title: Status of a known order

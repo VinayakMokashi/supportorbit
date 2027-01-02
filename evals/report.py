@@ -94,10 +94,11 @@ def at_the_top(run: dict, rows: list[dict]) -> list[str]:
         f"**{numbers['passed']} of {numbers['scored']} plays passed: {numbers['score']:.1%}.**{rounds}"
         + (f" **Plays without a result: {missing}.** So this is not the result of the whole run." if missing else ""),
         f"{numbers['cases_always_passed']} of {numbers['cases']} cases passed every time. "
-        + (f"{errors} the model, the tools or the grader did not answer. They count neither as passed nor as failed." if errors else "There was no outage."),
+        + (f"{errors} the model, the tools or the grader did not answer. They count neither as passed nor as failed." if errors else "There are no errors."),
         f"Half of the {numbers['replies']} replies took {numbers['median_seconds']:.1f} seconds or less, and the slowest {numbers['longest_seconds']:.1f}. "
         + (f"{stopped} our own check stopped an answer, and the customer got our words instead." if stopped else "Our own check stopped none of them."),
         f"The agent: {run['agent']}. The grader: {run['grader']}. The code: commit {run['commit']}."
+        + (f" The scoring: commit {run['scoring_commit']}." if run.get("scoring_commit", run["commit"]) != run["commit"] else "")
         + (f" The cases: version {run['version']} of the eval set." if run.get("version") else ""),
     ]
 

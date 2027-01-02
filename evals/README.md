@@ -86,17 +86,24 @@ Such a play only knows what happened before that conversation. Otherwise, a firs
 
 ## Frozen versions
 
-To see whether a change has helped, we play the same cases before and after it. So the cases are frozen first. [versions.yaml](versions.yaml) lists the cases of each version, with a mark for each one. The mark changes with the words of the customer and with the checks, and then a test fails. New cases can come at any time, but they do not belong to that version.
+To see whether a change has helped, we play the same cases before and after it. So the cases are frozen first. [versions.yaml](versions.yaml) lists the cases of each version, with a mark for each one. The mark changes with the words of the customer and with the checks. Then a test fails, and `--version` refuses to play, before it costs anything. New cases can come at any time, but they do not belong to that version.
 
 | Version | Frozen on | Cases | What for |
 |---|---|---|---|
 | 1 | 2027-01-02 | E01 to E62 | The baseline in Step 26, and the same again after the repairs in Step 28 |
 
-If a frozen case has a mistake:
+The same cases are not enough to compare two runs. Look at two more things:
 
-1. Correct it, and write into its `notes` what was wrong.
+- **Were both scored in the same way?** Each report names the commit of the code. If another commit did the scoring, it names that one as well. Start both runs once more, each with its `--folder`. Then the newest code scores both. That only costs something if there are new questions for the grader.
+- **Were both played in the same way, with the same past?** For the commits of the two runs, `git diff FIRST SECOND -- data/synthetic evals/play.py evals/server_days_ago.py` has to show nothing.
+
+If a check of a frozen case has a mistake:
+
+1. Correct it, and write into the `notes` of the case what was wrong.
 2. `uv run python -m evals.versions` shows the marks as they are now. Copy the new one into `versions.yaml`.
-3. Start the runs that you want to compare once more, each with its `--folder`. Then the plays that we have are scored with the corrected check. A case has to be played again only if the customer's words have changed.
+3. Start the runs that you want to compare once more, each with its `--folder`. The plays that we have are scored with the corrected check.
+
+If the words of a customer have to change, the old plays of that case do not count any more. And a run only gets new ones as long as the agent is the same. For a replay, that is never so, because its words also stand in the made-up data, and that is a part of what the agent knows. So leave such a case out of the comparison. The report says how many plays are missing.
 
 ## What each check looks at
 

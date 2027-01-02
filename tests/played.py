@@ -1,6 +1,6 @@
 """Small eval cases, and records of how they went, for the tests of the evals."""
 
-from evals.schema import Case
+from evals.schema import Case, Checks
 from tests.fakes import ORDER, TICKET
 
 ARTICLES = {"KB-01": "Export your data to CSV\nOpen Reports.", "KB-18": "Connect your bank\nOpen Settings."}
@@ -15,6 +15,12 @@ def case(*sessions: dict, id: str = "E01", replays: str = "", **checks) -> Case:
     """One message by Tom in the chat, unless there are other visits. The checks are for the whole case."""
     fields = {"id": id, "title": "A case", "policy": ["P-01"], "expected": "A good answer.", "checks": checks or {"escalated": False}}
     return Case.model_validate(fields | ({"replays": replays} if replays else {}) | {"sessions": [*sessions] or [session("Hello")]})
+
+
+def all_checks(case: Case) -> list[Checks]:
+    """Those of the whole case, of each visit and of each message."""
+    turns = [turn for session in case.sessions for turn in session.turns]
+    return [part.checks for part in (case, *case.sessions, *turns) if part.checks]
 
 
 def session(*messages: str | dict, **more) -> dict:

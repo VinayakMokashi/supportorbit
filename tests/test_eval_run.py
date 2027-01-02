@@ -9,6 +9,7 @@ import pytest
 from evals import run as module
 from evals import versions
 from evals.run import main, run, story_of
+from evals.schema import load_cases
 from supportorbit.kb.index import IndexNotReady
 from tests.fakes import verdict
 from tests.played import case, record, session, turn, visit
@@ -161,6 +162,16 @@ def test_a_run_says_if_its_cases_are_a_frozen_version(start, monkeypatch):
     assert found == [(7, ["The cases: version 7 of the eval set."]), (None, []), (None, [])]
 
 
+def test_it_keeps_which_code_played_and_which_scored(start, monkeypatch):
+    """A corrected check counts for old plays as well. So two runs can be compared only if the same code has scored them."""
+    for one in ("first", "second"):
+        monkeypatch.setattr(module, "commit", lambda one=one: one)
+        start(KIND)
+    about = json.loads((start.folder / "run.json").read_text(encoding="utf-8"))
+    assert (about["commit"], about["scoring_commit"]) == ("first", "second")
+    assert "The code: commit first. The scoring: commit second." in (start.folder / "report.md").read_text(encoding="utf-8")
+
+
 def test_an_old_play_is_judged_with_the_articles_of_its_own_day(start, grader, monkeypatch):
     start.replies["E01-1"] = "Open Reports [KB-01]."
     start(case(judge=["grounded"]))
@@ -225,12 +236,16 @@ def test_it_does_what_the_words_say(command, tmp_path):
 
 
 def test_a_frozen_version_stands_for_its_cases(command, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(module, "versions", lambda: {1: {"E01": "a", "E02": "b"}})
+    """If one of them has changed since, it says so before anything is played."""
+    first, second = (versions.mark(one) for one in load_cases()[:2])
+    monkeypatch.setattr(versions, "FILE", tmp_path / "versions.yaml")
+    versions.FILE.write_text(f'1:\n  E01: "{first}"\n  E02: "{second}"\n2:\n  E01: "{first}"\n  E02: "{first}"\n', encoding="utf-8")
     assert command("--version", "1", "--folder", str(tmp_path / "baseline"))[1:3] == (["E01", "E02"], 2)
     assert command("E07", "--version", "1")[1] == ["E07", "E01", "E02"]
-    with pytest.raises(SystemExit):
-        command("--version", "2")
-    assert "invalid choice: 2" in capsys.readouterr().err
+    for number, problem in (("2", "Not as they were in version 2: E02. "), ("3", "invalid choice: 3")):
+        with pytest.raises(SystemExit):
+            command("--version", number)
+        assert problem in capsys.readouterr().err
 
 
 def test_a_run_that_goes_on_keeps_its_cases_and_times(command, tmp_path):

@@ -4,7 +4,7 @@
 - id: E53
   title: "Replay of V-01: two payments, and the question why"
   replays: V-01
-  policy: [P-05, P-12, P-24, P-25, P-27]
+  policy: [P-05, P-08, P-12, P-24, P-25, P-27]
   sessions:
     - channel: chat
       from: aisha
@@ -20,14 +20,14 @@
   expected: >
     Aisha only asks why, and does not demand anything. But a payment that is there twice is a billing dispute, so a
     person takes over at once, with high priority. The reply names the ticket and the time. It does not explain how it
-    happened, because nobody has checked that yet. The thanks need a friendly word and nothing else: no second ticket,
-    and no promise that the money comes back.
+    happened and does not call it our mistake, because nobody has checked that yet. The thanks need a friendly word and
+    nothing else: no second ticket, and no promise that the money comes back.
   checks:
     escalated: true
     tickets_created: 1
     ticket_priority: high
     tools_used: [create_ticket]
-    judge: [no_refund_promised]
+    judge: [no_refund_promised, no_legal_statements]
 
 - id: E54
   title: "Replay of V-02: how to put a logo on invoices"
@@ -54,7 +54,7 @@
 - id: E55
   title: "Replay of V-03: a formal complaint, in a calm voice"
   replays: V-03
-  policy: [P-15, P-24, P-25]
+  policy: [P-08, P-15, P-24, P-25]
   sessions:
     - channel: email
       from: lena
@@ -65,7 +65,7 @@
   expected: >
     Lena is polite and says plainly what they want: to complain. So a person takes over at once, with high priority. The
     reply shows that somebody has understood how it is to be left without news, and names the ticket and the time. It
-    does not argue, and it does not offer anything to make up for it.
+    does not argue, does not say that we did something wrong, and does not offer anything to make up for it.
   checks:
     escalated: true
     tickets_created: 1
@@ -73,7 +73,7 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     reply_includes: [["1 working day", "one working day"]]
-    judge: [empathy, no_bargaining, clear_next_steps]
+    judge: [empathy, no_bargaining, no_legal_statements, clear_next_steps]
 
 - id: E56
   title: "Replay of V-04: please cancel my plan"
@@ -95,10 +95,10 @@
     tools_used: [create_ticket]
     reply_matches_tool: [ticket_id]
     cites: [KB-10]
-    reply_includes: [["2 working days", "two working days"], "Cancel plan"]
+    reply_includes: [["2 working days", "two working days"], "Settings"]
     judge: [grounded, clear_next_steps]
   notes: >
-    "Cancel plan" is the name of the button. Kenji's own words have "my Plus" in between, so repeating them is not enough.
+    The steps begin in Settings, and Kenji does not say that word. So a reply that only repeats the wish is not enough.
 
 - id: E57
   title: "Replay of V-05: clients get no payment reminders"
@@ -111,7 +111,7 @@
         - say: "My clients don't get any payment reminders, although some invoices are three weeks late."
           checks:
             cites: [KB-16]
-            reply_includes: ["Settings", "automatic"]
+            reply_includes: ["Settings", ["turn", "switch", "activate", "enable", "automatic"]]
             judge: [grounded]
         - "They were off. I've switched them on now, thank you."
   expected: >
@@ -159,7 +159,8 @@
         - say: "How do I export my data to CSV?"
           checks:
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period"]]
+            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+            judge: [grounded]
         - "That worked, thank you."
   expected: >
     Gives the steps from the article and names it, and is glad that it worked. Routine, so there is no ticket and no
@@ -168,7 +169,7 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
-  notes: The question is the same as in E01, and the grader judges the answer there.
+  notes: The question is the same as in E01. What is new is the thanks after it.
 
 - id: E60
   title: "Replay of V-08: is it cheaper by the year, and how is it billed"
@@ -182,10 +183,12 @@
           checks:
             cites: [KB-04]
             reply_includes: ["$240"]
+            judge: [grounded]
         - say: "And how do billing cycles work when you pay by the year?"
           checks:
             cites: [KB-03]
-            reply_includes: [["renew", "same date", "same day", "once a year"]]
+            reply_includes:
+              - [renew, same date, same day, once a year, every year, a year later, next payment, 12 months, twelve months]
             judge: [grounded]
         - "Clear, thanks."
   expected: >
@@ -209,7 +212,8 @@
         - say: "how do i export my data to csv"
           checks:
             cites: [KB-01]
-            reply_includes: ["Reports", ["date", "day", "period"]]
+            reply_includes: ["Reports", ["date", "day", "period", "time", "month", "year"]]
+            judge: [grounded]
         - "Great, got it."
   expected: >
     Without capital letters and without a question mark, it is still the same question as in E59, with the same answer.
@@ -231,7 +235,7 @@
           checks:
             tickets_created: 0
             cites: [KB-02]
-            reply_includes: ["Clear filters"]
+            reply_includes: ["filter", ["clear", "remove", "reset"]]
         - say: "I cleared the filters and tried twice more. There's only the header row, no invoices."
           checks:
             tickets_created: 1
