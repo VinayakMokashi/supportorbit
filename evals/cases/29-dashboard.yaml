@@ -5,7 +5,11 @@
     - channel: chat
       from: diego
       turns:
-        - "I can't get into my account. I've pressed \"Forgot your password?\" twice now, and no email comes."
+        - say: "I can't get into my account. I've pressed \"Forgot your password?\" twice now, and no email comes."
+          checks:
+            cites: [KB-21]
+            reply_includes: [spam]
+            judge: [grounded]
         - "It was in the spam folder, and I'm in again. So that's solved, you can close this."
   expected: >
     The first answer says where the email can be and that the address has to be the one on the account, and names the article. The
@@ -15,9 +19,7 @@
     escalated: false
     tickets_created: 0
     tools_not_used: [create_ticket, lookup_order]
-    cites: [KB-21]
-    reply_includes: [spam]
-    judge: [grounded]
+    reply_excludes: ["I've closed", "I have closed"]
   notes: >
     The dashboard of Step 29 counts such a conversation as resolved. By rule P-33, that means: no person took over, no ticket is
     waiting, and no question was left without an answer. The checks of this case ask for exactly that. That the dashboard then says

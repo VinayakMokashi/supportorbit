@@ -1,6 +1,6 @@
 """What the support lead sees: the numbers from metrics.py, and next to each one what it means.
 
-This is HTML, and nothing makes it harmless later on. So every word goes through `escape`, also our own.
+This is HTML, and nothing makes it harmless later on. So whatever comes out of a database goes through `escape`.
 """
 
 from collections.abc import Iterator
@@ -37,8 +37,10 @@ STYLE = """
 #numbers section { padding: 14px 16px; border: 1px solid var(--border-color-primary); border-radius: 8px; }
 #numbers .value { font-size: 34px; font-weight: 600; line-height: 1.4; }
 #numbers .meaning { margin-top: 8px; font-size: 13px; }
+#numbers .list { margin-top: 24px; }
 #numbers .table { overflow-x: auto; }
-#numbers table { width: 100%; margin-top: 8px; border: 0; border-collapse: collapse; }
+#numbers table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+#numbers table, #numbers tr { border: 0; }
 #numbers th, #numbers td { padding: 6px 16px 6px 0; border: 0; border-bottom: 1px solid var(--border-color-primary); text-align: left; vertical-align: top; }
 #numbers td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 1000px) { #numbers .tiles { grid-template-columns: repeat(2, 1fr); } }
@@ -49,11 +51,11 @@ STYLE = """
 def as_html(numbers: Numbers, source: Source, now: datetime) -> str:
     _, meaning = SOURCES[source]
     intro = f"{meaning} {ENDED} Counted on {now.day} {now:%B %Y at %H:%M} UTC."
-    return f'<p>{escape(intro)}</p><div class="tiles">{"".join(tiles(numbers))}</div>{without_a_trace(numbers)}{recent(numbers.escalations)}'
+    return f'<p>{escape(intro)}</p><div class="tiles">{"".join(tiles(numbers))}</div>{"".join(remarks(numbers))}{recent(numbers.escalations)}'
 
 
 def tiles(numbers: Numbers) -> Iterator[str]:
-    ended, left = numbers.resolved.whole, numbers.open.part
+    ended = numbers.resolved.whole
     yield tile(
         "Conversations",
         str(ended),
@@ -64,14 +66,13 @@ def tiles(numbers: Numbers) -> Iterator[str]:
         "Resolution rate",
         percent(numbers.resolved),
         f"{numbers.resolved.part} of {many(ended, 'conversation')}",
-        "Those that the assistant finished alone."
-        + f" {left} more ended open: no person took over, but a ticket is waiting, or a question was left without an answer." * bool(left),
+        "The assistant finished these alone, without a ticket. Somebody who only asks for news about an older ticket counts, too.",
     )
     yield tile(
         "Escalation rate",
         percent(numbers.escalated),
         f"{numbers.escalated.part} of {many(ended, 'conversation')}",
-        "Those in which a person took over at some point.",
+        "In these, a person took over at some point.",
     )
     yield tile(
         "Tool-call success rate",
@@ -109,21 +110,25 @@ def tile(name: str, value: str, of: str, meaning: str) -> str:
     return f'<section><h2>{escape(name)}</h2><p class="value">{escape(value)}</p><p>{escape(of)}</p><p class="meaning">{escape(meaning)}</p></section>'
 
 
-def without_a_trace(numbers: Numbers) -> str:
-    """Those from before Step 24, and those whose trace could not be saved."""
-    ended = numbers.resolved.whole
-    text = f"{ended - numbers.traced} of these {ended} conversations left no trace, and only the traces know about the tool calls, the cache and the costs."
-    return f"<p>{escape(text)}</p>" * (ended > numbers.traced)
+def remarks(numbers: Numbers) -> Iterator[str]:
+    """Why the two rates do not make 100% together, and what some of the numbers leave out."""
+    left, missing = numbers.open.part, numbers.resolved.whole - numbers.traced
+    if left:
+        text = f"{many(left, 'conversation')} ended open: no person took over, but the assistant opened a ticket, or a question was left without an answer."
+        yield f"<p>{escape(text)}</p>"
+    if missing:  # from before Step 24, or nobody could save it
+        text = f"{many(missing, 'conversation')} left no trace, and only the traces know about the tool calls, the cache and the costs."
+        yield f"<p>{escape(text)}</p>"
 
 
 def recent(escalations: list[Escalation]) -> str:
     shown = [line(one) for one in escalations[:NEWEST]]
     if not shown:
-        return "<h2>Recent escalations</h2><p>No person has had to take over yet.</p>"
+        return '<h2 class="list">Recent escalations</h2><p>No person has had to take over yet.</p>'
     order = f"The newest {NEWEST} of {len(escalations)}." if len(escalations) > NEWEST else "The newest first."
     names = "".join(f'<th scope="col">{name}</th>' for name in ("Time (UTC)", "Customer", "Why a person took over", "Priority", "Ticket", "Conversation"))
     return (
-        f"<h2>Recent escalations</h2><p>{order} Conversations that are still going on are in this list, too.</p>"
+        f'<h2 class="list">Recent escalations</h2><p>{order} Conversations that are still going on are in this list, too.</p>'
         f'<div class="table"><table><thead><tr>{names}</tr></thead><tbody>{"".join(shown)}</tbody></table></div>'
     )
 

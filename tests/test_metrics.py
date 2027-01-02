@@ -58,9 +58,12 @@ def talk(memory, customer, *steps, channel="chat", source="live", ends=True) -> 
 
 
 def leave_a_trace(traces, conversation: str, *events, begins=NOW) -> None:
-    trace = traces.begin(conversation, Clock(begins))
+    """Between two events, two minutes go by."""
+    clock = Clock(begins)
+    trace = traces.begin(conversation, clock)
     trace.add("message in")
     for kind, data in events:
+        clock.now += timedelta(minutes=2)
         trace.add(kind, **data)
 
 

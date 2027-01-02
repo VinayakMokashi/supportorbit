@@ -77,16 +77,17 @@ def test_each_number_stands_next_to_how_many_it_was_counted_from():
 def test_each_number_says_what_it_means():
     meanings = {name: meaning for name, (_, _, meaning) in tiles(ELEVEN).items()}
     assert meanings["Conversations"] == "1 more is still going on."
-    assert meanings["Resolution rate"].startswith("Those that the assistant finished alone. 2 more ended open: no person took over, but a ticket is waiting")
+    assert "finished these alone, without a ticket" in meanings["Resolution rate"] and "news about an older ticket counts, too" in meanings["Resolution rate"]
     assert "a person took over" in meanings["Escalation rate"] and "“There is no such order” is an answer as well" in meanings["Tool-call success rate"]
     assert "first message to the assistant's last answer" in meanings["Time to resolution"]
     assert "first message to the ticket for the person" in meanings["Time to handoff"]
     assert all(len(meaning) > 20 for meaning in meanings.values())
 
 
-def test_if_nothing_ended_open_there_is_no_word_about_it():
-    _, _, meaning = tiles(replace(ELEVEN, open=Share(0, 11)))["Resolution rate"]
-    assert meaning == "Those that the assistant finished alone."
+def test_why_the_two_rates_do_not_make_100_percent_together():
+    why = "2 conversations ended open: no person took over, but the assistant opened a ticket, or a question was left without an answer."
+    assert why in as_html(ELEVEN, "live", NOW)
+    assert "ended open" not in as_html(replace(ELEVEN, open=Share(0, 11)), "live", NOW)
 
 
 def test_as_long_as_there_is_nothing_to_count_no_number_is_made_up():
@@ -109,7 +110,7 @@ def test_the_typical_time_is_the_one_in_the_middle(seconds, shown):
 
 
 def test_conversations_without_a_trace_are_named():
-    left_out = "4 of these 11 conversations left no trace, and only the traces know about the tool calls, the cache and the costs."
+    left_out = "4 conversations left no trace, and only the traces know about the tool calls, the cache and the costs."
     assert left_out in as_html(replace(ELEVEN, traced=7), "live", NOW)
     assert "no trace" not in as_html(ELEVEN, "live", NOW)
 
