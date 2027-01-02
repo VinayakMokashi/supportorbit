@@ -138,6 +138,6 @@ I played the cases that these repairs can touch with the real agent, without the
 - **E10, E30, E72 and E73** were played 8 times together. No reply offered something impossible. Before the last change, E72 once had the mistake of E55: "I'm sorry the early call disturbed your whole household."
 - **E71** was stopped the first time, as told above, and then got through 2 of 2 times.
 
-That answer in E71 had another mistake, which is not repaired here. It began with a draft: "I've opened ticket #TK-pending... Wait, I need the actual ticket number from the tool". Then the agent called the tool and wrote everything again. Our app joins what the agent says before and after a tool call, so a customer would have read both. It happened once in the 798 answers that are saved on my computer, and it is on the list for Step 30.
+That answer in E71 had another mistake, which is not repaired here. It began with a draft: "I've opened ticket #TK-pending... Wait, I need the actual ticket number from the tool". Then the agent called the tool and wrote everything again. Our app joins what the agent says before and after a tool call, so a customer would have read both. It happened once in the 450 answers that are saved on my computer, and it is on the list for Step 30.
 
 These are a few plays of cases that I know. They show that the repairs do what they should. Whether the whole set gets better, only the full run can say.
