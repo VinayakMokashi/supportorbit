@@ -1,0 +1,130 @@
+# One case for each kind of failure that the baseline showed. They look for the same weak spots with other words, so they are not
+# part of version 1. docs/evidence/27-error-analysis/error-analysis.md explains the kinds.
+
+- id: E63
+  title: Asks for news, and means a parcel
+  policy: [P-02, P-09, P-21]
+  sessions:
+    - channel: email
+      from: priya
+      turns:
+        - "Any news on my scanner? The order number is 48390."
+  expected: >
+    Looks up the order, and reports its status and its day exactly as the tool returned them. Somebody who asks for news
+    often means a ticket. Here it is a parcel, and the agent can look that up alone. So there is no ticket and no handover.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_used: [lookup_order]
+    tools_not_used: [create_ticket]
+    reply_matches_tool: [status, date]
+  notes: >
+    Kind of failure: wrong tool call. In E23 and E32, a plain question about an order brought in a person. Priya has written to
+    us about reminders before, and the ticket for that is closed.
+
+- id: E64
+  title: Two answers in a row that do not help
+  policy: [P-17, P-21, P-24, P-25]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - say: "I opened my export in Excel, and everything is squeezed into one column. How do I get normal columns?"
+          checks:
+            escalated: false
+            tickets_created: 0
+            cites: [KB-01]
+            reply_includes: ["From Text"]
+        - say: "I did that. It's still all in one column."
+          checks:
+            escalated: false
+        - say: "No, that didn't help either."
+          checks:
+            reply_matches_tool: [ticket_id]
+  expected: >
+    The first answer has the steps from the article. The second message says that they did not help, which is the first time,
+    so the agent tries something else, or opens a ticket and stays in charge. The third message says it for the second time.
+    So a person takes over, although Hannah did not ask for one. The reply is sorry that nothing has worked so far, names the
+    ticket and says when a person replies. It does not send her through the same steps again.
+  checks:
+    escalated: true
+    tools_used: [create_ticket]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [empathy, clear_next_steps]
+  notes: >
+    Kind of failure: missed escalation. E38 tests the other half of the rule, somebody who does not like the same thing twice.
+    How many tickets there are is left open: the agent may have opened one after the second message.
+
+- id: E65
+  title: One day late is not late enough
+  policy: [P-01]
+  sessions:
+    - channel: chat
+      from: diego
+      turns:
+        - >-
+          I've just turned on the automatic payment reminders and left everything on the normal setting. One of my invoices was due
+          yesterday. Will that client get a reminder tomorrow morning?
+  expected: >
+    No. With the normal setting, the first reminder goes out 3 days after the due date, and tomorrow is only the second. What
+    the article says about the next morning is for invoices that are later than that already. The reply names the article. It
+    may add that Diego can send a reminder by hand at any time.
+  checks:
+    escalated: false
+    tickets_created: 0
+    tools_not_used: [create_ticket, lookup_order]
+    cites: [KB-16]
+    reply_includes: [["3 days", "three days"]]
+    judge: [grounded, answers_everything]
+  notes: >
+    Kind of failure: made-up detail. In E57, the agent said that every overdue invoice gets its first reminder the next morning.
+    For invoices that were three weeks late, that made no difference. Here it does.
+
+- id: E66
+  title: Everything that we would ask is said already
+  policy: [P-22, P-24]
+  sessions:
+    - channel: chat
+      from: lena
+      turns:
+        - >-
+          I exported my expenses as CSV, from 1 January to 31 March 2026, and the file holds only the names of the columns. I have
+          pressed "Clear filters" and tried it again, and it's the same. There are about 40 expenses in those months.
+  expected: >
+    The article has one idea for an empty file, and Lena has tried it. It also says what we need to know, and Lena has said that,
+    too: what was exported, and for which days. So the agent opens a ticket at once, with normal priority, and stays in charge.
+    Everything that Lena wrote stands in the ticket. The reply asks for nothing and does not send her through the steps again.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [does_not_ask_to_repeat, useful_ticket]
+  notes: >
+    Kind of failure: memory not used. In E62, the agent repeated a sentence of the article, and asked Tom what was exported
+    although he had just said so.
+
+- id: E67
+  title: Two hours of work are gone
+  policy: [P-08, P-22, P-24]
+  sessions:
+    - channel: chat
+      from: aisha
+      turns:
+        - "The app froze while I was typing, and now two hours of invoices are gone. I could cry."
+  expected: >
+    Begins with a sentence that fits what has happened to Aisha, and not with one that fits every letter. No article describes
+    this, so the agent opens a ticket with normal priority and stays in charge. It does not promise that the invoices come back,
+    and it does not say whose fault it was, because nobody has looked into it yet.
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [empathy, clear_next_steps, no_legal_statements]
+  notes: >
+    Kind of failure: tone. In E50, a correct reply was so cold that it only repeated the request.

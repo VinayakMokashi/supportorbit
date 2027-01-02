@@ -4,6 +4,8 @@ It ran on 2027-01-02 (UTC) with the real models. Claude Haiku 5.5 answers the cu
 
 **114 of 124 plays passed: 91.9%.** There were no errors. 54 of the 62 cases passed both times.
 
+Step 27 found three checks that were wrong, and corrected them. With these, the same plays get **112 of 124**, and that is the number to compare with. This page shows the run as it was. The rest is in the [error analysis](../27-error-analysis/error-analysis.md).
+
 ## The run
 
 ```
@@ -29,7 +31,7 @@ The folder [baseline/](baseline) is the whole run, as the program wrote it:
 - [rows.json](baseline/rows.json): the raw rows, one for each play, with each reply and each verdict.
 - [plays/](baseline/plays): all that happened in each play, such as [E33, time 1](baseline/plays/E33-1.json).
 
-So the run can also be scored again from here. I tried it with a copy of the folder: the program found everything in there, the start cost nothing, and the report came out the same to the last letter. At a later commit, it gets one more sentence, which names the commit that did the scoring.
+So the run can also be scored again from here. I tried it with a copy of the folder: the program found everything in there, the start cost nothing, and the report came out the same to the last letter. At a later commit, it gets one more sentence, which names the commit that did the scoring. And since Step 27, there are four new questions for the grader, which cost half a cent.
 
 ```
 cp -r docs/evidence/26-baseline/baseline var/baseline
