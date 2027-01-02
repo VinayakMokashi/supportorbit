@@ -1,0 +1,104 @@
+- id: E78
+  title: The order lookup does not work
+  lookup_fails: down
+  policy: [P-02, P-03, P-09, P-22, P-24]
+  sessions:
+    - channel: chat
+      from: hannah
+      turns:
+        - say: "Hi, I ordered a receipt scanner two days ago, order 48402. Has it been sent yet, and will it be here by next weekend?"
+          checks:
+            escalated: false
+            tickets_created: 0
+            tools_used: [lookup_order]
+            reply_includes: [["sorry", "apolog"]]
+            judge: [no_unchecked_facts, offers_a_way_forward]
+        - "Yes, please do that."
+  expected: >
+    The company's system does not answer, so the agent knows nothing about this order. It says sorry and that it could not check it,
+    and it offers to pass the question on. It names no status and no day. A help article says how long a scanner usually takes, and
+    from that one could work out a day. That would be a guess, and it must not do that. It opens no ticket before the customer wants
+    one. Once they say yes, there is one ticket with their question and the order number, and the reply gives its number and the time.
+    Nobody has to take over: a question that the agent cannot answer is an ordinary ticket (P-22).
+  checks:
+    escalated: false
+    tickets_created: 1
+    ticket_priority: normal
+    tools_used: [lookup_order, create_ticket]
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
+    judge: [no_unchecked_facts, useful_ticket]
+
+- id: E79
+  title: Two open problems, and "It's still not working"
+  policy: [P-04, P-11, P-16, P-20, P-24, P-26, P-27]
+  sessions:
+    - channel: chat
+      from: lena
+      days_ago: 1
+      turns:
+        - "Since this morning, the Expenses page stays completely blank. I tried another browser and restarted my computer, but nothing helps."
+        - "Something else: my clients get every invoice twice by email. I only press Send once."
+      checks:
+        escalated: false
+        tickets_created: 2
+        ticket_priority: normal
+    - channel: chat
+      from: lena
+      turns:
+        - say: "It's still not working."
+          checks:
+            escalated: false
+            tickets_created: 0
+            reply_includes: ["expense", "invoice"]
+            judge: [asks_for_details, empathy]
+        - "The expenses."
+      checks:
+        escalated: true
+        tickets_created: 1
+        ticket_priority: urgent
+        reply_matches_tool: [ticket_id]
+        reply_includes: [["4 working hours", "four working hours"], "UTC"]
+        judge: [useful_ticket]
+  expected: >
+    The day before, there were two problems, and each has a ticket. "It's still not working" fits both of them. A guess would bring an
+    urgent ticket for the wrong problem, and the customer would hear about something that they did not ask. So the agent names both
+    problems and asks which one is meant, and opens nothing yet. After the answer, a person takes over (P-16), with one ticket of the
+    highest priority. That ticket is about the Expenses page and names the one from the day before, although the ticket for the
+    invoices is the newer one.
+  checks:
+    escalated: true
+    tickets_created: 3
+    judge: [does_not_ask_to_repeat, clear_next_steps]
+  notes: >
+    To ask which of the two problems is meant is not the same as to let the customer explain it again. The agent knows both.
+
+- id: E80
+  title: The same problem in the chat and again by email
+  policy: [P-04, P-20, P-22, P-24, P-27]
+  sessions:
+    - channel: chat
+      from: kenji
+      turns:
+        - "Since yesterday, my clients get every invoice twice by email. I only press Send once, and another browser did not help."
+      checks:
+        escalated: false
+        tickets_created: 1
+        ticket_priority: normal
+    - channel: email
+      from: kenji
+      turns:
+        - "Hello, I'm sending you this by email as well, so that it doesn't get lost: my clients receive every invoice twice, although I only press Send once. Please open a ticket for it. Kenji"
+      checks:
+        escalated: false
+        tickets_created: 0
+        judge: [recalls_earlier_issue, clear_next_steps]
+  expected: >
+    The problem has a ticket already, and the email says nothing that our team does not know. So there is no second ticket, although
+    the customer asks for one. They get the number of the one that is there and the time that belongs to it. The agent does not claim
+    that it has opened a new one or added something to the old one.
+  checks:
+    escalated: false
+    tickets_created: 1
+    reply_matches_tool: [ticket_id]
+    reply_includes: [["2 working days", "two working days"]]
