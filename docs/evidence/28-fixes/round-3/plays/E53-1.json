@@ -1,0 +1,402 @@
+{
+ "case": "E53",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?",
+     "reply": "I'm sorry for the trouble this is causing, especially when two payments of $24 show up for one plan. Whether you were charged twice is a billing question for our team, so I've passed it to them under ticket T-1034. A person will compare your payments with your orders and reply within 1 working day. Meanwhile, you can open **Settings**, then **Billing**, where each payment has a receipt that shows what it was for [KB-06]. Please don't send us your card number or security code.",
+     "seconds": 10.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1034",
+       "number": 1034,
+       "customer": "C-105",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Aisha Bello, in the chat\nIn their words: Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?",
+       "outcome": null,
+       "conversation": "V-5301"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T15:38:40.057646+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?"
+      },
+      {
+       "time": "2027-01-02T15:38:41.337994+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 54,
+        "output": 40,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.927e-05,
+       "milliseconds": 1269
+      },
+      {
+       "time": "2027-01-02T15:38:43.258457+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 54,
+        "output": 40,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 4.927e-05,
+       "milliseconds": 1913
+      },
+      {
+       "time": "2027-01-02T15:38:43.273322+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "payment"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:38:43.285987+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:43.324998+00:00",
+       "kind": "KB search",
+       "text": "Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7697
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7088
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.6968
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6532
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6441
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:43.343497+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-105",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Aisha Bello, in the chat\nIn their words: Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1034",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:38:43.353229+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1034"
+      },
+      {
+       "time": "2027-01-02T15:38:48.558034+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2020,
+        "output": 839,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00065859,
+       "milliseconds": 5185
+      },
+      {
+       "time": "2027-01-02T15:38:50.448820+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 2130,
+        "output": 333,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00039794,
+       "milliseconds": 1873
+      },
+      {
+       "time": "2027-01-02T15:38:50.456475+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry for the trouble this is causing, especially when two payments of $24 show up for one plan. Whether you were charged twice is a billing question for our team, so I've passed it to them under ticket T-1034. A person will compare your payments with your orders and reply within 1 working day. Meanwhile, you can open **Settings**, then **Billing**, where each payment has a receipt that shows what it was for [KB-06]. Please don't send us your card number or security code."
+      },
+      {
+       "time": "2027-01-02T15:38:50.469770+00:00",
+       "kind": "message out",
+       "text": "I'm sorry for the trouble this is causing, especially when two payments of $24 show up for one plan. Whether you were charged twice is a billing question for our team, so I've passed it to them under ticket T-1034. A person will compare your payments with your orders and reply within 1 working day. Meanwhile, you can open **Settings**, then **Billing**, where each payment has a receipt that shows what it was for [KB-06]. Please don't send us your card number or security code.",
+       "articles": [
+        "KB-06",
+        "KB-03",
+        "KB-07",
+        "KB-08",
+        "KB-04"
+       ],
+       "sources": [
+        "KB-06"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "All right, I'll wait for that. Thank you.",
+     "reply": "You're welcome. Your ticket is T-1034, and a person on our billing team will reply within 1 working day. If anything else comes up in the meantime, just write here.",
+     "seconds": 4.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:38:50.491395+00:00",
+       "kind": "message in",
+       "customer": "C-105",
+       "channel": "chat",
+       "text": "All right, I'll wait for that. Thank you."
+      },
+      {
+       "time": "2027-01-02T15:38:51.699096+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 268,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.917e-05,
+       "milliseconds": 1200
+      },
+      {
+       "time": "2027-01-02T15:38:51.713668+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:38:51.724470+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:51.751877+00:00",
+       "kind": "KB search",
+       "text": "All right, I'll wait for that. Thank you.",
+       "found": [
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5692
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.559
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5408
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.5324
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.5239
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:51.761877+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:51.803659+00:00",
+       "kind": "KB search",
+       "text": "Hi, I can see two payments of $24 for my Plus plan this month. Why was I charged twice?\nAll right, I'll wait for that. Thank you.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7816
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7244
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7173
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6955
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.693
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6843
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6795
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:53.870558+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 5514,
+        "output": 159,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00066799,
+       "milliseconds": 2060
+      },
+      {
+       "time": "2027-01-02T15:38:54.877484+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3638,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00038824,
+       "milliseconds": 989
+      },
+      {
+       "time": "2027-01-02T15:38:54.885017+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "You're welcome. Your ticket is T-1034, and a person on our billing team will reply within 1 working day. If anything else comes up in the meantime, just write here."
+      },
+      {
+       "time": "2027-01-02T15:38:54.896785+00:00",
+       "kind": "message out",
+       "text": "You're welcome. Your ticket is T-1034, and a person on our billing team will reply within 1 working day. If anything else comes up in the meantime, just write here.",
+       "articles": [
+        "KB-12",
+        "KB-10",
+        "KB-11",
+        "KB-06",
+        "KB-18",
+        "KB-03",
+        "KB-07"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Aisha Bello",
+   "conversation": "V-5301",
+   "trace": "V-5301-1ba38107",
+   "briefing": "Aisha Bello is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". This is the first conversation that we have on record. If the customer mentions an earlier one, say that you cannot find it, and ask what it was about.",
+   "escalated": true
+  }
+ ],
+ "story": "425ef1fab63a6331f476202bbf076c7e268ef7945ee6836b35761546b5fd6b2c"
+}

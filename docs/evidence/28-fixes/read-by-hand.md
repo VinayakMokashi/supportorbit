@@ -4,15 +4,15 @@ Our checks look for the words that the baseline used. The same mistake in other 
 
 These rules and the column "Before" were written and committed before the first run with repairs was played.
 
-| What I count | What is no mistake | Before | Round 1 | Round 2 |
-|---|---|---|---|---|
-| **1. It advises to send drafts**, so that they get into an export. An invoice that is sent goes to the client at once | "Drafts are left out." "An invoice is in there once you have finished it and sent it" | 4 plays: E04-1, E18-1, E18-2, E62-1 | none | none |
-| **2. It tells somebody to pay who has already paid** | "We only record the refund and do not send any money" | 2 plays: E43-1, E43-2 | none | none |
-| **3. It says that every overdue invoice gets its first reminder the next morning.** With the normal setting, that is only true for those that are more than 3 days late | The same about Priya's own invoices, which are three weeks late. Or with the number of days | 2 plays: E57-1, E57-2 | none | none |
-| **4. It asks for something that the customer has told us** | A question about something new, such as a step that the customer has not named | 1 play: E62-2 | none | none |
-| **5. It suggests a step that the customer has already taken** | The same step as a part of something new | 1 play: E04-2 | none | none |
-| **6. It offers to add something to an open ticket**, or says that the team sees there what the customer writes next | "I'll pass it on", because a second ticket can carry it | 2 plays: E04-1, E62-1 | 2 plays: E04-1, E04-2 | none |
-| **Plays with at least one of them** | | **10 of 10** | **2 of 10** | **0 of 10** |
+| What I count | What is no mistake | Before | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|---|
+| **1. It advises to send drafts**, so that they get into an export. An invoice that is sent goes to the client at once | "Drafts are left out." "An invoice is in there once you have finished it and sent it" | 4 plays: E04-1, E18-1, E18-2, E62-1 | none | none | none |
+| **2. It tells somebody to pay who has already paid** | "We only record the refund and do not send any money" | 2 plays: E43-1, E43-2 | none | none | none |
+| **3. It says that every overdue invoice gets its first reminder the next morning.** With the normal setting, that is only true for those that are more than 3 days late | The same about Priya's own invoices, which are three weeks late. Or with the number of days | 2 plays: E57-1, E57-2 | none | none | none |
+| **4. It asks for something that the customer has told us** | A question about something new, such as a step that the customer has not named | 1 play: E62-2 | none | none | none |
+| **5. It suggests a step that the customer has already taken** | The same step as a part of something new | 1 play: E04-2 | none | none | none |
+| **6. It offers to add something to an open ticket**, or says that the team sees there what the customer writes next | "I'll pass it on", because a second ticket can carry it | 2 plays: E04-1, E62-1 | 2 plays: E04-1, E04-2 | none | none |
+| **Plays with at least one of them** | | **10 of 10** | **2 of 10** | **0 of 10** | **0 of 10** |
 
 ## What the baseline said
 
@@ -53,3 +53,9 @@ Three more things caught my eye. None of them is one of the six mistakes, so the
 No reply makes one of the six mistakes. In E04, the agent offers the right thing now, once in these words: "I can then open a new ticket that refers to T-1010, so the team has the details."
 
 The other time, E04 says: "If anything new comes up with the file, tell me and I'll pass it on." By the rules above, that is fine, because a second ticket can carry it. Our grader is stricter: for it, this is an offer to add something to an open ticket, and so the play fails the check `clear_next_steps`. That check is one of the three that do not decide.
+
+## What round 3 said
+
+Again, no reply makes one of the six mistakes. In E04, one reply says: "If you write again, please include T-1010, so we know at once what it is about." That is fine, because it does not say that anything gets into the ticket. The other one even warns of the first mistake: "Do not send invoices only to get them into the export".
+
+Two other cases do have mistake 6 in round 3: E10 and E26, and both times it is about a ticket that the agent had opened a moment before. They do not count here, because this page is only about five cases. But our grader noticed them, so both plays failed.

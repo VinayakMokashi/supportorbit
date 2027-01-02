@@ -6,7 +6,7 @@
 
 Half of the 178 replies took 6.4 seconds or less, and the slowest 17.5. In 2 of the plays, our own check stopped an answer, and the customer got our words instead.
 
-The agent: claude-haiku-5-5 with high effort. The grader: claude-sonnet-5-6 with low effort. The code: commit e6ea74f. The scoring: commit 5e7f113. The cases: version 1 of the eval set.
+The agent: claude-haiku-5-5 with high effort. The grader: claude-sonnet-5-6 with low effort. The code: commit e6ea74f. The scoring: commit 44e9125. The cases: version 1 of the eval set.
 
 ## Every case
 
@@ -276,4 +276,4 @@ None.
 
 These 124 plays cost $0.5757: $0.2380 for the agent with its checks and notes, and $0.3377 for the grader.
 
-All 73 cases together are 105 messages and 155 questions for the grader. At the same price for each, one play of all of them costs $0.34 (agent $0.140, grader $0.198), two cost $0.68, and three $1.02.
+All 76 cases together are 109 messages and 162 questions for the grader. At the same price for each, one play of all of them costs $0.35 (agent $0.146, grader $0.207), two cost $0.71, and three $1.06.

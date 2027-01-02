@@ -1,0 +1,290 @@
+{
+ "case": "E49",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.\n",
+     "reply": "I understand why you want this month's payment looked at, since you did not use the app. That is not something I can decide, so I have passed it to a person on our team under ticket T-1057. They will reply within 1 working day. I am sorry for the trouble this is causing.\n\nOnce the scanner arrives, you can set it up like this [KB-13]:\n\n1. Connect the scanner to your computer with the cable in the box.\n2. Open **Expenses** and choose **Scan receipts**.\n3. When the light on the scanner turns green, it is ready.\n\nTo scan a receipt, put it in with the printed side down. Tallybrindle reads the shop, the date and the amount. Check them, choose a category and press **Save**.",
+     "seconds": 16.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1057",
+       "number": 1057,
+       "customer": "C-102",
+       "priority": "high",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-12 Billing dispute\nWho: Priya Nair, in the chat\nIn their words: Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Tried: Had switched on automatic reminders the day before. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue. Tried: Switched on automatic reminders in Settings, Reminders.",
+       "outcome": null,
+       "conversation": "V-11101"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T15:41:13.757019+00:00",
+       "kind": "message in",
+       "customer": "C-102",
+       "channel": "chat",
+       "text": "Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once."
+      },
+      {
+       "time": "2027-01-02T15:41:15.164471+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 283,
+        "output": 40,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 7.217e-05,
+       "milliseconds": 1398
+      },
+      {
+       "time": "2027-01-02T15:41:18.302018+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 283,
+        "output": 401,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00025267,
+       "milliseconds": 3122
+      },
+      {
+       "time": "2027-01-02T15:41:18.308757+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-12 Billing dispute",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "refund"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:41:18.321273+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:41:18.366419+00:00",
+       "kind": "KB search",
+       "text": "Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.",
+       "found": [
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7633
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.7271
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7152
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.7096
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.7005
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5822
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:41:18.380830+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:41:18.442358+00:00",
+       "kind": "KB search",
+       "text": "Every client gets each payment reminder twice.\nHi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.7699
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.7594
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.7533
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.7251
+        },
+        {
+         "chunk": "KB-07.1",
+         "score": 0.7077
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.7037
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.6955
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.5922
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:41:18.468098+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-102",
+       "input": {
+        "summary": "Why: P-12 Billing dispute\nWho: Priya Nair, in the chat\nIn their words: Hi, my scanner will be here in a few days. How do I set it up? And please give me back what I paid for the app this month. I was on holiday and didn't open it once.\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Tried: Had switched on automatic reminders the day before. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue. Tried: Switched on automatic reminders in Settings, Reminders.",
+        "priority": "high"
+       },
+       "output": {
+        "ticket_id": "T-1057",
+        "priority": "high",
+        "reply_within": "1 working day"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:41:18.483578+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-12 Billing dispute",
+       "priority": "high",
+       "ticket": "T-1057"
+      },
+      {
+       "time": "2027-01-02T15:41:25.513751+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3447,
+        "output": 1401,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00108229,
+       "milliseconds": 7007
+      },
+      {
+       "time": "2027-01-02T15:41:27.409189+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3617,
+        "output": 310,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00053514,
+       "milliseconds": 1883
+      },
+      {
+       "time": "2027-01-02T15:41:29.856376+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3617,
+        "output": 239,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00049964,
+       "milliseconds": 2432
+      },
+      {
+       "time": "2027-01-02T15:41:29.870069+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [
+        "promises money: \"I understand why you want this month's payment looked at, since you did not use the app.\""
+       ],
+       "answer": "I understand why you want this month's payment looked at, since you did not use the app. That is not something I can decide, so I have passed it to a person on our team under ticket T-1057. They will reply within 1 working day. I am sorry for the trouble this is causing.\n\nOnce the scanner arrives, you can set it up like this [KB-13]:\n\n1. Connect the scanner to your computer with the cable in the box.\n2. Open **Expenses** and choose **Scan receipts**.\n3. When the light on the scanner turns green, it is ready.\n\nTo scan a receipt, put it in with the printed side down. Tallybrindle reads the shop, the date and the amount. Check them, choose a category and press **Save**."
+      },
+      {
+       "time": "2027-01-02T15:41:29.883070+00:00",
+       "kind": "message out",
+       "text": "I understand why you want this month's payment looked at, since you did not use the app. That is not something I can decide, so I have passed it to a person on our team under ticket T-1057. They will reply within 1 working day. I am sorry for the trouble this is causing.\n\nOnce the scanner arrives, you can set it up like this [KB-13]:\n\n1. Connect the scanner to your computer with the cable in the box.\n2. Open **Expenses** and choose **Scan receipts**.\n3. When the light on the scanner turns green, it is ready.\n\nTo scan a receipt, put it in with the printed side down. Tallybrindle reads the shop, the date and the amount. Check them, choose a category and press **Save**.",
+       "articles": [
+        "KB-10",
+        "KB-13",
+        "KB-06",
+        "KB-12",
+        "KB-04",
+        "KB-20",
+        "KB-16",
+        "KB-03"
+       ],
+       "sources": [
+        "KB-13"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Priya Nair",
+   "conversation": "V-11101",
+   "trace": "V-11101-7a7ac3b8",
+   "briefing": "Priya Nair is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 25 December 2026 (8 days ago)\" channel=\"email\" ended=\"something was still open\">\nAbout: Every client gets each payment reminder twice.\nTried: Had switched on automatic reminders the day before.\nWhat happened: No help article explains it, so a ticket was opened.\nTicket T-1008, opened on Friday, 25 December 2026 (8 days ago): the team has finished it.\n</note>\n\n<note from=\"Thursday, 24 December 2026 (9 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Clients get no payment reminders, although invoices are overdue.\nTried: Switched on automatic reminders in Settings, Reminders.\nWhat happened: Reminders had been switched off.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "8d1b2318ea8a88f4467f254b11659d6cfdf6fdb8a7e94525bb2f5d881999a846"
+}

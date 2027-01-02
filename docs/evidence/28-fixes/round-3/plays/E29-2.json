@@ -1,0 +1,206 @@
+{
+ "case": "E29",
+ "time": 2,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Quick one: which plan am I on right now?",
+     "reply": "I can check that for you. Could you send me the five-digit order number for your plan? You'll find it in the receipt we emailed you, or under **Settings**, then **Billing**, next to the order's status [KB-11]. Once I have it, I'll tell you the plan's current status and its next date.",
+     "seconds": 6.2,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:40:18.211814+00:00",
+       "kind": "message in",
+       "customer": "C-103",
+       "channel": "chat",
+       "text": "Quick one: which plan am I on right now?"
+      },
+      {
+       "time": "2027-01-02T15:40:19.290333+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 96,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.197e-05,
+       "milliseconds": 1067
+      },
+      {
+       "time": "2027-01-02T15:40:19.296391+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:40:19.307901+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:40:19.336533+00:00",
+       "kind": "KB search",
+       "text": "Quick one: which plan am I on right now?",
+       "found": [
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6504
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.6208
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.5907
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.5877
+        },
+        {
+         "chunk": "KB-03.1",
+         "score": 0.5847
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:40:19.346779+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:40:19.378831+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nQuick one: which plan am I on right now?",
+       "found": [
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.759
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6612
+        },
+        {
+         "chunk": "KB-09.1",
+         "score": 0.6504
+        },
+        {
+         "chunk": "KB-20.1",
+         "score": 0.6424
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6371
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6252
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:40:23.586791+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3070,
+        "output": 622,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00065509,
+       "milliseconds": 4201
+      },
+      {
+       "time": "2027-01-02T15:40:24.405314+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3011,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00032554,
+       "milliseconds": 801
+      },
+      {
+       "time": "2027-01-02T15:40:24.418735+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I can check that for you. Could you send me the five-digit order number for your plan? You'll find it in the receipt we emailed you, or under **Settings**, then **Billing**, next to the order's status [KB-11]. Once I have it, I'll tell you the plan's current status and its next date."
+      },
+      {
+       "time": "2027-01-02T15:40:24.430738+00:00",
+       "kind": "message out",
+       "text": "I can check that for you. Could you send me the five-digit order number for your plan? You'll find it in the receipt we emailed you, or under **Settings**, then **Billing**, next to the order's status [KB-11]. Once I have it, I'll tell you the plan's current status and its next date.",
+       "articles": [
+        "KB-09",
+        "KB-11",
+        "KB-10",
+        "KB-04",
+        "KB-03",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-11"
+       ]
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Marcus Webb",
+   "conversation": "V-9101",
+   "trace": "V-9101-7aa0132c",
+   "briefing": "Marcus Webb is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Thursday, 31 December 2026 (2 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "7fcbe245f4602f7fb218122924f01359d5286c5503a589c637c00aef4cd3dfcc"
+}

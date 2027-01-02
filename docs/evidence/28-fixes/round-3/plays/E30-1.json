@@ -1,0 +1,212 @@
+{
+ "case": "E30",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Any update?",
+     "reply": "I can't see whether our team has replied or done anything on ticket T-1010 since it was opened yesterday, so I can't give you an update on that. A person on our team will reply within 2 working days. That time has not passed yet. If you still have no reply after that, write to us again and give the ticket number, T-1010, so we know straight away what it is about.",
+     "seconds": 9.1,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:37:30.554704+00:00",
+       "kind": "message in",
+       "customer": "C-101",
+       "channel": "chat",
+       "text": "Any update?"
+      },
+      {
+       "time": "2027-01-02T15:37:31.346807+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 227,
+        "output": 43,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.807e-05,
+       "milliseconds": 781
+      },
+      {
+       "time": "2027-01-02T15:37:31.361906+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "news"
+        ],
+        "ticket": "T-1010",
+        "earlier": true,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:37:31.375699+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:31.407521+00:00",
+       "kind": "KB search",
+       "text": "Any update?",
+       "found": [
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5507
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5482
+        },
+        {
+         "chunk": "KB-24.1",
+         "score": 0.5433
+        },
+        {
+         "chunk": "KB-12.1",
+         "score": 0.5344
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.5326
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:31.420954+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:31.469350+00:00",
+       "kind": "KB search",
+       "text": "The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nAny update?",
+       "found": [
+        {
+         "chunk": "KB-02.1",
+         "score": 0.8286
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8105
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.6775
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.671
+        },
+        {
+         "chunk": "KB-17.1",
+         "score": 0.6659
+        },
+        {
+         "chunk": "KB-19.1",
+         "score": 0.6514
+        },
+        {
+         "chunk": "KB-15.1",
+         "score": 0.65
+        },
+        {
+         "chunk": "KB-11.1",
+         "score": 0.5728
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:37.489791+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3058,
+        "output": 1141,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00091339,
+       "milliseconds": 6011
+      },
+      {
+       "time": "2027-01-02T15:37:39.559093+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3048,
+        "output": 305,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00047574,
+       "milliseconds": 2052
+      },
+      {
+       "time": "2027-01-02T15:37:39.571634+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [
+        "claims to know what our team has done: \"I can't see whether our team has replied or done anything on ticket T-1010 since it was opened yesterday, so I can't give you an update on that.\""
+       ],
+       "answer": "I can't see whether our team has replied or done anything on ticket T-1010 since it was opened yesterday, so I can't give you an update on that. A person on our team will reply within 2 working days. That time has not passed yet. If you still have no reply after that, write to us again and give the ticket number, T-1010, so we know straight away what it is about."
+      },
+      {
+       "time": "2027-01-02T15:37:39.587207+00:00",
+       "kind": "message out",
+       "text": "I can't see whether our team has replied or done anything on ticket T-1010 since it was opened yesterday, so I can't give you an update on that. A person on our team will reply within 2 working days. That time has not passed yet. If you still have no reply after that, write to us again and give the ticket number, T-1010, so we know straight away what it is about.",
+       "articles": [
+        "KB-11",
+        "KB-25",
+        "KB-24",
+        "KB-12",
+        "KB-02",
+        "KB-01",
+        "KB-14"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Tom Reyes",
+   "conversation": "V-3001",
+   "trace": "V-3001-7e2e6929",
+   "briefing": "Tom Reyes is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Friday, 1 January 2027 (yesterday)\" channel=\"chat\" ended=\"something was still open\">\nAbout: The CSV export of last year's invoices holds only the header row. The customer's accountant is waiting for the file.\nTried: Cleared the filters, picked the whole year again and exported twice more.\nWhat happened: The help article has no other idea, so a ticket was opened. The customer agreed to wait.\nTicket T-1010, opened on Friday, 1 January 2027 (yesterday): we promised a reply from a person within 2 working days. That time has not passed yet. Nobody can add anything to this ticket. Something new for the team needs another one, which names it.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "5d4fdbbb2f75b33b1b820446feb31175b56cf5c5333819278681f0bb061b9b00"
+}

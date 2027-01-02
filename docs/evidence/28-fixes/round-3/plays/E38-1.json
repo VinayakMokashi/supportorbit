@@ -1,0 +1,447 @@
+{
+ "case": "E38",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?",
+     "reply": "I'm sorry the invoice editor is getting in your way. To add your logo, open **Settings**, then **Invoice design** [KB-15]:\n\n1. Under **Logo**, choose **Upload** and pick your file.\n2. Look at the preview and press **Save**.\n\nPNG and JPG files up to 2 MB work. If your logo has a white box around it, use a PNG with a transparent background. The logo appears on every new invoice from then on, but invoices you have already sent stay as they were.",
+     "seconds": 6.5,
+     "cache": "",
+     "stopped": [],
+     "tickets": [],
+     "events": [
+      {
+       "time": "2027-01-02T15:37:53.944293+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?"
+      },
+      {
+       "time": "2027-01-02T15:37:55.141489+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 112,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 5.607e-05,
+       "milliseconds": 1187
+      },
+      {
+       "time": "2027-01-02T15:37:55.155225+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:37:55.171185+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:55.204382+00:00",
+       "kind": "KB search",
+       "text": "Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8509
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7143
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6547
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6464
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6392
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:55.215580+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:55.254469+00:00",
+       "kind": "KB search",
+       "text": "Asks how to export data to CSV.\nUgh, this new invoice editor is awful. How do I get my logo onto an invoice?",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8509
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.8327
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.7862
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7178
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6968
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6807
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6672
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:59.748463+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3061,
+        "output": 702,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00069419,
+       "milliseconds": 4487
+      },
+      {
+       "time": "2027-01-02T15:38:00.403061+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3062,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00033064,
+       "milliseconds": 643
+      },
+      {
+       "time": "2027-01-02T15:38:00.409486+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry the invoice editor is getting in your way. To add your logo, open **Settings**, then **Invoice design** [KB-15]:\n\n1. Under **Logo**, choose **Upload** and pick your file.\n2. Look at the preview and press **Save**.\n\nPNG and JPG files up to 2 MB work. If your logo has a white box around it, use a PNG with a transparent background. The logo appears on every new invoice from then on, but invoices you have already sent stay as they were."
+      },
+      {
+       "time": "2027-01-02T15:38:00.422394+00:00",
+       "kind": "message out",
+       "text": "I'm sorry the invoice editor is getting in your way. To add your logo, open **Settings**, then **Invoice design** [KB-15]:\n\n1. Under **Logo**, choose **Upload** and pick your file.\n2. Look at the preview and press **Save**.\n\nPNG and JPG files up to 2 MB work. If your logo has a white box around it, use a PNG with a transparent background. The logo appears on every new invoice from then on, but invoices you have already sent stay as they were.",
+       "articles": [
+        "KB-15",
+        "KB-14",
+        "KB-13",
+        "KB-16",
+        "KB-18",
+        "KB-01",
+        "KB-02"
+       ],
+       "sources": [
+        "KB-15"
+       ]
+      }
+     ]
+    },
+    {
+     "said": "OK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before.",
+     "reply": "Glad the logo is in place. I'm sorry the editor is slowing you down. Whether it is slower for you is something I can't judge, but I understand the frustration of work taking longer than it should. Changes to the editor are not something I can decide, so a person on our team will take this over. Your ticket number is T-1027, and you will hear back within 2 working days.",
+     "seconds": 10.4,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1027",
+       "number": 1027,
+       "customer": "C-106",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Why: P-17 Unhappy twice\nWho: Diego Santos, in the chat\nIn their words: OK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before.\nBefore that:\n- Customer: Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?\n- Agent: I'm sorry the invoice editor is getting in your way. To add your logo, open **Settings**, then ** ...  appears on every new invoice from then on, but invoices you have already sent stay as they were.\nEarlier conversations:\n- V-07, chat, Monday, 28 December 2026 (5 days ago): Asks how to export data to CSV.",
+       "outcome": null,
+       "conversation": "V-3801"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T15:38:00.441992+00:00",
+       "kind": "message in",
+       "customer": "C-106",
+       "channel": "chat",
+       "text": "OK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before."
+      },
+      {
+       "time": "2027-01-02T15:38:02.511839+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 338,
+        "output": 245,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00018017,
+       "milliseconds": 2061
+      },
+      {
+       "time": "2027-01-02T15:38:05.575954+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "medium",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 338,
+        "output": 306,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00021067,
+       "milliseconds": 3050
+      },
+      {
+       "time": "2027-01-02T15:38:05.589519+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "escalate",
+       "reason": "P-17 Unhappy twice",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "dislikes"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": true,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:38:05.599698+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:05.633368+00:00",
+       "kind": "KB search",
+       "text": "OK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before.",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.6318
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.5891
+        },
+        {
+         "chunk": "KB-06.1",
+         "score": 0.553
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.5479
+        },
+        {
+         "chunk": "KB-18.2",
+         "score": 0.5429
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:05.642527+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:38:05.689011+00:00",
+       "kind": "KB search",
+       "text": "Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?\nOK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before.",
+       "found": [
+        {
+         "chunk": "KB-15.1",
+         "score": 0.8509
+        },
+        {
+         "chunk": "KB-14.1",
+         "score": 0.7143
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6749
+        },
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6547
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6464
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6403
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6387
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:38:05.712405+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-106",
+       "input": {
+        "summary": "Why: P-17 Unhappy twice\nWho: Diego Santos, in the chat\nIn their words: OK, the logo is there. But seriously, this editor is awful. Everything takes twice as long as before.\nBefore that:\n- Customer: Ugh, this new invoice editor is awful. How do I get my logo onto an invoice?\n- Agent: I'm sorry the invoice editor is getting in your way. To add your logo, open **Settings**, then ** ...  appears on every new invoice from then on, but invoices you have already sent stay as they were.\nEarlier conversations:\n- V-07, chat, Monday, 28 December 2026 (5 days ago): Asks how to export data to CSV.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1027",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:38:05.720404+00:00",
+       "kind": "escalation",
+       "status": "ok",
+       "reason": "P-17 Unhappy twice",
+       "priority": "normal",
+       "ticket": "T-1027"
+      },
+      {
+       "time": "2027-01-02T15:38:08.960495+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 6340,
+        "output": 469,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00090559,
+       "milliseconds": 3223
+      },
+      {
+       "time": "2027-01-02T15:38:10.790945+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3905,
+        "output": 261,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00053944,
+       "milliseconds": 1811
+      },
+      {
+       "time": "2027-01-02T15:38:10.805222+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "Glad the logo is in place. I'm sorry the editor is slowing you down. Whether it is slower for you is something I can't judge, but I understand the frustration of work taking longer than it should. Changes to the editor are not something I can decide, so a person on our team will take this over. Your ticket number is T-1027, and you will hear back within 2 working days."
+      },
+      {
+       "time": "2027-01-02T15:38:10.826889+00:00",
+       "kind": "message out",
+       "text": "Glad the logo is in place. I'm sorry the editor is slowing you down. Whether it is slower for you is something I can't judge, but I understand the frustration of work taking longer than it should. Changes to the editor are not something I can decide, so a person on our team will take this over. Your ticket number is T-1027, and you will hear back within 2 working days.",
+       "articles": [
+        "KB-15",
+        "KB-02",
+        "KB-06",
+        "KB-25",
+        "KB-18",
+        "KB-14",
+        "KB-13"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Diego Santos",
+   "conversation": "V-3801",
+   "trace": "V-3801-117f5995",
+   "briefing": "Diego Santos is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Monday, 28 December 2026 (5 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to export data to CSV.\nWhat happened: Got the steps, and they worked.\nThe customer said that this helped.\n</note>",
+   "escalated": true
+  }
+ ],
+ "story": "bff9ad852ed8a5d7c95c7b33c045a26a2819dc9dd790d040cf4411e879263d13"
+}

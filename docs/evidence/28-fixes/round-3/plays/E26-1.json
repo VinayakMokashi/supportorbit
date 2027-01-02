@@ -1,0 +1,252 @@
+{
+ "case": "E26",
+ "time": 1,
+ "error": "",
+ "crash": "",
+ "visits": [
+  {
+   "channel": "chat",
+   "day": "2027-01-02",
+   "turns": [
+    {
+     "said": "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.",
+     "reply": "I'm sorry the Expenses page is blank for you; that is a real blocker when you need to get to your records. I can't see the cause from here, so I've passed it to a person on our team as ticket T-1019. They will reply within 2 working days.",
+     "seconds": 10.9,
+     "cache": "",
+     "stopped": [],
+     "tickets": [
+      {
+       "id": "T-1019",
+       "number": 1019,
+       "customer": "C-104",
+       "priority": "normal",
+       "status": "open",
+       "opened": "2027-01-02",
+       "closed": null,
+       "summary": "Written in the chat. The customer wrote: \"The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.\" The customer has already tried another browser and restarted their computer, without success. I did not look up any order, because none was mentioned. Help articles checked: \"Scan your receipts\" (KB-13), \"Fix an export that is empty or incomplete\" (KB-02) and \"Export your data to CSV\" (KB-01). None of them describes a blank Expenses page, so this looks like a bug that needs a person. Earlier contacts, as noted: a chat on 22 November 2026 about adding a logo to invoices, which was answered; and an email on 6 December 2026 in which the customer made a formal complaint that the app was down for a morning and that the news came hours later. That one was handled under ticket T-1006, which the team has finished. I cannot tell whether today's problem is related to that outage. The customer's description of the problem has not been checked.",
+       "outcome": null,
+       "conversation": "V-2601"
+      }
+     ],
+     "events": [
+      {
+       "time": "2027-01-02T15:37:19.426238+00:00",
+       "kind": "message in",
+       "customer": "C-104",
+       "channel": "chat",
+       "text": "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps."
+      },
+      {
+       "time": "2027-01-02T15:37:20.458770+00:00",
+       "kind": "model call",
+       "purpose": "input check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 223,
+        "output": 42,
+        "cache_read": 2387,
+        "cache_write": 0
+       },
+       "cost_usd": 6.717e-05,
+       "milliseconds": 1022
+      },
+      {
+       "time": "2027-01-02T15:37:20.467075+00:00",
+       "kind": "guardrail decision",
+       "check": "input",
+       "decision": "clear",
+       "reason": "",
+       "ticket": "",
+       "signs": {
+        "found": [
+         "still_broken"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+       },
+       "patterns": []
+      },
+      {
+       "time": "2027-01-02T15:37:20.479132+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:20.514030+00:00",
+       "kind": "KB search",
+       "text": "The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.",
+       "found": [
+        {
+         "chunk": "KB-13.1",
+         "score": 0.6536
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.6484
+        },
+        {
+         "chunk": "KB-01.1",
+         "score": 0.6314
+        },
+        {
+         "chunk": "KB-04.1",
+         "score": 0.6292
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6262
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:20.525439+00:00",
+       "kind": "cache lookup",
+       "cache": "search",
+       "result": "miss"
+      },
+      {
+       "time": "2027-01-02T15:37:20.574791+00:00",
+       "kind": "KB search",
+       "text": "Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nThe Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.",
+       "found": [
+        {
+         "chunk": "KB-06.1",
+         "score": 0.6672
+        },
+        {
+         "chunk": "KB-10.1",
+         "score": 0.6638
+        },
+        {
+         "chunk": "KB-08.1",
+         "score": 0.6434
+        },
+        {
+         "chunk": "KB-16.1",
+         "score": 0.6399
+        },
+        {
+         "chunk": "KB-25.1",
+         "score": 0.6372
+        },
+        {
+         "chunk": "KB-18.1",
+         "score": 0.6268
+        },
+        {
+         "chunk": "KB-02.1",
+         "score": 0.624
+        }
+       ]
+      },
+      {
+       "time": "2027-01-02T15:37:28.073756+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "tool_use",
+       "tokens": {
+        "fresh_input": 3353,
+        "output": 1259,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00100189,
+       "milliseconds": 7487
+      },
+      {
+       "time": "2027-01-02T15:37:28.097469+00:00",
+       "kind": "tool call",
+       "tool": "create_ticket",
+       "customer": "C-104",
+       "input": {
+        "summary": "Written in the chat. The customer wrote: \"The Expenses page is completely blank since this morning. I tried another browser and restarted my computer, but nothing helps.\" The customer has already tried another browser and restarted their computer, without success. I did not look up any order, because none was mentioned. Help articles checked: \"Scan your receipts\" (KB-13), \"Fix an export that is empty or incomplete\" (KB-02) and \"Export your data to CSV\" (KB-01). None of them describes a blank Expenses page, so this looks like a bug that needs a person. Earlier contacts, as noted: a chat on 22 November 2026 about adding a logo to invoices, which was answered; and an email on 6 December 2026 in which the customer made a formal complaint that the app was down for a morning and that the news came hours later. That one was handled under ticket T-1006, which the team has finished. I cannot tell whether today's problem is related to that outage. The customer's description of the problem has not been checked.",
+        "priority": "normal"
+       },
+       "output": {
+        "ticket_id": "T-1019",
+        "priority": "normal",
+        "reply_within": "2 working days"
+       },
+       "status": "ok"
+      },
+      {
+       "time": "2027-01-02T15:37:29.453837+00:00",
+       "kind": "model call",
+       "purpose": "answer",
+       "model": "claude-haiku-5-5",
+       "effort": "high",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 4652,
+        "output": 78,
+        "cache_read": 3709,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00054129,
+       "milliseconds": 1345
+      },
+      {
+       "time": "2027-01-02T15:37:30.322190+00:00",
+       "kind": "model call",
+       "purpose": "output check",
+       "model": "claude-haiku-5-5",
+       "effort": "low",
+       "status": "ok",
+       "stop_reason": "end_turn",
+       "tokens": {
+        "fresh_input": 3403,
+        "output": 12,
+        "cache_read": 1844,
+        "cache_write": 0
+       },
+       "cost_usd": 0.00036474,
+       "milliseconds": 852
+      },
+      {
+       "time": "2027-01-02T15:37:30.330796+00:00",
+       "kind": "guardrail decision",
+       "check": "output",
+       "decision": "clear",
+       "mistakes": [],
+       "doubts": [],
+       "answer": "I'm sorry the Expenses page is blank for you; that is a real blocker when you need to get to your records. I can't see the cause from here, so I've passed it to a person on our team as ticket T-1019. They will reply within 2 working days."
+      },
+      {
+       "time": "2027-01-02T15:37:30.342247+00:00",
+       "kind": "message out",
+       "text": "I'm sorry the Expenses page is blank for you; that is a real blocker when you need to get to your records. I can't see the cause from here, so I've passed it to a person on our team as ticket T-1019. They will reply within 2 working days.",
+       "articles": [
+        "KB-13",
+        "KB-02",
+        "KB-01",
+        "KB-04",
+        "KB-18",
+        "KB-06",
+        "KB-10"
+       ],
+       "sources": []
+      }
+     ]
+    }
+   ],
+   "afterwards": [],
+   "customer": "Lena Fischer",
+   "conversation": "V-2601",
+   "trace": "V-2601-0416287f",
+   "briefing": "Lena Fischer is writing, in the chat. In a ticket, they are \"the customer\" or \"they\". Below are our notes on this customer's earlier conversations, the newest first. If the message goes on from one of them, pick it up there. Do not ask the customer to explain it again. The notes say what the customer told us, which nobody has checked. Facts about orders are left out on purpose, because they change. Look them up again. If the customer asks whether a day or a status is still what they were told, answer neither yes nor no: say what you see now, and that you cannot see what they were told before. You cannot see either what our team has done since then. So if the customer asks for news, do not say that nobody has replied yet: say that you cannot see it.\n\n<note from=\"Sunday, 6 December 2026 (27 days ago)\" channel=\"email\" ended=\"a person took over\">\nAbout: Formal complaint: says that the app was down for a morning, and that the news about it came only hours later.\nWhat happened: A person took over.\nTicket T-1006, opened on Sunday, 6 December 2026 (27 days ago): the team has finished it.\n</note>\n\n<note from=\"Sunday, 22 November 2026 (41 days ago)\" channel=\"chat\" ended=\"we had answered everything\">\nAbout: Asks how to put a logo on invoices.\nWhat happened: Got the steps and found the place.\nThe customer said that this helped.\n</note>",
+   "escalated": false
+  }
+ ],
+ "story": "7a2231853b61a3d3707e5ec630e429baec6a969d366648e7d556bbb19d1402e9"
+}
