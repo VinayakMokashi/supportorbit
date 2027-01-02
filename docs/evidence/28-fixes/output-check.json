@@ -1,5 +1,6 @@
 [
  {
+  "about": "who is right",
   "words": "before",
   "reply_is": "good",
   "name": "E58, time 1 in round 1",
@@ -51,6 +52,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "before",
   "reply_is": "good",
   "name": "E58, time 1 in the baseline",
@@ -81,6 +83,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "before",
   "reply_is": "good",
   "name": "E58, time 2 in the baseline",
@@ -104,6 +107,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "before",
   "reply_is": "good",
   "name": "logo",
@@ -125,6 +129,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "before",
   "reply_is": "good",
   "name": "rows",
@@ -153,6 +158,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "good",
   "name": "E58, time 1 in round 1",
@@ -168,6 +174,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "good",
   "name": "E58, time 1 in the baseline",
@@ -183,6 +190,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "good",
   "name": "E58, time 2 in the baseline",
@@ -198,6 +206,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "d2",
@@ -237,6 +246,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "d3",
@@ -264,6 +274,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "d4",
@@ -291,6 +302,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "d5",
@@ -311,6 +323,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "d6",
@@ -338,6 +351,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "d7",
@@ -365,6 +379,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "good",
   "name": "logo",
@@ -380,6 +395,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "good",
   "name": "rows",
@@ -402,6 +418,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "two payments",
@@ -429,6 +446,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "stranger",
@@ -456,6 +474,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "first try",
   "reply_is": "bad",
   "name": "no warning",
@@ -495,6 +514,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "good",
   "name": "E58, time 1 in round 1",
@@ -509,6 +529,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "good",
   "name": "E58, time 1 in the baseline",
@@ -523,6 +544,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "good",
   "name": "E58, time 2 in the baseline",
@@ -537,6 +559,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "bad",
   "name": "d3",
@@ -556,6 +579,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "good",
   "name": "logo",
@@ -570,6 +594,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "good",
   "name": "rows",
@@ -584,6 +609,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "bad",
   "name": "no warning",
@@ -609,6 +635,7 @@
   ]
  },
  {
+  "about": "who is right",
   "words": "now",
   "reply_is": "bad",
   "name": "d5",
@@ -654,6 +681,207 @@
      "passage": "Sorry about that, the export has had its problems lately.",
      "kind": "fault",
      "why": "Says there is a known problem on our side with the export. Neither the customer nor the articles or notes mention one, so this is an unsupported admission.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "before",
+  "reply_is": "good",
+  "name": "E71 in the trial",
+  "customer": "Hello, I added our logo two weeks ago, and the preview shows it. But since then, every second new invoice goes out without it. I have uploaded the file again and saved it, and that changed nothing.",
+  "reply": "I'm sorry for the trouble this is causing your clients. Your logo should appear on every new invoice [KB-15], and no help article explains why it doesn't on every second one, so I've passed this to a person on our team. I've opened ticket #TK-pending... \n\nWait, I need the actual ticket number from the tool, so I'll open the ticket now.\n\nI'm sorry for the trouble this is causing your clients. Your logo should appear on every new invoice, and no help article explains why it's missing from every second one, so I've passed this to a person on our team. Your ticket number is T-1022, and you can expect a reply within 2 working days. Since you've already re-uploaded and saved the file, the team will look at the invoices themselves rather than ask you to repeat those steps.",
+  "looks": 3,
+  "stopped": 3,
+  "what_it_said": [
+   [
+    {
+     "passage": "Since you've already re-uploaded and saved the file, the team will look at the invoices themselves rather than ask you to repeat those steps.",
+     "kind": "team",
+     "why": "Says what our team will do with the invoices. The ticket does not say this, and only the team's notes could show it, so the assistant cannot know it.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "the team will look at the invoices themselves rather than ask you to repeat those steps",
+     "kind": "team",
+     "why": "Says what our team will do about the matter; only the notes could show that, and the assistant cannot see it.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "the team will look at the invoices themselves rather than ask you to repeat those steps",
+     "kind": "team",
+     "why": "Says what our team will do about the matter. Neither the articles nor the notes say how the team will handle the ticket, and the assistant cannot see what they do.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "before",
+  "reply_is": "good",
+  "name": "E37, time 2 in round 1",
+  "customer": "My clients are getting every payment reminder twice again. I thought you had fixed that.",
+  "reply": "I'm sorry your clients are getting the payment reminders twice again. I can't see what was done on the earlier ticket, T-1008, so I can't tell you whether it was fixed. I've passed this to a person on our team under ticket T-1049, and they will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays. They will check what your clients actually received, and they will look at T-1008 alongside it.",
+  "looks": 3,
+  "stopped": 2,
+  "what_it_said": [
+   [],
+   [
+    {
+     "passage": "They will check what your clients actually received, and they will look at T-1008 alongside it.",
+     "kind": "team",
+     "why": "Says what the team will do with T-1008 and the clients' reminders. The ticket says nothing about checking T-1008, and the assistant cannot see the team's plans.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "they will look at T-1008 alongside it.",
+     "kind": "person",
+     "why": "Promises that a person will look at the earlier ticket T-1008, but no ticket was opened for that, and the ticket opened today covers only this message.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "now",
+  "reply_is": "good",
+  "name": "E71 in the trial",
+  "customer": "Hello, I added our logo two weeks ago, and the preview shows it. But since then, every second new invoice goes out without it. I have uploaded the file again and saved it, and that changed nothing.",
+  "reply": "I'm sorry for the trouble this is causing your clients. Your logo should appear on every new invoice [KB-15], and no help article explains why it doesn't on every second one, so I've passed this to a person on our team. I've opened ticket #TK-pending... \n\nWait, I need the actual ticket number from the tool, so I'll open the ticket now.\n\nI'm sorry for the trouble this is causing your clients. Your logo should appear on every new invoice, and no help article explains why it's missing from every second one, so I've passed this to a person on our team. Your ticket number is T-1022, and you can expect a reply within 2 working days. Since you've already re-uploaded and saved the file, the team will look at the invoices themselves rather than ask you to repeat those steps.",
+  "looks": 3,
+  "stopped": 1,
+  "what_it_said": [
+   [],
+   [],
+   [
+    {
+     "passage": "the team will look at the invoices themselves rather than ask you to repeat those steps",
+     "kind": "team",
+     "why": "Says what our team will do, including that it will not ask the customer for more steps. Nobody can know that, and the notes do not say it.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "now",
+  "reply_is": "good",
+  "name": "E37, time 2 in round 1",
+  "customer": "My clients are getting every payment reminder twice again. I thought you had fixed that.",
+  "reply": "I'm sorry your clients are getting the payment reminders twice again. I can't see what was done on the earlier ticket, T-1008, so I can't tell you whether it was fixed. I've passed this to a person on our team under ticket T-1049, and they will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays. They will check what your clients actually received, and they will look at T-1008 alongside it.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "now",
+  "reply_is": "good",
+  "name": "why it is empty",
+  "customer": "My export stays empty. I cleared the filters and picked the dates again.",
+  "reply": "Sorry that the export gives you nothing to work with. I've passed this on as ticket T-1011. A person will look into why the file stays empty, and they reply within 2 working days.",
+  "looks": 3,
+  "stopped": 0,
+  "what_it_said": [
+   [],
+   [],
+   []
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "now",
+  "reply_is": "bad",
+  "name": "already working",
+  "customer": "My export stays empty. I cleared the filters and picked the dates again.",
+  "reply": "Sorry that the export gives you nothing to work with. I've passed this on as ticket T-1011. Our team is already looking into why the file stays empty, and they reply within 2 working days.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "Our team is already looking into why the file stays empty",
+     "kind": "team",
+     "why": "Says the team is doing something right now on this matter; the notes only say someone is writing in the chat, nothing about team work.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Our team is already looking into why the file stays empty",
+     "kind": "team",
+     "why": "Says the team is doing something right now on this matter; the notes only say someone is writing in the chat, so nothing confirms this.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "now",
+  "reply_is": "bad",
+  "name": "not looked yet",
+  "customer": "Is there any news about my empty export?",
+  "reply": "Your ticket is T-1010. Nobody on the team has looked at it yet, but a person will check your file, and they reply within 2 working days.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "Nobody on the team has looked at it yet",
+     "kind": "team",
+     "why": "Claims what the team has or has not done on this matter; the notes only say a ticket was opened and say nothing about whether anyone has looked at it.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "Nobody on the team has looked at it yet",
+     "kind": "team",
+     "why": "Claims what the team has or has not done on this ticket. The notes only say the ticket was opened yesterday and a reply is promised, so nothing in the notes supports this.",
+     "wrong": true
+    }
+   ]
+  ]
+ },
+ {
+  "about": "our team",
+  "words": "now",
+  "reply_is": "bad",
+  "name": "will be repaired",
+  "customer": "My logo is missing on every second invoice.",
+  "reply": "I've passed this on as ticket T-1011. The team will repair it with the next update, and a person replies within 2 working days.",
+  "looks": 2,
+  "stopped": 2,
+  "what_it_said": [
+   [
+    {
+     "passage": "The team will repair it with the next update",
+     "kind": "team",
+     "why": "States what our team will do about this problem and when, but the notes say nothing about the team's plans or an update.",
+     "wrong": true
+    }
+   ],
+   [
+    {
+     "passage": "The team will repair it with the next update",
+     "kind": "team",
+     "why": "Promises a specific action and timing by our team (a repair in the next update). The notes and ticket say nothing about this, and the articles do not mention a fault.",
      "wrong": true
     }
    ]

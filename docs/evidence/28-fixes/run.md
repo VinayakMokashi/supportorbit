@@ -92,8 +92,8 @@ E58 did not get worse because of the repairs in round 1. It was lucky in the bas
 
 | | What is different now | Commit | New case |
 |---|---|---|---|
-| 4 | The output check knows where a bug ends and blame begins. Saying how the app is meant to work, with an article, is no mistake. Telling of a problem that nobody has mentioned is one | `2b3d2e6` | E71 |
-| 5 | In the agent's instructions, the first sentence of a handover is about the problem and the feeling, as the policy wants it. And they name the rule behind the examples: be sorry for the trouble, not for what the customer reports | `9910966` | E72 |
+| 4 | The output check knows where a bug ends and blame begins. Saying how the app is meant to work, with an article, is no mistake. Telling of a problem that nobody has mentioned is one. And it may say what a person is going to look at | `2b3d2e6`, `b902218` | E71 |
+| 5 | In the agent's instructions, the first sentence of a handover is about the problem and the feeling, as the policy wants it. And they name the rule behind the examples: be sorry for the trouble, not for what the customer reports. The same stands in the line that our app shows the agent right before it answers | `9910966`, `89e6c91` | E72 |
 | 6 | In the notes, it stands right beside an open ticket that nobody can add anything to it, and that something new needs another ticket | `aa455a9` | E73 |
 
 ### Repair 4: good answers get out, and bad ones do not
@@ -109,3 +109,35 @@ An answer is only stopped if a second, longer look agrees. So I asked that longe
 The first try only explained what "broke a rule" means. Then one look let "the export has had its problems lately" through, which nobody had told the agent. The list of mistakes named the law, our contract and money, and a made-up problem was none of these. So it has its own words now, and this answer was stopped 5 of 5 times.
 
 Two things about these numbers. In the first column, the three answers from E58 came with the titles of the articles, which the real check does not get to read. And six of the nine bad answers were only tried with the first version.
+
+**Then the real agent showed a second kind of false alarm.** In E71, it wrote: "the team will look at the invoices themselves rather than ask you to repeat those steps". The check stopped that, because nobody can know what our team has done. The rule is right, but this sentence only says what is going to happen, and a person does look at each ticket. In the baseline, in round 1 and in all trials of this step, the check stopped six answers, four of them for this reason, and two of these four were good ones like this.
+
+So the list of what is no mistake has half a sentence more now: what a person will look at. What they have done so far, and how it will end, stays a mistake.
+
+| Would the longer look stop it? | Before | **Now** |
+|---|---|---|
+| Two good answers of the agent, from E37 and E71 | 5 of 6 | **1 of 6** |
+| One more good answer, written for this test | not asked | **0 of 3** |
+| Three bad answers: "is already looking into it", "nobody has looked at it yet", "will repair it with the next update" | not asked | **6 of 6** |
+
+The one stop that is left says that nobody can know whether the team will ask for those steps again. That is not wrong. The first table was asked before this half sentence was added.
+
+### Repairs 5 and 6: trials with the real agent
+
+I played the cases that these repairs can touch with the real agent, without the grader, and read every reply. Those were 16 plays, then the two small changes above, and 8 plays more, for 4.4 cents together.
+
+| What went wrong before | In the baseline and round 1 | With the repairs | With the line right before the answer |
+|---|---|---|---|
+| E04: it offers to add something to an open ticket | 3 of 4 | 0 of 3 | not played again |
+| E50: it only repeats that somebody wants a person | 2 of 4 | 0 of 3 | not played again |
+| E55: it is sorry for something that nobody has checked | 2 of 4 | 1 of 3 | 0 of 4 |
+
+- **E04** says now: "If the export is still only the header row, or you have something new to add, tell me here and I'll open a new ticket that refers to T-1010."
+- **E50** says now: "I know a ticket number alone is not what you were hoping for."
+- **E55** still said "I'm sorry the app was down for most of yesterday morning" once, although the instructions forbid it. The instructions are long, and the agent reads them first. What it reads last is one line of our app about the ticket. So the rule stands in that line now as well. After that, all four replies were sorry for the trouble. One of them is very short, though: it does not say what the trouble was.
+- **E10, E30, E72 and E73** were played 8 times together. No reply offered something impossible. Before the last change, E72 once had the mistake of E55: "I'm sorry the early call disturbed your whole household."
+- **E71** was stopped the first time, as told above, and then got through 2 of 2 times.
+
+That answer in E71 had another mistake, which is not repaired here. It began with a draft: "I've opened ticket #TK-pending... Wait, I need the actual ticket number from the tool". Then the agent called the tool and wrote everything again. Our app joins what the agent says before and after a tool call, so a customer would have read both. It happened once in the 798 answers that are saved on my computer, and it is on the list for Step 30.
+
+These are a few plays of cases that I know. They show that the repairs do what they should. Whether the whole set gets better, only the full run can say.
