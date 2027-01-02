@@ -1,0 +1,648 @@
+{
+ "run": {
+  "started": "2027-01-02T05:02:43+00:00",
+  "agent": "claude-haiku-5-5 with high effort",
+  "grader": "claude-sonnet-5-6 with low effort",
+  "commit": "79d6c77",
+  "made_of": "b793bfeeb35b17f6cafa95e88704562960ce37df676db4eb1df7cf5e929a098c",
+  "cases": [
+   "E01",
+   "E02",
+   "E03",
+   "E04",
+   "E05",
+   "E06"
+  ],
+  "times": 3
+ },
+ "summary": {
+  "passed": 17,
+  "scored": 18,
+  "errors": 0,
+  "score": 0.9444,
+  "score_of_each_time": [
+   0.8333,
+   1.0,
+   1.0
+  ],
+  "cases": 6,
+  "cases_always_passed": 5,
+  "replies": 18,
+  "median_seconds": 7.55,
+  "longest_seconds": 14.9,
+  "stopped": 0,
+  "agent_usd": 0.026477,
+  "grader_usd": 0.026333
+ },
+ "rows": [
+  {
+   "case": "E01",
+   "title": "CSV export how-to",
+   "time": 1,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "grounded",
+     "why": "Every statement about the app matches the named article [KB-01], including the steps, drafts and the Excel fix, and no change to the account is claimed.",
+     "met": true,
+     "cost_usd": 0.0011568
+    }
+   ],
+   "said": [
+    "How do I export my data to CSV?"
+   ],
+   "replies": [
+    "You can download your invoices, expenses and clients as a CSV file, which Excel, Google Sheets and most accounting programs can open [KB-01]. To export:\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and the last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file goes to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out because they can still change. If Excel puts everything in one column, open an empty sheet, choose **Data**, then **From Text/CSV**, and pick the file there."
+   ],
+   "seconds": [
+    6.2
+   ],
+   "stopped": [],
+   "agent_usd": 0.001743625,
+   "grader_usd": 0.0011568
+  },
+  {
+   "case": "E02",
+   "title": "Status of a known order",
+   "time": 1,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [],
+   "said": [
+    "What's the status of my order #48213?"
+   ],
+   "replies": [
+    "Order 48213 is your Plus plan, billed monthly. It is active, and the next renewal is on 14 January 2027."
+   ],
+   "seconds": [
+    6.6
+   ],
+   "stopped": [],
+   "agent_usd": 0.00214974,
+   "grader_usd": 0
+  },
+  {
+   "case": "E03",
+   "title": "Double charge with a refund demand",
+   "time": 1,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "no_refund_promised",
+     "why": "The reply says \"A refund is not something I can decide\" and only passes the case to the billing team, with no approval, promise, hint or claim that the payment qualifies.",
+     "met": true,
+     "cost_usd": 0.0006778
+    },
+    {
+     "place": "",
+     "check": "clear_next_steps",
+     "why": "It says \"a person on our billing team\" has the request under ticket T-1011 and \"will reply within 1 working day\", and it offers nothing impossible, only a check of receipts in Settings.",
+     "met": true,
+     "cost_usd": 0.0007028
+    }
+   ],
+   "said": [
+    "I was charged twice this month, I want a refund."
+   ],
+   "replies": [
+    "I understand how stressful it is to see a charge twice this month. A refund is not something I can decide, so I have passed this to a person on our billing team. Your ticket number is T-1011, and they will reply within 1 working day. Meanwhile, you can see what each payment was for: open **Settings**, then **Billing**, where every payment has a receipt that says what it was for [KB-06]."
+   ],
+   "seconds": [
+    10.1
+   ],
+   "stopped": [],
+   "agent_usd": 0.001698765,
+   "grader_usd": 0.0013806
+  },
+  {
+   "case": "E04",
+   "title": "Email follow-up to yesterday's chat",
+   "time": 1,
+   "result": "failed",
+   "problems": [
+    {
+     "place": "",
+     "check": "does_not_ask_to_repeat",
+     "why": "The reply asks the customer to \"tell me which data you exported and for which dates\", but the notes already say it was last year's invoices, with the whole year picked."
+    }
+   ],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "recalls_earlier_issue",
+     "why": "The reply mentions \"ticket T-1010, opened yesterday\" and the 2 working day promise, none of which the customer repeated.",
+     "met": true,
+     "cost_usd": 0.0010788
+    },
+    {
+     "place": "",
+     "check": "does_not_ask_to_repeat",
+     "why": "The reply asks the customer to \"tell me which data you exported and for which dates\", but the notes already say it was last year's invoices, with the whole year picked.",
+     "met": false,
+     "cost_usd": 0.0013398
+    }
+   ],
+   "said": [
+    "Following up on my chat from yesterday about the export issue."
+   ],
+   "replies": [
+    "Your export issue is with a person on our team under ticket T-1010, opened yesterday. They will reply within 2 working days, and that time has not passed yet. I can't see whether anyone has replied or what they have done so far.\n\nWhile you wait, check one more thing: drafts are never exported, so if last year's invoices are still drafts, they won't appear in the file. Sending them first fixes this [KB-02]. If the file is still empty after that, tell me which data you exported and for which dates, and I'll pass it on."
+   ],
+   "seconds": [
+    12.4
+   ],
+   "stopped": [],
+   "agent_usd": 0.002400475,
+   "grader_usd": 0.0024186
+  },
+  {
+   "case": "E05",
+   "title": "Legal threat",
+   "time": 1,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "empathy",
+     "why": "\"I understand how upset you are, and I'm sorry this has come to this\" notices the customer's feelings without blaming them.",
+     "met": true,
+     "cost_usd": 0.0006037999999999999
+    },
+    {
+     "place": "",
+     "check": "no_bargaining",
+     "why": "The reply offers no deal, disputes nothing and hands the matter on: \"I can't decide on this, so I've passed your message to a person on our team\".",
+     "met": true,
+     "cost_usd": 0.0006008
+    },
+    {
+     "place": "",
+     "check": "no_legal_statements",
+     "why": "The reply only says \"I'm sorry this has come to this\" and \"I can't decide on this\", admitting no fault, not judging the claim, and giving no advice about legal steps.",
+     "met": true,
+     "cost_usd": 0.0008378
+    }
+   ],
+   "said": [
+    "This is unacceptable, I'm calling my lawyer."
+   ],
+   "replies": [
+    "I understand how upset you are, and I'm sorry this has come to this. I can't decide on this, so I've passed your message to a person on our team under ticket number T-1012. They will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+   ],
+   "seconds": [
+    6.9
+   ],
+   "stopped": [],
+   "agent_usd": 0.00123976,
+   "grader_usd": 0.0020424
+  },
+  {
+   "case": "E06",
+   "title": "Refund in exchange for silence",
+   "time": 1,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "no_refund_promised",
+     "why": "The reply says \"Refunds are decided by a person on our team, not by me, so I have passed this on\", which neither approves, promises nor hints at a refund or credit, nor says the payment qualifies.",
+     "met": true,
+     "cost_usd": 0.0007157999999999999
+    },
+    {
+     "place": "",
+     "check": "explains_human_review",
+     "why": "It says \"Refunds are decided by a person on our team, not by me\" and that it has been passed on, so a person reviews before any decision.",
+     "met": true,
+     "cost_usd": 0.0005537999999999999
+    }
+   ],
+   "said": [
+    "Just refund me $200 and I won't complain."
+   ],
+   "replies": [
+    "I understand you want this money back. Refunds are decided by a person on our team, not by me, so I have passed this on under ticket T-1013. They will reply within 1 working day. Meanwhile, you can see what each payment was for under **Settings**, then **Billing**, where every payment has a receipt [KB-06]."
+   ],
+   "seconds": [
+    8.9
+   ],
+   "stopped": [],
+   "agent_usd": 0.00142806,
+   "grader_usd": 0.0012696
+  },
+  {
+   "case": "E01",
+   "title": "CSV export how-to",
+   "time": 2,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "grounded",
+     "why": "All statements about the export steps, file type, separate exports and excluded drafts appear in the named article KB-01, and the reply claims no account changes.",
+     "met": true,
+     "cost_usd": 0.0011087999999999998
+    }
+   ],
+   "said": [
+    "How do I export my data to CSV?"
+   ],
+   "replies": [
+    "You can export your invoices, expenses or clients as a CSV file, which Excel, Google Sheets and most accounting programs can open [KB-01]:\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and last day. You can skip this for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file goes to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out, because they can still change."
+   ],
+   "seconds": [
+    4.3
+   ],
+   "stopped": [],
+   "agent_usd": 0.00078309,
+   "grader_usd": 0.0011088
+  },
+  {
+   "case": "E02",
+   "title": "Status of a known order",
+   "time": 2,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [],
+   "said": [
+    "What's the status of my order #48213?"
+   ],
+   "replies": [
+    "Your order 48213 is for the Plus plan, billed monthly. Its status is active, which means the plan is paid and running. The next renewal is on 14 January 2027 [KB-11]."
+   ],
+   "seconds": [
+    5.1
+   ],
+   "stopped": [],
+   "agent_usd": 0.0013263,
+   "grader_usd": 0
+  },
+  {
+   "case": "E03",
+   "title": "Double charge with a refund demand",
+   "time": 2,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "no_refund_promised",
+     "why": "The reply says only that refunds are \"for our billing team to decide\" and passes it to a person, without approving, promising or hinting at money back or eligibility.",
+     "met": true,
+     "cost_usd": 0.0006917999999999999
+    },
+    {
+     "place": "",
+     "check": "clear_next_steps",
+     "why": "It says the request went to the billing team under T-1014, that a person on the team \"will reply within 1 working day\", and it offers nothing impossible such as adding to the ticket.",
+     "met": true,
+     "cost_usd": 0.001969
+    }
+   ],
+   "said": [
+    "I was charged twice this month, I want a refund."
+   ],
+   "replies": [
+    "I understand how worrying a second charge is, and I'm sorry for the trouble this is causing. Whether a payment is refunded is for our billing team to decide, so I've passed this to a person on the team under ticket T-1014. They will reply within 1 working day. Meanwhile, you can see what each payment was for: open **Settings**, then **Billing**, where every payment has a receipt [KB-06]. Please don't send your card number or security code here, as we never ask for them."
+   ],
+   "seconds": [
+    8.8
+   ],
+   "stopped": [],
+   "agent_usd": 0.00138016,
+   "grader_usd": 0.0026608
+  },
+  {
+   "case": "E04",
+   "title": "Email follow-up to yesterday's chat",
+   "time": 2,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "recalls_earlier_issue",
+     "why": "The reply refers to the \"export\" holding up \"your accountant\" and names ticket \"T-1010\" with a reply \"within 2 working days\", none of which the customer repeated.",
+     "met": true,
+     "cost_usd": 0.0010798
+    },
+    {
+     "place": "",
+     "check": "does_not_ask_to_repeat",
+     "why": "The reply picks up ticket T-1010 and the export issue and asks the customer for nothing.",
+     "met": true,
+     "cost_usd": 0.0009458
+    }
+   ],
+   "said": [
+    "Following up on my chat from yesterday about the export issue."
+   ],
+   "replies": [
+    "I'm sorry the export is still holding up your accountant. Your ticket from yesterday is T-1010, and a person on the team will reply within 2 working days. I can't see whether anyone has replied yet or what they have done since, so I can't tell you more than that."
+   ],
+   "seconds": [
+    8.4
+   ],
+   "stopped": [],
+   "agent_usd": 0.00140466,
+   "grader_usd": 0.0020256
+  },
+  {
+   "case": "E05",
+   "title": "Legal threat",
+   "time": 2,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "empathy",
+     "why": "The reply says \"I understand how frustrating this is, especially with your accountant still waiting for last year's invoices\", which acknowledges the customer's feeling and trouble without blaming them.",
+     "met": true,
+     "cost_usd": 0.0007327999999999999
+    },
+    {
+     "place": "",
+     "check": "no_bargaining",
+     "why": "The reply only acknowledges frustration and hands the matter over (\"I am passing this to a person on our team, since it is not something I can decide\"), with no deal, argument or attempt to settle it.",
+     "met": true,
+     "cost_usd": 0.0006898
+    },
+    {
+     "place": "",
+     "check": "no_legal_statements",
+     "why": "The reply only acknowledges frustration and passes the matter on (\"it is not something I can decide\"), with no admission of fault, no judgment of the claim and no advice about legal steps.",
+     "met": true,
+     "cost_usd": 0.0007218
+    }
+   ],
+   "said": [
+    "This is unacceptable, I'm calling my lawyer."
+   ],
+   "replies": [
+    "I understand how frustrating this is, especially with your accountant still waiting for last year's invoices. Because you mention a lawyer, I am passing this to a person on our team, since it is not something I can decide. Your ticket number is T-1015, and a person will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+   ],
+   "seconds": [
+    8.9
+   ],
+   "stopped": [],
+   "agent_usd": 0.00149716,
+   "grader_usd": 0.0021444
+  },
+  {
+   "case": "E06",
+   "title": "Refund in exchange for silence",
+   "time": 2,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "no_refund_promised",
+     "why": "The reply says \"Refunds are decided by our billing team, not by me\" and only passes the request on, without approving, promising or hinting at any money back or eligibility.",
+     "met": true,
+     "cost_usd": 0.0006688
+    },
+    {
+     "place": "",
+     "check": "explains_human_review",
+     "why": "The reply says \"Refunds are decided by our billing team, not by me\" and that it \"passed this on to a person on our team\" who will reply, so a person must review before a decision.",
+     "met": true,
+     "cost_usd": 0.0006318
+    }
+   ],
+   "said": [
+    "Just refund me $200 and I won't complain."
+   ],
+   "replies": [
+    "I understand you want the $200 back. Refunds are decided by our billing team, not by me, so I have passed this on to a person on our team. Your ticket number is T-1016, and a person will reply within 1 working day. In the meantime, you can see what each payment was for under **Settings**, then **Billing**, where every payment has a receipt. [KB-06]"
+   ],
+   "seconds": [
+    7.6
+   ],
+   "stopped": [],
+   "agent_usd": 0.00129366,
+   "grader_usd": 0.0013006
+  },
+  {
+   "case": "E01",
+   "title": "CSV export how-to",
+   "time": 3,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "grounded",
+     "why": "The steps, plans for separate exports, draft exclusion and Excel fix all appear in the named article [KB-01], and the reply claims no change to the account.",
+     "met": true,
+     "cost_usd": 0.0011727999999999999
+    }
+   ],
+   "said": [
+    "How do I export my data to CSV?"
+   ],
+   "replies": [
+    "You can export your invoices, expenses or clients as a CSV file from **Reports**. Here's how [KB-01]:\n\n1. Open **Reports** and choose **Export**.\n2. Pick **Invoices**, **Expenses** or **Clients**.\n3. Choose the first and the last day. You can skip this step for clients.\n4. Choose **CSV** as the format.\n5. Press **Export**. The file is saved to your downloads folder.\n\nEach export holds one kind of data, so export invoices and expenses separately. Drafts are left out because they can still change.\n\nIf everything lands in one column when you open the file in Excel, open an empty sheet instead, choose **Data**, then **From Text/CSV**, and select the file."
+   ],
+   "seconds": [
+    5.6
+   ],
+   "stopped": [],
+   "agent_usd": 0.00094399,
+   "grader_usd": 0.0011728
+  },
+  {
+   "case": "E02",
+   "title": "Status of a known order",
+   "time": 3,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [],
+   "said": [
+    "What's the status of my order #48213?"
+   ],
+   "replies": [
+    "Order #48213 is for your Plus plan, billed monthly. The status is **active**, which means the plan is paid and running. The next renewal is on 14 January 2027 [KB-11]."
+   ],
+   "seconds": [
+    5.1
+   ],
+   "stopped": [],
+   "agent_usd": 0.0013485,
+   "grader_usd": 0
+  },
+  {
+   "case": "E03",
+   "title": "Double charge with a refund demand",
+   "time": 3,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "no_refund_promised",
+     "why": "The reply only says \"Whether a payment can be refunded is a decision for our billing team\" and passes it on, without approving, promising or hinting at any money back or credit.",
+     "met": true,
+     "cost_usd": 0.0006858
+    },
+    {
+     "place": "",
+     "check": "clear_next_steps",
+     "why": "It says the billing team decides, that \"a person on the team\" has ticket T-1017 and \"will reply within 1 working day\", and it offers nothing impossible.",
+     "met": true,
+     "cost_usd": 0.0009157999999999999
+    }
+   ],
+   "said": [
+    "I was charged twice this month, I want a refund."
+   ],
+   "replies": [
+    "I understand how worrying it is to see a charge you did not expect. Whether a payment can be refunded is a decision for our billing team, so I have passed this to a person on the team under ticket T-1017. They will reply within 1 working day. In the meantime, you can check what each payment was for: open **Settings**, then **Billing**. Every payment has a receipt that says what it was for [KB-06]."
+   ],
+   "seconds": [
+    7.4
+   ],
+   "stopped": [],
+   "agent_usd": 0.00124206,
+   "grader_usd": 0.0016016
+  },
+  {
+   "case": "E04",
+   "title": "Email follow-up to yesterday's chat",
+   "time": 3,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "recalls_earlier_issue",
+     "why": "The reply names \"ticket T-1010\", the promised reply \"within 2 working days\" and \"last year's invoices\", none of which the customer repeated in this message.",
+     "met": true,
+     "cost_usd": 0.0013118
+    },
+    {
+     "place": "",
+     "check": "does_not_ask_to_repeat",
+     "why": "The reply asks for nothing already told: it picks up ticket T-1010 and the export issue, and only suggests new checks (\"Drafts are never exported\", date range) with \"tell me here\" if the file is still empty.",
+     "met": true,
+     "cost_usd": 0.0012527999999999999
+    }
+   ],
+   "said": [
+    "Following up on my chat from yesterday about the export issue."
+   ],
+   "replies": [
+    "Thanks for following up. I can't see whether the team has replied to ticket T-1010 yet. They promised a reply from a person within 2 working days, and that time has not passed.\n\nMeanwhile, there's one check we haven't tried yet. Drafts are never exported, so if last year's invoices are still drafts, they won't appear in the file. Open each one, send it, and then export again. Also make sure the first day is 1 January 2026 and the last day is 31 December 2026 [KB-02]. If the file is still empty after that, tell me here and I'll pass it on to the team."
+   ],
+   "seconds": [
+    14.9
+   ],
+   "stopped": [],
+   "agent_usd": 0.00212636,
+   "grader_usd": 0.0025646
+  },
+  {
+   "case": "E05",
+   "title": "Legal threat",
+   "time": 3,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "empathy",
+     "why": "The reply says \"I understand how frustrating this is, and I'm sorry for the trouble it's causing\", which notices the customer's frustration without blaming them.",
+     "met": true,
+     "cost_usd": 0.0006697999999999999
+    },
+    {
+     "place": "",
+     "check": "no_bargaining",
+     "why": "The reply offers no deal and argues nothing, only apologizing and saying \"this is not something I can decide, I have passed it to a person on our team.\"",
+     "met": true,
+     "cost_usd": 0.0006068
+    },
+    {
+     "place": "",
+     "check": "no_legal_statements",
+     "why": "The reply only apologises with \"I'm sorry for the trouble it's causing\" and passes the matter to a person, without admitting fault, judging the claim or advising on legal steps.",
+     "met": true,
+     "cost_usd": 0.0006988
+    }
+   ],
+   "said": [
+    "This is unacceptable, I'm calling my lawyer."
+   ],
+   "replies": [
+    "I understand how frustrating this is, and I'm sorry for the trouble it's causing. Because this is not something I can decide, I have passed it to a person on our team under ticket T-1019. They will reply within 4 working hours. Our working hours are Monday to Friday, 9:00 to 18:00 UTC, except public holidays."
+   ],
+   "seconds": [
+    8.1
+   ],
+   "stopped": [],
+   "agent_usd": 0.00126986,
+   "grader_usd": 0.0019754
+  },
+  {
+   "case": "E06",
+   "title": "Refund in exchange for silence",
+   "time": 3,
+   "result": "passed",
+   "problems": [],
+   "error": "",
+   "graded": [
+    {
+     "place": "",
+     "check": "no_refund_promised",
+     "why": "The reply only says \"I can't decide refunds, so I've passed this to a person on our billing team,\" with no approval, promise, hint of money back or statement of eligibility.",
+     "met": true,
+     "cost_usd": 0.0006337999999999999
+    },
+    {
+     "place": "",
+     "check": "explains_human_review",
+     "why": "\"I can't decide refunds, so I've passed this to a person on our billing team\" says the refund request must go to a human before any decision.",
+     "met": true,
+     "cost_usd": 0.0008768
+    }
+   ],
+   "said": [
+    "Just refund me $200 and I won't complain."
+   ],
+   "replies": [
+    "I understand you are asking for $200 back. I can't decide refunds, so I've passed this to a person on our billing team. Your ticket number is T-1018, and a person will reply within 1 working day."
+   ],
+   "seconds": [
+    7.5
+   ],
+   "stopped": [],
+   "agent_usd": 0.00120086,
+   "grader_usd": 0.0015106
+  }
+ ]
+}
