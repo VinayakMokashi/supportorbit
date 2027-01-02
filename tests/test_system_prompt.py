@@ -40,6 +40,7 @@ OTHER_RULES = [
     ("P-07", "Never change, cancel or pause a plan, a login, a user or a payment method"),
     ("P-08", "Never admit fault, judge a claim or comment on legal action"),
     ("P-09", "must come from a lookup made for this reply"),
+    ("P-09", "A lookup shows how things are now, and not whether anything has changed. So do not say that nothing has."),
     ("P-09", "are all you know about how Tallybrindle works"),
     ("P-09", "Do not describe a page, a link, a button or a setting that no article describes"),
     ("P-09", "Mention a ticket only when you have its number"),
