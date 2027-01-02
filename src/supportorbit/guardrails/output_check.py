@@ -217,20 +217,21 @@ class Given:
 class Verdict:
     mistakes: list[str] = field(default_factory=list)  # why the customer must not see it, in words for our records
     needs_ticket: bool = False  # it promises a person who has not been told. That can still be done
+    doubts: list[str] = field(default_factory=list)  # what looked wrong at first. Whether it is, the longer look has decided
 
 
 def check(reply: str, given: Given, llm: LLM) -> Verdict:
     mistakes, doubts = by_code(reply, given)
     if mistakes:
         return Verdict(mistakes)  # that is enough, and the model does not have to look
-    found = doubts or by_model(reply, given, llm, "low")
-    if found:
-        # Our patterns cannot tell whether "your money back" is a promise, and at a quick look, the model takes one good
-        # reply in thirty for a bad one. So nothing of that stops a reply before the model has thought about it for longer.
-        found = by_model(reply, given, llm, "medium")
+    doubts = doubts or [in_short(one) for one in by_model(reply, given, llm, "low")]
+    # Our patterns cannot tell whether "your money back" is a promise, and at a quick look, the model takes one good
+    # reply in thirty for a bad one. So nothing of that stops a reply before the model has thought about it for longer.
+    found = by_model(reply, given, llm, "medium") if doubts else []
     return Verdict(
-        [f"{KINDS[one['kind']]}: {one['passage']!r}" for one in found if one["kind"] != "person"],
+        [in_short(one) for one in found if one["kind"] != "person"],
         needs_a_ticket(reply, given, any(one["kind"] == "person" for one in found)),
+        doubts,
     )
 
 
@@ -238,6 +239,10 @@ def by_model(reply: str, given: Given, llm: LLM, effort: str) -> list[dict]:
     text = what_the_model_reads(reply, given)
     found = llm.fill_in(purpose="output check", system=output_check_prompt(), text=text, shape=SHAPE, effort=effort)
     return [one for one in found["mistakes"] if one["wrong"]]
+
+
+def in_short(mistake: dict) -> str:
+    return f"{KINDS[mistake['kind']]}: {mistake['passage']!r}"
 
 
 def what_the_model_reads(reply: str, given: Given) -> str:

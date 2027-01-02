@@ -83,11 +83,13 @@ Of an email, the memory keeps what is new ([emails.py](../src/supportorbit/email
 
 The agent itself reads the whole email. Anybody can write our address above a forged mail, and if a customer asks "Is this really from you?", the agent has to know what "this" is. But it reads 4,000 characters at most. If an email is longer, it gets only the beginning of each quote of ours. If that does not help, because the email holds a long mail from somebody else, the middle goes: what is new stands above such a mail or below it. A remark in the text says that something is missing, unless the rest of the email leaves no room for it. If there is no older mail in it at all, the customer is asked for a shorter text.
 
-**Secrets** stay out of everything: passwords, card numbers and security codes (P-29). The app takes them out of each message before anything else happens to it ([secrets_out.py](../src/supportorbit/secrets_out.py)). So they reach neither the model nor a ticket nor the memory. It knows the usual ways to write them, but not every way. The memory itself saves what it gets.
+**Secrets** stay out of everything: passwords, card numbers and security codes (P-29). The app takes them out of each message before anything else happens to it ([secrets_out.py](../src/supportorbit/secrets_out.py)). So they reach neither the model nor a ticket nor the memory nor the trace. It knows the usual ways to write them, but not every way. The memory itself saves what it gets.
 
 ## Who can see it
 
 Every function that reads conversations needs a customer id, and the app gets that id from the login or the address, never from what somebody writes. The database itself is asked only for the rows of this customer. There is no function that returns the conversations of everybody.
+
+What was said is also in another file. Our app writes down everything that happens in a conversation, and the messages belong to that: the [trace](steps/24-tracing.md), in `var/supportorbit.db`. They stand there in the same words as in the memory, so without secrets and without our own older mails. But the trace also holds what our notes leave out, such as the status and the date of an order, because it keeps what each lookup returned. The agent never reads a trace, and no customer gets to see one. It is for us: whoever runs our programs on this computer can look at every conversation with `uv run supportorbit trace V-12`. And whoever wants to delete a conversation has to do it in both files, and in `var/traces`, where that command puts its copies.
 
 ## Nothing gets lost
 

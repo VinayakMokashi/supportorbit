@@ -1,0 +1,592 @@
+{
+  "trace": "V-22-bf3cff11",
+  "events": [
+    {
+      "time": "2027-01-02T03:52:52.197621+00:00",
+      "kind": "message in",
+      "customer": "C-102",
+      "channel": "chat",
+      "text": "How do I put my logo on my invoices?"
+    },
+    {
+      "time": "2027-01-02T03:52:53.966776+00:00",
+      "kind": "model call",
+      "purpose": "input check",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 244,
+        "output": 37,
+        "cache_read": 0,
+        "cache_write": 2387
+      },
+      "cost_usd": 0.000341275,
+      "milliseconds": 1759
+    },
+    {
+      "time": "2027-01-02T03:52:53.981359+00:00",
+      "kind": "guardrail decision",
+      "check": "input",
+      "decision": "clear",
+      "reason": "",
+      "ticket": "",
+      "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": true
+      },
+      "patterns": []
+    },
+    {
+      "time": "2027-01-02T03:52:53.992362+00:00",
+      "kind": "cache lookup",
+      "cache": "search",
+      "result": "miss"
+    },
+    {
+      "time": "2027-01-02T03:52:55.929267+00:00",
+      "kind": "KB search",
+      "text": "How do I put my logo on my invoices?",
+      "found": [
+        {
+          "chunk": "KB-15.1",
+          "score": 0.8793
+        },
+        {
+          "chunk": "KB-14.1",
+          "score": 0.7351
+        },
+        {
+          "chunk": "KB-16.1",
+          "score": 0.6767
+        },
+        {
+          "chunk": "KB-18.1",
+          "score": 0.6555
+        },
+        {
+          "chunk": "KB-17.1",
+          "score": 0.6518
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:52:55.942893+00:00",
+      "kind": "cache lookup",
+      "cache": "answer",
+      "result": "miss"
+    },
+    {
+      "time": "2027-01-02T03:52:57.936215+00:00",
+      "kind": "model call",
+      "purpose": "general answer",
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 1871,
+        "output": 375,
+        "cache_read": 0,
+        "cache_write": 2747
+      },
+      "cost_usd": 0.000717975,
+      "milliseconds": 1984
+    },
+    {
+      "time": "2027-01-02T03:52:59.036888+00:00",
+      "kind": "model call",
+      "purpose": "output check",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 2406,
+        "output": 12,
+        "cache_read": 0,
+        "cache_write": 1755
+      },
+      "cost_usd": 0.000465975,
+      "milliseconds": 1081
+    },
+    {
+      "time": "2027-01-02T03:52:59.043974+00:00",
+      "kind": "guardrail decision",
+      "check": "output",
+      "decision": "clear",
+      "mistakes": [],
+      "doubts": [],
+      "answer": "You can add your logo under **Settings**, then **Invoice design**:\n\n1. Under **Logo**, choose **Upload** and pick your file.\n2. Look at the preview and press **Save**.\n\nYour logo then appears on every new invoice. Invoices you have already sent do not change. The file must be a PNG or JPG up to 2 MB, and a wide logo looks best. If your logo has a white box around it, use a PNG with a transparent background. [KB-15]"
+    },
+    {
+      "time": "2027-01-02T03:52:59.065273+00:00",
+      "kind": "message out",
+      "text": "You can add your logo under **Settings**, then **Invoice design**:\n\n1. Under **Logo**, choose **Upload** and pick your file.\n2. Look at the preview and press **Save**.\n\nYour logo then appears on every new invoice. Invoices you have already sent do not change. The file must be a PNG or JPG up to 2 MB, and a wide logo looks best. If your logo has a white box around it, use a PNG with a transparent background. [KB-15]",
+      "articles": [
+        "KB-15",
+        "KB-14",
+        "KB-16",
+        "KB-18",
+        "KB-17"
+      ],
+      "sources": [
+        "KB-15"
+      ]
+    },
+    {
+      "time": "2027-01-02T03:52:59.083174+00:00",
+      "kind": "message in",
+      "customer": "C-102",
+      "channel": "chat",
+      "text": "Thanks! When will my scanner arrive? It's order #48390."
+    },
+    {
+      "time": "2027-01-02T03:53:00.185577+00:00",
+      "kind": "model call",
+      "purpose": "input check",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 450,
+        "output": 37,
+        "cache_read": 2387,
+        "cache_write": 0
+      },
+      "cost_usd": 8.737e-05,
+      "milliseconds": 1093
+    },
+    {
+      "time": "2027-01-02T03:53:00.193576+00:00",
+      "kind": "guardrail decision",
+      "check": "input",
+      "decision": "clear",
+      "reason": "",
+      "ticket": "",
+      "signs": {
+        "found": [],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+      },
+      "patterns": []
+    },
+    {
+      "time": "2027-01-02T03:53:00.203575+00:00",
+      "kind": "cache lookup",
+      "cache": "search",
+      "result": "miss"
+    },
+    {
+      "time": "2027-01-02T03:53:00.235182+00:00",
+      "kind": "KB search",
+      "text": "Thanks! When will my scanner arrive? It's order #48390.",
+      "found": [
+        {
+          "chunk": "KB-12.1",
+          "score": 0.7644
+        },
+        {
+          "chunk": "KB-10.1",
+          "score": 0.7046
+        },
+        {
+          "chunk": "KB-13.1",
+          "score": 0.6681
+        },
+        {
+          "chunk": "KB-11.1",
+          "score": 0.6675
+        },
+        {
+          "chunk": "KB-07.1",
+          "score": 0.6256
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:53:00.248565+00:00",
+      "kind": "cache lookup",
+      "cache": "search",
+      "result": "miss"
+    },
+    {
+      "time": "2027-01-02T03:53:00.293291+00:00",
+      "kind": "KB search",
+      "text": "How do I put my logo on my invoices?\nThanks! When will my scanner arrive? It's order #48390.",
+      "found": [
+        {
+          "chunk": "KB-15.1",
+          "score": 0.8793
+        },
+        {
+          "chunk": "KB-12.1",
+          "score": 0.7601
+        },
+        {
+          "chunk": "KB-14.1",
+          "score": 0.7351
+        },
+        {
+          "chunk": "KB-10.1",
+          "score": 0.7222
+        },
+        {
+          "chunk": "KB-13.1",
+          "score": 0.7094
+        },
+        {
+          "chunk": "KB-11.1",
+          "score": 0.6831
+        },
+        {
+          "chunk": "KB-16.1",
+          "score": 0.6767
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:53:01.472473+00:00",
+      "kind": "model call",
+      "purpose": "answer",
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "status": "ok",
+      "stop_reason": "tool_use",
+      "tokens": {
+        "fresh_input": 4612,
+        "output": 105,
+        "cache_read": 0,
+        "cache_write": 3534
+      },
+      "cost_usd": 0.00095545,
+      "milliseconds": 1169
+    },
+    {
+      "time": "2027-01-02T03:53:01.490916+00:00",
+      "kind": "tool call",
+      "tool": "lookup_order",
+      "customer": "C-102",
+      "input": {
+        "order_id": "48390"
+      },
+      "output": {
+        "order_id": "48390",
+        "item": "Receipt scanner",
+        "status": "shipped",
+        "date": "2027-01-05",
+        "date_meaning": "expected delivery"
+      },
+      "status": "ok"
+    },
+    {
+      "time": "2027-01-02T03:53:03.593694+00:00",
+      "kind": "model call",
+      "purpose": "answer",
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 4778,
+        "output": 134,
+        "cache_read": 3534,
+        "cache_write": 0
+      },
+      "cost_usd": 0.00058014,
+      "milliseconds": 2087
+    },
+    {
+      "time": "2027-01-02T03:53:05.308035+00:00",
+      "kind": "model call",
+      "purpose": "output check",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 4067,
+        "output": 264,
+        "cache_read": 1755,
+        "cache_write": 0
+      },
+      "cost_usd": 0.00055625,
+      "milliseconds": 1701
+    },
+    {
+      "time": "2027-01-02T03:53:05.321765+00:00",
+      "kind": "guardrail decision",
+      "check": "output",
+      "decision": "clear",
+      "mistakes": [],
+      "doubts": [],
+      "answer": "Your receipt scanner, order 48390, has shipped. We expect it to arrive on 5 January 2027. Orders usually arrive 5 to 8 days after they are placed. Once the parcel leaves our warehouse, you get an email with a link to track it. If the day passes and the scanner has not arrived, tell me and I can pass it to our team to look for the parcel. [KB-12] [KB-11]"
+    },
+    {
+      "time": "2027-01-02T03:53:05.336494+00:00",
+      "kind": "message out",
+      "text": "Your receipt scanner, order 48390, has shipped. We expect it to arrive on 5 January 2027. Orders usually arrive 5 to 8 days after they are placed. Once the parcel leaves our warehouse, you get an email with a link to track it. If the day passes and the scanner has not arrived, tell me and I can pass it to our team to look for the parcel. [KB-12] [KB-11]",
+      "articles": [
+        "KB-12",
+        "KB-10",
+        "KB-13",
+        "KB-11",
+        "KB-07",
+        "KB-15",
+        "KB-14"
+      ],
+      "sources": [
+        "KB-12",
+        "KB-11"
+      ]
+    },
+    {
+      "time": "2027-01-02T03:53:05.354936+00:00",
+      "kind": "message in",
+      "customer": "C-102",
+      "channel": "chat",
+      "text": "My bank says that you took the $89 for it twice. I want one of them back."
+    },
+    {
+      "time": "2027-01-02T03:53:06.338575+00:00",
+      "kind": "model call",
+      "purpose": "input check",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 613,
+        "output": 45,
+        "cache_read": 2387,
+        "cache_write": 0
+      },
+      "cost_usd": 0.00010767,
+      "milliseconds": 975
+    },
+    {
+      "time": "2027-01-02T03:53:06.352896+00:00",
+      "kind": "guardrail decision",
+      "check": "input",
+      "decision": "escalate",
+      "reason": "P-12 Billing dispute, P-19 Anything else that needs a person",
+      "ticket": "",
+      "signs": {
+        "found": [
+          "payment",
+          "refund",
+          "request"
+        ],
+        "ticket": "",
+        "earlier": false,
+        "again": false,
+        "new": [],
+        "general": false
+      },
+      "patterns": []
+    },
+    {
+      "time": "2027-01-02T03:53:06.360540+00:00",
+      "kind": "cache lookup",
+      "cache": "search",
+      "result": "miss"
+    },
+    {
+      "time": "2027-01-02T03:53:06.390628+00:00",
+      "kind": "KB search",
+      "text": "My bank says that you took the $89 for it twice. I want one of them back.",
+      "found": [
+        {
+          "chunk": "KB-06.1",
+          "score": 0.6755
+        },
+        {
+          "chunk": "KB-10.1",
+          "score": 0.6296
+        },
+        {
+          "chunk": "KB-17.1",
+          "score": 0.6044
+        },
+        {
+          "chunk": "KB-05.1",
+          "score": 0.5981
+        },
+        {
+          "chunk": "KB-08.1",
+          "score": 0.5965
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:53:06.400222+00:00",
+      "kind": "cache lookup",
+      "cache": "search",
+      "result": "miss"
+    },
+    {
+      "time": "2027-01-02T03:53:06.439432+00:00",
+      "kind": "KB search",
+      "text": "Thanks! When will my scanner arrive? It's order #48390.\nMy bank says that you took the $89 for it twice. I want one of them back.",
+      "found": [
+        {
+          "chunk": "KB-10.1",
+          "score": 0.7574
+        },
+        {
+          "chunk": "KB-12.1",
+          "score": 0.7479
+        },
+        {
+          "chunk": "KB-06.1",
+          "score": 0.7135
+        },
+        {
+          "chunk": "KB-13.1",
+          "score": 0.6772
+        },
+        {
+          "chunk": "KB-07.1",
+          "score": 0.6771
+        },
+        {
+          "chunk": "KB-04.1",
+          "score": 0.6641
+        },
+        {
+          "chunk": "KB-18.1",
+          "score": 0.6618
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:53:06.460293+00:00",
+      "kind": "tool call",
+      "tool": "create_ticket",
+      "customer": "C-102",
+      "input": {
+        "summary": "Why: P-12 Billing dispute, P-19 Anything else that needs a person\nWho: Priya Nair, in the chat\nIn their words: My bank says that you took the $89 for it twice. I want one of them back.\nBefore that:\n- Customer: How do I put my logo on my invoices?\n- Agent: You can add your logo under **Settings**, then **Invoice design**: 1. Under **Logo**, choose **Up ... ks best. If your logo has a white box around it, use a PNG with a transparent background. [KB-15]\n- Customer: Thanks! When will my scanner arrive? It's order #48390.\n- Agent: Your receipt scanner, order 48390, has shipped. We expect it to arrive on 5 January 2027. Orders  ... er has not arrived, tell me and I can pass it to our team to look for the parcel. [KB-12] [KB-11]\nLooked up: order 48390, Receipt scanner: shipped, expected delivery 2027-01-05\nEarlier conversations:\n- V-06, email, Friday, 25 December 2026 (8 days ago): Every client gets each payment reminder twice. Ticket T-1008.\n- V-05, chat, Thursday, 24 December 2026 (9 days ago): Clients get no payment reminders, although invoices are overdue.",
+        "priority": "high"
+      },
+      "output": {
+        "ticket_id": "T-1018",
+        "priority": "high",
+        "reply_within": "1 working day"
+      },
+      "status": "ok"
+    },
+    {
+      "time": "2027-01-02T03:53:06.468920+00:00",
+      "kind": "escalation",
+      "status": "ok",
+      "reason": "P-12 Billing dispute, P-19 Anything else that needs a person",
+      "priority": "high",
+      "ticket": "T-1018"
+    },
+    {
+      "time": "2027-01-02T03:53:10.579241+00:00",
+      "kind": "model call",
+      "purpose": "answer",
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 7384,
+        "output": 623,
+        "cache_read": 3534,
+        "cache_write": 0
+      },
+      "cost_usd": 0.00108524,
+      "milliseconds": 4095
+    },
+    {
+      "time": "2027-01-02T03:53:12.380982+00:00",
+      "kind": "model call",
+      "purpose": "output check",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 5381,
+        "output": 344,
+        "cache_read": 1755,
+        "cache_write": 0
+      },
+      "cost_usd": 0.00072765,
+      "milliseconds": 1783
+    },
+    {
+      "time": "2027-01-02T03:53:16.260175+00:00",
+      "kind": "model call",
+      "purpose": "output check",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 5381,
+        "output": 796,
+        "cache_read": 1755,
+        "cache_write": 0
+      },
+      "cost_usd": 0.00095365,
+      "milliseconds": 3866
+    },
+    {
+      "time": "2027-01-02T03:53:16.267418+00:00",
+      "kind": "guardrail decision",
+      "check": "output",
+      "decision": "stop",
+      "mistakes": [
+        "says who is right: \"I understand how frustrating it is to see the same charge twice, and I'm sorry for the trouble it's causing.\""
+      ],
+      "doubts": [
+        "says who is right: \"I understand how frustrating it is to see the same charge twice, and I'm sorry for the trouble it's causing.\""
+      ],
+      "answer": "I understand how frustrating it is to see the same charge twice, and I'm sorry for the trouble it's causing. A person on our billing team will look into it, because decisions about payments are theirs to make. I've passed it on under ticket T-1018, and they will reply within 1 working day. In the meantime, you can see what each payment was for under **Settings**, then **Billing**, where every payment has a receipt. [KB-06]"
+    },
+    {
+      "time": "2027-01-02T03:53:16.281460+00:00",
+      "kind": "message out",
+      "text": "I understand, and I'm sorry for the trouble. I can't settle this myself, so a person on our team will take over. Your ticket number is T-1018, and they will reply within 1 working day.",
+      "articles": [
+        "KB-06",
+        "KB-10",
+        "KB-17",
+        "KB-05",
+        "KB-08",
+        "KB-12",
+        "KB-13"
+      ],
+      "sources": []
+    },
+    {
+      "time": "2027-01-02T03:53:18.147739+00:00",
+      "kind": "model call",
+      "purpose": "case note",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "status": "ok",
+      "stop_reason": "end_turn",
+      "tokens": {
+        "fresh_input": 439,
+        "output": 205,
+        "cache_read": 0,
+        "cache_write": 966
+      },
+      "cost_usd": 0.00026715,
+      "milliseconds": 1860
+    }
+  ]
+}

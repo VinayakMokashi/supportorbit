@@ -6,13 +6,15 @@ written to the spend log. A test makes sure no other file uses the Anthropic lib
 
 import json
 import time
+from dataclasses import asdict
 from typing import Literal
 
 import anthropic
 from anthropic.types import Message
 
 from supportorbit.config import AGENT_EFFORT, AGENT_MODEL, secret
-from supportorbit.spend import SpendLog, Tokens
+from supportorbit.spend import SpendLog, Tokens, cost_of
+from supportorbit.tracing import Trace
 
 Effort = Literal["low", "medium", "high"]
 
@@ -94,6 +96,29 @@ class LLM:
             return json.loads(text_of(answer) if answer.stop_reason == "end_turn" else "")
         except ValueError as problem:
             raise Unfinished(f"The model did not fill in the form (stop reason: {answer.stop_reason}).") from problem
+
+
+class TracedLLM(LLM):
+    """For one conversation. It hands each call on to the `LLM` that all of them share, and writes it into the trace."""
+
+    def __init__(self, llm: LLM, trace: Trace):
+        super().__init__(spend=llm.spend)
+        self._llm, self._trace = llm, trace
+
+    def create(self, *, purpose: str, model: str = AGENT_MODEL, effort: Effort = AGENT_EFFORT, **request) -> Message:
+        call = {"purpose": purpose, "model": model, "effort": effort, "status": "failed"}
+        started = time.perf_counter()
+        try:
+            message = self._llm.create(purpose=purpose, model=model, effort=effort, **request)
+            tokens = Tokens.from_usage(message.usage)
+            cost = round(cost_of(model, tokens), 9)  # without the tiny error that computers make with such numbers
+            call |= {"status": "ok", "stop_reason": message.stop_reason, "tokens": asdict(tokens), "cost_usd": cost}
+            return message
+        except Exception as problem:
+            call["error"] = str(problem)
+            raise
+        finally:
+            self._trace.add("model call", **call, milliseconds=round((time.perf_counter() - started) * 1000))
 
 
 def text_of(message: Message) -> str:

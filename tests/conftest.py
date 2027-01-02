@@ -54,6 +54,7 @@ def desk(fake_model, kb, tmp_path):
     from supportorbit.llm import LLM
     from supportorbit.memory import Memory
     from supportorbit.synthetic import load
+    from supportorbit.tracing import Traces
 
     memory = Memory(tmp_path / "memory.db")
     for customer in load(date(2026, 12, 31)).customers:
@@ -65,4 +66,5 @@ def desk(fake_model, kb, tmp_path):
         def says(self, *answers):
             self.model.answers += answers
 
-    return TestDesk(kb.in_memory(), LLM(TestDesk.model), FakeTools(), memory, Cache(tmp_path / "cache.db"), Clock(START))
+    app_db = tmp_path / "app.db"
+    return TestDesk(kb.in_memory(), LLM(TestDesk.model), FakeTools(), memory, Cache(app_db), Traces(app_db), Clock(START))

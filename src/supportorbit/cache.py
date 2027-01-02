@@ -1,8 +1,8 @@
 """Keeps what a question has led to, so that nobody has to wait twice for the same thing.
 
 There are two kinds of entries: what our search has found for a question, and the whole answer to a general one.
-`agent.py` decides what may get in here. The file never says who asked, and not even what: of each question, it keeps only
-a fingerprint.
+`agent.py` decides what may get in here. The cache never says who asked, and not even what: of each question, it keeps only
+a fingerprint. (The traces do say it, and they are in the same file.)
 """
 
 import hashlib
@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any, Literal
 
-from supportorbit.config import CACHE
+from supportorbit.config import APP_DB
 
 log = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS cache (
 class Cache:
     """If the file cannot be used, nothing is found in it, and the agent goes on without it."""
 
-    def __init__(self, file: Path = CACHE):
+    def __init__(self, file: Path = APP_DB):
         self._file = file
         file.parent.mkdir(parents=True, exist_ok=True)
 

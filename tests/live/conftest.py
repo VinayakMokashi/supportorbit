@@ -22,5 +22,5 @@ def desk(index, tmp_path_factory):
     The live tests share it. So each test uses customers who do not appear in any other.
     """
     folder = tmp_path_factory.mktemp("desk")
-    with open_desk(system=folder / "system.db", memory=folder / "memory.db", cache=folder / "cache.db") as desk:
+    with open_desk(system=folder / "system.db", memory=folder / "memory.db", app_db=folder / "app.db") as desk:
         yield desk

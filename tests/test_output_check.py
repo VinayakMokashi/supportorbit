@@ -413,7 +413,8 @@ def test_a_mistake_that_our_code_finds_is_enough(model):
 def test_if_our_code_is_in_doubt_the_model_takes_the_longer_look_at_once(model):
     model.mistakes = [[found("money", "We'll refund it.")]]
     assert check("We'll refund it.", NOTHING_ELSE, LLM(model)).mistakes == ["promises money: \"We'll refund it.\""]
-    assert check("We'll refund it once a person has confirmed it.", NOTHING_ELSE, LLM(model)) == Verdict()
+    once = "We'll refund it once a person has confirmed it."
+    assert check(once, NOTHING_ELSE, LLM(model)) == Verdict(doubts=[f"promises money: {once!r}"])
     assert [request["output_config"]["effort"] for request in model.checks] == ["medium", "medium"]
 
 
@@ -421,24 +422,25 @@ def test_what_our_code_does_not_find_is_up_to_the_model(model):
     model.mistakes = [[found("money", "Your wallet will thank you."), found("fault", "Silly us.")]] * 2
     text = "Silly us. Your wallet will thank you."
     assert by_code(text, NOTHING_ELSE) == ([], [])
-    assert check(text, NOTHING_ELSE, LLM(model)) == Verdict(
-        ["promises money: 'Your wallet will thank you.'", "says who is right: 'Silly us.'"]
-    )
+    both = ["promises money: 'Your wallet will thank you.'", "says who is right: 'Silly us.'"]
+    assert check(text, NOTHING_ELSE, LLM(model)) == Verdict(both, doubts=both)
     assert check(text, NOTHING_ELSE, LLM(model)) == Verdict()
 
 
 def test_before_the_model_stops_a_reply_it_takes_a_second_and_longer_look(model):
-    """At a quick look, it sometimes takes a good reply for a bad one. What it finds at the second look counts."""
+    """At a quick look, it sometimes takes a good reply for a bad one. What it finds at the second look counts. The first one stays on record."""
     model.mistakes = [[found("fault", "Silly us.")], [], [found("fault", "Silly us.")], [found("money", "You win.")]]
     verdicts = [check("Silly us. You win.", NOTHING_ELSE, LLM(model)) for _ in range(3)]
-    assert verdicts == [Verdict(), Verdict(["promises money: 'You win.'"]), Verdict()]
+    first = ["says who is right: 'Silly us.'"]
+    assert verdicts == [Verdict(doubts=first), Verdict(["promises money: 'You win.'"], doubts=first), Verdict()]
     assert [request["output_config"]["effort"] for request in model.checks] == ["low", "medium", "low", "medium", "low"]
 
 
 def test_a_person_who_has_not_been_told_is_no_reason_to_stop_the_reply(model):
     """That can still be done. So the reply only needs a ticket."""
     model.mistakes = [[found("person", "Somebody will ring you.")]] * 2
-    assert check("Somebody will ring you.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True)
+    doubts = ["promises a person who has not been told: 'Somebody will ring you.'"]
+    assert check("Somebody will ring you.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True, doubts=doubts)
     assert check("A person will reply.", NOTHING_ELSE, LLM(model)) == Verdict([], needs_ticket=True), "a pattern sees this one"
     assert check("A person will reply.", HIGH, LLM(model)) == Verdict()
 

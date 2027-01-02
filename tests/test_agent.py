@@ -18,6 +18,7 @@ from supportorbit.mcp_client import ToolCall
 from supportorbit.memory import Memory
 from supportorbit.prompts import system_prompt
 from supportorbit.synthetic import load
+from supportorbit.tracing import Traces
 from tests.fakes import TICKET, Clock, FakeClient, reply
 
 TODAY = date(2026, 12, 31)
@@ -52,7 +53,8 @@ def talk(fake_model, kb, tmp_path):
         for customer in load(TODAY).customers:
             memory.add_customer(customer)
         clock = Clock(datetime(2026, 12, 31, 9, tzinfo=UTC))
-        desk = Desk(kb.in_memory(), LLM(client), tools, memory, Cache(tmp_path / "cache.db"), clock)
+        app_db = tmp_path / "app.db"
+        desk = Desk(kb.in_memory(), LLM(client), tools, memory, Cache(app_db), Traces(app_db), clock)
         return desk.open(channel, address), client.requests, tools.calls
 
     return talk
