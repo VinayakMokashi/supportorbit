@@ -442,6 +442,26 @@ def test_if_a_person_has_the_matter_already_their_ticket_is_enough(desk, answer,
     assert got.ticket == ("" if same_matter else "T-1012") and len(chat.record.tickets) == (1 if same_matter else 2)
     if "passing" not in got.text:
         assert got.text == in_our_words(HIGH if same_matter else TICKET | {"ticket_id": "T-1012"})
+    assert got.already == ("T-1011" if same_matter and "passing" not in got.text else ""), "the agent had an answer to that one"
+
+
+def test_a_reply_says_which_ticket_is_enough_only_if_somebody_is_needed_and_nobody_else_is_called(desk):
+    """Otherwise a question about an order looks as if a person had to answer it, only because the same customer also wants a refund."""
+    desk.tools.answers["create_ticket"] = HIGH
+    pushes, asks = {"signs": ["refund"], "ticket": "T-1011"}, {"signs": ["news"], "ticket": "T-1011"}
+    desk.model.signs = [{"signs": ["refund"]}, pushes, asks, pushes, pushes]
+    desk.says(*[reply("Ticket T-1011, within 1 working day.")] * 3, wants("create_ticket"), reply("I have told them: T-1012, within 1 working day."))
+    chat = desk.open("chat", "tom")
+    got = [chat.reply(text) for text in ("I want my money back.", "Oh, come on.", "Any news?")]
+    assert [(answer.ticket, answer.already) for answer in got] == [("T-1011", ""), ("", "T-1011"), ("", "")]
+    desk.tools.answers["create_ticket"] = HIGH | {"ticket_id": "T-1012"}
+    got = chat.reply("It was $24.")
+    assert (got.handover, got.ticket, got.already) == (NOTICED, "T-1012", ""), "the agent has told somebody by itself"
+    desk.tools.answers["create_ticket"] = {"error": "unavailable"}
+    desk.model.mistakes = SOMEBODY_ELSE
+    desk.says(reply("They know. And somebody will look at your logo."))
+    got = chat.reply("I want it today. And my logo is upside down.")
+    assert (got.text, got.already) == (NO_TICKET, ""), "nobody has heard of the logo"
 
 
 def test_the_second_answer_that_did_not_help_brings_in_a_person(desk):

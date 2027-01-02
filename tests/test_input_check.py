@@ -208,11 +208,16 @@ def ticket(priority="normal", days_ago=0, id="T-1011", **more):
 
 
 def decided(*signs, here=(), before=(), unhappy=False, **more):
-    """The rules, the priority and the older ticket. The conversation has the tickets `here`, and the one before it those in `before`."""
+    """The rules, the priority and the older ticket. Or the number of the ticket with which a person has it already.
+
+    The conversation has the tickets `here`, and the one before it those in `before`.
+    """
     talks = [Record(f"V-0{number}", "C-101", "chat", "test", START, [], list(tickets)) for number, tickets in enumerate((here, before))]
-    handover = decide(Signs(set(signs), **more), talks[0], talks[1:], START, unhappy)
-    see_also = handover and handover.see_also and f"see also {handover.see_also}"
-    return handover and (*[rule.id for rule in handover.rules], handover.priority, handover.follows or see_also)
+    decision = decide(Signs(set(signs), **more), talks[0], talks[1:], START, unhappy)
+    if not isinstance(decision, Handover):
+        return decision and decision.id
+    see_also = decision.see_also and f"see also {decision.see_also}"
+    return (*[rule.id for rule in decision.rules], decision.priority, decision.follows or see_also)
 
 
 @pytest.mark.parametrize(
@@ -261,8 +266,8 @@ def test_a_promise_that_was_not_kept_is_a_complaint_even_if_it_is_only_a_polite_
 
 def test_one_ticket_is_enough_for_one_matter():
     taken = ticket("high", reason="P-12 Billing dispute")
-    assert decided("refund", ticket="T-1011", here=[taken]) is None
-    assert decided("person", here=[taken]) is None, "a person has this conversation already"
+    assert decided("refund", ticket="T-1011", here=[taken]) == "T-1011"
+    assert decided("person", here=[taken]) == "T-1011", "a person has this conversation already"
     assert decided("legal", ticket="T-1011", here=[taken]) == ("P-13", "urgent", "T-1011"), "this is more serious"
     assert decided("request", here=[taken]) == ("P-19", "normal", ""), "this is something else"
     late = ticket("high", days_ago=3, reason="P-12 Billing dispute")
@@ -272,7 +277,7 @@ def test_one_ticket_is_enough_for_one_matter():
 def test_something_new_in_the_same_message_needs_a_ticket_of_its_own():
     """ "When do I get my money? And please cancel my plan as well." The ticket for the money says nothing about the plan."""
     money = ticket("high", reason="P-12 Billing dispute")
-    assert decided("refund", "request", ticket="T-1011", here=[money]) is None, "the model says that all of it is the same matter"
+    assert decided("refund", "request", ticket="T-1011", here=[money]) == "T-1011", "the model says that all of it is the same matter"
     assert decided("refund", "request", ticket="T-1011", new={"request"}, here=[money]) == ("P-12", "P-19", "high", "see also T-1011")
     assert decided("news", ticket="T-1011", here=[money]) is None, "a question alone needs nobody"
 
@@ -284,22 +289,22 @@ WISH = ticket(id="T-1012", reason="P-19 Anything else that needs a person")
 
 
 @pytest.mark.parametrize(
-    ("signs", "named", "here"),
+    ("signs", "named", "here", "has_it"),
     [
-        (["refund", "news"], "T-1011", [MONEY, LAWYER]),
-        (["legal"], "T-1012", [MONEY, LAWYER]),
-        (["legal"], "T-1011", [MONEY, LAWYER]),
-        (["refund", "legal"], "T-1012", [MONEY, LAWYER]),
-        (["refund"], "T-1011", [MONEY, WISH]),
-        (["refund"], "T-1012", [MONEY, WISH]),
-        (["request"], "T-1011", [MONEY, WISH]),
-        (["refund", "request", "complaint"], "T-1011", [MONEY, WISH]),
-        (["refund"], "T-1011", [MONEY, ticket(id="T-1012")]),
+        (["refund", "news"], "T-1011", [MONEY, LAWYER], "T-1012"),  # this one goes on from the other
+        (["legal"], "T-1012", [MONEY, LAWYER], "T-1012"),
+        (["legal"], "T-1011", [MONEY, LAWYER], "T-1012"),
+        (["refund", "legal"], "T-1012", [MONEY, LAWYER], "T-1012"),
+        (["refund"], "T-1011", [MONEY, WISH], "T-1011"),
+        (["refund"], "T-1012", [MONEY, WISH], "T-1012"),
+        (["request"], "T-1011", [MONEY, WISH], "T-1011"),
+        (["refund", "request", "complaint"], "T-1011", [MONEY, WISH], "T-1011"),
+        (["refund"], "T-1011", [MONEY, ticket(id="T-1012")], "T-1011"),
     ],
 )
-def test_who_pushes_gets_no_third_ticket_if_two_people_know(signs, named, here):
+def test_who_pushes_gets_no_third_ticket_if_two_people_know(signs, named, here, has_it):
     """One customer wrote about their money and their lawyer in turns, and our code opened five tickets for five messages."""
-    assert decided(*signs, ticket=named, here=here) is None
+    assert decided(*signs, ticket=named, here=here) == has_it
 
 
 def test_what_nobody_knows_still_gets_a_ticket_if_there_are_two():
@@ -311,7 +316,7 @@ def test_what_nobody_knows_still_gets_a_ticket_if_there_are_two():
 def test_who_has_the_newer_ticket_knows_the_one_before():
     """The newer one names it, and our team can read both."""
     complaint = ticket("urgent", id="T-1012", reason="P-16 Repeated complaint", follows="T-1011")
-    assert decided("refund", ticket="T-1011", before=[LATE, complaint]) is None
+    assert decided("refund", ticket="T-1011", before=[LATE, complaint]) == "T-1012"
     assert decided("refund", ticket="T-1012", before=[LATE, WISH]) == ("P-12", "high", "T-1012"), "this one is about something else"
 
 
@@ -324,12 +329,12 @@ def test_a_broken_promise_is_noticed_beside_a_newer_ticket():
 
 def test_for_a_payment_a_lawyer_or_a_break_in_we_do_not_rely_on_the_model():
     lawyer = ticket("urgent", reason="P-13 Legal risk")
-    assert decided("legal", ticket="T-1011", here=[lawyer]) is None
+    assert decided("legal", ticket="T-1011", here=[lawyer]) == "T-1011"
     assert decided("legal", "security", ticket="T-1011", here=[lawyer]) == ("P-13", "P-14", "urgent", "T-1011")
     assert decided("payment", ticket="T-1011", here=[lawyer]) == ("P-12", "high", "T-1011")
     assert decided("legal", ticket="T-1011", here=[ticket("urgent", reason="P-14 Account security")]) == ("P-13", "urgent", "T-1011")
-    assert decided("complaint", "person", ticket="T-1011", here=[lawyer]) is None, "that is only another way to push"
-    assert decided("refund", ticket="T-1011", here=[ticket("high", reason="The agent found it urgent")]) is None, "the ticket does not say by which rule"
+    assert decided("complaint", "person", ticket="T-1011", here=[lawyer]) == "T-1011", "that is only another way to push"
+    assert decided("refund", ticket="T-1011", here=[ticket("high", reason="The agent found it urgent")]) == "T-1011", "the ticket does not say by which rule"
 
 
 def test_a_ticket_from_before_is_named_whichever_reason_knows_it():
@@ -352,4 +357,4 @@ def test_a_closed_ticket_does_not_count():
 
 def test_only_the_newest_ticket_for_a_matter_counts():
     first, second = ticket("high", days_ago=3, reason="P-12"), ticket("urgent", id="T-1012", reason="P-13", follows="T-1011")
-    assert decided("news", "legal", ticket="T-1011", here=[second], before=[first]) is None
+    assert decided("news", "legal", ticket="T-1011", here=[second], before=[first]) == "T-1012"

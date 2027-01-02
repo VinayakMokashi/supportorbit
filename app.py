@@ -45,7 +45,8 @@ SIGN = re.compile(rf"({ALLOWED})|[{re.escape(string.punctuation)}]", re.MULTILIN
 OWN_MEDIA = """<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; media-src 'self' data: blob:">"""
 STYLE = """
 #chat .badges { font-size: 14px; }
-#chat .badge { display: inline-block; margin: 2px 0; padding: 1px 10px; border-radius: 12px; color: #374151; background: #e5e7eb; }
+#chat .badges span { display: inline-block; margin: 2px 0; }
+#chat .badge { padding: 1px 10px; border-radius: 12px; color: #374151; background: #e5e7eb; }
 #chat .badge.clear { color: #14532d; background: #bbf7d0; }
 #chat .badge.escalated { color: #7c2d12; background: #fed7aa; }
 #chat .badge.hit { color: #1e3a8a; background: #bfdbfe; }
@@ -221,18 +222,16 @@ def badges(reply: Reply, talk: Conversation, seconds: float) -> gr.ChatMessage:
     }
     html = " ".join(f'<span class="badge {kind}">{escape(text)}</span>' for text, kind in shown.items())
     # This is HTML, and nothing makes it harmless. So only words of ours may get in here.
-    return gr.ChatMessage(gr.HTML(f'<div class="badges">{html} Answered in {seconds:.1f} s</div>'))
+    return gr.ChatMessage(gr.HTML(f'<div class="badges">{html} <span>Answered in {seconds:.1f} s</span></div>'))
 
 
 def guardrails(reply: Reply, talk: Conversation) -> str:
     """Whether a person takes over. A ticket alone does not mean that: some of them stay with the agent (rule P-22)."""
     if reply.handover:
         return f"escalated · {reply.handover} · ticket {reply.ticket}"
-    if reply.taken:
-        return f"already escalated · ticket {reply.taken}"
     if talk.owed:
         return f"could not escalate · {talk.owed.reason} · no ticket"
-    return "clear"
+    return f"already escalated · ticket {reply.already}" if reply.already else "clear"
 
 
 def trace_box(summary: str, content: str) -> gr.ChatMessage:

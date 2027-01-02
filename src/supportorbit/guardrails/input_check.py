@@ -132,8 +132,8 @@ def what_the_model_reads(message: str, before: list[Message], record: Record, ea
     return "\n\n".join([*notes, *running, part("new_message", said_by("customer", message))])
 
 
-def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, unhappy_before: bool) -> Handover | None:
-    """What the policy says. None if the agent goes on alone, or if a person has this already."""
+def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, unhappy_before: bool) -> Handover | Ticket | None:
+    """What the policy says: a person has to take over, or a person has all of it already, with this ticket. None if nobody is needed."""
     ticket = newest_for(signs.ticket, record, earlier)
     overdue = ticket and not ticket.closed and not still_in_time(ticket, now)
     ids = {rule for sign, rule in RULE_FOR.items() if sign in signs.found}
@@ -146,11 +146,12 @@ def decide(signs: Signs, record: Record, earlier: list[Record], now: datetime, u
         ids.add("P-17")
     if not ids:
         return None
-    if ids <= {"P-17", "P-18"} and any(other.reason and not other.closed for other in record.tickets):
-        return None  # a person has this conversation already, and nothing new has come up
+    here = [other for other in record.tickets if other.reason and not other.closed]
+    if ids <= {"P-17", "P-18"} and here:
+        return here[-1]  # a person has this conversation already, and nothing new has come up
     taken = taken_care_of(signs, record, earlier, now)
     if taken and not any(more_serious(HANDOVER[id].priority, taken.priority) for id in ids - told(taken, record, earlier, now)):
-        return None  # one ticket is enough (rule P-27)
+        return taken  # one ticket is enough (rule P-27)
     handover = together(Handover([HANDOVER[id] for id in sorted(ids)], ticket.id if ticket else ""))
     if signs.new and "P-16" not in ids:  # it is about something else, so the older ticket keeps its place
         return replace(handover, follows="", see_also=handover.follows)

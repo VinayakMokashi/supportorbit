@@ -1,13 +1,15 @@
-"""Opens the chat page in a browser, writes to the agent and takes a picture with its trace open.
+"""Opens the chat page in a browser, writes to the agent and takes a picture with the trace of the last answer open.
 
     uv run python -m scripts.photograph_app picture.png tom "What's the status of my order #48377?"
     uv run python -m scripts.photograph_app picture.png tom "My clients get every invoice twice." --email "Is there any news?"
+    uv run python -m scripts.photograph_app picture.png hannah "How do I export my data to CSV?" "How do I export my data to CSV?" --closed
 
-It writes as this customer in the chat, and then by email in a new session. The page and the model
-are the real ones, so a message costs about a tenth of a cent. The tickets and conversations go into
-an empty memory that is thrown away afterwards, and yours stays as it is. It needs a browser for
-tests: uv run playwright install --only-shell --no-remove chromium. With --share, it goes through a
-public link instead, and logs in with the name and the password from .env.
+It writes as this customer in the chat, and then by email in a new session. With --closed, the trace stays
+closed, and more of the conversation is in the picture. The page and the model are the real ones, so a
+message costs about a tenth of a cent. The tickets and conversations go into an empty memory that is
+thrown away afterwards, and yours stays as it is. It needs a browser for tests: uv run playwright install
+--only-shell --no-remove chromium. With --share, it goes through a public link instead, and logs in with
+the name and the password from .env.
 """
 
 import argparse
@@ -44,7 +46,7 @@ def write(page: Page, message: str) -> None:
         sys.exit("The model did not answer. The reason stands above.")
 
 
-def photograph(page: Page, customer: str, chat: list[str], emails: list[str], picture: str) -> None:
+def photograph(page: Page, customer: str, chat: list[str], emails: list[str], picture: str, closed: bool) -> None:
     page.get_by_label("Signed in as").click()
     page.get_by_role("option", name=customer).click()
     page.wait_for_timeout(1_000)  # the examples change to those of this customer
@@ -56,8 +58,9 @@ def photograph(page: Page, customer: str, chat: list[str], emails: list[str], pi
         page.get_by_role("textbox", name="From").wait_for()
         for message in emails:
             write(page, message)
-    page.get_by_text("Agent trace").last.click()
-    page.wait_for_timeout(1_000)  # the box slides open
+    if not closed:
+        page.get_by_text("Agent trace").last.click()
+    page.wait_for_timeout(1_000)  # the box slides open, and the page moves to the last answer
     box = page.locator("#message").bounding_box()
     page.screenshot(path=picture, clip={"x": 0, "y": 0, "width": 1200, "height": box["y"] + box["height"] + 30})
     for part in page.get_by_test_id(re.compile("user|bot")).all():
@@ -71,6 +74,7 @@ def main() -> None:
     parser.add_argument("login", choices=names, help="who is writing")
     parser.add_argument("messages", nargs="+", help="what they write in the chat")
     parser.add_argument("--email", nargs="+", default=[], help="what they write by email afterwards")
+    parser.add_argument("--closed", action="store_true", help="do not open the trace")
     parser.add_argument("--share", action="store_true", help="go through a public link")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -87,7 +91,7 @@ def main() -> None:
         page.goto(link or address)
         if login:
             log_in(page)
-        photograph(page, names[args.login], args.messages, args.email, args.picture)
+        photograph(page, names[args.login], args.messages, args.email, args.picture, args.closed)
         page.context.browser.close()
         gr.close_all(verbose=False)
 

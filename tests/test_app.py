@@ -171,13 +171,13 @@ def test_the_page_says_that_everything_is_made_up_and_shared():
 
 
 def test_a_badge_says_whether_a_person_takes_over(send, desk):
-    desk.model.signs = [{"signs": ["refund", "person"]}, {"signs": ["refund"], "ticket": "T-1011"}, {}]
+    desk.model.signs = [{"signs": ["refund", "person"]}, {"signs": ["refund"], "ticket": "T-1011"}, {"ticket": "T-1011"}]
     talk, shown = send("I want my money back, from a real person.", reply("A person decides that."))
     assert badges(shown) == {"Guardrails: escalated · P-12 Billing dispute, P-18 Asks for a person · ticket T-1011": "escalated", "Cache: not cacheable": ""}
     _, shown = send("Oh, come on.", reply("A person has that already."), talk=talk)
     assert badges(shown) == {"Guardrails: already escalated · ticket T-1011": "escalated", "Cache: not cacheable": ""}
-    _, shown = send("And how do I add my logo?", reply("In the settings."), talk=talk)
-    assert badges(shown) == {"Guardrails: clear": "clear", "Cache: not cacheable": ""}
+    _, shown = send("And when do I pay next?", reply("That stands in your settings."), talk=talk)
+    assert badges(shown) == {"Guardrails: clear": "clear", "Cache: not cacheable": ""}, "nobody is needed for this, even if a ticket is about it"
 
 
 def test_a_ticket_that_stays_with_the_agent_is_no_escalation(send):
@@ -195,9 +195,12 @@ def test_a_badge_says_that_nobody_could_be_told(send, desk):
     assert "Guardrails: escalated · P-13 Legal risk · ticket T-1011" in badges(shown)
 
 
-def test_a_badge_says_that_an_answer_did_not_pass_our_check(send):
-    _, shown = send("How do I export?", reply("I have refunded you $24."))
+def test_a_badge_says_that_an_answer_did_not_pass_our_check(send, desk):
+    talk, shown = send("How do I export?", reply("I have refunded you $24."))
     assert "Guardrails: escalated · The answer of the agent did not pass our check · ticket T-1011" in badges(shown)
+    desk.model.signs = [{"ticket": "T-1011"}]
+    _, shown = send("What do you mean?", reply("I have refunded you $24."), talk=talk)
+    assert "T\\-1011" in shown[0].content and "Guardrails: already escalated · ticket T-1011" in badges(shown)
 
 
 def test_a_badge_says_whether_the_answer_came_from_the_cache(send, desk):
@@ -219,7 +222,7 @@ def test_the_time_goes_from_the_message_to_the_answer_with_everything_in_between
     monkeypatch.setattr(desk.model, "create", slow)
     monkeypatch.setattr(app, "perf_counter", lambda: clock[0])
     _, [_, shown, _] = send("Hi", reply("Hello."))
-    assert shown.content.value.endswith(" Answered in 1.9 s</div>"), "the check before, the answer, and the check after it"
+    assert shown.content.value.endswith(" <span>Answered in 1.9 s</span></div>"), "the check before, the answer, and the check after it"
 
 
 def test_in_a_badge_a_sign_is_only_a_sign_as_well(desk):
