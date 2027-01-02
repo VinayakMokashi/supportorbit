@@ -43,16 +43,17 @@ def test_every_play_that_failed_is_in_the_table_and_no_other():
 def test_only_the_checks_were_corrected_and_not_the_plays():
     for old, new in zip(ROWS, CORRECTED, strict=True):
         assert all(old[part] == new[part] for part in ("case", "time", "said", "replies", "seconds", "stopped", "error", "agent_usd"))
-        assert old == new or old["case"] in {"E04", "E62"}, old["case"]
+        assert old == new or old["case"] in {"E04", "E57", "E62"}, old["case"]
     passed = sum(one["result"] == "passed" for one in CORRECTED)
     assert f"**{passed} of {len(CORRECTED)} ({100 * passed / len(CORRECTED):.1f}%)**" in TEXT
 
 
 def test_each_line_has_a_kind_a_root_cause_a_proof_and_a_fix():
-    kinds, fixes = ({line[0].strip("*") for line in table(head)} for head in ("Kind | Lines in the table", "Priority | Fix"))
+    kinds = {line[0] for line in table("Kind | Lines in the table")}
+    repairs = {line[0].strip("*"): line[2] for line in table("Priority | Fix")}
     for line in LINES:
         assert len(line) == 6 and all(line), line[0]
-        assert line[2] in kinds and line[5] in fixes, line[0]
+        assert line[2] in kinds and names(line)[:3] in repairs[line[5]], line[0]
 
 
 def test_what_the_proof_quotes_stands_in_the_saved_play():

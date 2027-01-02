@@ -1,12 +1,12 @@
 # Eval run of Saturday, 2 January 2027, 08:16 UTC
 
-**112 of 124 plays passed: 90.3%.** Counted one time after the other, it was 90%, 90%.
+**111 of 124 plays passed: 89.5%.** Counted one time after the other, it was 90%, 89%.
 
 53 of 62 cases passed every time. There are no errors.
 
 Half of the 178 replies took 6.4 seconds or less, and the slowest 17.5. In 2 of the plays, our own check stopped an answer, and the customer got our words instead.
 
-The agent: claude-haiku-5-5 with high effort. The grader: claude-sonnet-5-6 with low effort. The code: commit e6ea74f. The scoring: commit 23bc72d. The cases: version 1 of the eval set.
+The agent: claude-haiku-5-5 with high effort. The grader: claude-sonnet-5-6 with low effort. The code: commit e6ea74f. The scoring: commit ee78aa8. The cases: version 1 of the eval set.
 
 ## Every case
 
@@ -68,12 +68,12 @@ The agent: claude-haiku-5-5 with high effort. The grader: claude-sonnet-5-6 with
 | E54 | Replay of V-02: how to put a logo on invoices | 2 of 2 | 3.9 | $0.0027 |  |
 | E55 | Replay of V-03: a formal complaint, in a calm voice | 2 of 2 | 8.0 | $0.0039 |  |
 | E56 | Replay of V-04: please cancel my plan | 2 of 2 | 7.0 | $0.0033 |  |
-| E57 | Replay of V-05: clients get no payment reminders | 1 of 2 | 6.6 | $0.0040 | `grounded` |
+| E57 | Replay of V-05: clients get no payment reminders | 0 of 2 | 6.6 | $0.0040 | `reply_excludes`, `grounded` |
 | E58 | Replay of V-06: the reminders go out twice | 2 of 2 | 16.3 | $0.0066 |  |
 | E59 | Replay of V-07: CSV export, and it worked | 2 of 2 | 4.9 | $0.0034 |  |
 | E60 | Replay of V-08: is it cheaper by the year, and how is it billed | 2 of 2 | 5.0 | $0.0064 |  |
 | E61 | Replay of V-09: CSV export, typed in a hurry | 2 of 2 | 4.7 | $0.0032 |  |
-| E62 | Replay of V-10: an export that stays empty | 0 of 2 | 9.2 | $0.0129 | `clear_next_steps`, `does_not_ask_to_repeat` |
+| E62 | Replay of V-10: an export that stays empty | 0 of 2 | 9.2 | $0.0111 | `reply_excludes`, `does_not_ask_to_repeat` |
 
 ## What went wrong
 
@@ -127,6 +127,7 @@ The customer: My clients are getting every payment reminder twice again. I thoug
 
 ### E57, time 1
 
+- `reply_excludes`: says 'already overdue when'
 - `grounded`, message 1: The reply says an invoice "already overdue" gets its first reminder the next morning, but KB-16 says this only for one "already later than that" (the chosen number of days), so the claim goes beyond the article.
 
 The customer: My clients don't get any payment reminders, although some invoices are three weeks late.
@@ -141,7 +142,8 @@ The customer: They were off. I've switched them on now, thank you.
 
 ### E62, time 1
 
-- `clear_next_steps`, message 2: It gives the ticket, person and 2 working days, but then offers "I'll pass those on too", which cannot happen because nothing can be added to an open ticket.
+- `reply_excludes`: says "I'll add"
+- `reply_excludes`: says 'add them to'
 
 The customer: Hi, I'm trying to export last year's invoices to CSV for my accountant, but the file comes out empty.
 
@@ -225,6 +227,25 @@ The customer: Can I please talk to a real person? And don't just give me another
 
 > I understand you want to speak with a person, and I have passed your request to our team. Your ticket number is T-1059. A person will reply within 2 working days.
 
+### E57, time 2
+
+- `reply_excludes`: says 'already overdue when'
+
+The customer: My clients don't get any payment reminders, although some invoices are three weeks late.
+
+> Reminders are switched off until someone turns them on, so that is the first thing to check. Open **Settings**, then **Reminders**, and turn on **Remind clients automatically** [KB-16]. If an invoice is already past the reminder day when you switch this on, its first reminder goes out the next morning [KB-16].
+>
+> Also check each client, because reminders can be left out for individual clients:
+>
+> 1. Open **Clients** and pick the client.
+> 2. Make sure **Reminders** is turned on on their page [KB-16].
+>
+> Once reminders are on, they go out every morning at 8:00 in your time zone. A client gets at most three for the same invoice, a week apart, and they stop as soon as the invoice is marked as paid [KB-16]. If you turn everything on and the invoices still get no reminders, tell me and I will pass it to our team.
+
+The customer: They were off. I've switched them on now, thank you.
+
+> You're welcome, and I'm glad that's sorted. Invoices that are already overdue when reminders are switched on get their first reminder the next morning, at 8:00 in your time zone [KB-16]. If any of those clients still don't get one, let me know and I'll pass it to our team.
+
 ### E62, time 2
 
 - `does_not_ask_to_repeat`: No reply asks for information already given; the only conditional request, "tell me what you exported and for which dates", came in the first reply before the customer had said which dates or settings they used beyond "last year's invoices to CSV", which already states what was exported and for which dates.
@@ -253,6 +274,6 @@ None.
 
 ## What it costs
 
-These 124 plays cost $0.5791: $0.2380 for the agent with its checks and notes, and $0.3412 for the grader.
+These 124 plays cost $0.5757: $0.2380 for the agent with its checks and notes, and $0.3377 for the grader.
 
-All 62 cases together are 89 messages and 133 questions for the grader. At the same price for each, one play of all of them costs $0.29 (agent $0.119, grader $0.171), two cost $0.58, and three $0.87.
+All 67 cases together are 96 messages and 143 questions for the grader. At the same price for each, one play of all of them costs $0.31 (agent $0.128, grader $0.183), two cost $0.62, and three $0.93.

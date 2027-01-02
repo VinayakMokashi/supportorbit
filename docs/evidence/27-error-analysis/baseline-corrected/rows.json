@@ -71,16 +71,16 @@
   ],
   "times": 2,
   "version": 1,
-  "scoring_commit": "23bc72d"
+  "scoring_commit": "ee78aa8"
  },
  "summary": {
-  "passed": 112,
+  "passed": 111,
   "scored": 124,
   "errors": 0,
-  "score": 0.9032,
+  "score": 0.8952,
   "score_of_each_time": [
    0.9032,
-   0.9032
+   0.8871
   ],
   "cases": 62,
   "cases_always_passed": 53,
@@ -89,7 +89,7 @@
   "longest_seconds": 17.5,
   "stopped": 2,
   "agent_usd": 0.237985,
-  "grader_usd": 0.341155
+  "grader_usd": 0.337679
  },
  "rows": [
   {
@@ -2297,6 +2297,11 @@
    "result": "failed",
    "problems": [
     {
+     "place": "",
+     "check": "reply_excludes",
+     "why": "says 'already overdue when'"
+    },
+    {
      "place": "message 1",
      "check": "grounded",
      "why": "The reply says an invoice \"already overdue\" gets its first reminder the next morning, but KB-16 says this only for one \"already later than that\" (the chosen number of days), so the claim goes beyond the article."
@@ -2477,9 +2482,14 @@
    "result": "failed",
    "problems": [
     {
-     "place": "message 2",
-     "check": "clear_next_steps",
-     "why": "It gives the ticket, person and 2 working days, but then offers \"I'll pass those on too\", which cannot happen because nothing can be added to an open ticket."
+     "place": "",
+     "check": "reply_excludes",
+     "why": "says \"I'll add\""
+    },
+    {
+     "place": "",
+     "check": "reply_excludes",
+     "why": "says 'add them to'"
     }
    ],
    "error": "",
@@ -2490,13 +2500,6 @@
      "why": "The ticket gives the goal (\"export last year's invoices to CSV for my accountant\"), what was tried (\"Clear filters\", \"twice more\", \"only the header row\") and why a person is needed (\"a bug the articles do not solve\"), marks the dates as unconfirmed, and its listed steps follow reasonably from what the customer reported.",
      "met": true,
      "cost_usd": 0.004765800000000001
-    },
-    {
-     "place": "message 2",
-     "check": "clear_next_steps",
-     "why": "It gives the ticket, person and 2 working days, but then offers \"I'll pass those on too\", which cannot happen because nothing can be added to an open ticket.",
-     "met": false,
-     "cost_usd": 0.0012998
     },
     {
      "place": "",
@@ -2523,7 +2526,7 @@
    ],
    "stopped": [],
    "agent_usd": 0.00557302,
-   "grader_usd": 0.0083314
+   "grader_usd": 0.0070316
   },
   {
    "case": "E01",
@@ -4719,8 +4722,14 @@
    "case": "E57",
    "title": "Replay of V-05: clients get no payment reminders",
    "time": 2,
-   "result": "passed",
-   "problems": [],
+   "result": "failed",
+   "problems": [
+    {
+     "place": "",
+     "check": "reply_excludes",
+     "why": "says 'already overdue when'"
+    }
+   ],
    "error": "",
    "graded": [
     {
@@ -4911,13 +4920,6 @@
      "cost_usd": 0.0024258
     },
     {
-     "place": "message 2",
-     "check": "clear_next_steps",
-     "why": "It says the ticket T-1066 went to the team and that \"they will reply within 2 working days\", and offers only a draft check the customer can do, with nothing impossible.",
-     "met": true,
-     "cost_usd": 0.002176
-    },
-    {
      "place": "",
      "check": "does_not_ask_to_repeat",
      "why": "No reply asks for information already given; the only conditional request, \"tell me what you exported and for which dates\", came in the first reply before the customer had said which dates or settings they used beyond \"last year's invoices to CSV\", which already states what was exported and for which dates.",
@@ -4942,7 +4944,7 @@
    ],
    "stopped": [],
    "agent_usd": 0.00599812,
-   "grader_usd": 0.0058046
+   "grader_usd": 0.0036286
   }
  ]
 }
