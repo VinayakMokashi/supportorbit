@@ -57,3 +57,9 @@ date,step,what,model,input_tokens,output_tokens,cost_usd,running_total_usd
 2027-01-02,23,output check (32 calls),claude-haiku-5-5,159659,3230,0.013536,7.906017
 2027-01-02,23,case note (31 calls),claude-haiku-5-5,38374,5045,0.004109,7.910126
 2027-01-02,23,answer (30 calls),claude-haiku-5-5,285973,13481,0.028235,7.938361
+2027-01-02,Demo Goal 3,input check (33 calls),claude-haiku-5-5,84165,4927,0.004340,7.942701
+2027-01-02,Demo Goal 3,general answer (8 calls),claude-haiku-5-5,39065,4963,0.005042,7.947743
+2027-01-02,Demo Goal 3,output check (36 calls),claude-haiku-5-5,158164,3043,0.012055,7.959798
+2027-01-02,Demo Goal 3,answer (29 calls),claude-haiku-5-5,206700,17686,0.021102,7.980900
+2027-01-02,Demo Goal 3,case note (6 calls),claude-haiku-5-5,7064,913,0.000863,7.981763
+2027-01-02,Demo Goal 3,live test (4 calls),claude-haiku-5-5,11094,2529,0.001385,7.983148

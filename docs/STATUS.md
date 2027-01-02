@@ -6,11 +6,11 @@ Last updated: 2027-01-02
 
 **Phase:** building.
 **Plan approved:** yes, by Vinayak on 2026-12-30.
-**Current step:** Demo Goal 3. Step 24, tracing, comes right after it. [Demo Goal 2](demo-goals/demo-goal-2.md) is reached. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached as well, except for the public link, which waits for question 2.
+**Current step:** Step 24, tracing. [Demo Goal 3](demo-goals/demo-goal-3.md) and [Demo Goal 2](demo-goals/demo-goal-2.md) are reached. [Demo Goal 1](demo-goals/demo-goal-1.md) is reached as well, except for the public link, which waits for question 2.
 
 ## Exact next action
 
-Demo Goal 3 (PLAN.md section 9), on the branch `demo-goal-3` from `main`: run the whole test suite and a fresh-clone check of the README, show a billing dispute that goes to a person and a repeated question that comes out of the cache, and write `docs/demo-goals/demo-goal-3.md`. Then Step 24 (PLAN.md section 8): make the branch `step/24-tracing`.
+Step 24 (PLAN.md section 8): make the branch `step/24-tracing` from `main` and build what the plan describes. Read the note for Step 24 below first.
 
 ## Open questions for Vinayak
 
@@ -27,9 +27,9 @@ Details per step: [spend-ledger.csv](spend-ledger.csv).
 
 | Running total | Cap | Warning at | Code refuses at |
 |---|---|---|---|
-| $7.94 after Step 23 | $10.00 | $7.00 | $9.50 |
+| $7.98 after Demo Goal 3 | $10.00 | $7.00 | $9.50 |
 
-That leaves $1.56 until the code refuses, for ten steps and a Demo Goal. So: no trial without a question that it answers, play only the cases that a change can touch, and use the Batch API for the grader.
+That leaves $1.52 until the code refuses, for ten steps and a Demo Goal. So: no trial without a question that it answers, play only the cases that a change can touch, and use the Batch API for the grader.
 
 ## Step log
 
@@ -60,7 +60,7 @@ That leaves $1.56 until the code refuses, for ten steps and a Demo Goal. So: no 
 | 21 | Cache measurement | Done | `step-21` | [note](steps/21-cache-measurement.md) |
 | 22 | All six sample queries | Done | `step-22` | [note](steps/22-sample-queries.md) |
 | 23 | Badges on the chat page | Done | `step-23` | [note](steps/23-ui-badges.md) |
-| 24 | Tracing | Next, after Demo Goal 3 | | |
+| 24 | Tracing | Next | | |
 | 25 to 33 | See PLAN.md section 8 | Not started | | |
 
 ## Facts a new session should know
