@@ -84,7 +84,7 @@ Below every answer stand two badges, and how long the answer took:
 |---|---|
 | Guardrails: clear | No person takes over. The agent stays in charge, even if it has opened a ticket for our team, about a bug for example |
 | Guardrails: escalated | A person takes over. The badge says why, and under which ticket |
-| Guardrails: already escalated | This needs a person as well, but one has it already, with the ticket on the badge |
+| Guardrails: already escalated | This needs a person as well, but one has the matter already, or at least this conversation, with the ticket on the badge |
 | Guardrails: could not escalate | A person is needed, but the ticket system does not answer. The customer reads that, too |
 | Cache: miss | A question that is the same for everybody, but our app had no answer to it yet. It keeps the new one |
 | Cache: hit | Somebody has asked the same today, and this is the answer that our app has kept |

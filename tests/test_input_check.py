@@ -283,6 +283,7 @@ def test_who_is_unhappy_about_something_else_has_nobody_for_that():
     assert decided("dislikes", unhappy=True, again=True, ticket="T-1009", here=[MONEY], before=[ticket(id="T-1009", reason="P-17")]) == "T-1009"
     assert decided("still_broken", "person", unhappy=True, here=[MONEY]) == "T-1011", "whoever wants a person has one"
     assert decided("person", ticket="T-1011", here=[MONEY, WISH]) == "T-1011", "the one that they talk about"
+    assert decided("person", ticket="T-1010", here=[ticket(id="T-1010"), MONEY]) is None, "nobody has that one, only the payment"
 
 
 def test_something_new_in_the_same_message_needs_a_ticket_of_its_own():
